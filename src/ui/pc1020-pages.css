@@ -1,0 +1,30 @@
+/* v10.20 (partie 8) : PC — les autres grandes pages ne défilent plus non plus : Bastion, Expéditions, Aventure (Carte, Donjons,
+   Défis, Arène, Tour, Événement) et Objectifs (1280×720 à 2560×1440, et la fenêtre haute 1170×1350).
+   RÈGLE : tout est sous `#app.page-ui:not(.m-phone):not(.page-narrow)` (page PC) : le téléphone ne change pas.
+   Le cadre de la page prend exactement la hauteur de #panel-body ; ce qui dépasse défile À L'INTÉRIEUR du cadre (cartouche du
+   titre et pied doré fixes), avec la barre fine des listes : 4 px, --ui-gold à 40 %, visible seulement au survol
+   (comme src/ui/pages1020.css). Les pages déjà traitées (Équipement, Améliorations, Compétences, Talents, Forge, Compagnons)
+   gardent leurs propres règles. */
+
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel#panel #panel-body:has(> :is(.cb-frame, .mp-frame, .mt-exp, .d-bs, .rs-frame)) { overflow: hidden; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel #panel-body > :is(.cb-frame, .mp-frame, .mt-exp, .d-bs, .rs-frame) {
+  height: 100%; max-height: 100%; min-height: 0 !important; margin-top: 0; margin-bottom: 0; box-sizing: border-box;
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+}
+/* Le cartouche du titre reste en haut du cadre pendant que le contenu défile dessous : il passe de « absolu dans la marge du haut
+   (80 px) » à « collant », sur une bande opaque de la couleur du cadre ; le contenu commence toujours 80 px sous le bord. */
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel #panel-body > :is(.cb-frame, .mp-frame, .mt-exp, .d-bs, .rs-frame) { padding-top: 0; padding-bottom: 0; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel #panel-body > :is(.cb-frame, .mp-frame, .mt-exp, .d-bs, .rs-frame) > .m-title {
+  position: sticky; top: 0; left: auto; right: auto; z-index: 7; flex: none; box-sizing: border-box; height: 80px; margin: 0 -22px 0; padding: 10px 0 12px;
+  background: var(--m-bg1, #121a3a); border-radius: 16px 16px 0 0;
+}
+/* Pied doré épinglé : il descend jusqu'au bord du cadre (plus de contenu visible dessous) ; sans pied, une marge en bas. */
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel #panel-body > :is(.cb-frame, .mp-frame, .mt-exp, .d-bs, .rs-frame) > .gold-dock { padding-bottom: 16px; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel #panel-body > :is(.cb-frame, .mp-frame, .mt-exp, .d-bs, .rs-frame) > :last-child:not(.gold-dock) { margin-bottom: 22px; }
+
+/* Barre de défilement du cadre : 4 px, or du thème à 40 %, visible au survol. */
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel #panel-body > :is(.cb-frame, .mp-frame, .mt-exp, .d-bs, .rs-frame) { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel #panel-body > :is(.cb-frame, .mp-frame, .mt-exp, .d-bs, .rs-frame):hover { scrollbar-color: color-mix(in srgb, var(--ui-gold, #f2c14e) 40%, transparent) transparent; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel #panel-body > :is(.cb-frame, .mp-frame, .mt-exp, .d-bs, .rs-frame)::-webkit-scrollbar { width: 4px; height: 4px; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel #panel-body > :is(.cb-frame, .mp-frame, .mt-exp, .d-bs, .rs-frame)::-webkit-scrollbar-thumb { background: transparent; border-radius: 2px; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel #panel-body > :is(.cb-frame, .mp-frame, .mt-exp, .d-bs, .rs-frame):hover::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ui-gold, #f2c14e) 40%, transparent); }
