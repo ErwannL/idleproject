@@ -1,6 +1,29 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.19.0 — Des ouvriers qui progressent, plus de morts éclair
+## Ascendrya v10.20.0 — Le PC retrouve ses grandes pages
+
+**Sur PC**
+- **Les grandes pages sont de retour** : Héros, Équipe, Forge, Aventure et Objectifs s'ouvrent à nouveau en grand, avec le combat en vignette en haut à gauche (même place et même taille d'un onglet à l'autre).
+- **Plus aucune page qui défile** : seules les longues listes (Sac, compagnons, améliorations, objectifs) défilent dans leur cadre, avec une barre fine.
+- **Équipement** : personnage, Sac et détails sur un seul écran.
+- **Améliorations** comme avant : les 3 familles côte à côte, « Tout acheter » à côté de ×1 ×10 ×100 Max, une ligne par amélioration (le détail est dans l'infobulle).
+- **Forge** : les 4 étapes sur une ligne, l'étape choisie dessous, un seul bouton « Recycler ».
+- **Compagnons** : la grille défile dans son cadre, « Meilleure équipe » est dans l'en-tête de ton équipe.
+
+**Sur téléphone**
+- Les pages qui dépassaient de quelques pixels tiennent maintenant sur l'écran (Forge, Défis, Arène, Boss, Classement, Guilde, Expéditions).
+- **Objectifs** : sections repliables, avec une pastille du nombre de récompenses prêtes.
+- **Compagnons et Événement** : la grille défile dans son cadre, l'en-tête reste en place.
+- **Bastion** : la fenêtre « Nouvel âge » ne s'ouvre plus qu'une fois, quand tu viens de changer d'âge.
+- **Android** : l'application porte enfin le logo d'Ascendrya.
+
+**Partout**
+- **Moment fort** : un bandeau fin en haut, 3 s, et jamais pendant un combat de boss.
+- **Boss moins brutaux** : un coup de boss ne retire plus que 30 % des PV au plus (40 % pour un coup lourd), et le Second souffle se déclenche dès 30 % des PV.
+- Le conseil « Renaître » n'arrive plus qu'à l'étape 60 ou après 2 h de jeu ; la bulle « Gemmes » attend le premier boss vaincu.
+- Les images des donjons s'affichent à nouveau.
+
+<details><summary>Ascendrya v10.19.0 — Des ouvriers qui progressent, plus de morts éclair</summary>
 
 **Ouvriers du Bastion**
 - **Ce que fait le bonus d'un ouvrier** : un ouvrier fait travailler son bâtiment plus vite. Par exemple, « +33 % » dans la Forge veut dire que les commandes et les chantiers y avancent 33 % plus vite.
@@ -29,6 +52,8 @@
 - Un bouton « Équiper » doré dans la fiche d'un objet meilleur que celui porté.
 - Les menus du bas s'ouvrent un par un, chacun avec sa bulle (Héros, Objectifs, Invocation, Aventure, Équipe, Boutique). Les parties en cours gardent tout ouvert.
 - Plus de conseil impossible à suivre ni de bulle qui reste ; pas d'« Objet dépassé » sur un objet tout neuf.
+
+</details>
 
 <details><summary>Ascendrya v10.18.0 — Sur téléphone, tout rentre et rien ne bouge</summary>
 
