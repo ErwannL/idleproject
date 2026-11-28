@@ -234,3 +234,12 @@
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-icon img { width: 26px !important; height: 26px !important; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-effect { letter-spacing: -.3px; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn { padding: 0 5px !important; }
+
+/* v10.22 (1) : Équipement PC, cadres héros/compagnons alignés en 4 colonnes, sans mini-avatar sur le portrait. */
+#app#app#app:not(.m-phone) #panel .de-who .de-whos { display: grid; grid-template-columns: repeat(4, 72px); gap: 8px; justify-content: center; height: auto !important; min-height: 0 !important; padding: 0 !important; }
+#app#app#app:not(.m-phone) #panel .de-who .de-whos .em-who { width: 72px !important; height: 72px !important; min-height: 0; overflow: hidden; border-radius: 10px; display: grid; place-items: center; }
+#app#app#app:not(.m-phone) #panel .de-who .de-whos .em-who :is(canvas, img) { width: 60px; height: 60px; object-fit: contain; border-radius: 0; }
+#app#app#app:not(.m-phone) #panel .de-who .de-whos .em-who .m-bang { top: 2px; right: 2px; width: 16px; min-width: 16px; height: 16px; border-radius: 8px; border-width: 1px; font-size: 12px; line-height: 14px; }
+#app#app#app:not(.m-phone) #panel .de-who .de-whos .em-who.on { box-shadow: 0 0 0 3px #f5c542; }
+#app#app#app:not(.m-phone) #panel .de-who .eq-art ~ .eq-live { display: none !important; }
+#app#app#app:not(.m-phone) #panel .de-who .de-slots .m-grid { justify-content: center; grid-template-columns: repeat(3, 60px); }
