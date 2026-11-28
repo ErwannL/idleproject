@@ -96,3 +96,8 @@
 #app.m-phone .aurora-mode .au-two { grid-template-columns: 1fr; }
 #app.m-phone .aurora-mode .au-offer { gap: 6px; }
 #app.m-phone .aurora-mode .au-bless-card { padding: 10px 4px; }
+
+/* v10.22 (intégration) : la flèche dorée du conseil (ui.js adviceArrow, position fixe, z-index 9000) pointe un bouton du
+   menu ; elle restait par-dessus les écrans plein cadre (modes du Festival, page de la fête, combat de World Boss) :
+   le « petit triangle jaune ». Cachée tant qu'un de ces écrans couvre le menu. */
+body:has(.aurora-mode, .fest-hub, .wb-overlay) .gold-arrow { display: none; }

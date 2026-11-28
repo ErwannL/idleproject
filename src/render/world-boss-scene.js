@@ -93,7 +93,7 @@ export function fitGiant({ x, k, box, sceneRight, minLeft = -Infinity, screen = 
 
 // v10.22 (3.3) : téléphone, boss du Festival : bord droit du corps à `margin` px d'écran du bord, bord gauche du corps
 // jamais avant `heroRight` (moitié du héros grandi ×1,4 + marge). Renvoie { x, k }.
-export const PHONE_HERO_CLEAR = 26;
+export const PHONE_HERO_CLEAR = 40; // v10.22 (intégration) : 26 → 40 (scène du téléphone plus large : la tête d'Aurorax ne touche plus le héros)
 export function fitFestival({ k, box, sceneRight, heroRight, screen = 1, margin = GIANT_RIGHT_MARGIN }) {
   const [bx, , bw] = box;
   const right = sceneRight - Math.ceil(margin / (screen || 1));

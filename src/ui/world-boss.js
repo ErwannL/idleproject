@@ -109,9 +109,13 @@ export function openWorldBoss(state, actions) {
     if (w < h) {
       // v10.15.1 : 410 px logiques (au lieu de 300) : le Colosse, les Titans et les géants (phase 3 : × 1,33) tiennent entiers
       // à côté de l'équipe, sans sortir à droite (la scène est réduite d'autant : 412 px d'écran pour 1230 px de scène).
-      const vw = 1230;
+      // v10.22 (intégration) : boss du Festival des Aurores (Aurorax colossal surtout) : scène plus large (410 px logiques au
+      // zoom ×4 au lieu de 308) — l'équipe garde sa place à gauche, le boss gagne ≈ 100 px logiques à droite et se montre
+      // tête et corps (≈ 45 % de la largeur) sans jamais recouvrir le héros. PC inchangé.
+      const fest = Boolean(scene.art?.festival);
+      const vw = fest ? 1640 : 1230;
       // v10.16 (A7) : la scène prend au moins 45 % de la hauteur de l'écran (60 % visés), sans bandes vides.
-      const vh = Math.min(1500, Math.round((h * 0.6 * vw) / w));
+      const vh = Math.min(fest ? 2000 : 1500, Math.round((h * 0.6 * vw) / w));
       scene.resize(vw, vh);
       const k = w / vw;
       canvas.classList.add('wb-portrait');
