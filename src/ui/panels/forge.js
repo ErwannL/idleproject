@@ -305,7 +305,7 @@ export default {
     const it = (pic, rar, extra = '') => `<span class="fg-it r-${rar}">${img(pic)}${extra}</span>`;
     const fx = ui.view.forgeFx ? String(ui.view.forgeFx).split(' ')[0] : '';
     const step = (id, num, title, diagram, rule, line, btn) => `<div class="fg-step${seg === id ? ' on' : ''}${(fx === 'recycle' && id === 'recycle') || (fx === 'craft' && id === 'craft') ? ' fx' : ''}" data-action="forge-seg" data-value="${id}">
-        <div class="fg-scene"><img class="px fg-step-art" src="assets/ui/art104/forge_step_${id}.png" loading="lazy" alt="" aria-hidden="true">
+        <div class="fg-scene"><img class="px fg-step-art" src="assets/ui/art104/forge_step_${id}.png" alt="" aria-hidden="true">
           <div class="fg-step-head"><span class="fg-num">${num}</span><b>${title}</b></div>
           <div class="fg-diagram" aria-hidden="true" title="${escapeHtml(rule)}">${diagram}</div></div>
         <p class="fg-rule">${rule}</p>
