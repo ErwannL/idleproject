@@ -3,6 +3,7 @@
 // L'interface ne modifie jamais l'état directement : elle appelle les actions fournies par main.js.
 import { closeFestHub, festHubHelp, festHubTab, openFestHub, renderFestHub } from './fest-hub.js'; // v10.14 : écran de la fête
 import { foldMissions, riftEnd, riftQuitAsk } from './fest-tabs.js'; // v10.14.1 : Brèche, Missions
+import { auroraAction } from './panels/aurora-modes.js'; // v10.22 (3.5) : modes du Festival des Aurores
 import campPanel, { bastionAction, bastionBadge, bastionLiveKey, openBastion } from './panels/camp.js'; // v9.7.1 (lot 6) · v10.3 : le Bastion
 import { HudQuests } from './hud-quests.js'; // v10.6 (partie 2)
 import { buildCombatConsole, placeBoostGroup } from './combat-console.js'; // v10.13 (lot 8) : console du bas de l'écran de combat
@@ -1265,16 +1266,17 @@ export class UI {
       // v10.22 : Festival des Aurores (ui/aurora-hub.js). Points d'entrée des modes livrés à part : aurora-rift, aurora-fishing,
       // aurora-story, aurora-missions (écran choisi : registerAuroraScreen dans ui/aurora-hub.js).
       case 'aurora-tab': festHubTab(this, value || 'home'); break;
-      case 'aurora-rift': festHubTab(this, 'rift'); break;
-      case 'aurora-fishing': festHubTab(this, 'fishing'); break;
-      case 'aurora-story': festHubTab(this, 'story'); break;
-      case 'aurora-missions': festHubTab(this, 'missions'); break;
       case 'aurora-summon': closeFestHub(this); this.view.summonPool = 'limited'; this.openTab('summon'); break;
       case 'aurora-shop-week': if (this.festHub) { this.festHub.shopWeek = Number(value); renderFestHub(this); } break;
       case 'aurora-chain': { const r = a.auroraChain(); if (r && (r.units.length || Object.keys(r.given).length)) this.chestReveal(r.given, 'Terres boréales', r.units.map((u) => `${u.name}${u.isNew ? ' rejoint la troupe !' : ` : ${u.stars}★`}`).join(' · ') || null); this.invalidate(); break; }
       case 'aurora-pass-claim': { const r = a.auroraPassClaim(); if (r) this.chestReveal(r.given, 'Passe du Festival'); break; }
       case 'aurora-premium': a.auroraPremium(); break;
       case 'aurora-gift': { const r = a.auroraGift(); if (r) this.chestReveal(r.given, 'Cadeau de Noël'); break; }
+      // v10.22 (3.5) : modes du Festival des Aurores (ui/panels/aurora-modes.js) ; sans valeur : ouvre l'écran.
+      case 'aurora-rift': auroraAction(this, 'rift', value); break;
+      case 'aurora-fishing': auroraAction(this, 'fishing', value); break;
+      case 'aurora-story': auroraAction(this, 'story', value); break;
+      case 'aurora-missions': auroraAction(this, 'missions', value); break;
       case 'fest-hub-help': festHubHelp(this); break;
       case 'fest-hub-close': closeFestHub(this); this.invalidate(); break;
       case 'rift-start': if (el.closest('#modal')) this.closeModal(); a.riftStart(); break;

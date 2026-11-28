@@ -2191,3 +2191,7 @@ for (const [k, v] of Object.entries(EXACT_1022_BOSS)) if (!Object.hasOwn(EXACT, 
 import { EXACT_1022_FETE, patterns1022Fete } from './en-1022-fete.js';
 for (const [k, v] of Object.entries(EXACT_1022_FETE)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
 PATTERNS.push(...patterns1022Fete(lookup));
+// v10.22 (3.5) : modes du Festival des Aurores — Brèche, Pêche, Histoire, Missions (./en-1022-modes.js). Ajoutés à la fin : les motifs existants restent prioritaires.
+import { EXACT_1022_MODES, patterns1022Modes } from './en-1022-modes.js';
+for (const [k, v] of Object.entries(EXACT_1022_MODES)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+PATTERNS.push(...patterns1022Modes());

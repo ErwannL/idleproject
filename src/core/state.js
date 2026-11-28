@@ -64,6 +64,7 @@ import { sanitizeCompanionGear, wornItems } from './companion-gear.js';
 import { GEAR_BASES } from '../data/companion-gear.js';
 import { migrateCompanionGear934, migrateEquipment934 } from './migrations-v934.js'; // v9.3.4 (f)
 import { migrateEquipmentPlaces938, splitParts938 } from './migrations-v938.js'; // v9.3.8
+import { sanitizeAuroraModes } from './aurora-modes.js'; // v10.22 (3.5)
 
 // v1 : prototype · v2 (format identique) · v3 : pouvoirs, Renaissance, verrou
 // v4 : niveau, compétences, héros, compagnons, invocation, contrats, événements, matériaux, donjons.
@@ -753,6 +754,7 @@ export function sanitizeState(input, balance = BALANCE, now = Date.now()) {
   // v10.3 (partie 10) : le Bastion (gardé à la Renaissance) ; une partie déjà à l'étape 40 le reçoit ouvert, Forge niveau 1.
   state.bastion = sanitizeBastion(raw.bastion, state, now, isValidItem, cleanItem);
   if (!state.bastion) delete state.bastion;
+  if (raw.auroraModes) state.auroraModes = sanitizeAuroraModes(raw.auroraModes); // v10.22 (3.5) : modes du Festival des Aurores
   return state;
 }
 
