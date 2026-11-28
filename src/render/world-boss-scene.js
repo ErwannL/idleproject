@@ -15,6 +15,7 @@ import { WORLD_BOSS } from '../core/world-boss.js';
 import { GRAND_BOSSES, grandBoss } from '../data/grand-bosses.js';
 import { COMPANIONS } from '../data/companions.js'; // v9.7.1 (lot 7)
 import { TITAN_SKILLS, drawTitanBack, drawTitanFront, drawTitanOver, teamTransform } from './titan-skills.js'; // v10.16 : compétences des Titans
+import { AURORA_SKILLS, drawAuroraBack, drawAuroraFront } from './aurora-skills.js'; // v10.22 (3.3) : boss du Festival des Aurores
 
 // Décalage à l'écran du boss géant (unités du monde de la simulation).
 const BOSS_OFFSET = 34;
@@ -90,6 +91,16 @@ export function fitGiant({ x, k, box, sceneRight, minLeft = -Infinity, screen = 
   return { x: xx, k: kk };
 }
 
+// v10.22 (3.3) : téléphone, boss du Festival : bord droit du corps à `margin` px d'écran du bord, bord gauche du corps
+// jamais avant `heroRight` (moitié du héros grandi ×1,4 + marge). Renvoie { x, k }.
+export const PHONE_HERO_CLEAR = 26;
+export function fitFestival({ k, box, sceneRight, heroRight, screen = 1, margin = GIANT_RIGHT_MARGIN }) {
+  const [bx, , bw] = box;
+  const right = sceneRight - Math.ceil(margin / (screen || 1));
+  const kk = Math.max(0.1, Math.min(k, (right - heroRight) / bw));
+  return { x: Math.floor(right - (bx + bw) * kk), k: kk };
+}
+
 export class WorldBossScene {
   constructor(canvas, fight, { calm = false } = {}) {
     this.canvas = canvas;
@@ -121,9 +132,9 @@ export class WorldBossScene {
       world.enemies = all.filter((e) => e !== boss);
       draw(ctx, world, dt);
       world.enemies = all;
-      drawTitanBack(this, ctx); // v10.16 : ambiance des phases des Titans, effets derrière le boss
+      drawTitanBack(this, ctx); drawAuroraBack(this, ctx); // v10.16 : ambiance des phases des Titans, effets derrière le boss
       this.drawColossus(ctx, boss, dt);
-      drawTitanFront(this, ctx); // v10.16 : silhouette propre au Titan
+      drawTitanFront(this, ctx); drawAuroraFront(this, ctx); // v10.16 : silhouette propre au Titan
     };
     // v10.16 : poussée (jet d'eau, faille) et tour sur lui-même (siphon) appliqués au dessin du héros et de l'équipe.
     for (const [m, hero] of [['drawHero', true], ['drawCompanions', false], ['drawPet', false]]) {
@@ -198,6 +209,9 @@ export class WorldBossScene {
       // Le corps peut venir jusqu'au héros, comme les 8 géants (bien cadrés), mais pas au-delà de son centre moins 12 px.
       const minLeft = this.heroX() - 12;
       ({ x, k } = fitGiant({ x, k, box: this.look.box, sceneRight: r.width - shift, minLeft, screen }));
+      // v10.22 (3.3) : boss du Festival des Aurores sur téléphone : ancré au bord droit, jamais sur le héros (il est
+      // réduit autant qu'il le faut, sans plancher : le héros reste toujours visible).
+      if (this.art.festival && this.phone) ({ x, k } = fitFestival({ k, box: this.look.box, sceneRight: r.width - shift, heroRight: this.heroX() + PHONE_HERO_CLEAR, screen }));
     }
     const w = this.art.frame * k;
     const cx = x + w / 2;
@@ -495,7 +509,7 @@ export class WorldBossScene {
     const r = this.r;
     const box = this.bossBox() ?? { x: r.width * 0.7, y: r.groundY - 50, top: r.groundY - 100, w: 80, h: 100, foot: r.groundY };
     // v10.16 : compétence propre d'un Titan (render/titan-skills.js) ; « Réduire les animations » : seulement le coup reçu.
-    const own = ev.type !== 'awaken' && TITAN_SKILLS[ev.id];
+    const own = ev.type !== 'awaken' && (TITAN_SKILLS[ev.id] ?? AURORA_SKILLS[ev.id]); // v10.22 : boss du Festival
     if (own) { if (r.focus) this.heroHurt(ev, 0.3, 0); else own(this, ev, box); return; }
     const heroX = BALANCE.world.heroX * WORLD_SCALE;
     const hurt = (delay) => r.later(delay, () => {

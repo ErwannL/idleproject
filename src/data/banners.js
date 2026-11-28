@@ -9,6 +9,7 @@
 // (data/auras.js), ALLY_STYLE (render/scene.js, corps à corps par défaut), sprites `ally_<id>` et variantes
 // (render/art.js ; ici on peut réutiliser le sprite d'un allié existant), nom et textes en deux langues (i18n).
 import { COMPANIONS, HIT_30, signature } from './companions.js';
+import { FESTIVAL_UNITS } from './festival-units.js'; // v10.22 (3.4) : Ysolde et Nouki
 
 export const BANNER_RULES = {
   enabled: false,
@@ -46,7 +47,8 @@ export const BANNER_UNITS = [
 
 // Unités connues du jeu : les 26 permanentes, plus les persos de bannière quand le drapeau est actif.
 // COMPANIONS reste le bassin permanent gelé (8 R, 7 SR, 5 SSR + familiers) : encyclopédie, hauts faits, invocation.
-export const UNITS = [...COMPANIONS];
+// v10.22 (3.4) : + les persos du Festival des Aurores (hors bassin permanent, toujours connus : une copie se garde).
+export const UNITS = [...COMPANIONS, ...FESTIVAL_UNITS];
 
 // Version dev (main.js, `?banniere=demo&jour=N`) : bannière de démonstration active, au jour N (J1 par défaut).
 export function startDemoBanner(now = Date.now(), day = 1) {
@@ -60,5 +62,5 @@ export function startDemoBanner(now = Date.now(), day = 1) {
 export function setBannersEnabled(on) {
   BANNER_RULES.enabled = Boolean(on);
   UNITS.length = 0;
-  UNITS.push(...COMPANIONS, ...(BANNER_RULES.enabled ? BANNER_UNITS : []));
+  UNITS.push(...COMPANIONS, ...FESTIVAL_UNITS, ...(BANNER_RULES.enabled ? BANNER_UNITS : []));
 }

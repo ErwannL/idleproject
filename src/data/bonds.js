@@ -13,6 +13,11 @@ export const BONDS = [
     scene: ['Ombre : « On ne nous verra pas venir. »', 'Ninja : « On ne nous verra pas partir. »'] },
   { id: 'frost', pair: ['ice_empress', 'witch'], name: 'Hiver éternel', bonus: { companionPowerPct: 8 },
     scene: ['Impératrice des glaces : « Ta magie est… surprenante. »', 'Sorcière : « Et la tienne, glaciale. »'] },
+  // v10.22 (3.4) : liens du Festival des Aurores.
+  { id: 'aurora_frost', pair: ['aurora_blade', 'ice_empress'], name: 'Lames de givre', bonus: { critChance: 10 },
+    scene: ['Ysolde : « Votre glace, ma lumière. »', 'Impératrice des glaces : « Rien ne nous échappera. »'] },
+  { id: 'aurora_hunt', pair: ['snow_hunter', 'aurora_blade'], name: 'Chasse boréale', bonus: { attackSpeedPct: 10 },
+    scene: ['Nouki : « Pompon a senti la piste ! »', 'Ysolde : « Alors suivons-la, vite. »'] },
 ];
 
 export function activeBonds(state) {

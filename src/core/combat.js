@@ -878,7 +878,7 @@ function castSkill(state, world, skill, stats, rng, balance, enc, front) {
 function companionBasic(state, world, companion, skills, stats, rng, balance, enc, front, kind) {
   const aff = companionSkillMultiplier(state, companion, 'hit', dungeonAffinity(state, companion.id, balance), balance)
     * (1 + (stats.companionPowerPct ?? 0) / 100) * (stats.companionMult ?? 1);
-  const perSec = skills.filter((s) => s.type === 'hit').reduce((a, s) => a + s.value / s.every, 0);
+  const perSec = skills.filter((s) => s.type === 'hit').reduce((a, s) => a + (s.value * (s.hits ?? 1)) / s.every, 0); // v10.22 : `hits`
   const dmg = stats.damage * perSec * BASIC_SHARE * BASIC_INTERVAL[kind] * aff;
   if (dmg > 0) hitEnemy(state, world, front, dmg, rng, balance, stats, enc, 'companion', companion.id);
   emit(world, 'companionBasic', { companionId: companion.id, kind, enemyId: front.id });
@@ -899,9 +899,11 @@ function castCompanion(state, world, companion, skill, stats, rng, balance, enc,
     world.buffs.shieldPct = Math.max(world.buffs.shield > 0 ? world.buffs.shieldPct : 0, Math.min(90, skill.value));
   } else if (skill.type === 'rally') {
     world.buffs.cry = Math.max(world.buffs.cry, skill.duration ?? 6);
-    world.buffs.cryPct = Math.max(world.buffs.cryPct, skill.value * aff);
+    world.buffs.cryPct = Math.max(world.buffs.cryPct, skill.value * (skill.fixed ? 1 : aff)); // v10.22 : `fixed` (Ysolde : +20 % tout rond)
   } else if (skill.type === 'hit' && front) {
-    hitEnemy(state, world, front, stats.damage * skill.value * aff * (1 - BASIC_SHARE), rng, balance, stats, enc, 'companion', companion.id);
+    // v10.22 (3.4) : `hits` coups (Danse boréale d'Ysolde : 3 × 140 %) ; `slow` : la cible frappe moins vite (Flèche de givre).
+    for (let h = 0; h < (skill.hits ?? 1) && front.hp > 0; h++) hitEnemy(state, world, front, stats.damage * skill.value * aff * (1 - BASIC_SHARE), rng, balance, stats, enc, 'companion', companion.id);
+    if (skill.slow) { front.slowT = Math.max(front.slowT ?? 0, skill.slow.seconds); front.slowPct = skill.slow.pct; }
   } else if (skill.type === 'burst') {
     for (const enemy of [...world.enemies]) hitEnemy(state, world, enemy, stats.damage * skill.value * aff, rng, balance, stats, enc, 'companion', companion.id);
   }
@@ -1270,7 +1272,8 @@ export function step(state, world, dt, rng, balance = BALANCE) {
   const traitAtk = attacker?.trait ? traitAttack(attacker, stats.armor) : { damage: 1, speed: 1 };
   if (attacker?.engaged) {
     const before = attacker.attackTimer;
-    attacker.attackTimer -= dt * traitAtk.speed * (state.tower ? towerRule(state)?.speed ?? 1 : 1); // v9.6.2 : Frénésie
+    if (attacker.slowT > 0) attacker.slowT -= dt; // v10.22 : Flèche de givre (Nouki) : −15 % de cadence pendant 4 s
+    attacker.attackTimer -= dt * traitAtk.speed * (state.tower ? towerRule(state)?.speed ?? 1 : 1) * (attacker.slowT > 0 ? 1 - (attacker.slowPct ?? 0) / 100 : 1); // v9.6.2 : Frénésie
     // v9.1.9 : préparation visible ~0,25 s avant le coup (affichage seul : ni dégâts ni rythme changés).
     if (before > ENEMY_WINDUP && attacker.attackTimer <= ENEMY_WINDUP && attacker.attackTimer > 0) emit(world, 'enemyWindup', { enemyId: attacker.id, boss: attacker.boss });
     if (attacker.attackTimer <= 0) {
