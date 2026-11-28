@@ -42,6 +42,7 @@ export const EXACT_1022_BOSS = {
   'Aurore tranchante': 'Cutting Aurora',
   // Nouki
   'Nouki': 'Nouki', 'Chasseuse des neiges': 'Snow Huntress',
+  'Renard des neiges': 'Snow Fox', 'Bond neigeux': 'Snow Pounce',
   'Flèche de givre': 'Frost Arrow', 'Tire à 100 % des dégâts du héros et ralentit la cible de 15 % pendant 4 s': 'Shoots for 100% of the hero\'s damage and slows the target by 15% for 4 s',
   'Pompon': 'Pompon', 'Renard des neiges : +5 % de butin': 'Snow fox: +5% loot',
   // Liens

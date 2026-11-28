@@ -42,6 +42,7 @@ export const EXACT_1022_BOSS = {
   'Aurore tranchante': '베어내는 오로라',
   // Nouki
   'Nouki': '누키', 'Chasseuse des neiges': '눈의 사냥꾼',
+  'Renard des neiges': '눈여우', 'Bond neigeux': '눈 위의 도약',
   'Flèche de givre': '서리 화살', 'Tire à 100 % des dégâts du héros et ralentit la cible de 15 % pendant 4 s': '영웅 피해의 100%로 쏘고 4초 동안 대상을 15% 느리게 한다',
   'Pompon': '폼퐁', 'Renard des neiges : +5 % de butin': '눈여우: 전리품 +5%',
   // Liens

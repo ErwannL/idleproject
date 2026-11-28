@@ -227,3 +227,10 @@
 }
 #app.m-phone .fh-aurora .au-bpicks { grid-template-columns: 1fr 1fr; }
 #app.m-phone .fh-aurora .au-bossmain .fh-boss-name { font-size: 20px; }
+#app.m-phone .fh-aurora .au-bossmain .fh-boss-stage { min-height: 0; }
+#app.m-phone .fh-aurora .au-bossmain .fh-boss-fig { width: min(72%, 250px); }
+/* Intégration : Ysolde (sprite provisoire, pas d'illustration) agrandie ; pastille du lien Calendrier dans le flux. */
+#app .fh-aurora .au-ysolde img.au-art-img { width: min(64%, 300px); height: auto; }
+#app .fh-aurora .au-link .fh-badge { position: static; display: inline-grid; margin-left: 6px; vertical-align: middle; }
+#app .fh-aurora .au-rboss .fh-boss-art.au-rboss-art { width: min(80%, 96px); animation: none; }
+#app.m-phone .fh-aurora .au-rboss .fh-boss-art.au-rboss-art { width: min(80%, 56px); }

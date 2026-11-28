@@ -27,10 +27,19 @@ export const FESTIVAL_UNITS = [
     // Flèche de givre : ralentit le boss de 15 % pendant 4 s (ses coups arrivent moins vite ; core/combat.js : `slow`).
     skill: { name: 'Flèche de givre', type: 'hit', every: 5, value: 1, slow: { pct: 15, seconds: 4 }, text: 'Tire à 100 % des dégâts du héros et ralentit la cible de 15 % pendant 4 s' },
   },
+  // v10.22 (intégration) : Pompon, le renard des neiges de Nouki, en familier à part (boutique du Festival, semaine 1).
+  // Familier Épique : +5 % de butin, comme le familier inclus de Nouki. Sprite provisoire : Renard céleste recoloré.
+  {
+    id: 'pompon', name: 'Pompon', title: 'Renard des neiges', rarity: 'epic', sprite: 'pet_pompon',
+    bannerOnly: true, festival: 'aurores',
+    passive: { dropChance: 5 },
+    skill: { name: 'Bond neigeux', type: 'hit', every: 7, value: 0.6, text: 'Frappe à 60 % des dégâts du héros' },
+  },
 ];
 
 // Recoloration provisoire des sprites (render/recolor-units.js) : sprite source, rotation de teinte (degrés), saturation.
 export const FESTIVAL_RECOLOR = {
   ally_aurora_blade: { from: 'ally_rose_blade', hue: 160, sat: 0.7, light: 0.1, range: [270, 15] }, // roses → vert d'aurore
+  pet_pompon: { from: 'pet_kitsune', hue: 180, sat: 0.35, light: 0.45, range: [0, 60] }, // orangés → blanc bleuté (renard des neiges)
   ally_snow_hunter: { from: 'ally_elf_archer', hue: 95, sat: 0.75, light: 0.1, range: [65, 180] }, // verts → bleu glacier
 };

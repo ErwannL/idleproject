@@ -10,7 +10,9 @@ import {
 } from '../../core/aurora-modes.js';
 import { computeHeroStats } from '../../core/stats.js';
 import { UNITS } from '../../data/banners.js';
-import { openWorldBoss } from '../world-boss.js'; // v10.22 (intégration) : vrais combats (Glacéris à la pêche, essais de l'Histoire)
+import { openWorldBoss } from '../world-boss.js';
+import { currentFest } from '../../core/fest.js';
+import { festCoin } from './event.js'; // v10.22 (intégration) : vrais combats (Glacéris à la pêche, essais de l'Histoire)
 import { bossesForStage, enemyStats } from '../../core/combat.js';
 import { liveNow } from '../../core/live.js';
 import { escapeHtml, formatNumber, img, rewardIcons } from '../common.js';
@@ -22,7 +24,8 @@ const MODES = {
   missions: { title: 'Missions du Festival', sub: '5 par jour · 10 sur l\'événement', accent: '#7fe0a0' },
 };
 const power = (state) => ({ dps: computeHeroStats(state).dps, hpOf: (stage) => enemyStats(stage, bossesForStage(stage)[0], true).hp });
-const coin = (n) => `<span class="au-coin"><i aria-hidden="true">✦</i>${formatNumber(n)}</span>`;
+// v10.22 (intégration) : la même pièce d'Aurore que l'en-tête de la page de l'événement (une seule monnaie).
+const coin = (n) => { const f = currentFest(); return `<span class="au-coin">${f?.kind === 'aurora' ? festCoin(f) : '<i aria-hidden="true">✦</i>'}${formatNumber(n)}</span>`; };
 const pct = (p, n) => Math.round((100 * Math.min(p, n)) / Math.max(1, n));
 const ddmm = (d) => `${String(d.getDate()).padStart(2, '0')}/12`;
 

@@ -12,11 +12,11 @@
 import { AURORA_FEST, AURORA_PASS, auroraWeek, dayEnd, dayStart } from '../data/aurora-fest.js';
 import { UNITS } from '../data/banners.js';
 import { GRAND_BOSSES } from '../data/grand-bosses.js';
-import { festBossStatus, festMissions, festRecord, festShop, festSummonSteps, riftStatus } from '../core/fest.js';
+import { festBossStatus, festRecord, festShop, festSummonSteps } from '../core/fest.js';
 import { auroraBossNow } from '../core/fest.js';
 import { auroraClock, auroraGifts, auroraMap, auroraPass, auroraStageLevel } from '../core/aurora-fest.js';
 import { liveNow } from '../core/live.js';
-import { auroraBalance } from '../core/aurora-modes.js';
+import { auroraBalance, auroraFishStatus, auroraMissions, auroraRiftStatus, auroraStoryStatus } from '../core/aurora-modes.js';
 import { AURORA_RANKING, auroraxStatus } from '../core/aurora-boss.js';
 import { FEST_RULES } from '../data/fest.js';
 import { stageLabel } from '../core/combat.js';
@@ -98,8 +98,12 @@ function home(state, f, hub, extra) {
   const week = auroraWeek(now);
   const map = auroraMap(state, now);
   const wb = festBossStatus(state, now);
-  const rift = riftStatus(state, now);
-  const m = festMissions(state, now);
+  // v10.22 (intégration) : tuiles des modes branchées sur leurs vrais états (core/aurora-modes.js), plus sur la Brèche et
+  // les missions des Fêtes du mois.
+  const rift = auroraRiftStatus(state, now);
+  const fish = auroraFishStatus(state, now);
+  const story = auroraStoryStatus(state, now);
+  const m = auroraMissions(state, now);
   const ready = m ? [...m.daily, ...m.event].filter((x) => x.ready).length : 0;
   const shopOpen = festShop(state, now).filter((i) => i.status === 'open').length;
   const day = Math.min(14, Math.floor((now - dayStart(A.from)) / DAY) + 1);
@@ -112,10 +116,10 @@ function home(state, f, hub, extra) {
   const tiles = [
     ['map', 'Carte', `${map.cleared} / ${map.total} étapes`, 'aurora-tab', 'map', 'c-green'],
     ['boss', 'World boss', bossSub, 'aurora-tab', 'boss', 'c-red', wb?.open ? wb.left : 0],
-    ['rift', 'Brèche', rift ? `Record : palier ${rift.best}` : 'Mode du Festival', 'aurora-rift', '', 'c-violet', rift?.open && rift.stock > 0 && !rift.run ? rift.stock : 0],
-    ['fishing', 'Pêche', week >= 2 ? 'Ouverte' : 'Ouvre le 21/12', 'aurora-fishing', '', 'c-blue'],
-    ['story', 'Histoire', `Épisode ${day} / 14`, 'aurora-story', '', 'c-gold'],
-    ['missions', 'Missions', ready ? `Tout récupérer (${ready})` : 'Du jour et du Festival', 'aurora-missions', '', 'c-green', ready],
+    ['rift', 'Brèche', rift ? (rift.run ? `Vague ${rift.run.floor} en cours` : `Record : ${rift.best}/10 vagues`) : 'Mode du Festival', 'aurora-rift', '', 'c-violet', rift && !rift.run ? rift.stock : 0],
+    ['fishing', 'Pêche', fish?.open ? `${fish.left}/${fish.lines} lignes` : 'Ouvre le 21/12', 'aurora-fishing', '', 'c-blue', fish?.open ? fish.left : 0],
+    ['story', 'Histoire', story ? `${story.done} / 14 épisodes` : `Épisode ${day} / 14`, 'aurora-story', '', 'c-gold', story?.next ? story.episodes.filter((e) => e.open && !e.done).length : 0],
+    ['missions', 'Missions', ready ? `Tout récupérer (${ready})` : '5 par jour · 10 du Festival', 'aurora-missions', '', 'c-green', ready],
     ['shop', 'Boutique', `Semaine ${week || 2} · ${shopOpen} articles`, 'aurora-tab', 'shop', 'c-gold'],
   ].map(([id, label, sub, action, value, cls, badge]) => `<button type="button" class="au-tile ${cls}" data-action="${action}" data-value="${value}">
       <span class="au-tile-art">${tileArt(id)}</span><b>${label}</b><small>${escapeHtml(sub)}</small><span class="au-go">Y aller ›</span>${badge ? `<i class="fh-badge num">${badge}</i>` : ''}</button>`).join('');
@@ -141,7 +145,7 @@ function home(state, f, hub, extra) {
 // ---- Carte « Terres boréales » -----------------------------------------------------------------------------------
 const N = A.map.stagesPerRegion;
 const xy = (i) => [8 + (i * 76) / (N - 1), i === N - 1 ? 78 : (i % 2 ? 62 : 80) - (i % 4 === 1 ? 6 : 0)];
-function mapScreen(state, f) {
+function mapScreen(state, f, hub, extra = {}) {
   const now = liveNow();
   const map = auroraMap(state, now);
   const road = Array.from({ length: N - 1 }, (_, i) => { const [x1, y1] = xy(i); const [x2, y2] = xy(i + 1); return `M${x1} ${y1} L${x2} ${y2}`; }).join(' ');
@@ -156,7 +160,7 @@ function mapScreen(state, f) {
     const lock = r.open ? '' : `<span class="au-lock">Ouvre en semaine 2 (${dateOf(r.opensAt)})</span>`;
     return `<div class="au-region${r.open ? '' : ' locked'}${r.done ? ' done' : ''}" style="background-image:linear-gradient(180deg,rgba(11,17,36,.1),rgba(11,17,36,.35)),url(${bg})">
       <span class="au-rname">${ri + 1} · ${escapeHtml(r.name)}${r.done ? ' ✓' : ''}</span>
-      <button type="button" class="au-rboss${ri === 3 ? ' colossus' : ''}" data-action="aurora-boss-view" data-value="${r.boss}" title="${escapeHtml(bossName(r.boss))}"><span class="au-skull" aria-hidden="true">☠</span><small>${escapeHtml(r.bossName)}</small></button>
+      <button type="button" class="au-rboss${ri === 3 ? ' colossus' : ''}" data-action="aurora-boss-view" data-value="${r.boss}" title="${escapeHtml(bossName(r.boss))}">${extra.bossArt ? extra.bossArt(r.boss, 'mini au-rboss-art') : '<span class="au-skull" aria-hidden="true">☠</span>'}<small>${escapeHtml(r.bossName)}</small></button>
       <svg class="au-road" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${road}"/></svg>${nodes}${lock}</div>`;
   }).join('');
   const next = map.next;

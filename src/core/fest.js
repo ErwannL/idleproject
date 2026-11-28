@@ -17,6 +17,7 @@ import { addCopy } from './invocation.js';
 import { liveEvent, liveKnown, liveNow } from './live.js';
 import { AURORA_FEST, AURORA_ID, auroraWeek, bossWindowOpen, dayEnd, dayStart } from '../data/aurora-fest.js'; // v10.22 : Festival des Aurores
 import { killGoldAt } from './economy.js';
+import { auroraMissions, auroraRiftStatus } from './aurora-modes.js'; // v10.22 (intégration)
 
 const DAY = FEST_DAY;
 const R = FEST_RULES;
@@ -422,6 +423,11 @@ export function festReady(state, now = liveNow()) {
   const f = currentFest(now);
   if (!f) return 0;
   const steps = [...festSummonSteps(state, now), ...festPath(state, now)].filter((s) => s.reached && !s.claimed).length;
+  if (f.kind === 'aurora') { // v10.22 (intégration) : missions et Brèche du Festival = ses modes (core/aurora-modes.js)
+    const am = auroraMissions(state, now);
+    const ar = auroraRiftStatus(state, now);
+    return steps + (am ? [...am.daily, ...am.event].filter((x) => x.ready).length : 0) + (ar && !ar.run && ar.stock > 0 ? 1 : 0);
+  }
   const m = festMissions(state, now);
   const rift = riftStatus(state, now);
   return steps + [...m.daily, ...m.event].filter((x) => x.ready).length + (rift?.open && rift.stock > 0 && !rift.run ? 1 : 0);
