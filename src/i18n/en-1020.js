@@ -3,6 +3,10 @@
 const num = (s) => String(s).replace(/(\d),(\d)/g, '$1.$2');
 
 export const EXACT_1020 = {
+  'Quitter la guilde ?': 'Leave the guild?', // v10.20 : fenêtres maison de la Guilde
+  'Vos contributions de la semaine restent à la guilde.': 'Your contributions this week stay with the guild.', // v10.20 : fenêtres maison de la Guilde
+  'Quitter': 'Leave', // v10.20 : fenêtres maison de la Guilde
+  'Exclure': 'Remove', // v10.20 : fenêtres maison de la Guilde
   'Équipement rapide ✓': 'Quick gear ✓',
   'Toute l\'équipe': 'Whole team',
   'Toute l\'équipe ✓': 'Whole team ✓',
@@ -12,6 +16,8 @@ export const EXACT_1020 = {
 };
 
 export const patterns1020 = (lookup) => [
+  [/^Exclure (.+) \?$/, (m) => `Remove ${m[1]}?`],
+  [/^(.+) quittera la guilde\.$/, (m) => `${m[1]} will leave the guild.`],
   [/^\+(\d+) niv\., (.+)$/, (m) => `+${m[1]} lv., ${lookup(m[2]) ?? m[2]}`],
   [/^×(\S+) de puissance$/, (m) => `×${num(m[1])} power`],
   [/^\+(\S+) % DPS$/, (m) => `+${num(m[1])}% DPS`],

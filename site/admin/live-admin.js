@@ -294,13 +294,13 @@
     else it = await api(`/api/admin/live/items/${it.id}`, { method: 'PUT', body: formBody() });
     await api(`/api/admin/live/items/${it.id}/activate`, { method: 'POST', body: { version: it.version } });
   }, 'Activé : les joueurs le voient au prochain rafraîchissement (5 min au plus).'));
-  $('lv-m-stop-now').addEventListener('click', () => {
+  $('lv-m-stop-now').addEventListener('click', async () => {
     if (!editing) return;
-    if (!confirm(`Arrêter « ${itemName(editing)} » tout de suite pour tous les joueurs ?`)) return;
+    if (!(await askConfirm(`Arrêter « ${itemName(editing)} » tout de suite pour tous les joueurs ?`, { ok: 'Arrêter' }))) return;
     run(() => api(`/api/admin/live/items/${editing.id}/stop`, { method: 'POST', body: { version: editing.version } }), 'Arrêté.');
   });
-  $('lv-m-delete').addEventListener('click', () => {
-    if (!editing || !confirm(`Supprimer « ${itemName(editing)} » ?`)) return;
+  $('lv-m-delete').addEventListener('click', async () => {
+    if (!editing || !(await askConfirm(`Supprimer « ${itemName(editing)} » ?`, { ok: 'Supprimer' }))) return;
     run(() => api(`/api/admin/live/items/${editing.id}`, { method: 'DELETE' }), 'Supprimé.');
   });
 

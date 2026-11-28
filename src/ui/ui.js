@@ -1181,9 +1181,18 @@ export class UI {
         emblem: this.view.guildEmblem ?? 'weapon_sword', open: this.root.querySelector('[data-guild="open"]')?.checked !== false }); break;
       case 'guild-join': this.actions.guildDo('join', { name: value }); break;
       case 'guild-accept': this.actions.guildDo('accept', { pseudo: value }); break;
-      case 'guild-kick': if (confirm(`Exclure ${value} de la guilde ?`)) this.actions.guildDo('kick', { pseudo: value }); break;
+      // v10.20 : fenêtres du jeu à la place de confirm() du navigateur.
+      case 'guild-kick': this.openModal(`<h2>${glyph('icon_alert')} Exclure ${escapeHtml(value)} ?</h2>
+        <p>${escapeHtml(value)} quittera la guilde.</p>
+        <div class="detail-actions"><button class="btn" data-action="close-modal">Annuler</button>
+          <button class="btn btn-danger" data-action="guild-kick-ok" data-value="${escapeHtml(value)}">Exclure</button></div>`); break;
+      case 'guild-kick-ok': this.closeModal(); this.actions.guildDo('kick', { pseudo: value }); break;
       case 'guild-role': { const [pseudo, role] = value.split('|'); this.actions.guildDo('role', { pseudo, role }); break; }
-      case 'guild-leave': if (confirm('Quitter la guilde ? Vos contributions de la semaine restent à la guilde.')) this.actions.guildDo('leave'); break;
+      case 'guild-leave': this.openModal(`<h2>${glyph('icon_alert')} Quitter la guilde ?</h2>
+        <p>Vos contributions de la semaine restent à la guilde.</p>
+        <div class="detail-actions"><button class="btn" data-action="close-modal">Annuler</button>
+          <button class="btn btn-danger" data-action="guild-leave-ok">Quitter</button></div>`); break;
+      case 'guild-leave-ok': this.closeModal(); this.actions.guildDo('leave'); break;
       case 'open-account': {
         this.openTab('options', { optTab: 'general' });
         // Après le dessin du panneau : jusqu'au formulaire de compte.

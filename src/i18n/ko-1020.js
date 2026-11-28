@@ -3,6 +3,10 @@
 const num = (s) => String(s).replace(/(\d),(\d)/g, '$1.$2');
 
 export const EXACT_1020 = {
+  'Quitter la guilde ?': '길드를 떠날까요?', // v10.20 : fenêtres maison de la Guilde
+  'Vos contributions de la semaine restent à la guilde.': '이번 주 기여도는 길드에 남습니다.', // v10.20 : fenêtres maison de la Guilde
+  'Quitter': '떠나기', // v10.20 : fenêtres maison de la Guilde
+  'Exclure': '추방', // v10.20 : fenêtres maison de la Guilde
   'Équipement rapide ✓': '빠른 장착 ✓',
   'Toute l\'équipe': '팀 전체',
   'Toute l\'équipe ✓': '팀 전체 ✓',
@@ -13,6 +17,8 @@ export const EXACT_1020 = {
 };
 
 export const patterns1020 = (lookup) => [
+  [/^Exclure (.+) \?$/, (m) => `${m[1]}을(를) 추방할까요?`],
+  [/^(.+) quittera la guilde\.$/, (m) => `${m[1]}이(가) 길드를 떠납니다.`],
   [/^\+(\d+) niv\., (.+)$/, (m) => `+${m[1]}레벨, ${lookup(m[2]) ?? m[2]}`],
   [/^×(\S+) de puissance$/, (m) => `전투력 ×${num(m[1])}`],
   [/^\+(\S+) % DPS$/, (m) => `DPS +${num(m[1])}%`],

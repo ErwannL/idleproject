@@ -45,6 +45,12 @@
     .btn:disabled { opacity: .5; cursor: default; }
     .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: #c98f1d; }
     .btn.primary:hover { filter: brightness(1.06); }
+    /* Fenêtre de confirmation maison (remplace les fenêtres confirm et prompt du navigateur). */
+    dialog.ask { border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); padding: 20px; width: min(440px, calc(100vw - 32px)); box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+    dialog.ask::backdrop { background: rgba(3,7,18,.6); }
+    dialog.ask p { margin: 0 0 16px; line-height: 1.45; }
+    dialog.ask input { width: 100%; box-sizing: border-box; margin: 0 0 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; }
+    dialog.ask .ask-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
     .btn.danger { color: #ffb3bd; border-color: #6a2a36; background: #2a1620; }
     .btn.small { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
     .btn.ghost { background: transparent; }
@@ -600,6 +606,41 @@
       });
     });
 
+    // Fenêtres maison à la place de confirm() / prompt() du navigateur : askConfirm(message) → Promise<boolean> ;
+    // showText(titre, texte) affiche un texte à copier (lien). Échap ou « Annuler » = non.
+    function askDialog(build) {
+      return new Promise((resolve) => {
+        const d = document.createElement('dialog');
+        d.className = 'ask';
+        const done = (v) => { d.close(); d.remove(); resolve(v); };
+        build(d, done);
+        d.addEventListener('cancel', (e) => { e.preventDefault(); done(false); });
+        document.body.append(d);
+        d.showModal();
+        d.querySelector('[data-focus]')?.focus();
+      });
+    }
+    function askConfirm(message, { ok = 'Confirmer', danger = true } = {}) {
+      return askDialog((d, done) => {
+        const p = document.createElement('p'); p.textContent = message;
+        const bar = document.createElement('div'); bar.className = 'ask-actions';
+        const no = document.createElement('button'); no.type = 'button'; no.className = 'btn'; no.textContent = 'Annuler'; no.dataset.focus = '';
+        const yes = document.createElement('button'); yes.type = 'button'; yes.className = danger ? 'btn danger' : 'btn primary'; yes.textContent = ok;
+        no.onclick = () => done(false); yes.onclick = () => done(true);
+        bar.append(no, yes); d.append(p, bar);
+      });
+    }
+    function showText(title, text) {
+      return askDialog((d, done) => {
+        const p = document.createElement('p'); p.textContent = title;
+        const inp = document.createElement('input'); inp.readOnly = true; inp.value = text; inp.dataset.focus = ''; inp.onfocus = () => inp.select();
+        const bar = document.createElement('div'); bar.className = 'ask-actions';
+        const close = document.createElement('button'); close.type = 'button'; close.className = 'btn primary'; close.textContent = 'Fermer';
+        close.onclick = () => done(true);
+        bar.append(close); d.append(p, inp, bar);
+      });
+    }
+
     function toast(text, kind = 'ok') {
       const el = $('toast');
       el.textContent = text;
@@ -846,7 +887,7 @@
       if (row.key === 'phone' || row.key === 'poster' || row.key === 'webm') box.append(mk(row.key === 'phone' ? 'Refaire depuis la vidéo PC' : row.key === 'webm' ? (row.path ? 'Refaire le WebM depuis le MP4' : 'Fabriquer le WebM depuis le MP4') : 'Refaire l\'aperçu', row.stale ? 'primary' : '', () => svRebuild(row.key)));
       if (row.path) {
         const link = new URL(`/${row.url}`, location.origin).href;
-        box.append(mk('Copier le lien', '', async () => { try { await navigator.clipboard.writeText(link); toast('Lien copié : ' + link); } catch { prompt('Lien du fichier :', link); } }));
+        box.append(mk('Copier le lien', '', async () => { try { await navigator.clipboard.writeText(link); toast('Lien copié : ' + link); } catch { showText('Lien du fichier :', link); } }));
         const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.className = 'btn small'; a.textContent = 'Ouvrir'; box.append(a);
       }
       if (row.source !== 'défaut du dépôt' && row.source !== 'absente') box.append(mk('Supprimer', 'danger', () => svDelete(row)));
@@ -858,7 +899,7 @@
       try { await api('/api/admin/video/rebuild', { method: 'POST', body: { what } }); toast('Fabrication lancée, quelques instants…'); loadVideo(); } catch (err) { toast(err.message, 'bad'); }
     }
     async function svDelete(row) {
-      if (!confirm(`Supprimer « ${row.label} » ? La variante d'origine est remise.`)) return;
+      if (!(await askConfirm(`Supprimer « ${row.label} » ? La variante d'origine est remise.`))) return;
       try { await api(`/api/admin/video/${row.key}`, { method: 'DELETE' }); toast('Supprimée'); loadVideo(); } catch (err) { toast(err.message, 'bad'); }
     }
     async function loadVideo() {
@@ -894,7 +935,7 @@
     $('sv-poster').addEventListener('change', (e) => svSend(e.target, 'poster'));
     $('sv-stale-fix').addEventListener('click', () => svRebuild('phone'));
     $('sv-reset').addEventListener('click', async () => {
-      if (!confirm('Revenir à la vidéo, à la version téléphone et à l\'image d\'origine ? Les fichiers envoyés sont supprimés.')) return;
+      if (!(await askConfirm('Revenir à la vidéo, à la version téléphone et à l\'image d\'origine ? Les fichiers envoyés sont supprimés.'))) return;
       try { await api('/api/admin/video', { method: 'DELETE' }); toast('Vidéo d\'origine remise'); loadVideo(); } catch (err) { toast(err.message, 'bad'); }
     });
 
@@ -973,7 +1014,7 @@
         del.className = 'btn danger';
         del.textContent = 'Supprimer ce compte et sa sauvegarde';
         del.addEventListener('click', async () => {
-          if (!confirm(`Supprimer définitivement le compte « ${p.pseudo} » et toute sa progression ?`)) return;
+          if (!(await askConfirm(`Supprimer définitivement le compte « ${p.pseudo} » et toute sa progression ?`))) return;
           try {
             await api(`/api/admin/players/${id}`, { method: 'DELETE' });
             box.classList.add('hidden');
@@ -1127,7 +1168,7 @@
           del.className = 'btn danger small';
           del.textContent = 'Retirer';
           del.addEventListener('click', async () => {
-            if (!confirm(`Retirer ${r.email} de la liste ?`)) return;
+            if (!(await askConfirm(`Retirer ${r.email} de la liste ?`))) return;
             try {
               await api(`/api/admin/preregistrations/${encodeURIComponent(r.email)}`, { method: 'DELETE' });
               loadPrereg();
@@ -1195,7 +1236,7 @@
           reset.className = 'btn small';
           reset.textContent = 'Nouveau temporaire';
           reset.addEventListener('click', async () => {
-            if (!confirm(`Réinitialiser le mot de passe de ${u.username} ? Sa session sera fermée.`)) return;
+            if (!(await askConfirm(`Réinitialiser le mot de passe de ${u.username} ? Sa session sera fermée.`))) return;
             try {
               const r = await api(`/api/admin/users/${u.id}/reset`, { method: 'POST' });
               tempBox(u.username, r.temporaryPassword);
@@ -1207,7 +1248,7 @@
           del.textContent = 'Supprimer';
           del.disabled = u.username === me;
           del.addEventListener('click', async () => {
-            if (!confirm(`Supprimer l'accès de ${u.username} ?`)) return;
+            if (!(await askConfirm(`Supprimer l'accès de ${u.username} ?`))) return;
             try {
               await api(`/api/admin/users/${u.id}`, { method: 'DELETE' });
               loadTeam();

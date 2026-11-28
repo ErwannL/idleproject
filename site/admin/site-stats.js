@@ -424,7 +424,7 @@
         { key: 'sessions', label: 'Visites', num: true, fmt: int }, { key: 'preregs', label: 'Inscrits', num: true, fmt: int }, { key: 'conversion', label: 'Conv.', num: true, fmt: (x) => pc(x, 1) },
         { key: 'url', label: 'Actions', render: (r) => el('span', { class: 'ss-row', style: 'flex-wrap:nowrap' },
           el('button', { class: 'btn small', type: 'button', text: 'Copier', onclick: () => copyText(r.url) }),
-          el('button', { class: 'btn small danger', type: 'button', text: 'Supprimer', onclick: async () => { if (!confirm('Supprimer cette campagne enregistrée ? (les statistiques restent)')) return; try { await api(`/api/admin/site-campaigns/${r.id}`, { method: 'DELETE' }); await loadGen(); renderList(); } catch (e) { toast(e.message, 'bad'); } } })) },
+          el('button', { class: 'btn small danger', type: 'button', text: 'Supprimer', onclick: async () => { if (!(await askConfirm('Supprimer cette campagne enregistrée ? (les statistiques restent)', { ok: 'Supprimer' }))) return; try { await api(`/api/admin/site-campaigns/${r.id}`, { method: 'DELETE' }); await loadGen(); renderList(); } catch (e) { toast(e.message, 'bad'); } } })) },
       ], gen.campaigns.map((c) => ({ ...c, ...(results.get(c.id) ?? { sessions: 0, visitors: 0, preregs: 0, conversion: 0 }) })), { sort: 'sessions', empty: 'Aucune campagne enregistrée. Fabriquez un lien ci-dessus puis cliquez sur « Enregistrer la campagne ».' }));
     };
     root.replaceChildren(el('div', { class: 'ss-card' },
