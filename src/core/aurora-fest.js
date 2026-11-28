@@ -8,6 +8,7 @@
 import { AURORA_FEST, AURORA_PASS, auroraEnd, auroraStageKind, auroraTotalStages, auroraWeek, dayEnd, dayStart, regionOpen, regionOpenAt, weekOf } from '../data/aurora-fest.js';
 import { currentFest, festEarn, festEnsure, giveCopy } from './fest.js';
 import { grantReward } from './rewards.js';
+import { grandBoss } from '../data/grand-bosses.js';
 import { dayKey } from './income.js';
 import { liveNow } from './live.js';
 
@@ -59,7 +60,8 @@ export function auroraMap(state, now = liveNow()) {
 }
 
 // Une étape : coffre « ? » (ouvert sans combat) ou combat résolu d'un coup (comme la Carte du héros). `power` = { dps, hpOf(stage) }.
-export function auroraFight(state, n, power, now = liveNow()) {
+// `opts.beaten` : le boss de fin de région a été vaincu dans le vrai combat de World Boss (auroraRegionBossFinish).
+export function auroraFight(state, n, power, now = liveNow(), opts = {}) {
   const f = auroraFest(now);
   if (!f) return { error: 'closed' };
   const rec = festEnsure(state, f);
@@ -68,7 +70,7 @@ export function auroraFight(state, n, power, now = liveNow()) {
   const kind = auroraStageKind(n);
   let dealt = 0;
   let hp = 0;
-  if (kind !== 'chest') {
+  if (kind !== 'chest' && !(kind === 'boss' && opts.beaten)) {
     hp = power.hpOf(auroraStageLevel(state, n)) * (kind === 'boss' ? M.bossHp : 1);
     dealt = power.dps * M.fightSeconds;
     if (dealt < hp) return { won: false, kind, dealt, hp };
@@ -85,12 +87,15 @@ export function auroraFight(state, n, power, now = liveNow()) {
 }
 
 // « Enchaîner » : joue les étapes à la suite tant qu'elles sont gagnées (au plus 40), coffres compris.
-export function auroraChain(state, power, now = liveNow()) {
+// `opts.stopAtBoss` (jeu) : s'arrête AVANT le boss de fin de région, qui se joue dans le vrai combat (auroraRegionBossStart).
+export function auroraChain(state, power, now = liveNow(), opts = {}) {
   const rec = auroraRec(state, now);
   if (!rec) return null;
   const out = { won: 0, coins: 0, given: {}, units: [], stop: null };
   for (let i = 0; i < auroraTotalStages(); i += 1) {
-    const r = auroraFight(state, rec.cleared + 1, power, now);
+    const nx = rec.cleared + 1;
+    if (opts.stopAtBoss && nx <= auroraTotalStages() && auroraStageKind(nx) === 'boss' && regionOpen(regionOf(nx), now)) { out.stop = 'boss'; out.boss = { n: nx, id: AURORA_FEST.regions[regionOf(nx)].boss }; break; }
+    const r = auroraFight(state, nx, power, now);
     if (r.error || !r.won) { out.stop = r.error ?? 'lost'; out.last = r; break; }
     out.won += 1;
     out.coins += r.reward.coins;
@@ -98,6 +103,26 @@ export function auroraChain(state, power, now = liveNow()) {
     out.units.push(...r.reward.units);
   }
   return out;
+}
+
+// ---- Boss de fin de région : le VRAI combat de World Boss (ui/world-boss.js, WorldBossFight, render/world-boss-scene.js) ----
+// La 10e étape d'une région se joue contre son boss (grimgel, brasko, glaceris, aurorax). Sa barre de PV vaut celle du gardien
+// (PV de l'étape × bossHp), rapportée à la durée du vrai combat ; la vider franchit l'étape (auroraRegionBossFinish).
+export function auroraRegionBossStart(state, power, now = liveNow()) {
+  const rec = auroraRec(state, now);
+  if (!rec) return null;
+  const n = rec.cleared + 1;
+  if (n > auroraTotalStages() || auroraStageKind(n) !== 'boss' || !regionOpen(regionOf(n), now)) return null;
+  const seconds = grandBoss(AURORA_FEST.regions[regionOf(n)].boss).fight?.seconds ?? 60;
+  const hp = power.hpOf(auroraStageLevel(state, n)) * M.bossHp * Math.max(1, seconds / M.fightSeconds) * 0.8;
+  return { carte: n, bossId: AURORA_FEST.regions[regionOf(n)].boss, maxHp: Math.max(1, Math.round(hp)), seed: 1000 + n, event: AURORA_FEST.id };
+}
+export function auroraRegionBossFinish(state, setup, result, now = liveNow()) {
+  if (!setup?.carte) return null;
+  const won = (result?.cleared ?? 0) >= 1 || (result?.layer ?? 0) >= 1;
+  if (!won) return { won: false, n: setup.carte, bossId: setup.bossId, damage: Math.floor(result?.damage ?? 0) };
+  const r = auroraFight(state, setup.carte, { dps: 0, hpOf: () => 0 }, now, { beaten: true });
+  return { ...r, n: setup.carte, bossId: setup.bossId, damage: Math.floor(result?.damage ?? 0), won: Boolean(r.won) };
 }
 
 // ---- Passe du Festival ----------------------------------------------------------------------------------------------

@@ -17,6 +17,8 @@ import { auroraBossNow } from '../core/fest.js';
 import { auroraClock, auroraGifts, auroraMap, auroraPass, auroraStageLevel } from '../core/aurora-fest.js';
 import { liveNow } from '../core/live.js';
 import { auroraBalance } from '../core/aurora-modes.js';
+import { AURORA_RANKING, auroraxStatus } from '../core/aurora-boss.js';
+import { FEST_RULES } from '../data/fest.js';
 import { stageLabel } from '../core/combat.js';
 import { escapeHtml, formatNumber, img } from './common.js';
 import { festCoin, festGive, festLeft, unitArt } from './panels/event.js';
@@ -66,7 +68,7 @@ function header(state, f, tab) {
 
 export function auroraHubHtml(state, f, tab, hub = {}, extra = {}) {
   const t = AURORA_TABS.includes(tab) ? tab : 'home';
-  const body = { home, map: mapScreen, shop: shopScreen, pass: passScreen, calendar: calendarScreen, boss: extra.bossTab ?? (() => '') }[t]
+  const body = { home, map: mapScreen, shop: shopScreen, pass: passScreen, calendar: calendarScreen, boss: bossScreen }[t]
     ?? ((s, ff, h) => SCREENS[t](s, ff, h));
   const bg = t === 'map' ? '' : `<div class="fh-bg" style="background-image:url(${pickArt(A.art.key, 'assets/bg/mountains_far.png')})"></div>`;
   return `${bg}${header(state, f, t)}<main class="fh-main au-main au-s-${t}">${body(state, f, hub, extra)}</main>`;
@@ -154,7 +156,7 @@ function mapScreen(state, f) {
     const lock = r.open ? '' : `<span class="au-lock">Ouvre en semaine 2 (${dateOf(r.opensAt)})</span>`;
     return `<div class="au-region${r.open ? '' : ' locked'}${r.done ? ' done' : ''}" style="background-image:linear-gradient(180deg,rgba(11,17,36,.1),rgba(11,17,36,.35)),url(${bg})">
       <span class="au-rname">${ri + 1} · ${escapeHtml(r.name)}${r.done ? ' ✓' : ''}</span>
-      <button type="button" class="au-rboss${ri === 3 ? ' colossus' : ''}" data-action="aurora-tab" data-value="boss" title="${escapeHtml(bossName(r.boss))}"><span class="au-skull" aria-hidden="true">☠</span><small>${escapeHtml(r.bossName)}</small></button>
+      <button type="button" class="au-rboss${ri === 3 ? ' colossus' : ''}" data-action="aurora-boss-view" data-value="${r.boss}" title="${escapeHtml(bossName(r.boss))}"><span class="au-skull" aria-hidden="true">☠</span><small>${escapeHtml(r.bossName)}</small></button>
       <svg class="au-road" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${road}"/></svg>${nodes}${lock}</div>`;
   }).join('');
   const next = map.next;
@@ -166,6 +168,56 @@ function mapScreen(state, f) {
     <div class="au-mapfoot"><span class="au-mapline">Étape ${map.cleared} / ${map.total} · prochain : ${next ? kindText : 'rien'}${blocked ? ' (semaine 2)' : ''} · ${nouki}</span>
       <span class="au-mapbtns"><button type="button" class="m-btn-gold au-chain" data-action="aurora-chain" ${next && !blocked ? '' : 'disabled'}>Enchaîner ›</button>
       <button type="button" class="m-btn au-wb" data-action="aurora-tab" data-value="boss">World boss : ${wb?.open ? `${wb.left} essai${wb.left > 1 ? 's' : ''}` : 'fermé'}</button></span></div>`;
+}
+
+// ---- World boss (les 4 boss du Festival, vrais combats) ---------------------------------------------------------
+// Sélecteur des 4 boss (fenêtre du calendrier, région franchie), puis le boss choisi : grimgel, brasko, glaceris sur les
+// essais du World Boss de la fête (core/fest.js) ; Aurorax sur son classement (core/aurora-boss.js : 3 essais par jour,
+// meilleur score, tranches 1 / 10 / 50 %, ligue de guilde ; route /api/worldboss/aurora).
+const ELEM = { blue: 'Eau', red: 'Feu', light: 'Lumière', green: 'Nature', dark: 'Ombre' };
+function bossScreen(state, f, hub, extra) {
+  const now = liveNow();
+  const cur = festBossStatus(state, now);
+  if (!cur) return '<div class="au-soon"><b>World boss</b><small>Fermé.</small></div>';
+  const sel = cur.list.some((b) => b.id === hub.auroraBoss) ? hub.auroraBoss : cur.boss;
+  const st = festBossStatus(state, now, sel);
+  const gb = GRAND_BOSSES[sel];
+  const ax = sel === 'aurorax';
+  const ar = ax ? auroraxStatus(state, now) : null;
+  const left = ax ? (st.open ? ar.left : 0) : st.left;
+  const perDay = ax ? ar.perDay : st.perDay;
+  const best = ax ? ar.best : st.best;
+  const picks = cur.list.map((b) => {
+    const s = !b.window ? (now < b.opensAt ? `ouvre le ${dateOf(b.opensAt)}` : 'fermé') : b.beaten ? 'ouvert' : `étape ${b.unlockStage}`;
+    return `<button type="button" class="au-bpick${b.id === sel ? ' on' : ''}${b.window && b.beaten ? ' live' : ''}" data-action="aurora-boss-sel" data-value="${b.id}" aria-pressed="${b.id === sel}">
+      ${extra.bossArt ? extra.bossArt(b.id, 'mini') : ''}<b>${escapeHtml(SHORT[b.id] ?? bossName(b.id))}</b><small>${escapeHtml(s)}</small></button>`;
+  }).join('');
+  const ph = gb?.fight?.phases ?? [];
+  const hp = `<div class="fh-hp"><div class="fh-hp-bar" role="img" aria-label="PV du boss"><i class="fh-hp-fill"></i>${ph.map((p) => `<i class="fh-hp-mark" style="left:${Math.round(p.at * 100)}%"></i>`).join('')}</div>
+    <div class="fh-hp-names">${ph.map((p) => `<span class="fh-hp-phase" style="left:${Math.round(p.at * 100)}%"><b class="num">${Math.round(p.at * 100)} %</b><small>${escapeHtml(p.name)}</small></span>`).join('')}</div></div>`;
+  const swords = Array.from({ length: perDay }, (_, i) => `<i class="fh-sword${i < left ? ' on' : ''}">${img('icon_damage')}</i>`).join('');
+  const why = st.open ? '' : !st.window ? (now < st.opensAt ? `Ouvre le ${dateOf(st.opensAt)}` : 'Fenêtre terminée') : `Franchis l'étape ${st.unlockStage} de la Carte`;
+  const rep = hub.bossReport && hub.bossReport.boss === sel ? hub.bossReport : null;
+  const rank = ax ? (() => {
+    const me = extra.rank;
+    const br = AURORA_RANKING.brackets.map((b) => `<span class="au-br${me?.bracket?.id === b.id ? ' on' : ''}"><b>Top ${Math.round(b.max * 100)} %</b><small>${festGive(b.rewards)}</small></span>`).join('');
+    return `<div class="au-rank"><b class="au-h">Classement d'Aurorax · meilleur score gardé</b><div class="au-brs">${br}</div>
+      <small>${me?.bracket ? `Ta tranche : ${escapeHtml(String(me.bracket.label ?? me.bracket.id))} · ${formatNumber(me.players ?? 0)} joueurs` : me ? `${formatNumber(me.players ?? 0)} joueurs classés` : 'Connecte-toi pour entrer au classement'} · ligue de guilde : ${AURORA_RANKING.guild.topN} meilleurs membres</small></div>`;
+  })() : '';
+  const arena = `url(assets/bg/${gb?.zone ?? 'mountains'}_far.png)`;
+  return `<div class="au-boss"><nav class="au-bpicks">${picks}</nav>
+    <div class="fh-boss au-bossmain${st.open ? '' : ' fh-locked'}" style="background-image:linear-gradient(180deg,rgba(5,7,13,.05),rgba(5,7,13,.7)),${arena}">
+    <div class="fh-boss-stage"><span class="fh-boss-fig">${extra.bossArt ? extra.bossArt(sel, 'big') : ''}</span></div>
+    <div class="fh-boss-info"><small>World boss · ${escapeHtml(ELEM[gb?.element] ?? '')}${ax ? ' · classement' : ''}</small><b class="fh-boss-name">${escapeHtml(gb?.name ?? sel)}, ${escapeHtml(gb?.title ?? '')}</b>
+      ${hp}
+      <div class="fh-stats"><span>${img('icon_boss')}<small>Essais</small><span class="fh-swords" aria-label="${left} sur ${perDay}">${swords}</span></span>
+        <span>${img('icon_trophy')}<small>Record</small><b class="num">${formatNumber(best)}</b></span>
+        <span>${festCoin(f)}<small>Par essai</small><b class="num">+${FEST_RULES.boss.coinsBase}</b></span></div>
+      ${st.open ? `<button type="button" class="m-btn-gold fh-attack" data-action="aurora-boss" data-value="${sel}" ${left ? '' : 'disabled'}>${img('icon_boss')}<span>${left ? 'Attaquer' : 'Reviens demain'}</span></button>`
+    : `<div class="fh-card fh-lock">${img('icon_lock')}<span>${escapeHtml(why)}</span>${st.window && !st.beaten ? '<button type="button" class="m-btn" data-action="aurora-tab" data-value="map">Carte ›</button>' : ''}</div>`}
+      ${rep ? `<small class="au-bossrep">Dernier essai : <b class="num">${formatNumber(rep.damage)}</b> dégâts${rep.record ? ' · record !' : ''} · +${formatNumber(rep.coins ?? 0)} Aurores</small>` : ''}
+      ${rank}
+    </div></div></div>`;
 }
 
 // ---- Boutique en deux semaines ------------------------------------------------------------------------------------

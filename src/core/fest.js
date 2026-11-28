@@ -221,18 +221,20 @@ export function auroraBossNow(state, now = liveNow()) {
   const pick = ready[ready.length - 1] ?? list.find((b) => b.window) ?? list.find((b) => b.opensAt > now) ?? list[list.length - 1];
   return { ...pick, list };
 }
-export function festBossStatus(state, now = liveNow()) {
+// v10.22 (intégration) : `pick` choisit l'un des 4 boss du Festival (écran World boss) ; sinon celui du moment.
+export function festBossStatus(state, now = liveNow(), pick = null) {
   const f = currentFest(now);
   if (!grandLike(f) || f.params.worldBoss === false) return null;
   const rec = ensure(state, f);
   if (f.kind === 'aurora') {
-    const b = auroraBossNow(state, now);
+    const now0 = auroraBossNow(state, now);
+    const b = (pick && now0.list.find((x) => x.id === pick)) || now0;
     f.boss = b.id;
     const per0 = f.params.attemptsPerDay ?? R.boss.attemptsPerDay;
     const today0 = dayKey(now);
     const used0 = rec.boss.day === today0 ? rec.boss.used : 0;
     const open0 = playing(f) && b.window && b.beaten;
-    return { open: open0, pause: false, unlockStage: b.unlockStage, window: b.window, opensAt: b.opensAt, left: open0 ? Math.max(0, per0 - used0) : 0, perDay: per0,
+    return { open: open0, pause: false, unlockStage: b.unlockStage, window: b.window, opensAt: b.opensAt, closesAt: b.closesAt, beaten: b.beaten, list: now0.list, left: open0 ? Math.max(0, per0 - used0) : 0, perDay: per0,
       best: rec.boss.best ?? 0, boss: b.id, ranking: Boolean(b.ranking), today: rec.boss.day === today0 ? rec.boss.today ?? 0 : 0, tiers: rec.boss.day === today0 ? rec.boss.tiers ?? 0 : 0 };
   }
   const per = f.params.attemptsPerDay ?? R.boss.attemptsPerDay;
@@ -242,8 +244,8 @@ export function festBossStatus(state, now = liveNow()) {
     left: playing(f) ? Math.max(0, per - used) : 0, perDay: per, best: rec.boss.best ?? 0, boss: f.boss,
     today: rec.boss.day === today ? rec.boss.today ?? 0 : 0, tiers: rec.boss.day === today ? rec.boss.tiers ?? 0 : 0 };
 }
-export function startFestBoss(state, hpOf, now = liveNow()) {
-  const st = festBossStatus(state, now);
+export function startFestBoss(state, hpOf, now = liveNow(), pick = null) {
+  const st = festBossStatus(state, now, pick);
   if (!st?.open || st.left <= 0) return null;
   const f = currentFest(now);
   const rec = ensure(state, f);

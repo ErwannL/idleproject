@@ -45,6 +45,14 @@ export function endHtml(sum, left, WORLD_BOSS) { // v10.3.1 : repris par le Boss
       <div class="rv-gauge"><span>Revanche</span><span class="rv-dots">${dots}</span></div>
       <div class="wb-end-btns"><button class="btn btn-primary wb-close" type="button">Fermer</button></div></div>`;
   }
+  // v10.22 : boss de fin de région de la Carte du Festival (étape 10, 20, 30, 40) : barre vidée = étape franchie.
+  if (sum.carte) {
+    return `<div class="wb-end-card">
+      <div class="wb-end-title"><span${sum.won ? ' class="wb-record"' : ''}>${escapeHtml(sum.title ?? (sum.won ? `${sum.name} vaincu !` : 'Pas encore…'))}</span></div>
+      <div class="wb-end-dmg"><span>Dégâts</span><b class="num">${formatNumber(sum.damage)}</b></div>
+      <p>${sum.text ? escapeHtml(sum.text) : sum.won ? `Étape ${sum.n} de la Carte franchie${sum.coins ? ` · +${formatNumber(sum.coins)} Aurores` : ''}${sum.units?.length ? ` · ${sum.units.map((u) => escapeHtml(u.name)).join(', ')} rejoint la troupe` : ''}` : `Vide la barre pour franchir l'étape ${sum.n}. Renforce l'équipe et retente : rien n'est perdu.`}</p>
+      <div class="wb-end-btns">${sum.won || sum.once ? '' : '<button class="btn btn-gold wb-again" type="button"><span>Réessayer</span></button>'}<button class="btn btn-primary wb-close" type="button">Fermer</button></div></div>`;
+  }
   // v9.8 (H7) : Titan du jour — tranche atteinte, récompense, essais restants.
   if (sum.titan) {
     return `<div class="wb-end-card">

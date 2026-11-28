@@ -5,6 +5,7 @@
 import { AURORA_BLESSINGS, AURORA_DAILY, AURORA_EVENT, AURORA_FEST, AURORA_FISHING, AURORA_MISSION_TYPES, AURORA_RIFT, AURORA_STORY, AURORA_STORY_RULES } from '../data/aurora-modes.js';
 import { grantReward } from './rewards.js';
 import { auroraRec } from './aurora-fest.js';
+import { UNITS } from '../data/banners.js';
 import { festEarn } from './fest.js';
 import { dayKey } from './income.js';
 import { liveNow } from './live.js';
@@ -322,6 +323,25 @@ export function auroraFishFight(state, power, now = liveNow()) {
   return { won, dealt, hp, coins, boss: FI.boss };
 }
 
+// v10.22 (intégration) : le même mini-combat joué contre le VRAI Glacéris (ui/world-boss.js, WorldBossFight `glaceris`),
+// en combat court (FI.bossSeconds) ; vider sa barre = victoire. auroraFishFight reste le calcul sans scène (tests, repli).
+export function auroraFishBossStart(state, power, now = liveNow()) {
+  if (!auroraFest(now)) return null;
+  const fr = fishRec(state, now);
+  if (!fr.bite) return null;
+  const hp = power.hpOf(Math.max(1, Math.round(bestStage(state) * FI.bossScale)));
+  return { fish: true, bossId: FI.boss, seconds: FI.bossSeconds, maxHp: Math.max(1, Math.round(hp * 0.8)), seed: 4242 + fr.total };
+}
+export function auroraFishBossFinish(state, setup, result, now = liveNow()) {
+  if (!setup?.fish || !auroraFest(now)) return null;
+  const fr = fishRec(state, now);
+  if (!fr.bite) return null;
+  const won = (result?.cleared ?? 0) >= 1 || (result?.layer ?? 0) >= 1;
+  const coins = won ? addAurora(state, fr.bite.coins, now) : 0;
+  fr.bite = null;
+  return { won, coins, damage: Math.floor(result?.damage ?? 0), boss: FI.boss };
+}
+
 // ---- Histoire -------------------------------------------------------------------------------------------------------
 export function auroraStoryStatus(state, now = liveNow()) {
   const f = auroraFest(now);
@@ -362,4 +382,33 @@ export function auroraTrial(state, hero, power, now = liveNow()) {
   let coins = 0;
   if (won && !s.tried.includes(hero)) { s.tried.push(hero); coins = addAurora(state, ST.trialCoins, now); }
   return { won, hero, coins };
+}
+
+// v10.22 (intégration) : l'essai joue le VRAI personnage (Nouki `snow_hunter`, Ysolde `aurora_blade`, data/festival-units.js) :
+// il entre dans l'équipe le temps d'un combat court de World Boss (Nouki contre Brasko, Ysolde contre Aurorax), avec une
+// copie d'essai (comme les essais de bannière : owned[id].trial) posée sur l'état PRÊTÉ au combat, jamais sur la sauvegarde.
+export const AURORA_TRIAL_BOSS = { snow_hunter: 'brasko', aurora_blade: 'aurorax' };
+export function auroraTrialState(state, hero) {
+  const owned = { ...(state.companions?.owned ?? {}) };
+  if (!owned[hero]) owned[hero] = { stars: 1, level: 1, trial: true };
+  const eq = [...(state.companions?.equipped ?? [])].filter((id) => id !== hero);
+  const ally = eq.findIndex((id) => UNIT_KIND(id) === 'ally');
+  if (ally >= 0) eq.splice(ally, 1, hero); else eq.unshift(hero);
+  return { ...state, companions: { ...state.companions, owned, equipped: eq } };
+}
+const UNIT_KIND = (id) => UNITS.find((u) => u.id === id)?.kind;
+export function auroraTrialStart(state, hero, power, now = liveNow()) {
+  if (!auroraFest(now)) return null;
+  if (!rec(state).story.trials.includes(hero)) return null;
+  const hp = power.hpOf(bestStage(state)) * 1.5 * 0.8; // même seuil que l'essai sans scène (l'invitée prête main-forte)
+  return { trial: hero, bossId: AURORA_TRIAL_BOSS[hero] ?? 'grimgel', seconds: ST.fightSeconds, maxHp: Math.max(1, Math.round(hp)), seed: 777 };
+}
+export function auroraTrialFinish(state, setup, result, now = liveNow()) {
+  if (!setup?.trial || !auroraFest(now)) return null;
+  const s = rec(state).story;
+  const hero = setup.trial;
+  const won = (result?.cleared ?? 0) >= 1 || (result?.layer ?? 0) >= 1;
+  let coins = 0;
+  if (won && !s.tried.includes(hero)) { s.tried.push(hero); coins = addAurora(state, ST.trialCoins, now); }
+  return { won, hero, coins, damage: Math.floor(result?.damage ?? 0) };
 }

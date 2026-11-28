@@ -104,7 +104,11 @@ import { claimBounty106, foldBounty, refuseBounty } from './core/herald-bounty.j
 import { BLACK_MARKET_SHARDS, ascendItems, buyBlackMarket, canAscend, canEngrave, engraveItem } from './core/bastion-ages.js'; // v10.8
 import { buyEventItem, claimEventGoal, fightStage, finishWorldBoss, startWorldBoss, worldBossStatus } from './core/ancients.js';
 import { riftFight, riftPick, riftQuit, startRift } from './core/fest.js'; // v10.14 : la Brèche (mode de la grande fête)
-import { auroraChain, claimAuroraGift, claimAuroraPass, unlockAuroraPremium } from './core/aurora-fest.js'; // v10.22 : Festival des Aurores
+import { auroraChain, auroraRegionBossFinish, auroraRegionBossStart, auroraRec, claimAuroraGift, claimAuroraPass, unlockAuroraPremium } from './core/aurora-fest.js';
+import { auroraPeriod, auroraxReport, auroraxStatus, finishAurorax, startAurorax } from './core/aurora-boss.js'; // v10.22 : classement d'Aurorax
+import { festEarn } from './core/fest.js';
+import { FEST_RULES } from './data/fest.js';
+import { grandBoss } from './data/grand-bosses.js'; // v10.22 : Festival des Aurores
 import { buyFest, claimFestAll, claimFestMission, claimFestStep, claimFestSteps, festBossStatus, festFight, finishFestBoss, settleFests, startFestBoss } from './core/fest.js'; // v10.14 : Fêtes du mois
 import { bossHpForDay } from './core/world-boss.js'; // v9.2.9 : World Boss en vrai combat
 import { bossesForStage, enemyStats, isBossStage, stageInZone } from './core/combat.js';
@@ -1158,7 +1162,7 @@ const actions = {
     if (!won) { ui.toast('Gardien trop solide : renforce le héros', '#ff8a6a'); }
     return { won, coins };
   },
-  festBossStart() { return startFestBoss(state, () => bossHpForDay(state)); },
+  festBossStart(pick = null) { return startFestBoss(state, () => bossHpForDay(state), undefined, pick); }, // v10.22 : `pick` = boss du Festival choisi
   festBossFinish(setup, result) {
     const r = finishFestBoss(state, setup, result);
     done(Boolean(r), r ? `World Boss : ${formatNumber(r.damage)} dégâts · +${r.coins}${r.record ? ' · record !' : ''}` : null, '#f2d083');
@@ -1172,7 +1176,7 @@ const actions = {
     }
     return r;
   },
-  festBossLeft() { return festBossStatus(state)?.left ?? 0; },
+  festBossLeft(pick = null) { return festBossStatus(state, undefined, pick)?.left ?? 0; },
   festMission(id) { const r = claimFestMission(state, id); done(Boolean(r), r ? `Mission réussie : +${r.coins}` : null); return r; },
   festMissionsAll() { const r = claimFestAll(state); done(Boolean(r), r ? `Missions : +${r.coins}` : null); return r; },
   festStep(key) { const r = claimFestStep(state, key); done(Boolean(r), null); return r; },
@@ -1192,12 +1196,50 @@ const actions = {
   // v10.22 : Festival des Aurores (core/aurora-fest.js) — Carte des Terres boréales, passe, cadeaux du calendrier.
   auroraChain() {
     const hpOf = (stage) => enemyStats(stage, bossesForStage(stage)[0], true).hp;
-    const r = auroraChain(state, { dps: computeHeroStats(state).dps, hpOf });
+    const r = auroraChain(state, { dps: computeHeroStats(state).dps, hpOf }, undefined, { stopAtBoss: true });
     if (!r) return null;
+    if (r.stop === 'boss' && !r.won) return r; // v10.22 : le boss de fin de région se joue dans le vrai combat (ui.js)
     const why = r.stop === 'week' ? 'les régions 3 et 4 ouvrent le 21/12' : r.stop === 'lost' ? 'gardien trop solide : renforce le héros' : null;
     done(r.won > 0, r.won ? `${r.won} étape${r.won > 1 ? 's' : ''} : +${formatNumber(r.coins)} Aurores${why ? ` · ${why}` : ''}` : why ?? 'Carte terminée', r.won ? '#7fe0a0' : '#ff8a6a');
     if (!r.won && why) ui.toast(why[0].toUpperCase() + why.slice(1), '#ff8a6a');
     return r;
+  },
+  // v10.22 (intégration) : boss de fin de région de la Carte = vrai combat de World Boss contre grimgel, brasko, glaceris, aurorax.
+  auroraRegionBossStart() {
+    const hpOf = (stage) => enemyStats(stage, bossesForStage(stage)[0], true).hp;
+    return auroraRegionBossStart(state, { dps: computeHeroStats(state).dps, hpOf });
+  },
+  auroraRegionBossFinish(setup, result) {
+    const r = auroraRegionBossFinish(state, setup, result);
+    if (!r) return null;
+    const name = grandBoss(r.bossId).name;
+    done(Boolean(r.won), r.won ? `${name} vaincu : étape ${r.n} franchie` : null, '#7fe0a0');
+    return { carte: true, won: r.won, name, n: r.n, damage: r.damage, coins: r.reward?.coins ?? 0, units: r.reward?.units ?? [], given: r.reward?.given ?? {} };
+  },
+  // Aurorax : classement à part (core/aurora-boss.js) — 3 essais par jour, meilleur score gardé, tranches 1 / 10 / 50 %.
+  auroraxStart() {
+    const st = festBossStatus(state, undefined, 'aurorax');
+    if (!st?.open) return null;
+    return startAurorax(state, () => bossHpForDay(state));
+  },
+  auroraxFinish(setup, result) {
+    const r = finishAurorax(state, setup, result);
+    if (!r) return null;
+    const rec = auroraRec(state);
+    const coins = rec ? festEarn(rec, FEST_RULES.boss.coinsBase + FEST_RULES.boss.coinsPerTier * (r.tiers ?? 0)) : 0;
+    const st = auroraxStatus(state);
+    done(true, `Aurorax : ${formatNumber(r.damage)} dégâts · +${coins}${r.record ? ' · record !' : ''}`, '#f2d083');
+    if (cloud.isLoggedIn?.()) {
+      cloud.wbReport(auroraxReport(setup, result, state))
+        .then((res) => { if (res?.aurora) { ui.auroraRank = res.aurora; ui.invalidate(); } })
+        .catch(() => {});
+    }
+    return { damage: r.damage, record: r.record, best: r.best, today: r.damage, tiers: r.tiers, coins, left: st.left };
+  },
+  auroraxLeft() { return auroraxStatus(state).left; },
+  auroraxRank() {
+    if (!cloud.isLoggedIn?.() || !cloud.wbAurora) return;
+    cloud.wbAurora(auroraPeriod()).then((res) => { if (res) { ui.auroraRank = res; ui.invalidate(); } }).catch(() => {});
   },
   auroraPassClaim() { const r = claimAuroraPass(state); done(Boolean(r), null); return r; },
   auroraPremium() { const ok = unlockAuroraPremium(state); done(ok, ok ? 'Passe premium débloqué' : null); if (!ok) ui.toast('Pas assez de gemmes', '#ff8a6a'); return ok; },

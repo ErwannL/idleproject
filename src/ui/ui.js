@@ -1025,6 +1025,16 @@ export class UI {
     this.dirty = true;
   }
 
+  // v10.22 (intégration) : boss de fin de région de la Carte du Festival → vrai combat de World Boss (ui/world-boss.js).
+  auroraRegionBoss() {
+    const a = this.actions;
+    openWorldBoss(this.state, { start: () => a.auroraRegionBossStart(), finish: (s, r) => {
+      const res = a.auroraRegionBossFinish(s, r);
+      if (res?.won && res.units?.length) this.toast(res.units.map((u) => `${u.name}${u.isNew ? ' rejoint la troupe !' : ` : ${u.stars}★`}`).join(' · '), '#7fe0a0');
+      return res;
+    }, left: () => 1, closed: () => this.invalidate() });
+  }
+
   // --- Actions de l'interface ---
   onClick(event) {
     // v9.7.1 (lot 5) : lexique — un terme touché affiche sa phrase d'explication.
@@ -1268,7 +1278,17 @@ export class UI {
       case 'aurora-tab': festHubTab(this, value || 'home'); break;
       case 'aurora-summon': closeFestHub(this); this.view.summonPool = 'limited'; this.openTab('summon'); break;
       case 'aurora-shop-week': if (this.festHub) { this.festHub.shopWeek = Number(value); renderFestHub(this); } break;
-      case 'aurora-chain': { const r = a.auroraChain(); if (r && (r.units.length || Object.keys(r.given).length)) this.chestReveal(r.given, 'Terres boréales', r.units.map((u) => `${u.name}${u.isNew ? ' rejoint la troupe !' : ` : ${u.stars}★`}`).join(' · ') || null); this.invalidate(); break; }
+      case 'aurora-boss-view': if (this.festHub) { this.festHub.auroraBoss = value; this.festHub.bossReport = null; } if (value === 'aurorax') a.auroraxRank?.(); festHubTab(this, 'boss'); break;
+      case 'aurora-boss-sel': if (value === 'aurorax') a.auroraxRank?.(); if (this.festHub) { this.festHub.auroraBoss = value; this.festHub.bossReport = null; renderFestHub(this); } break; // v10.22 : l'un des 4 boss
+      case 'aurora-boss': { // v10.22 : vrai combat contre grimgel, brasko, glaceris ; Aurorax : son classement (core/aurora-boss.js)
+        const hub = this.festHub;
+        const fin = (res) => { if (res && hub) hub.bossReport = { ...res, boss: value }; return res; };
+        if (value === 'aurorax') openWorldBoss(this.state, { start: () => a.auroraxStart(), finish: (s, r) => fin(a.auroraxFinish(s, r)), left: () => a.auroraxLeft(), closed: () => this.invalidate() });
+        else openWorldBoss(this.state, { start: () => a.festBossStart(value), finish: (s, r) => fin(a.festBossFinish(s, r)), left: () => a.festBossLeft(value), closed: () => this.invalidate() });
+        break;
+      }
+      case 'aurora-region-boss': this.auroraRegionBoss(); break;
+      case 'aurora-chain': { const r = a.auroraChain(); if (r?.stop === 'boss' && !r.won) { this.auroraRegionBoss(); break; } if (r && (r.units.length || Object.keys(r.given).length)) this.chestReveal(r.given, 'Terres boréales', r.units.map((u) => `${u.name}${u.isNew ? ' rejoint la troupe !' : ` : ${u.stars}★`}`).join(' · ') || null); this.invalidate(); break; }
       case 'aurora-pass-claim': { const r = a.auroraPassClaim(); if (r) this.chestReveal(r.given, 'Passe du Festival'); break; }
       case 'aurora-premium': a.auroraPremium(); break;
       case 'aurora-gift': { const r = a.auroraGift(); if (r) this.chestReveal(r.given, 'Cadeau de Noël'); break; }

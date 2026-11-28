@@ -4,11 +4,13 @@
 //   data-action="aurora-rift" sans valeur : ouvre l'écran ; data-value="close" : le ferme ; autres valeurs : gestes du mode.
 import { AURORA_BLESSINGS, AURORA_FISHING, AURORA_RIFT, AURORA_STORY_RULES } from '../../data/aurora-modes.js';
 import {
-  auroraBalance, auroraFest, auroraFishAuto, auroraFishCast, auroraFishFight, auroraFishStatus, auroraMissions,
+  auroraBalance, auroraFest, auroraTrialFinish, auroraTrialStart, auroraTrialState, auroraFishAuto, auroraFishBossFinish, auroraFishBossStart, auroraFishCast, auroraFishFight, auroraFishStatus, auroraMissions,
   auroraRiftCoins, auroraRiftFight, auroraRiftPick, auroraRiftQuit, auroraRiftStart, auroraRiftStatus,
   auroraStoryFight, auroraStoryStatus, auroraTrial, claimAuroraAll, claimAuroraMission,
 } from '../../core/aurora-modes.js';
 import { computeHeroStats } from '../../core/stats.js';
+import { UNITS } from '../../data/banners.js';
+import { openWorldBoss } from '../world-boss.js'; // v10.22 (intégration) : vrais combats (Glacéris à la pêche, essais de l'Histoire)
 import { bossesForStage, enemyStats } from '../../core/combat.js';
 import { liveNow } from '../../core/live.js';
 import { escapeHtml, formatNumber, img, rewardIcons } from '../common.js';
@@ -71,7 +73,19 @@ function act(ui, mode, value) {
       return;
     }
     if (value === 'auto') { const r = auroraFishAuto(s); if (r) { m.last = r.lines.at(-1); after(ui, `Pêche auto : ${r.lines.length} lignes, +${r.coins} Aurores`); } return; }
-    if (value === 'boss') { const r = auroraFishFight(s, power(s)); if (!r.error) after(ui, r.won ? `Glacéris repoussé : +${r.coins} Aurores` : 'Glacéris a filé sous la glace…', r.won ? '#7fe0a0' : '#ff8a6a'); }
+    if (value === 'boss') { // v10.22 (intégration) : le vrai Glacéris (scène du World Boss), en combat court
+      const ok = typeof document !== 'undefined' && openWorldBoss(s, {
+        start: () => auroraFishBossStart(s, power(s)),
+        finish: (setup, res) => {
+          const r = auroraFishBossFinish(s, setup, res);
+          if (!r) return null;
+          after(ui, r.won ? `Glacéris repoussé : +${r.coins} Aurores` : 'Glacéris a filé sous la glace…', r.won ? '#7fe0a0' : '#ff8a6a');
+          return { carte: true, won: r.won, title: r.won ? 'Glacéris repoussé !' : 'Glacéris a filé…', damage: r.damage, coins: r.coins, text: r.won ? `Glacéris repoussé sous la glace · +${r.coins} Aurores` : 'Glacéris a filé sous la glace… La prochaine morsure sera la bonne.', once: true };
+        },
+        left: () => 0, closed: () => renderAurora(ui),
+      });
+      if (!ok) { const r = auroraFishFight(s, power(s)); if (!r.error) after(ui, r.won ? `Glacéris repoussé : +${r.coins} Aurores` : 'Glacéris a filé sous la glace…', r.won ? '#7fe0a0' : '#ff8a6a'); }
+    }
     return;
   }
   if (mode === 'story') {
@@ -85,7 +99,21 @@ function act(ui, mode, value) {
       if (r.won && (Object.keys(r.given).length || r.trial)) ui.chestReveal?.(r.given, `Épisode ${r.n}`, r.trial ? `Essai de ${r.trial.name} débloqué` : null);
       return;
     }
-    if (value.startsWith('trial:')) { const r = auroraTrial(s, value.slice(6), power(s)); if (!r.error) after(ui, r.won ? `Essai réussi${r.coins ? ` : +${r.coins} Aurores` : ''}` : 'Essai : l\'ennemi tient bon'); }
+    if (value.startsWith('trial:')) { // v10.22 (intégration) : le vrai personnage entre dans l'équipe le temps d'un combat
+      const hero = value.slice(6);
+      const name = UNITS.find((u) => u.id === hero)?.name ?? hero;
+      const ok = typeof document !== 'undefined' && openWorldBoss(auroraTrialState(s, hero), {
+        start: () => auroraTrialStart(s, hero, power(s)),
+        finish: (setup, res) => {
+          const r = auroraTrialFinish(s, setup, res);
+          if (!r) return null;
+          after(ui, r.won ? `Essai de ${name} réussi${r.coins ? ` : +${r.coins} Aurores` : ''}` : `Essai de ${name} : l'ennemi tient bon`);
+          return { carte: true, won: r.won, title: r.won ? `Essai de ${name} réussi !` : `Essai de ${name}`, damage: r.damage, coins: r.coins, text: r.won ? `${name} a combattu dans ton équipe${r.coins ? ` · +${r.coins} Aurores` : ''}.` : `${name} a combattu dans ton équipe. Renforce le héros et retente.` };
+        },
+        left: () => 1, closed: () => renderAurora(ui),
+      });
+      if (!ok) { const r = auroraTrial(s, hero, power(s)); if (!r.error) after(ui, r.won ? `Essai réussi${r.coins ? ` : +${r.coins} Aurores` : ''}` : 'Essai : l\'ennemi tient bon'); }
+    }
     return;
   }
   if (mode === 'missions') {

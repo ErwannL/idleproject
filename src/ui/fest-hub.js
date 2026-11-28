@@ -103,7 +103,7 @@ export function renderFestHub(ui) {
   const coins = festRecord(state).coins;
   if (typeof ui.festHub.coins === 'number' && coins > ui.festHub.coins) ui.festHub.bumpAt = Date.now();
   ui.festHub.coins = coins;
-  el.innerHTML = f.kind === 'aurora' ? auroraHubHtml(state, f, ui.festHub.tab, ui.festHub, { bossTab, bossArt }) : hubHtml(state, f, ui.festHub.tab, ui.festHub);
+  el.innerHTML = f.kind === 'aurora' ? auroraHubHtml(state, f, ui.festHub.tab, ui.festHub, { bossTab, bossArt, rank: ui.auroraRank }) : hubHtml(state, f, ui.festHub.tab, ui.festHub);
   const m2 = el.querySelector('.fh-main');
   if (m2) m2.scrollTop = scroll;
 }
