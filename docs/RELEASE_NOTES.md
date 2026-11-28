@@ -1,6 +1,25 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.20.0 — Le PC retrouve ses grandes pages
+## Ascendrya v10.22.0 — Festival des Aurores
+
+**Le Festival des Aurores (du 14 au 27 décembre)**
+- **Une page à part**, ouverte depuis l'icône de l'événement : Ysolde, Aurorax, l'invocation vedette, 7 tuiles (Carte, World boss, Brèche, Pêche, Histoire, Missions, Boutique), un passe de 30 paliers (gratuit et premium), ton compteur d'Aurores et le minuteur de la semaine.
+- **Ysolde**, Légendaire de Lumière (Assassin), est la vedette de la bannière limitée : Danse boréale (3 coups), et un ultime qui renforce toute l'équipe.
+- **Nouki**, Épique d'Eau (Archère), est offerte par la Carte (étape 10, puis une copie aux étapes 25 et 40), avec son familier **Pompon**.
+- **Carte « Terres boréales »** : 4 régions de 10 étapes, des coffres « ? » et un world boss au bout de chaque région. Les régions 3 et 4 ouvrent le 21/12.
+- **4 nouveaux world boss** : Grimgel le Mammouth-Forteresse, Brasko l'Ogre aux lanternes, Glacéris le Kraken des glaces et Aurorax le Dragon des Aurores, chacun avec 3 attaques et 2 phases. Aurorax a son classement : 3 essais par jour, ton meilleur score compte, récompenses pour le top 1 %, 10 % et 50 %, et une ligue de guilde.
+- **Brèche des Aurores** (6 nouvelles bénédictions et un codex), **Pêche sur glace** (dès le 21/12, avec une pêche automatique), **Histoire** en 14 épisodes (un par jour, rattrapables, avec un essai de Nouki le 20/12 et d'Ysolde le 27/12) et des **Missions** du jour et de l'événement.
+- **Boutique en deux semaines** : la semaine 2 ouvre le 21/12. Les Aurores non dépensées passent à la semaine suivante ; celles qui restent le 27/12 à minuit sont changées en or.
+- **Calendrier** : toutes les dates du Festival, et 1 ticket offert par jour du 24 au 26/12.
+- Les dessins définitifs des 4 boss et des nouveaux personnages arrivent bientôt : en attendant, les boss s'affichent en silhouette et les personnages avec une tenue provisoire.
+
+**Sur PC**
+- **Équipement** : les portraits du héros et des compagnons sont plus grands et rangés en 4 colonnes ; les places d'équipement sont sur 3 colonnes.
+
+**Sur téléphone**
+- Contre les boss du Festival, le boss reste à droite et ne cache jamais ton héros.
+
+<details><summary>Ascendrya v10.20.0 — Le PC retrouve ses grandes pages</summary>
 
 **Sur PC**
 - **Les grandes pages sont de retour** : Héros, Équipe, Forge, Aventure et Objectifs s'ouvrent à nouveau en grand, avec le combat en vignette en haut à gauche (même place et même taille d'un onglet à l'autre).
@@ -23,6 +42,8 @@
 - Le conseil « Renaître » n'arrive plus qu'à l'étape 60 ou après 2 h de jeu ; la bulle « Gemmes » attend le premier boss vaincu.
 - Les images des donjons s'affichent à nouveau.
 - Plus aucune fenêtre du navigateur : les confirmations (quitter la guilde, exclure un membre) s'ouvrent dans les fenêtres du jeu.
+
+</details>
 
 <details><summary>Ascendrya v10.19.0 — Des ouvriers qui progressent, plus de morts éclair</summary>
 
