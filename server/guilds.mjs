@@ -113,6 +113,23 @@ export function bracketOf(ahead, total) {
   return b ? { id: b.id, label: b.label } : { id: 'part', label: 'Participant' };
 }
 
+// v10.22 (3.3) : classement d'AURORAX (Festival des Aurores). Période « aurora-… » (même table wb_scores, mode 'event').
+// 3 essais par jour (le 4e rapport du jour est refusé), MEILLEUR score gardé (pas de cumul), tranches top 1 %, 10 %,
+// 50 % avec leurs récompenses, et ligue de guilde (moyenne des meilleurs scores des N meilleurs membres).
+// Les mêmes règles côté jeu : src/core/aurora-boss.js (AURORA_RANKING) — tests/v1022-boss.test.js vérifie l'accord.
+export const AURORA_RULES = {
+  attemptsPerDay: 3,
+  brackets: [{ id: 'top1', label: 'Top 1 %', max: 0.01 }, { id: 'top10', label: 'Top 10 %', max: 0.1 }, { id: 'top50', label: 'Top 50 %', max: 0.5 }],
+  guildTopN: 10,
+};
+export const isAuroraPeriod = (period) => /^aurora-[\w.-]{1,30}$/.test(String(period ?? ''));
+export function auroraBracketOf(ahead, total) {
+  if (!(total > 0)) return null;
+  const share = ahead / total;
+  const b = AURORA_RULES.brackets.find((x) => share < x.max);
+  return b ? { id: b.id, label: b.label } : { id: 'part', label: 'Participant' };
+}
+
 export function createGuilds({ db, now = () => Date.now() }) {
   db.exec(GUILD_SCHEMA_SQL);
   if (!db.prepare('SELECT id FROM wb_global WHERE id = 1').get()) db.prepare('INSERT INTO wb_global (id, cycle, damage, updated_at) VALUES (1, 1, 0, ?)').run(now());
@@ -156,6 +173,8 @@ export function createGuilds({ db, now = () => Date.now() }) {
       const m = memberOf(me.id);
       const gid = m && !locked(me.id) ? m.guild_id : null;
       const prev = db.prepare('SELECT damage, attempts FROM wb_scores WHERE account_id = ? AND mode = ? AND period = ? AND day = ?').get(me.id, r.mode, period, day);
+      const aurora = r.mode === 'event' && isAuroraPeriod(period);
+      if (aurora && prev && prev.attempts >= AURORA_RULES.attemptsPerDay) throw new GuildError(429, `Aurorax : ${AURORA_RULES.attemptsPerDay} essais par jour`);
       // Un score par joueur et par jour : le meilleur. Les tentatives sont comptées (objectif de guilde, plafonné).
       if (prev) {
         db.prepare(`UPDATE wb_scores SET damage = MAX(damage, ?), points = MAX(points, ?), attempts = attempts + 1, guild_id = COALESCE(guild_id, ?), at = ?
@@ -174,6 +193,7 @@ export function createGuilds({ db, now = () => Date.now() }) {
         global = { cycle, hp: GUILD_RULES.global.hp, left: GUILD_RULES.global.hp - dmg, defeated: cycle > g.cycle };
       }
       if (gid && m) log(gid, `${me.pseudo} : ${r.mode === 'global' ? 'World Boss mondial' : 'World Boss d\'événement'}, ${r.damage.toLocaleString('fr-FR')} dégâts`);
+      if (aurora) { const st = this.auroraStanding(me, period); return { counted: Boolean(gid), aurora: st, left: AURORA_RULES.attemptsPerDay - (prev ? prev.attempts + 1 : 1), global }; }
       const bracket = r.mode === 'event' && isFestPeriod(period) ? this.eventBracket(me, period).bracket : undefined;
       return { counted: Boolean(gid), bracket, lockedUntil: m && !gid ? (db.prepare('SELECT at FROM guild_switches WHERE account_id = ?').get(me.id).at + GUILD_RULES.switchLockMs) : null, global };
     },
@@ -187,6 +207,30 @@ export function createGuilds({ db, now = () => Date.now() }) {
       const ahead = rows.filter((r) => r.score > mine.score).length;
       return { period: p, players: rows.length, bracket: bracketOf(ahead, rows.length) };
     },
+    // v10.22 : Aurorax — meilleur score du joueur sur la période (jamais cumulé), tranche parmi tous les joueurs.
+    auroraStanding(me, period) {
+      const p = String(period ?? '');
+      if (!isAuroraPeriod(p)) throw bad('Période Aurorax invalide');
+      const rows = db.prepare(`SELECT account_id, MAX(damage) AS best FROM wb_scores WHERE mode = 'event' AND period = ? GROUP BY account_id`).all(p);
+      const mine = me && rows.find((r) => r.account_id === me.id);
+      const today = me ? db.prepare('SELECT attempts FROM wb_scores WHERE account_id = ? AND mode = \'event\' AND period = ? AND day = ?').get(me.id, p, dayKey(now())) : null;
+      return { period: p, players: rows.length, best: mine ? mine.best : 0, left: Math.max(0, AURORA_RULES.attemptsPerDay - (today?.attempts ?? 0)),
+        bracket: mine ? auroraBracketOf(rows.filter((r) => r.best > mine.best).length, rows.length) : null };
+    },
+    auroraRanking(period, me) {
+      const p = String(period ?? '');
+      if (!isAuroraPeriod(p)) throw bad('Période Aurorax invalide');
+      const players = db.prepare(`SELECT a.pseudo, MAX(w.damage) AS best FROM wb_scores w JOIN accounts a ON a.id = w.account_id
+        WHERE w.mode = 'event' AND w.period = ? GROUP BY w.account_id ORDER BY best DESC LIMIT 50`).all(p);
+      // Ligue de guilde : moyenne des meilleurs scores de ses N meilleurs membres (une petite guilde reste compétitive).
+      const guilds = db.prepare('SELECT id, name, emblem FROM guilds').all().map((g) => {
+        const top = db.prepare(`SELECT MAX(damage) AS best FROM wb_scores WHERE guild_id = ? AND mode = 'event' AND period = ? GROUP BY account_id ORDER BY best DESC LIMIT ?`).all(g.id, p, AURORA_RULES.guildTopN);
+        return { name: g.name, emblem: g.emblem, members: count(g.id), contributors: top.length, score: Math.floor(top.reduce((a, r) => a + r.best, 0) / AURORA_RULES.guildTopN) };
+      }).filter((g) => g.score > 0).sort((a, b) => b.score - a.score).slice(0, 50)
+        .map((g, i, all) => ({ ...g, rank: i + 1, league: auroraBracketOf(i, all.length) }));
+      return { mode: 'event', period: p, rule: `${AURORA_RULES.attemptsPerDay} essais par jour, meilleur score gardé ; ligue : moyenne des ${AURORA_RULES.guildTopN} meilleurs membres`,
+        players: players.map((r, i) => ({ rank: i + 1, ...r })), guilds, me: me ? this.auroraStanding(me, p) : null };
+    },
     globalBoss() {
       const g = db.prepare('SELECT cycle, damage FROM wb_global WHERE id = 1').get();
       return { name: GUILD_RULES.global.name, cycle: g.cycle, hp: GUILD_RULES.global.hp, left: GUILD_RULES.global.hp - g.damage };
@@ -194,6 +238,7 @@ export function createGuilds({ db, now = () => Date.now() }) {
     // ---- Classements ----
     ranking(mode, period0, me) {
       const period = mode === 'global' ? (period0 || weekKey(now())) : String(period0 ?? '');
+      if (mode === 'event' && isAuroraPeriod(period)) return this.auroraRanking(period, me); // v10.22 : Aurorax
       // v10.14.1 : World Boss de fête = tranches seulement (voir eventBracket), pas de liste de joueurs ni de guildes.
       if (mode === 'event' && isFestPeriod(period)) return { mode, period, rule: 'tranches (10 %, 30 %, 60 %), remises à zéro à chaque fête', players: [], guilds: [], bracket: me ? this.eventBracket(me, period).bracket : null, me: me ? memberOf(me.id)?.name ?? null : null };
       const players = db.prepare(`SELECT a.pseudo, SUM(w.damage) AS damage, SUM(w.points) AS points FROM wb_scores w JOIN accounts a ON a.id = w.account_id

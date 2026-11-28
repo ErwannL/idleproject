@@ -159,6 +159,64 @@ for (const t of DAY_TITANS) GRAND_BOSSES[t.id] = t;
 
 export const grandBoss = (id) => GRAND_BOSSES[id] ?? GRAND_BOSSES.colossus;
 
+// v10.22 (3.3) : les 4 WORLD BOSS DU FESTIVAL DES AURORES — de nouveaux monstres (pas des Titans agrandis), chacun avec
+// son dossier assets/world-boss/<id>/ et sa planche (<id>_idle, _attack, _hurt ; 128 px comme les Titans). En attendant
+// les dessins PixelLab, ces planches sont des SILHOUETTES sombres de leur forme (tools/art/aurora_silhouettes.py) : les
+// vraies planches se posent sous les mêmes noms (mettre à jour `box` si la silhouette change ; animations facultatives
+// absentes → render/world-boss-scene.js ANIM_FALLBACK).
+// Combat : modèle des Titans v10.16 (titanKit : 3 attaques from 0/1/2, phases à 60 % et 30 %, mêmes parts de PV et
+// cadences) — pas plus forts qu'un Titan. Rendu des compétences : render/aurora-skills.js (registre AURORA_SKILLS).
+// `art.scale` : taille à l'écran par rapport à un Titan (échelle de world-boss-scene.js) ; Aurorax est colossal (il
+// ne tient pas dans l'écran). Sur téléphone, le boss est ancré à droite et ne recouvre jamais le héros (`festival`).
+const AURORA_ZONE = { grimgel: 'forest', brasko: 'mountains', glaceris: 'ocean', aurorax: 'sky' };
+const auroraBoss = ({ id, element, name, title, lore, scale, box, beam, accent, colossal = false, region, kit }) => ({
+  id, element, name, title, lore, festival: 'aurores', region, accent, test: true, ...(colossal ? { colossal: true } : {}),
+  zone: AURORA_ZONE[id],
+  art: { dir: `assets/world-boss/${id}`, prefix: `${id}_`, frame: 128, foot: 122, scale, box, shadow: Math.round(box[2] * 0.4), debris: null,
+    anims: { idle: { n: 8, fps: 8, loop: true }, attack: { n: 9, fps: 16 }, hurt: { n: 6, fps: 16 } },
+    eyes: { beam: [] }, hands: { throw: [20, 60] }, beamColors: { beam: [...beam, '#ffffff'], beam3: [...beam, '#fff3c8'] }, festival: true },
+  fight: { ...COLOSSUS_FIGHT, name, seconds: 60, ...titanKit(kit) },
+  rewards: { gems: 30 }, modes: ['solo'],
+});
+export const AURORA_BOSSES = [
+  auroraBoss({ id: 'grimgel', element: 'blue', name: 'Grimgel', title: 'Mammouth-Forteresse', region: 1, scale: 1.6, accent: '#7ec8ff',
+    lore: 'Un mammouth de glace haut comme une tour, une forteresse en ruine sur le dos, des archers gobelins aux créneaux.',
+    box: [3, 7, 116, 116], beam: ['#7ec8ff', '#d8f2ff'], kit: [
+      ['grimgel_charge', 'Charge du troupeau', 'Grimgel baisse la tête et charge : le sol tremble jusqu\'à l\'équipe.'],
+      ['grimgel_arrows', 'Pluie de flèches', 'Les archers gobelins tirent depuis les créneaux de la forteresse.'],
+      ['grimgel_tusks', 'Coup de défenses', 'Ses défenses balaient le héros de bas en haut.'],
+      ['grimgel_collapse', 'La forteresse s\'effondre', 'Les murs du dos tombent en pluie de pierres sur la scène.'],
+      ['grimgel_avalanche', 'Avalanche', 'Un mur de neige dévale la pente et recouvre l\'équipe.']] }),
+  auroraBoss({ id: 'brasko', element: 'red', name: 'Brasko', title: 'Ogre aux lanternes', region: 2, scale: 1.7, accent: '#ffa04a',
+    lore: 'Un ogre énorme couvert de guirlandes de lanternes, une hotte de cadeaux piégés sur le dos.',
+    box: [8, 11, 111, 114], beam: ['#ff9a3d', '#ffd890'], kit: [
+      ['brasko_gift', 'Cadeau piégé', 'Un paquet enrubanné roule jusqu\'au héros et explose en confettis de feu.'],
+      ['brasko_lantern', 'Lancer de lanterne', 'Il lance une lanterne qui éclate en flammes au sol.'],
+      ['brasko_roar', 'Rugissement', 'Un rugissement fait vibrer l\'air et souffle les flocons.'],
+      ['brasko_lights', 'Les lanternes s\'allument', 'Toutes ses guirlandes flambent : la scène rougeoie.'],
+      ['brasko_sack', 'Hotte explosive', 'Il vide sa hotte : une pluie de cadeaux explose sur toute l\'équipe.']] }),
+  auroraBoss({ id: 'glaceris', element: 'blue', name: 'Glacéris', title: 'Kraken des glaces', region: 3, scale: 1.8, accent: '#4aa8ff',
+    lore: 'Le lac gelé se fissure : six tentacules géants et un œil immense sortent de la glace.',
+    box: [2, 26, 126, 97], beam: ['#4aa8ff', '#bff0ff'], kit: [
+      ['glaceris_whip', 'Tentacule fouet', 'Un tentacule s\'abat sur le héros comme un fouet.'],
+      ['glaceris_ink', 'Jet d\'encre gelée', 'Un jet d\'encre noire gèle en cristaux sur l\'équipe.'],
+      ['glaceris_break', 'Brise-glace', 'Deux tentacules percent la glace sous les pieds de l\'équipe.'],
+      ['glaceris_eye', 'L\'œil s\'ouvre', 'Son œil immense s\'ouvre : point faible, dégâts ×2 pendant 3 s.'],
+      ['glaceris_vortex', 'Tourbillon', 'L\'eau sous la glace tourne en tourbillon et aspire l\'équipe.']] }),
+  auroraBoss({ id: 'aurorax', element: 'light', name: 'Aurorax', title: 'Dragon des Aurores', region: 4, scale: 2.0, colossal: true, accent: '#8cffd2',
+    lore: 'Un dragon de cristal dont les ailes sont des aurores boréales. Il ne tient pas dans l\'écran : on voit sa tête et une aile.',
+    box: [6, 0, 122, 127], beam: ['#8cffd2', '#e0fff4'], kit: [
+      ['aurorax_breath', 'Souffle boréal', 'Un souffle de lumière verte et violette balaie l\'équipe.'],
+      ['aurorax_stars', 'Pluie d\'étoiles', 'Des étoiles de cristal tombent du ciel une à une.'],
+      ['aurorax_claw', 'Griffe de cristal', 'Une griffe de cristal géante fend le sol devant le héros.'],
+      ['aurorax_sky', 'Le ciel change de couleur', 'Les aurores envahissent le ciel, du vert au violet.'],
+      ['aurorax_total', 'Aurore totale', 'Le ciel entier s\'embrase d\'aurores qui s\'abattent sur l\'équipe.']] }),
+];
+// Glacéris, phase 60 % : l'œil s'ouvre — point faible, le boss prend ×2 dégâts pendant 3 s (core/world-boss.js, `weak`).
+AURORA_BOSSES[2].fight.phases[0].weak = { mul: 2, seconds: 3 };
+for (const b of AURORA_BOSSES) GRAND_BOSSES[b.id] = b;
+export const AURORA_BOSS_IDS = AURORA_BOSSES.map((b) => b.id);
+
 // v10.15 : GÉANTS — de vrais nouveaux grands boss, chacun avec SA silhouette (plus des Colosses recolorés).
 // Même moteur que le Colosse (core/world-boss.js, render/world-boss-scene.js) ; seules les planches changent.
 //   Planches : assets/world-boss/<id>/<id>_<anim>.png, une rangée de `n` images de `frame` px (exactement `n`).

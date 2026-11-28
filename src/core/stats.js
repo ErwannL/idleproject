@@ -61,7 +61,8 @@ export function computeHeroStats(state, balance = BALANCE, equipment = state.equ
 
   const upgradeFactor = Math.pow(1 - upgrades.attackSpeed.perLevel, state.upgrades.attackSpeed);
   const gearSpeedPct = Math.max(-50, gear.attackSpeed);
-  const rawSpeed = ((1 + gearSpeedPct / 100) * (1 + bonus.attackSpeedPct / 100)) / (hero.baseAttackInterval * upgradeFactor);
+  const rawSpeed = ((1 + gearSpeedPct / 100) * (1 + (bonus.attackSpeedPct + bondBonus(state, 'attackSpeedPct')) / 100)) / // v10.22 : lien « Chasse boréale »
+    (hero.baseAttackInterval * upgradeFactor);
   const attackInterval = 1 / softAttackSpeed(rawSpeed, hero);
 
   const vit = upgrades.vitality;

@@ -26,6 +26,7 @@ export const UNIT_ELEMENT = {
   squire: 'blue', mercenary: 'red', ranger: 'green', pyromancer: 'red', priestess: 'light', lancer: 'blue', shadow: 'dark',
   dwarf: 'red', azure_paladin: 'blue', rose_blade: 'red', elf_archer: 'green', high_priest: 'light', barbarian: 'red',
   archangel: 'light', demon_queen: 'dark', ice_empress: 'blue', shadow_lord: 'dark', sylvan_guardian: 'green',
+  aurora_blade: 'light', snow_hunter: 'blue', // v10.22 (3.4) : Ysolde, Nouki
 };
 
 // Ennemis : l'élément de leur monde (les 12 mondes, dans l'ordre de ZONES).

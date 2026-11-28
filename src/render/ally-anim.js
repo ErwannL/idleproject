@@ -6,6 +6,7 @@ import { FROZEN_ATTACK } from '../data/ally-style.js';
 import { ALLY_ANIM_ART, ALLY_ANIM_PALS, ALLY_ANIMS } from './art-anim-allies.js';
 import { SPRITES, expandRow } from './sprites.js';
 import { KNIGHT_HEAD } from './knight-gear.js'; // v9.2.4 : tête suivie (casque porté)
+import { recolorUnits, RECOLOR_ANIMS } from './recolor-units.js'; // v10.22 (3.4) : sprites provisoires d'Ysolde et de Nouki
 
 // Poids du bundle : une ligne vide ('') reprend la même ligne de l'image précédente de l'animation.
 export function decodeAllyFrames(art = ALLY_ANIM_ART) {
@@ -53,6 +54,7 @@ export function repairKnightHeads(frames) {
 const DECODED = decodeAllyFrames();
 repairKnightHeads(DECODED);
 for (const [k, v] of Object.entries(DECODED)) if (!SPRITES[k]) SPRITES[k] = v;
+recolorUnits(ALLY_ANIMS);
 
 // v9.7.1 (lot B) : animations supplémentaires (repos, compétence, ultime, coup reçu, victoire) chargées à la demande,
 // après le démarrage : ajoutées à ALLY_ANIMS et aux SPRITES dès qu'elles arrivent (sinon : gestes d'avant).
@@ -70,6 +72,7 @@ export const allyExtraReady = (typeof window === 'undefined' ? Promise.resolve(n
     }
     for (const [k, v] of Object.entries(frames)) if (!SPRITES[k]) SPRITES[k] = v;
     for (const [key, anims] of Object.entries(m.ALLY_ANIMS)) Object.assign((ALLY_ANIMS[key] ??= {}), anims);
+    recolorUnits(ALLY_ANIMS); // v10.22 : Ysolde et Nouki suivent
     return true;
   })
   .catch(() => false);
@@ -162,7 +165,7 @@ export function pickHeroAnim(o, mem) {
 // Compagnon ou familier : image animée (marche, attaque pendant un geste, nage) ou null.
 // o : { sprite, walking, swimming, gesture: {kind, k} | null, time, seed }
 export function pickAllyAnim(o) {
-  const set = ALLY_ANIMS[o.sprite];
+  const set = ALLY_ANIMS[o.sprite] ?? RECOLOR_ANIMS[o.sprite]; // v10.22 : Ysolde, Nouki (copies recolorées)
   if (!set) return null;
   const pick = (anim, name, kind) => ({ name, ox: anim.ox, oy: anim.oy, kind, anim });
   // v9.7.1 (lot B) : animations dédiées quand elles existent — ultime (ultimate), soutien et zone (cast), coup reçu

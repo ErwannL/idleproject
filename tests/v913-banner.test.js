@@ -31,7 +31,7 @@ const REF = JSON.parse(readFileSync(new URL('./helpers/v913-comptes-reference.js
 test('drapeau coupé (défaut) : aucun perso de bannière, aucune bannière, budget 100 ; la limitée met en vedette un SSR permanent', () => {
   setBannersEnabled(false);
   assert.equal(BANNER_RULES.enabled, false);
-  assert.equal(UNITS.length, COMPANIONS.length);
+  assert.equal(UNITS.filter((u) => !u.festival).length, COMPANIONS.length); // v10.22 : + Ysolde et Nouki (Festival des Aurores, toujours connus)
   assert.equal(currentBanner(J(3)), null);
   assert.equal(releaseIndex(J(3)), 0);
   assert.equal(budget(companionById('shadow_lord'), J(400)), 100);

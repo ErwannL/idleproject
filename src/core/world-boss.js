@@ -108,7 +108,10 @@ export class WorldBossFight {
   tick() {
     if (this.done) return;
     this.time += DT;
+    const before = this.run.damage;
     step(this.state, this.world, DT, this.rng);
+    // v10.22 : point faible d'une phase (Glacéris : l'œil s'ouvre, ×2 dégâts pendant 3 s).
+    if (this.weak && this.time < this.weak.until) this.run.damage += (this.run.damage - before) * (this.weak.mul - 1);
     const boss = this.boss;
     if (!boss) return;
     if (!boss.wbInit) {
@@ -138,6 +141,7 @@ export class WorldBossFight {
       const hit = stats.maxHp * ph.hit * (this.cfg.awaken ** this.layer);
       const hero = this.world.hero;
       if (!hero.dead) hero.hp = Math.max(1, hero.hp - hit);
+      if (ph.weak) this.weak = { mul: ph.weak.mul, until: this.time + ph.weak.seconds };
       this.out.push({ type: 'phase', phase: this.phase, id: ph.id, name: ph.name, damage: hit, time: this.time, enemyId: boss.id });
       this.lastSpecial = this.time;
     }

@@ -39,6 +39,8 @@ export const AURA_COLORS = {
   shadow_lord: ['#efe0ff', '#a64bff', '#3a1490'],
   demo_ssr: ['#f5e6ff', '#d07bff', '#4a1870'], // v9.1.3 (partie B) : perso de bannière de démonstration
   sylvan_guardian: ['#f2ffd8', '#7fe07a', '#1f8a4a'],
+  aurora_blade: ['#ffffff', '#8cffd2', '#b07bff'], // v10.22 (3.4) : Ysolde (aurore)
+  snow_hunter: ['#e8f6ff', '#7ec8ff'], // Nouki
 };
 
 const COUNT = { legendary: 3, epic: 2 };

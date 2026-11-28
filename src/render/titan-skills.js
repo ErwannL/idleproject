@@ -1291,3 +1291,7 @@ const SILHOUETTE = {
   } },
 };
 export const TITAN_SILHOUETTES = Object.keys(SILHOUETTE);
+
+// v10.22 (3.3) : briques communes prêtées aux boss du Festival des Aurores (render/aurora-skills.js) : mêmes effets,
+// même file d'effets (scene.titanFx), mêmes règles de flash et de coup reçu.
+export const TITAN_KIT = { add, announce, ring, crack, bolt, strike, tintFlash, gesture, lob, puddle, ambient, since, screen, st, boxOf, heroX, backX, teamXs, rnd, clamp01, ease, TAU };
