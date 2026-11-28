@@ -2184,3 +2184,7 @@ for (const [k, v] of Object.entries(EXACT_1020_PC)) if (!Object.hasOwn(EXACT, k)
 // v10.20 (partie 6) : téléphone, sections repliables des Objectifs (./en-1020-tel.js).
 import { EXACT_1020_TEL } from './en-1020-tel.js';
 for (const [k, v] of Object.entries(EXACT_1020_TEL)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+// v10.22 : Festival des Aurores (./en-1022-fete.js).
+import { EXACT_1022_FETE, patterns1022Fete } from './en-1022-fete.js';
+for (const [k, v] of Object.entries(EXACT_1022_FETE)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+PATTERNS.push(...patterns1022Fete(lookup));
