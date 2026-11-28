@@ -22,6 +22,7 @@
 - **Boss moins brutaux** : un coup de boss ne retire plus que 30 % des PV au plus (40 % pour un coup lourd), et le Second souffle se déclenche dès 30 % des PV.
 - Le conseil « Renaître » n'arrive plus qu'à l'étape 60 ou après 2 h de jeu ; la bulle « Gemmes » attend le premier boss vaincu.
 - Les images des donjons s'affichent à nouveau.
+- Plus aucune fenêtre du navigateur : les confirmations (quitter la guilde, exclure un membre) s'ouvrent dans les fenêtres du jeu.
 
 <details><summary>Ascendrya v10.19.0 — Des ouvriers qui progressent, plus de morts éclair</summary>
 
