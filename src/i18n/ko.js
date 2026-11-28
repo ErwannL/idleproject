@@ -529,3 +529,7 @@ for (const [k, v] of Object.entries(EXACT_1020_PC)) if (!Object.hasOwn(EXACT, k)
 // v10.20 (partie 6) : téléphone, sections repliables des Objectifs (./ko-1020-tel.js).
 import { EXACT_1020_TEL } from './ko-1020-tel.js';
 for (const [k, v] of Object.entries(EXACT_1020_TEL)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+// v10.22 (3.5) : modes du Festival des Aurores — Brèche, Pêche, Histoire, Missions (./ko-1022-modes.js). Ajoutés à la fin : les motifs existants restent prioritaires.
+import { EXACT_1022_MODES, patterns1022Modes } from './ko-1022-modes.js';
+for (const [k, v] of Object.entries(EXACT_1022_MODES)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+PATTERNS.push(...patterns1022Modes());

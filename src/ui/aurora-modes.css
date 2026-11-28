@@ -1,0 +1,98 @@
+/* v10.22 (3.5) : modes du Festival des Aurores (ui/panels/aurora-modes.js). PC : tout tient sans barre de défilement de page ;
+   téléphone (390 × 844) : une colonne, le corps défile dans son cadre. */
+#app .aurora-mode { position: absolute; inset: 0; z-index: 80; display: flex; flex-direction: column; color: #eef2ff; background: #0b1124; overflow: hidden; font-size: 14px; }
+#app .aurora-mode > * { position: relative; }
+#app .aurora-mode .au-sky { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(120% 60% at 20% 0%, rgba(127,224,160,.22), transparent 60%), radial-gradient(90% 50% at 85% 5%, rgba(185,140,255,.25), transparent 60%), linear-gradient(180deg, #121a3a, #0b1124 60%); }
+#app .aurora-mode .au-top { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 2px solid var(--au-accent); background: rgba(18,26,51,.92); }
+#app .aurora-mode .au-head { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+#app .aurora-mode .au-head b { font-size: 20px; color: var(--au-accent); text-shadow: 0 2px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app .aurora-mode .au-head small { font-size: 12.5px; color: #c9d4ff; }
+#app .aurora-mode .au-wallet { padding: 4px 12px; border-radius: 999px; background: rgba(0,0,0,.45); border: 1.5px solid var(--au-accent); font-weight: 700; font-size: 16px; white-space: nowrap; }
+#app .aurora-mode .au-coin i { color: #9ff0c8; margin-right: 4px; font-style: normal; }
+#app .aurora-mode .au-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; overflow: hidden; }
+#app .aurora-mode .au-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; }
+#app .aurora-mode.au-missions .au-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+#app .aurora-mode .au-card { min-height: 0; overflow: auto; padding: 12px 14px; border-radius: 12px; border: 1.5px solid color-mix(in srgb, var(--au-accent) 55%, transparent); background: rgba(22,32,64,.86); display: flex; flex-direction: column; gap: 8px; }
+#app .aurora-mode h3 { margin: 0; font-size: 16px; color: #fff; }
+#app .aurora-mode .au-line { margin: 0; color: #d9e0ff; }
+#app .aurora-mode .au-empty { margin: auto; font-size: 16px; }
+#app .aurora-mode .au-stats { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+#app .aurora-mode .au-stats b { color: var(--au-accent); font-size: 18px; }
+#app .aurora-mode .au-stats small { color: #aab6e8; }
+#app .aurora-mode .au-hearts { color: #ff6f8e; font-size: 20px; letter-spacing: 2px; margin-left: auto; }
+#app .aurora-mode .au-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+#app .aurora-mode .au-go { min-width: 200px; min-height: 44px; font-size: 16px; }
+#app .aurora-mode .au-all { margin: 0; justify-content: flex-end; }
+/* Brèche */
+#app .aurora-mode .au-waves { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+#app .aurora-mode .au-wave { display: grid; place-items: center; height: 34px; border-radius: 8px; background: rgba(0,0,0,.35); border: 1.5px solid #3a4677; font-weight: 700; }
+#app .aurora-mode .au-wave.done, #app .aurora-mode .au-wave.best { background: color-mix(in srgb, var(--au-accent) 35%, #000); border-color: var(--au-accent); }
+#app .aurora-mode .au-wave.cur { border-color: #f3c13a; box-shadow: 0 0 0 2px rgba(243,193,58,.4); }
+#app .aurora-mode .au-wave.boss { color: #ffd27a; }
+#app .aurora-mode .au-offer { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+#app .aurora-mode .au-bless-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; border-radius: 10px; border: 2px solid var(--au-accent); background: rgba(40,30,80,.9); color: #fff; cursor: pointer; font: inherit; }
+#app .aurora-mode .au-bless-card:hover { background: rgba(70,50,130,.95); }
+#app .aurora-mode .au-bless-card img, #app .aurora-mode .au-codex-item img { width: 32px; height: 32px; }
+#app .aurora-mode .au-bless-card small, #app .aurora-mode .au-codex-item small { color: #c9d4ff; font-size: 12.5px; text-align: center; }
+#app .aurora-mode .au-owned { display: flex; flex-wrap: wrap; gap: 6px; }
+#app .aurora-mode .au-chip { padding: 3px 9px; border-radius: 999px; background: rgba(185,140,255,.25); font-size: 12.5px; }
+#app .aurora-mode .au-codex { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+#app .aurora-mode .au-codex-item { display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 8px; border-radius: 10px; background: rgba(0,0,0,.3); opacity: .55; }
+#app .aurora-mode .au-codex-item img { grid-row: span 2; filter: grayscale(1); }
+#app .aurora-mode .au-codex-item small { text-align: left; }
+#app .aurora-mode .au-codex-item.got { opacity: 1; border: 1.5px solid var(--au-accent); }
+#app .aurora-mode .au-codex-item.got img { filter: none; }
+/* Pêche */
+#app .aurora-mode .au-lines { display: flex; gap: 6px; }
+#app .aurora-mode .au-line-dot { width: 14px; height: 14px; border-radius: 50%; background: #7fd4ff; box-shadow: 0 0 6px #7fd4ff; }
+#app .aurora-mode .au-line-dot.used { background: #2a355f; box-shadow: none; }
+#app .aurora-mode .au-gauge { position: relative; height: 34px; border-radius: 10px; background: linear-gradient(90deg, #2a355f, #3c4a80 50%, #2a355f); border: 2px solid #7fd4ff; overflow: hidden; }
+#app .aurora-mode .au-gauge .g-good { position: absolute; left: 30%; width: 40%; top: 0; bottom: 0; background: rgba(127,212,255,.3); }
+#app .aurora-mode .au-gauge .g-perfect { position: absolute; left: 43%; width: 14%; top: 0; bottom: 0; background: rgba(127,224,160,.65); }
+#app .aurora-mode .au-gauge .g-cursor { position: absolute; top: -2px; bottom: -2px; width: 6px; margin-left: -3px; background: #fff; box-shadow: 0 0 8px #fff; animation: au-sweep linear infinite; }
+@keyframes au-sweep { 0% { left: 0; } 50% { left: 100%; } 100% { left: 0; } }
+#app .aurora-mode .au-bite { padding: 12px; border-radius: 10px; background: rgba(127,212,255,.15); border: 2px solid #7fd4ff; display: flex; flex-direction: column; gap: 4px; }
+#app .aurora-mode .au-bite b { font-size: 18px; }
+#app .aurora-mode .au-record { margin: 0; display: flex; flex-direction: column; }
+#app .aurora-mode .au-record b { font-size: 24px; color: #7fd4ff; }
+#app .aurora-mode .au-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+#app .aurora-mode .au-list > li { display: flex; flex-direction: column; padding: 6px 10px; border-radius: 8px; background: rgba(0,0,0,.28); }
+#app .aurora-mode .au-list small { color: #aab6e8; font-size: 12.5px; }
+/* Histoire */
+#app .aurora-mode .au-eps { display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px; }
+#app .aurora-mode .au-ep { display: flex; flex-direction: column; align-items: center; padding: 4px 0; border-radius: 8px; border: 1.5px solid #3a4677; background: rgba(0,0,0,.35); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+#app .aurora-mode .au-ep small { font-size: 11px; font-weight: 400; color: #aab6e8; }
+#app .aurora-mode .au-ep.done { border-color: #7fe0a0; color: #7fe0a0; }
+#app .aurora-mode .au-ep.sel { border-color: #f3c13a; box-shadow: 0 0 0 2px rgba(243,193,58,.45); }
+#app .aurora-mode .au-ep:disabled { opacity: .45; cursor: default; }
+#app .aurora-mode .au-scene { display: flex; flex-direction: column; gap: 8px; }
+#app .aurora-mode .au-say { margin: 0; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.07); border-left: 3px solid var(--au-accent); }
+#app .aurora-mode .au-say b { display: block; color: var(--au-accent); font-size: 12.5px; }
+#app .aurora-mode .au-trial { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.3); opacity: .7; }
+#app .aurora-mode .au-trial.open { opacity: 1; border: 1.5px solid var(--au-accent); }
+#app .aurora-mode .au-trial small { color: #aab6e8; font-size: 12.5px; }
+#app .aurora-mode .au-trial button { grid-row: 1 / span 2; grid-column: 2; }
+/* Missions */
+#app .aurora-mode .au-mission { flex-direction: row !important; align-items: center; gap: 10px; }
+#app .aurora-mode .au-m-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+#app .aurora-mode .au-m-txt b { font-size: 13.5px; }
+#app .aurora-mode .au-m-txt .rw img { width: 16px; height: 16px; }
+#app .aurora-mode .au-bar { height: 6px; border-radius: 3px; background: #2a355f; overflow: hidden; }
+#app .aurora-mode .au-bar i { display: block; height: 100%; background: var(--au-accent); }
+#app .aurora-mode .au-mission.done { opacity: .55; }
+#app .aurora-mode .au-two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+/* Téléphone */
+#app.m-phone .aurora-mode { z-index: 80; font-size: 14px; }
+#app.m-phone .aurora-mode .au-top { padding: 8px 10px; gap: 8px; padding-top: max(8px, env(safe-area-inset-top)); }
+#app.m-phone .aurora-mode .au-head b { font-size: 17px; }
+#app.m-phone .aurora-mode .au-body { overflow-y: auto; padding: 10px; }
+#app.m-phone .aurora-mode .au-cols, #app.m-phone .aurora-mode.au-missions .au-cols { display: flex; flex-direction: column; flex: none; }
+#app.m-phone .aurora-mode .au-card { overflow: visible; }
+#app.m-phone .aurora-mode .au-go { min-width: 0; flex: 1; }
+#app.m-phone .aurora-mode .au-eps { grid-template-columns: repeat(7, 1fr); }
+#app.m-phone .aurora-mode .au-waves { gap: 4px; }
+#app.m-phone .aurora-mode .au-two { grid-template-columns: 1fr; }
+#app.m-phone .aurora-mode .au-offer { gap: 6px; }
+#app.m-phone .aurora-mode .au-bless-card { padding: 10px 4px; }

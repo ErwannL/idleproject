@@ -3,6 +3,7 @@
 // L'interface ne modifie jamais l'état directement : elle appelle les actions fournies par main.js.
 import { closeFestHub, festHubHelp, festHubTab, openFestHub, renderFestHub } from './fest-hub.js'; // v10.14 : écran de la fête
 import { foldMissions, riftEnd, riftQuitAsk } from './fest-tabs.js'; // v10.14.1 : Brèche, Missions
+import { auroraAction } from './panels/aurora-modes.js'; // v10.22 (3.5) : modes du Festival des Aurores
 import campPanel, { bastionAction, bastionBadge, bastionLiveKey, openBastion } from './panels/camp.js'; // v9.7.1 (lot 6) · v10.3 : le Bastion
 import { HudQuests } from './hud-quests.js'; // v10.6 (partie 2)
 import { buildCombatConsole, placeBoostGroup } from './combat-console.js'; // v10.13 (lot 8) : console du bas de l'écran de combat
@@ -1262,6 +1263,11 @@ export class UI {
       // v10.14 : Fêtes du mois (ui/panels/event.js, core/fest.js) ; écran à part (ui/fest-hub.js) et Brèche.
       case 'fest-hub-open': if (el.closest('#modal')) this.closeModal(); if (el.closest('#panel') && this.root?.classList?.contains('m-phone')) this.closePanel(); /* v10.14.1 : sur téléphone le panneau flotte au-dessus de l'écran de la fête */ openFestHub(this, value || null); break;
       case 'fest-hub-tab': festHubTab(this, value); break;
+      // v10.22 (3.5) : modes du Festival des Aurores (ui/panels/aurora-modes.js) ; sans valeur : ouvre l'écran.
+      case 'aurora-rift': auroraAction(this, 'rift', value); break;
+      case 'aurora-fishing': auroraAction(this, 'fishing', value); break;
+      case 'aurora-story': auroraAction(this, 'story', value); break;
+      case 'aurora-missions': auroraAction(this, 'missions', value); break;
       case 'fest-hub-help': festHubHelp(this); break;
       case 'fest-hub-close': closeFestHub(this); this.invalidate(); break;
       case 'rift-start': if (el.closest('#modal')) this.closeModal(); a.riftStart(); break;
