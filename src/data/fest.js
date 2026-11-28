@@ -10,6 +10,7 @@
 // automatique (festMonth) prend le relais à partir des listes FEST_POOLS.
 
 import { GIANTS, GIANT_ORDER, READY_GIANTS } from './grand-bosses.js'; // v10.15 : géants dans les rotations
+import { AURORA_ID, AURORA_FEST, auroraOpen, auroraSheet } from './aurora-fest.js'; // v10.22 : Festival des Aurores (fête hors série)
 
 const DAY = 86400000;
 
@@ -260,6 +261,7 @@ export function festMonth(index) {
 
 // Feuille par identifiant (« 2027-02-g », « 2027-02-l ») ou null.
 export function festSheet(sheet) {
+  if (sheet === AURORA_ID) return auroraSheet(); // v10.22
   const m = /^(\d{4}-\d{2})-([gl])$/.exec(String(sheet ?? ''));
   if (!m) return null;
   const i = monthIndexOf(m[1]);
@@ -269,10 +271,12 @@ export function festSheet(sheet) {
 }
 
 // Identifiants connus (paramètre `sheet` du type live « fest »).
-export const FEST_SHEET_IDS = Array.from({ length: FEST_RULES.monthsAhead }, (_, i) => [festMonth(i).grand.sheet, festMonth(i).light.sheet]).flat();
+// v10.22 : plus le Festival des Aurores (décembre 2026), avant la rotation.
+export const FEST_SHEET_IDS = [AURORA_ID, ...Array.from({ length: FEST_RULES.monthsAhead }, (_, i) => [festMonth(i).grand.sheet, festMonth(i).light.sheet]).flat()];
 
 // Fête du calendrier à l'instant t (sans serveur), ou null.
 export function festAt(t) {
+  if (auroraOpen(t)) return auroraSheet(); // v10.22 : Festival des Aurores (14 → 27/12/2026)
   const d = new Date(t);
   const i = monthIndexOf(monthKey(d.getFullYear(), d.getMonth() + 1));
   if (i < 0 || i >= FEST_RULES.monthsAhead) return null;
@@ -288,6 +292,12 @@ export function festLiveItems(t, months = 6) {
   const first = Math.max(0, monthIndexOf(`${new Date(t).getFullYear()}-${pad(new Date(t).getMonth() + 1)}`));
   const events = [];
   const banners = [];
+  // v10.22 : le Festival des Aurores et sa bannière (Ysolde) tant qu'ils ne sont pas finis.
+  const au = auroraSheet();
+  if (au.end > t && first === 0) {
+    events.push({ ref: 'fest', sheet: au.sheet, title: au.title, start: au.start, end: au.end });
+    banners.push({ ref: AURORA_FEST.featured, start: au.start, end: au.end });
+  }
   for (let i = first; i < Math.min(first + months, FEST_RULES.monthsAhead); i += 1) {
     const mo = festMonth(i);
     for (const f of [mo.grand, mo.light]) if (f.end > t) events.push({ ref: 'fest', sheet: f.sheet, title: f.title, start: f.start, end: f.end });
@@ -307,6 +317,13 @@ function sanitizeRift(r, int, strs) {
       offer: Array.isArray(run.offer) ? ok(run.offer).slice(0, 3) : null, coins: int(run.coins), seed: int(run.seed, 2 ** 32) } : null,
   };
 }
+// v10.22 : Festival des Aurores — passe (paliers récupérés), premium, cadeaux du calendrier, cosmétiques, coffres ouverts,
+// or de conversion. Champ absent (sauvegarde d'avant la 10.22) : valeurs de départ (core/aurora-fest.js auroraRec).
+function sanitizeAurora(a, int, strs) {
+  const tiers = (x) => (Array.isArray(x) ? [...new Set(x.filter((n) => Number.isInteger(n) && n >= 1 && n <= AURORA_FEST.pass.tiers))] : []);
+  return { free: tiers(a.free), prem: tiers(a.prem), premium: a.premium === true, gifts: strs(a.gifts, 3).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)),
+    looks: strs(a.looks, 4).filter((k) => /^[a-z_]{1,16}$/.test(k)), gold: int(a.gold, 1e300), converted: int(a.converted) };
+}
 // Nettoyage d'une sauvegarde (core/wallet.js sanitizeEconomy) : champ `fest` d'un enregistrement d'événement.
 export function sanitizeFestRecord(raw) {
   if (!raw || typeof raw !== 'object') return undefined;
@@ -321,6 +338,7 @@ export function sanitizeFestRecord(raw) {
     trickle: { day: typeof t.day === 'string' ? t.day.slice(0, 10) : '', got: int(t.got, 1000), kills: int(t.kills, 1e6) },
     until: int(raw.until, 1e15), settled: raw.settled === true,
     ...(raw.rift && typeof raw.rift === 'object' ? { rift: sanitizeRift(raw.rift, int, strs) } : {}),
+    ...(raw.aurora && typeof raw.aurora === 'object' ? { aurora: sanitizeAurora(raw.aurora, int, strs) } : {}),
   };
 }
 

@@ -51,7 +51,7 @@ test('rotation : unités existantes, aucun héros vedette ni boss répété trop
     for (let k = 1; k < FEST_POOLS.featured.length && i + k < months.length; k += 1) assert.notEqual(months[i].grand.featured, months[i + k].grand.featured);
     for (let k = 1; k < FEST_POOLS.boss.length && i + k < months.length; k += 1) assert.notEqual(months[i].grand.boss, months[i + k].grand.boss);
   }
-  assert.equal(FEST_SHEET_IDS.length, FEST_RULES.monthsAhead * 2);
+  assert.equal(FEST_SHEET_IDS.length, FEST_RULES.monthsAhead * 2 + 1, 'v10.22 : + le Festival des Aurores');
   assert.equal(festSheet('2027-03-l').hero, 'elf_archer');
   assert.equal(festSheet('2031-01-g'), null);
   assert.ok(festMonth(8).grand.title.startsWith('Fête du héros'), 'au-delà des mois écrits : titre automatique');
@@ -210,7 +210,7 @@ test('serveur : 6 mois programmés au premier démarrage, une fois ; import sans
   const t0 = Date.UTC(2026, 10, 25, 9);
   createLive({ db, now: () => t0 });
   const items = db.prepare("SELECT * FROM live_items WHERE ref = 'fest' ORDER BY starts_at").all();
-  assert.equal(items.length, 12, '6 mois × 2 fêtes');
+  assert.equal(items.length, 12, '6 mois × 2 fêtes (v10.22 : le Festival des Aurores chevauche le calendrier 9.2.9 de décembre : sauté, à programmer depuis l\'admin)');
   assert.equal(JSON.parse(items[0].data).params.sheet, '2027-02-g');
   const heroes = db.prepare("SELECT ref FROM live_items WHERE kind = 'banner' AND title LIKE 'Héros du mois%' ORDER BY starts_at").all().map((r) => r.ref);
   assert.deepEqual(heroes, [0, 1, 2, 3, 4, 5].map((i) => festMonth(i).grand.featured));
@@ -218,11 +218,12 @@ test('serveur : 6 mois programmés au premier démarrage, une fois ; import sans
   createLive({ db, now: () => t0 });
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM live_items').get().n, n, 'idempotent');
   const meta = { get: () => null, set: () => {} };
-  assert.deepEqual(importFestCalendar(db, meta, t0, { months: 6 }), { added: 0, skipped: 18 }, 'tout est déjà occupé');
+  assert.deepEqual(importFestCalendar(db, meta, t0, { months: 6 }), { added: 0, skipped: 20 }, 'tout est déjà occupé (v10.22 : + le Festival et la bannière d\'Ysolde, livrée à part)');
   const more = importFestCalendar(db, meta, t0, { months: 8 });
   assert.equal(more.added, 6, 'août et septembre ajoutés');
   const { events } = festLiveItems(t0, 1);
-  assert.equal(events[0].sheet, '2027-02-g');
+  assert.equal(events[0].sheet, 'aurora_fest');
+  assert.equal(events[1].sheet, '2027-02-g');
 });
 
 test('Brèche : 2 entrées par jour (6 en réserve), bénédictions, cœurs, premières fois, sauvegarde', async () => {

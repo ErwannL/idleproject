@@ -2187,3 +2187,7 @@ for (const [k, v] of Object.entries(EXACT_1020_TEL)) if (!Object.hasOwn(EXACT, k
 // v10.22 (3.3, 3.4) : world boss et personnages du Festival des Aurores (./en-1022-boss.js).
 import { EXACT_1022_BOSS } from './en-1022-boss.js';
 for (const [k, v] of Object.entries(EXACT_1022_BOSS)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+// v10.22 : Festival des Aurores (./en-1022-fete.js).
+import { EXACT_1022_FETE, patterns1022Fete } from './en-1022-fete.js';
+for (const [k, v] of Object.entries(EXACT_1022_FETE)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+PATTERNS.push(...patterns1022Fete(lookup));

@@ -532,3 +532,7 @@ for (const [k, v] of Object.entries(EXACT_1020_TEL)) if (!Object.hasOwn(EXACT, k
 // v10.22 (3.3, 3.4) : 오로라 축제 월드 보스와 캐릭터 (./ko-1022-boss.js).
 import { EXACT_1022_BOSS } from './ko-1022-boss.js';
 for (const [k, v] of Object.entries(EXACT_1022_BOSS)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+// v10.22 : Festival des Aurores (./ko-1022-fete.js).
+import { EXACT_1022_FETE, patterns1022Fete } from './ko-1022-fete.js';
+for (const [k, v] of Object.entries(EXACT_1022_FETE)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+PATTERNS.push(...patterns1022Fete(lookup));
