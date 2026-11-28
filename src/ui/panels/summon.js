@@ -119,7 +119,7 @@ function card(ui, state, pool, head, body) {
 // (jalons d'invocation de la bannière limitée). Rien hors grande fête.
 export function festMilestoneLine(state) {
   const f = currentFest();
-  if (!f || f.kind !== 'grand') return '';
+  if (!f || (f.kind !== 'grand' && f.kind !== 'aurora')) return ''; // v10.22 : aussi pendant le Festival des Aurores
   const steps = festSummonSteps(state);
   if (!steps.length) return '';
   const n = festRecord(state)?.fest?.summons ?? 0;

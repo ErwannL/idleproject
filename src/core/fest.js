@@ -15,6 +15,8 @@ import { ensureEconomy } from './wallet.js';
 import { dayKey } from './income.js';
 import { addCopy } from './invocation.js';
 import { liveEvent, liveKnown, liveNow } from './live.js';
+import { AURORA_FEST, AURORA_ID, auroraWeek, bossWindowOpen, dayEnd, dayStart } from '../data/aurora-fest.js'; // v10.22 : Festival des Aurores
+import { killGoldAt } from './economy.js';
 
 const DAY = FEST_DAY;
 const R = FEST_RULES;
@@ -40,19 +42,24 @@ export function currentFest(now = liveNow()) {
     if (!sheet) return null;
     ({ start, end } = sheet);
   }
-  const playEnd = Math.max(start + DAY, end - R.pauseDays * DAY);
+  const playEnd = Math.max(start + DAY, end - (sheet.pauseDays ?? R.pauseDays) * DAY); // v10.22 : le Festival n'a pas d'échange
   return { ...sheet, start, end, playEnd, live, params, phase: now < playEnd ? 'play' : 'pause',
     day: Math.floor((now - start) / DAY) + 1, days: Math.max(1, Math.round((playEnd - start) / DAY)) };
 }
 const playing = (f) => f && f.phase === 'play';
+// v10.22 : le Festival des Aurores (kind 'aurora') reprend tout ce que la grande fête a (World Boss, Brèche, jalons, missions).
+const grandLike = (f) => Boolean(f) && (f.kind === 'grand' || f.kind === 'aurora');
+const missionsOf = (f) => FEST_MISSIONS[f.kind] ?? FEST_MISSIONS.grand;
 
 function ensure(state, f) {
   const eco = ensureEconomy(state);
   eco.events[f.id] ??= { cleared: 0, coins: 0, bought: {}, goals: {}, claimed: [], boss: { day: '', used: 0, best: 0 }, fragment: false };
   const r = eco.events[f.id];
   r.fest ??= { earned: 0, steps: [], summons: 0, daily: { day: '', p: {}, done: [] }, trickle: { day: '', got: 0, kills: 0 }, until: f.end, settled: false };
+  if (f.kind === 'aurora') r.fest.aurora ??= { free: [], prem: [], premium: false, gifts: [], looks: [], gold: 0 }; // v10.22
   return r;
 }
+export { ensure as festEnsure, earn as festEarn };
 export function festRecord(state, now = liveNow()) {
   const f = currentFest(now);
   return f ? ensure(state, f) : null;
@@ -70,7 +77,7 @@ function earn(rec, coins) {
 const missionLabel = (m) => FEST_MISSION_TYPES[m.type].label.replace('{n}', m.n.toLocaleString('fr-FR'));
 // Missions du jour : même tirage pour tous (graine = jour + fête), `count` différentes.
 export function dailyMissions(f, now = liveNow()) {
-  const pool = FEST_MISSIONS[f.kind].daily;
+  const pool = missionsOf(f).daily;
   let h = 2166136261;
   for (const ch of `${f.id}#${dayKey(now)}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   const idx = pool.map((_, i) => i);
@@ -99,7 +106,7 @@ export function festMissions(state, now = liveNow()) {
     const done = dd.done.includes(m.id);
     return { ...m, p, done, ready: open && !done && p >= m.n, tab: FEST_MISSION_TYPES[m.type].tab };
   });
-  const ev = FEST_MISSIONS[f.kind].event.map((m) => {
+  const ev = missionsOf(f).event.map((m) => {
     const p = Math.min(m.n, rec.goals[m.id] ?? 0);
     const done = rec.claimed.includes(m.id);
     return { ...m, label: missionLabel(m), p, done, ready: !done && p >= m.n, tab: FEST_MISSION_TYPES[m.type].tab };
@@ -115,7 +122,7 @@ export function festTrack(state, type, amount = 1, now = liveNow()) {
   const rec = ensure(state, f);
   const dd = daily(rec, now);
   dd.p[type] = (dd.p[type] ?? 0) + amount;
-  for (const m of FEST_MISSIONS[f.kind].event) if (m.type === type) rec.goals[m.id] = Math.min(m.n, (rec.goals[m.id] ?? 0) + amount);
+  for (const m of missionsOf(f).event) if (m.type === type) rec.goals[m.id] = Math.min(m.n, (rec.goals[m.id] ?? 0) + amount);
   if (f.kind === 'light' && (type === 'kills' || type === 'bosses')) {
     const t = rec.fest.trickle;
     if (t.day !== dd.day) Object.assign(t, { day: dd.day, got: 0, kills: 0 });
@@ -129,7 +136,7 @@ export function festTrack(state, type, amount = 1, now = liveNow()) {
 // Invocations sur la bannière limitée pendant la grande fête (core/gacha.js) : jalons d'invocation.
 export function festSummons(state, pool, count, now = liveNow()) {
   const f = currentFest(now);
-  if (!playing(f) || f.kind !== 'grand' || pool !== 'limited') return;
+  if (!playing(f) || !grandLike(f) || pool !== 'limited') return;
   ensure(state, f).fest.summons += count;
 }
 
@@ -195,16 +202,39 @@ export function festFight(state, n, power, now = liveNow()) {
 // Jalons d'invocation : atteint, récupéré.
 export function festSummonSteps(state, now = liveNow()) {
   const f = currentFest(now);
-  if (!f || f.kind !== 'grand') return [];
+  if (!grandLike(f)) return [];
   const rec = ensure(state, f);
   return R.summonSteps.map((s, i) => ({ ...s, index: i, reached: rec.fest.summons >= s.at, claimed: rec.fest.steps.includes(`s${i}`) }));
 }
 
 // ---- Grande fête : World Boss -------------------------------------------------------------------------------------
+// v10.22 : World Boss du Festival des Aurores : celui de la dernière région franchie dont la fenêtre est ouverte (sinon le
+// prochain à ouvrir). Ouvert quand la fin de sa région est franchie sur la Carte.
+export function auroraBossNow(state, now = liveNow()) {
+  const f = currentFest(now);
+  if (f?.kind !== 'aurora') return null;
+  const rec = ensure(state, f);
+  const per = AURORA_FEST.map.stagesPerRegion;
+  const list = AURORA_FEST.bosses.map((b) => ({ ...b, window: bossWindowOpen(b, now), beaten: rec.cleared >= (b.region + 1) * per, unlockStage: (b.region + 1) * per,
+    opensAt: dayStart(b.from), closesAt: dayEnd(b.to) }));
+  const ready = list.filter((b) => b.window && b.beaten);
+  const pick = ready[ready.length - 1] ?? list.find((b) => b.window) ?? list.find((b) => b.opensAt > now) ?? list[list.length - 1];
+  return { ...pick, list };
+}
 export function festBossStatus(state, now = liveNow()) {
   const f = currentFest(now);
-  if (!f || f.kind !== 'grand' || f.params.worldBoss === false) return null;
+  if (!grandLike(f) || f.params.worldBoss === false) return null;
   const rec = ensure(state, f);
+  if (f.kind === 'aurora') {
+    const b = auroraBossNow(state, now);
+    f.boss = b.id;
+    const per0 = f.params.attemptsPerDay ?? R.boss.attemptsPerDay;
+    const today0 = dayKey(now);
+    const used0 = rec.boss.day === today0 ? rec.boss.used : 0;
+    const open0 = playing(f) && b.window && b.beaten;
+    return { open: open0, pause: false, unlockStage: b.unlockStage, window: b.window, opensAt: b.opensAt, left: open0 ? Math.max(0, per0 - used0) : 0, perDay: per0,
+      best: rec.boss.best ?? 0, boss: b.id, ranking: Boolean(b.ranking), today: rec.boss.day === today0 ? rec.boss.today ?? 0 : 0, tiers: rec.boss.day === today0 ? rec.boss.tiers ?? 0 : 0 };
+  }
   const per = f.params.attemptsPerDay ?? R.boss.attemptsPerDay;
   const today = dayKey(now);
   const used = rec.boss.day === today ? rec.boss.used : 0;
@@ -221,7 +251,7 @@ export function startFestBoss(state, hpOf, now = liveNow()) {
   if (rec.boss.day !== today) rec.boss = { day: today, used: 0, best: rec.boss.best ?? 0, today: 0, todayBest: 0, hp: 0, tiers: 0 };
   if (!(rec.boss.hp > 0)) rec.boss.hp = Math.max(1, Math.round(hpOf() * mult(f, 'bossHpMult')));
   rec.boss.used += 1;
-  return { event: f.id, day: today, attempt: rec.boss.used, seed: seedOf(`${f.id}#${today}#${rec.boss.used}`), maxHp: rec.boss.hp, bossId: f.boss };
+  return { event: f.id, day: today, attempt: rec.boss.used, seed: seedOf(`${f.id}#${today}#${rec.boss.used}`), maxHp: rec.boss.hp, bossId: st.boss ?? f.boss };
 }
 export function finishFestBoss(state, setup, result, now = liveNow()) {
   const f = currentFest(now);
@@ -270,13 +300,13 @@ export const riftCoins = (f, run, n) => Math.round((RF().coins.base + RF().coins
 
 export function riftStatus(state, now = liveNow()) {
   const f = currentFest(now);
-  if (!f || f.kind !== 'grand') return null;
+  if (!grandLike(f)) return null;
   const r = riftRec(ensure(state, f), now);
   return { open: playing(f), stock: r.stock, maxStock: RF().maxStock, perDay: RF().perDay, run: r.run, best: r.best, firsts: r.firsts, floors: RF().floors };
 }
 export function startRift(state, now = liveNow()) {
   const f = currentFest(now);
-  if (!playing(f) || f.kind !== 'grand') return null;
+  if (!playing(f) || !grandLike(f)) return null;
   const r = riftRec(ensure(state, f), now);
   if (r.run || r.stock <= 0) return null;
   r.stock -= 1;
@@ -305,7 +335,7 @@ export function riftOffer(seed, n) {
 // Combat du palier en cours. `power` = { dps, hpOf(stage) }.
 export function riftFight(state, power, now = liveNow()) {
   const f = currentFest(now);
-  if (!f || f.kind !== 'grand') return { error: 'closed' };
+  if (!grandLike(f)) return { error: 'closed' };
   if (!playing(f)) return { error: 'pause' };
   const rec = ensure(state, f);
   const r = riftRec(rec, now);
@@ -331,7 +361,7 @@ export function riftFight(state, power, now = liveNow()) {
 }
 export function riftPick(state, id, now = liveNow()) {
   const f = currentFest(now);
-  if (!playing(f) || f.kind !== 'grand') return null;
+  if (!playing(f) || !grandLike(f)) return null;
   const r = riftRec(ensure(state, f), now);
   const run = r.run;
   if (!run?.offer?.includes(id)) return null;
@@ -343,7 +373,7 @@ export function riftPick(state, id, now = liveNow()) {
 }
 export function riftQuit(state, now = liveNow()) {
   const f = currentFest(now);
-  if (!f || f.kind !== 'grand') return null;
+  if (!grandLike(f)) return null;
   const r = riftRec(ensure(state, f), now);
   return r.run ? endRun(r) : null;
 }
@@ -412,6 +442,7 @@ export function festShop(state, now = liveNow()) {
   const f = currentFest(now);
   if (!f) return [];
   const rec = ensure(state, f);
+  if (f.kind === 'aurora') return auroraShopItems(state, rec, f, now); // v10.22 : boutique en deux semaines
   const m = mult(f, 'shopStockMult');
   return FEST_SHOPS[f.kind].map((i) => {
     const stock = Math.floor(i.stock * m);
@@ -427,8 +458,30 @@ export function buyFest(state, id, now = liveNow()) {
   const rec = ensure(state, f);
   rec.coins -= item.price;
   rec.bought[id] = (rec.bought[id] ?? 0) + 1;
+  if (item.look) { rec.fest.aurora.looks.push(item.look); return { given: {}, units: [], look: item.look }; } // v10.22 : cosmétique du Festival
   if (item.unit) { const u = giveCopy(state, item.unit); return { given: u?.given ?? {}, units: u ? [u] : [] }; }
   return { given: grantReward(state, item.give), units: [] };
+}
+
+// v10.22 : boutique du Festival des Aurores. Chaque article appartient à sa semaine : la semaine 1 ferme le 21/12 à 0 h, la
+// semaine 2 est visible dès le début, verrouillée jusqu'au 21/12. Les Aurores (rec.coins) ne dépendent pas de la semaine :
+// celles qui ne sont pas dépensées passent à la semaine suivante. Une copie dont le compagnon n'existe pas (encore) est grisée.
+function auroraShopItems(state, rec, f, now) {
+  const week = auroraWeek(now);
+  const m = mult(f, 'shopStockMult');
+  return AURORA_FEST.shop.map((i) => {
+    const w = AURORA_FEST.weeks.find((x) => x.n === i.week);
+    const stock = Math.max(1, Math.floor(i.stock * m));
+    const bought = rec.bought[i.id] ?? 0;
+    const unit = i.copy ?? null;
+    const missing = Boolean(unit && !unitOf(unit));
+    const owned = Boolean(i.look && rec.fest.aurora?.looks.includes(i.look));
+    const open = week === i.week;
+    const status = open ? 'open' : week < i.week ? 'soon' : 'closed';
+    const left = owned ? 0 : Math.max(0, stock - bought);
+    return { ...i, unit, missing, stock, bought, left, status, open, opensAt: dayStart(w.from), closesAt: dayEnd(w.to),
+      can: open && !missing && left > 0 && rec.coins >= i.price };
+  });
 }
 
 // ---- Fin de l'échange : monnaie restante → éclats -----------------------------------------------------------------
@@ -436,12 +489,32 @@ export function buyFest(state, id, now = liveNow()) {
 export function settleFests(state, now = liveNow()) {
   const events = state.economy?.events ?? {};
   let shards = 0;
-  for (const rec of Object.values(events)) {
+  for (const [id, rec] of Object.entries(events)) {
     const fr = rec?.fest;
     if (!fr || fr.settled || !(fr.until > 0) || now < fr.until) continue;
     fr.settled = true;
+    if (id === AURORA_ID) { settleAurora(state, rec); continue; } // v10.22 : les Aurores deviennent de l'or
     if (rec.coins > 0) { shards += rec.coins * R.leftoverShards; rec.coins = 0; }
   }
   if (shards > 0) grantReward(state, { shards });
   return shards;
+}
+
+
+// v10.22 : fin du Festival des Aurores (27/12 à minuit) : chaque Aurore restante vaut l'or de `leftoverGoldKills` monstres de
+// l'étape record. Renvoie l'or versé (aussi gardé dans fest.aurora.gold pour l'annonce).
+export function auroraGoldFor(state, coins) {
+  const best = Math.max(1, state.records?.bestStage ?? 1, state.maxStage ?? 1);
+  return Math.max(0, Math.floor(coins)) * AURORA_FEST.leftoverGoldKills * killGoldAt(best);
+}
+function settleAurora(state, rec) {
+  const coins = rec.coins;
+  rec.coins = 0;
+  if (!(coins > 0)) return 0;
+  const gold = auroraGoldFor(state, coins);
+  grantReward(state, { gold });
+  rec.fest.aurora ??= { free: [], prem: [], premium: false, gifts: [], looks: [], gold: 0 };
+  rec.fest.aurora.gold = gold;
+  rec.fest.aurora.converted = coins;
+  return gold;
 }

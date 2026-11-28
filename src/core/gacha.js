@@ -51,7 +51,8 @@ export function featuredUnit(pool = 'limited', now = liveNow()) {
   const b = BANNER_RULES.enabled ? currentBanner(now) : null;
   if (b) return asUnit(b.unit);
   const fm = festCalendarFeatured(now); // v10.14 : héros du mois (calendrier des Fêtes, serveur jamais joint)
-  if (fm) return asUnit(COMPANIONS.find((c) => c.id === fm.unit));
+  const fu = fm ? COMPANIONS.find((c) => c.id === fm.unit) : null; // v10.22 : Ysolde tant qu'elle n'est pas livrée → rotation
+  if (fu) return asUnit(fu);
   const list = permanentSsr();
   const start = new Date(`${EVENTS.anchor}T00:00:00`).getTime();
   const k = Math.floor((now - start) / (BANNERS.limited.rotationDays * DAY));
@@ -74,6 +75,7 @@ export function featuredEnds(now = liveNow()) {
 function festCalendarFeatured(now) {
   const f = festAt(now);
   if (!f) return null;
+  if (f.kind === 'aurora') return COMPANIONS.some((c) => c.id === f.featured) ? { unit: f.featured, end: f.end } : null; // v10.22 : bannière d'Ysolde (14 → 27/12)
   const mo = festMonth(f.index);
   return { unit: mo.grand.featured, end: mo.light.end };
 }
