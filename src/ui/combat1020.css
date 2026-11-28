@@ -10,7 +10,7 @@
   box-shadow: 0 2px 10px rgba(0, 0, 0, .45); transform: translateY(-8px); transition: transform .35s;
 }
 .cinematic.banner.in .cine-text { transform: none; }
-.cinematic.banner .cine-text small { display: inline; font-size: 10px; letter-spacing: .16em; animation-delay: 0s; }
+.cinematic.banner .cine-text small { display: inline; font-size: 12px; letter-spacing: .12em; animation-delay: 0s; } /* v10.20 (8) : 12 px au moins (desk-audit, contrôle 9) */
 .cinematic.banner .cine-text h1 { display: inline; margin: 0; font-size: clamp(13px, 1.5vw, 16px); min-height: 0; letter-spacing: .02em; }
-.cinematic.banner .cine-text p { display: inline; font-size: 11px; animation-delay: .3s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46ch; }
+.cinematic.banner .cine-text p { display: inline; font-size: 12px; animation-delay: .3s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46ch; }
 @media (max-width: 600px) { .cinematic.banner .cine-text p { display: none; } }

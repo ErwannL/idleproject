@@ -45,7 +45,10 @@ const WIDE_PAGES = ['skills', 'tree', 'companions', 'expeditions'];
 for (const id of WIDE_PAGES) PAGE_WHEN[id] = (ui) => !pageNarrow(ui);
 
 // v10.4 (partie 4) : la page du donjon est une page plein écran sur PC ; sur téléphone, c'est la feuille du bas (calque #dg-host).
-PAGE_WHEN.dungeons = (ui) => Boolean(ui.view?.dungeonSheet) && !pageNarrow(ui);
+PAGE_WHEN.dungeons = (ui) => !pageNarrow(ui); // v10.20 (8) : toujours en grande page sur PC (avant : seulement la fiche du donjon)
+// v10.20 (8) : PC seulement — Aventure (Carte, Défis, Arène, Événement) et Objectifs (avec Missions) s'ouvrent aussi en grande page,
+// comme Héros et Équipe : même vignette, même cadrage du combat d'un onglet à l'autre. Le téléphone ne change pas (pageNarrow).
+for (const id of ['campaign', 'arena', 'tower', 'event', 'daybook', 'contracts']) PAGE_WHEN[id] = (ui) => !pageNarrow(ui);
 
 let raf = 0;
 let mini = null;
