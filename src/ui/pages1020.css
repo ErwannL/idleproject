@@ -217,8 +217,20 @@
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-main > * { margin: 0; display: block; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy { display: flex; align-items: center; margin: 0; grid-column: auto; grid-row: auto; justify-self: end; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .cost-wrap { display: block; position: relative; }
-#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn { min-height: 34px !important; height: 34px !important; padding: 0 6px !important; font-size: 13px !important; min-width: 0 !important; width: auto !important; gap: 2px; white-space: nowrap; letter-spacing: -.2px; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn { min-height: 34px !important; height: 34px !important; padding: 0 6px !important; font-size: 15px !important; min-width: 0 !important; width: auto !important; gap: 2px; white-space: nowrap; letter-spacing: -.4px; }
+/* v10.20 (8) : prix en 15 px, comme les autres boutons secondaires (desk-audit, contrôle 13 : 4 styles de bouton au plus) ; la pièce
+   d'or du bouton est retirée pour garder la place du nom et de « avant → après » (la couleur du prix dit déjà si l'achat est possible). */
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn img { display: none !important; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn img { width: 16px !important; height: 16px !important; }
 /* « Il manque … or » : dans l'infobulle de la ligne (gardé pour les lecteurs d'écran, sans place à l'écran). */
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .cost-missing { position: absolute; right: 0; top: 100%; opacity: 0; pointer-events: none; white-space: nowrap; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-list > .upg-rebirth, #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-list > .fold { flex: none; }
+
+/* v10.20 (8) : lignes d'Améliorations un peu plus larges pour le nom et « avant → après » (le prix est passé en 15 px) :
+   colonne d'icône 28 px, écarts resserrés (desk-audit, contrôle 10 : rien de coupé à 1366 × 768). */
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-page107 > .upg-cols3 { gap: 8px; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card { grid-template-columns: 28px minmax(0, 1fr) auto !important; gap: 0 4px; padding: 0 3px !important; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-icon { width: 28px !important; height: 28px !important; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-icon img { width: 26px !important; height: 26px !important; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-effect { letter-spacing: -.3px; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn { padding: 0 5px !important; }

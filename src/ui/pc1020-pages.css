@@ -28,3 +28,10 @@
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel #panel-body > :is(.cb-frame, .mp-frame, .mt-exp, .d-bs, .rs-frame)::-webkit-scrollbar { width: 4px; height: 4px; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel #panel-body > :is(.cb-frame, .mp-frame, .mt-exp, .d-bs, .rs-frame)::-webkit-scrollbar-thumb { background: transparent; border-radius: 2px; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel #panel-body > :is(.cb-frame, .mp-frame, .mt-exp, .d-bs, .rs-frame):hover::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ui-gold, #f2c14e) 40%, transparent); }
+
+/* Bastion › Recherches : le bouton doré de la fiche (Lancer, En cours…) descend en bas de la colonne (règle du bouton doré en bas),
+   sous « Gardées après chaque Renaissance » et les ouvriers. */
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .rs-frame .rs-detail { display: flex; flex-direction: column; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .rs-frame .rs-detail > .m-btn-gold { order: 9; margin-top: auto; flex: none; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .rs-frame .rs-detail > .why-off { order: 10; }
+

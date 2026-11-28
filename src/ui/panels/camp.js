@@ -571,7 +571,7 @@ function rsDetail(state, now, def) {
     const costs = `<div class="m-costs">${mCost('coin', state.gold, cost.gold, { fmt: num })}${mCost('icon_shard', state.materials.shards, cost.shards, { fmt: num })}<span class="m-cost ok"><span class="m-cost-ico">${img('icon_timer')}</span><span class="m-cost-n">${escapeHtml(dur)}</span></span></div>`;
     if (st.active) {
       const pct = (Math.max(0, Math.min(1, 1 - st.active.left / st.active.total)) * 100).toFixed(1);
-      body = `${fx}<div class="rs-run"><div class="rs-bar"><i style="width:${pct}%"${f > 0 ? ` data-bt-end="${Math.round(now + st.active.left / f)}" data-bt-span="${Math.round(st.active.total / f)}"` : ''}></i></div><span class="rs-runl">En cours · ${rsRemain(state, def.id, now)}</span></div>`;
+      body = `${fx}<div class="rs-run"><div class="rs-bar"><i style="width:${pct}%"${f > 0 ? ` data-bt-end="${Math.round(now + st.active.left / f)}" data-bt-span="${Math.round(st.active.total / f)}"` : ''}></i></div><span class="rs-runl" role="note">En cours · ${rsRemain(state, def.id, now)}</span></div>`; // v10.20 (8) : role="note" = la raison du bouton grisé « En cours »
       btn = mBtnGold('En cours', { disabled: true });
     } else {
       body = `${fx}${costs}`;
@@ -584,7 +584,7 @@ function rsDetail(state, now, def) {
       }
     }
   }
-  return `<aside class="m-card rs-detail" aria-label="Détail de la recherche">${art}${head}${body}${reason ? `<p class="rs-why${st.maxed ? ' ok' : ''}">${reason}</p>` : ''}${btn}
+  return `<aside class="m-card rs-detail" aria-label="Détail de la recherche">${art}${head}${body}${reason ? `<p class="rs-why${st.maxed ? ' ok' : ''}" role="note">${reason}</p>` : ''}${btn}
       <p class="rs-keep">✓ Gardées après chaque Renaissance</p>${rsWorkers(state, now)}</aside>`;
 }
 
