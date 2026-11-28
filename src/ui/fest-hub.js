@@ -21,6 +21,7 @@ import { escapeHtml, formatNumber, img } from './common.js';
 import { festCoin, festGive, festLeft, festSteps, unitArt, unitName } from './panels/event.js';
 import { missionsTab, pathTab, riftTab, shopTab } from './fest-tabs.js'; // v10.14.1
 import { pickArt, preloadFestArt } from './fest-art.js';
+import { AURORA_TABS, auroraHubHtml } from './aurora-hub.js'; // v10.22 : Festival des Aurores
 import { walletIcon } from './panels/shop.js';
 import { reduceMotion } from './prefs.js';
 
@@ -28,6 +29,7 @@ const A106 = 'assets/ui/art106/';
 const A98 = 'assets/ui/art98/';
 const A1014 = 'assets/ui/art1014/'; // v10.14.1 : décors et icônes des fêtes
 const TABS = {
+  aurora: AURORA_TABS.map((id) => ({ id })), // v10.22 : écrans du Festival (ui/aurora-hub.js)
   grand: [
     { id: 'adventure', label: 'Aventure', art: `${A1014}fest_tab_adventure.png` },
     { id: 'boss', label: 'World Boss', art: null },
@@ -45,7 +47,7 @@ const bgOf = (zoneIndex) => `assets/bg/${ZONES[zoneIndex]?.id ?? 'plains'}_far.p
 const sprite = (id) => { const c = COMPANIONS.find((x) => x.id === id); return c ? img(c.sprite, 'fh-sprite') : ''; };
 
 // Le Titan / Colosse en grand, animé image par image (planche « idle » de sa fiche).
-function bossArt(id, cls = '') {
+export function bossArt(id, cls = '') {
   const gb = grandBoss(id);
   const a = gb.art ?? {};
   const url = `${a.dir}/${a.prefix ?? 'colossus_'}idle.png`;
@@ -60,6 +62,7 @@ export function openFestHub(ui, tab = null) {
   const f = currentFest();
   if (!f || typeof document === 'undefined') return false;
   preloadFestArt(f);
+  if (f.kind === 'aurora' && (tab === 'adventure' || tab === 'path')) tab = 'map'; // v10.22 : liens des Fêtes du mois (Invocation)
   ui.festHub = { tab: tab && TABS[f.kind].some((t) => t.id === tab) ? tab : TABS[f.kind][0].id, id: f.id };
   renderFestHub(ui);
   return true;
@@ -70,6 +73,7 @@ export function closeFestHub(ui) {
 }
 export function festHubTab(ui, tab) {
   if (!ui.festHub) return openFestHub(ui, tab);
+  if (currentFest()?.kind === 'aurora' && tab === 'adventure') tab = 'map'; // v10.22
   ui.festHub.tab = tab;
   renderFestHub(ui);
   ui.root?.querySelector('.fh-main')?.scrollTo?.(0, 0);
@@ -94,11 +98,12 @@ export function renderFestHub(ui) {
     root.appendChild(el);
   }
   el.className = `fest-hub fh-${f.kind} fh-tab-${ui.festHub.tab}`;
+  if (f.kind === 'aurora') el.setAttribute('aria-label', f.title);
   el.style.setProperty('--fh-accent', /^#[0-9a-f]{6}$/i.test(f.accent ?? '') ? f.accent : '#c9a14a'); // v10.14.1 : couleur d'accent de la fête
   const coins = festRecord(state).coins;
   if (typeof ui.festHub.coins === 'number' && coins > ui.festHub.coins) ui.festHub.bumpAt = Date.now();
   ui.festHub.coins = coins;
-  el.innerHTML = hubHtml(state, f, ui.festHub.tab, ui.festHub);
+  el.innerHTML = f.kind === 'aurora' ? auroraHubHtml(state, f, ui.festHub.tab, ui.festHub, { bossTab, bossArt }) : hubHtml(state, f, ui.festHub.tab, ui.festHub);
   const m2 = el.querySelector('.fh-main');
   if (m2) m2.scrollTop = scroll;
 }

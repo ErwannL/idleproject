@@ -271,15 +271,17 @@ export function festPoster(state, f) {
   const now = liveNow();
   const rec = festRecord(state);
   const zone = ZONES[f.zone ?? 0];
-  const bg = f.kind === 'grand'
+  const bg = f.kind !== 'light' // v10.22 : le Festival des Aurores a l'affiche de la grande fête
     ? `background-image:linear-gradient(90deg,rgba(11,17,36,.94),rgba(11,17,36,.35)),url(${pickArt(f.art?.key, `assets/bg/${zone?.id ?? 'plains'}_far.png`)})`
     : `background-image:linear-gradient(90deg,rgba(11,17,36,.9),rgba(11,17,36,.2)),url(${pickArt(f.art?.key, FEST_ART.lightKey)})`;
   const timer = f.phase === 'play' ? `⏳ encore ${festLeft(f.playEnd - now)}` : `🔁 Échange : ${festLeft(f.end - now)}`;
-  const prize = f.kind === 'grand'
+  const prize = f.kind === 'aurora'
+    ? `<span class="fest-prize">${unitArt(f.featured)}<small>Vedette · Ysolde · héros gratuit : Nouki</small></span>`
+    : f.kind === 'grand'
     ? `<span class="fest-prize">${unitArt(f.featured)}<small>Héros du mois · ${escapeHtml(unitName(f.featured))}</small></span>`
     : `<span class="fest-prize two">${unitArt(f.hero)}${unitArt(f.pet, 'pet')}<small>Gratuits · ${escapeHtml(unitName(f.hero))} et ${escapeHtml(unitName(f.pet))}</small></span>`;
   return `<div class="m-card ev-poster ev-small fest-poster fest-${f.kind}" style="${bg}">
-    <span class="ev-poster-l"><small class="fest-kicker">${f.kind === 'grand' ? 'Grande fête' : 'Petite fête'} · jour ${Math.min(f.day, f.days)}/${f.days}</small>
+    <span class="ev-poster-l"><small class="fest-kicker">${f.kind === 'aurora' ? 'Festival' : f.kind === 'grand' ? 'Grande fête' : 'Petite fête'} · jour ${Math.min(f.day, f.days)}/${f.days}</small>
       <b class="ev-t">${escapeHtml(f.title)}</b><span class="ev-sub">${escapeHtml(f.tagline ?? '')}</span>
       <span class="ev-sub fest-timer">${timer}</span>
       <span class="ev-wallet">${festCoin(f)}<b class="num">${formatNumber(rec.coins)}</b> ${escapeHtml(f.currency)}</span></span>
@@ -325,7 +327,12 @@ function festPage(ui, state, f, news) {
   const ready = [...m0.daily, ...m0.event].filter((x) => x.ready).length;
   const bd = festBadges(state, f);
   const tab = (id, old) => `<img class="px" src="${pickArt(`${A1014}fest_tab_${id}.png`, old)}" alt="">`;
-  const tiles = (f.kind === 'grand'
+  const tiles = (f.kind === 'aurora' // v10.22 : portes du Festival des Aurores (chacune ouvre son écran)
+    ? [['map', 'Carte', tab('adventure', 'assets/ui/art98/expedition_map.png'), `${festRecord(state).cleared}/40 étapes`],
+      ['boss', 'World Boss', tab('boss', 'assets/ui/art106/hud_event_rift.png').replace('alt=""', 'alt="" style="filter:hue-rotate(140deg)"'), 'Boss des Terres boréales'],
+      ['shop', 'Boutique', tab('shop', 'assets/ui/art106/event_lights_shop_chest.png'), 'Semaines 1 et 2'],
+      ['calendar', 'Calendrier', tab('path', 'assets/ui/art106/event_lights_node_done.png'), '14 → 27/12']]
+    : f.kind === 'grand'
     ? [['adventure', 'Aventure', tab('adventure', 'assets/ui/art98/expedition_map.png'), `${festRecord(state).cleared}/${festTotalStages()} étapes`],
       ['boss', 'World Boss', tab('boss', 'assets/ui/art106/hud_event_rift.png').replace('alt=""', 'alt="" style="filter:hue-rotate(140deg)"'), escapeHtml(grandBoss(f.boss).name)],
       ['rift', 'Brèche', tab('rift', 'assets/ui/art106/hud_event_rift.png'), 'Mode de la fête'],
@@ -336,6 +343,6 @@ function festPage(ui, state, f, news) {
       ['shop', 'Boutique', tab('shop', 'assets/ui/art106/event_lights_shop_chest.png'), escapeHtml(f.currency)]])
     .map(([id, label, art, sub]) => `<button type="button" class="m-card fest-door" data-action="fest-hub-open" data-value="${id}">${art}<b>${label}</b><small>${sub}</small>${bd[id] ? `<i class="fest-pill num" aria-label="${bd[id]} à faire">${bd[id]}</i>` : ''}</button>`).join('');
   return `<div class="m-frame cb-frame fest-page">${mTitle('icon_map', 'Événement', true)}${news}${festPoster(state, f)}
-    ${mBtnGold('Entrer dans la fête', { action: 'fest-hub-open', value: '', icon: 'icon_map' })}
+    ${mBtnGold(f.kind === 'aurora' ? 'Entrer dans le Festival' : 'Entrer dans la fête', { action: 'fest-hub-open', value: '', icon: 'icon_map' })}
     <div class="fest-doors">${tiles}</div></div>`;
 }

@@ -104,6 +104,7 @@ import { claimBounty106, foldBounty, refuseBounty } from './core/herald-bounty.j
 import { BLACK_MARKET_SHARDS, ascendItems, buyBlackMarket, canAscend, canEngrave, engraveItem } from './core/bastion-ages.js'; // v10.8
 import { buyEventItem, claimEventGoal, fightStage, finishWorldBoss, startWorldBoss, worldBossStatus } from './core/ancients.js';
 import { riftFight, riftPick, riftQuit, startRift } from './core/fest.js'; // v10.14 : la Brèche (mode de la grande fête)
+import { auroraChain, claimAuroraGift, claimAuroraPass, unlockAuroraPremium } from './core/aurora-fest.js'; // v10.22 : Festival des Aurores
 import { buyFest, claimFestAll, claimFestMission, claimFestStep, claimFestSteps, festBossStatus, festFight, finishFestBoss, settleFests, startFestBoss } from './core/fest.js'; // v10.14 : Fêtes du mois
 import { bossHpForDay } from './core/world-boss.js'; // v9.2.9 : World Boss en vrai combat
 import { bossesForStage, enemyStats, isBossStage, stageInZone } from './core/combat.js';
@@ -1188,6 +1189,19 @@ const actions = {
   riftPick(id) { const r = riftPick(state, id); done(Boolean(r), null); return r; },
   riftQuit() { const r = riftQuit(state); done(Boolean(r), r ? `Brèche quittée : ${r.cleared} palier${r.cleared > 1 ? 's' : ''}, +${r.coins}` : null); return r; },
   festBuy(id) { const r = buyFest(state, id); done(Boolean(r), r ? 'Échange effectué' : null); return r; },
+  // v10.22 : Festival des Aurores (core/aurora-fest.js) — Carte des Terres boréales, passe, cadeaux du calendrier.
+  auroraChain() {
+    const hpOf = (stage) => enemyStats(stage, bossesForStage(stage)[0], true).hp;
+    const r = auroraChain(state, { dps: computeHeroStats(state).dps, hpOf });
+    if (!r) return null;
+    const why = r.stop === 'week' ? 'les régions 3 et 4 ouvrent le 21/12' : r.stop === 'lost' ? 'gardien trop solide : renforce le héros' : null;
+    done(r.won > 0, r.won ? `${r.won} étape${r.won > 1 ? 's' : ''} : +${formatNumber(r.coins)} Aurores${why ? ` · ${why}` : ''}` : why ?? 'Carte terminée', r.won ? '#7fe0a0' : '#ff8a6a');
+    if (!r.won && why) ui.toast(why[0].toUpperCase() + why.slice(1), '#ff8a6a');
+    return r;
+  },
+  auroraPassClaim() { const r = claimAuroraPass(state); done(Boolean(r), null); return r; },
+  auroraPremium() { const ok = unlockAuroraPremium(state); done(ok, ok ? 'Passe premium débloqué' : null); if (!ok) ui.toast('Pas assez de gemmes', '#ff8a6a'); return ok; },
+  auroraGift() { const r = claimAuroraGift(state); done(Boolean(r), null); return r; },
   bountyClaim() { const r = claimBounty106(state); done(Boolean(r), null); return r; },
   bountyRefuse() { refuseBounty(state); done(true, null); },
   bountyFold() { foldBounty(state); },
