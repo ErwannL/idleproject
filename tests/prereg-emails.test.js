@@ -136,3 +136,17 @@ test('préinscription : une adresse masquée recopiée (« m*********s@hotmail.f
   assert.match(site, /form\.errMasked/);
   for (const l of ['fr', 'en']) assert.match(readFileSync(new URL(`../site/i18n/${l}.js`, import.meta.url), 'utf8'), /errMasked:/);
 });
+
+test('préinscription : les inscrits d\'avant la langue (lang vide) passent en français à l\'ouverture de la base', async () => {
+  const { openDatabase } = await import('../server/db.mjs');
+  const { mkdtempSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const file = `${mkdtempSync(`${tmpdir()}/prereg-`)}/db.sqlite`;
+  let db = openDatabase(file);
+  db.prepare("INSERT INTO preregistrations (email, consent_at, consent_version, lang) VALUES ('vieux@exemple.fr', 1, '2026-10-31', NULL), ('en@exemple.com', 2, '2026-10-31', 'en')").run();
+  db.close();
+  db = openDatabase(file);
+  const rows = Object.fromEntries(db.prepare('SELECT email, lang FROM preregistrations').all().map((r) => [r.email, r.lang]));
+  db.close();
+  assert.deepEqual(rows, { 'vieux@exemple.fr': 'fr', 'en@exemple.com': 'en' });
+});
