@@ -49,7 +49,8 @@ test('Brèche : 10 vagues, 3 cœurs, codex des bénédictions', () => {
   const st = auroraRiftStatus(s, at(14));
   assert.equal(st.best, 10);
   assert.ok(st.codex.length >= 1 && st.codex.every((b) => AURORA_BLESSINGS[b]));
-  assert.ok(auroraBalance(s) > 0);
+  assert.ok(auroraBalance(s, at(14)) > 0);
+  assert.equal(auroraBalance(s, at(14)), s.economy.events.aurora_fest.coins, 'une seule monnaie : les Aurores de l\'événement');
   // Perte des 3 cœurs → fin de course, le codex reste.
   const before = st.codex.length;
   auroraRiftStart(s, at(14));
@@ -150,4 +151,22 @@ test('sauvegarde : champs nettoyés, partie sans le mode intacte', () => {
   assert.deepEqual(bad.story.done, [3]);
   assert.deepEqual(bad.story.trials, []);
   assert.equal(bad.coins, 0);
+});
+
+// v10.22 (intégration) : une seule monnaie. Les gains des modes vont aux Aurores de l'événement (compteur de la page,
+// boutique, passe) ; une réserve d'avant l'unification (state.auroraModes.coins) y est versée une fois.
+test('Aurores : gains des modes = monnaie de l\'événement, réserve migrée', () => {
+  const s = fresh();
+  s.auroraModes = sanitizeAuroraModes({ coins: 37 });
+  const r = claimAuroraMission(s, 'nope', at(15));
+  assert.equal(r, null);
+  assert.equal(auroraBalance(s, at(15)), 37, 'réserve versée');
+  assert.equal(s.auroraModes.coins, 0);
+  const ev = s.economy.events.aurora_fest;
+  assert.equal(ev.coins, 37);
+  assert.equal(ev.fest.earned, 37, 'compte pour le passe');
+  auroraRiftStart(s, at(15));
+  const w = auroraRiftFight(s, strong, at(15));
+  assert.equal(ev.coins, 37 + w.coins);
+  assert.equal(auroraBalance(s, at(15)), ev.coins);
 });

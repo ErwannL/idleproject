@@ -7,7 +7,7 @@
 //   - serveur jamais joint : le calendrier de data/fest.js (festAt), à l'heure locale.
 // Progression : state.economy.events[<id de la fête>] (même enregistrement que les autres événements) + son champ `fest`.
 import { FEST_DAY, FEST_MISSIONS, FEST_MISSION_TYPES, FEST_RULES, FEST_SHOPS, LIGHT_PATH, RIFT_BLESSINGS, festAt, festSheet } from '../data/fest.js';
-import { COMPANIONS } from '../data/companions.js';
+import { UNITS } from '../data/banners.js'; // v10.22 : permanents + Ysolde et Nouki (data/festival-units.js)
 import { TIER_OF } from '../data/economy.js';
 import { eventParams } from '../data/live-catalog.js';
 import { grantReward } from './rewards.js';
@@ -386,7 +386,7 @@ export function festPath(state, now = liveNow()) {
   return LIGHT_PATH.map((s, i) => ({ ...s, index: i, reached: rec.fest.earned >= s.at, claimed: rec.fest.steps.includes(`p${i}`) }));
 }
 
-const unitOf = (id) => COMPANIONS.find((c) => c.id === id);
+const unitOf = (id) => UNITS.find((c) => c.id === id);
 // Un exemplaire d'un compagnon (héros allié ou familier) : nouveau, une étoile de plus, ou sa conversion au maximum.
 export function giveCopy(state, id) {
   const c = unitOf(id);

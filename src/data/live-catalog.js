@@ -104,6 +104,7 @@ export const LIVE_FEATURED_UNITS = {
   ice_empress: { since: '9.2.8', label: 'Impératrice des glaces' },
   shadow_lord: { since: '9.2.8', label: 'Seigneur de l\'ombre' },
   sylvan_guardian: { since: '9.2.8', label: 'Gardienne sylvestre' },
+  aurora_blade: { since: '10.22.0', label: 'Ysolde, Lame des Aurores', limited: true }, // v10.22 : SSR limitée du Festival (data/festival-units.js)
 };
 
 // Offres de boutique activables (data/economy.js LIVE_OFFERS) : invisibles tant que la config ne les active pas.

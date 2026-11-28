@@ -10,12 +10,13 @@
 //     HTML du corps de l'écran (sous l'en-tête du Festival). Par défaut : la Brèche et les Missions des Fêtes du mois,
 //     et un écran « bientôt » pour la Pêche et l'Histoire.
 import { AURORA_FEST, AURORA_PASS, auroraWeek, dayEnd, dayStart } from '../data/aurora-fest.js';
-import { COMPANIONS } from '../data/companions.js';
+import { UNITS } from '../data/banners.js';
 import { GRAND_BOSSES } from '../data/grand-bosses.js';
 import { festBossStatus, festMissions, festRecord, festShop, festSummonSteps, riftStatus } from '../core/fest.js';
 import { auroraBossNow } from '../core/fest.js';
 import { auroraClock, auroraGifts, auroraMap, auroraPass, auroraStageLevel } from '../core/aurora-fest.js';
 import { liveNow } from '../core/live.js';
+import { auroraBalance } from '../core/aurora-modes.js';
 import { stageLabel } from '../core/combat.js';
 import { escapeHtml, formatNumber, img } from './common.js';
 import { festCoin, festGive, festLeft, unitArt } from './panels/event.js';
@@ -26,7 +27,7 @@ const A = AURORA_FEST;
 const DAY = 86400000;
 const dm = (iso) => { const [, m, d] = iso.split('-'); return `${d}/${m}`; };
 const dateOf = (ms) => { const d = new Date(ms); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`; };
-const unitOf = (id) => COMPANIONS.find((c) => c.id === id);
+const unitOf = (id) => UNITS.find((c) => c.id === id);
 const bossName = (id) => GRAND_BOSSES[id]?.name ?? A.regions.find((r) => r.boss === id)?.bossName ?? id;
 const SHORT = { grimgel: 'Grimgel', brasko: 'Brasko', glaceris: 'Glacéris', aurorax: 'Aurorax' };
 
@@ -53,7 +54,7 @@ export function registerAuroraScreen(id, render) {
 function header(state, f, tab) {
   const now = liveNow();
   const c = auroraClock(now);
-  const coins = festRecord(state).coins;
+  const coins = auroraBalance(state, now); // v10.22 : une seule monnaie (gains des modes compris)
   const timer = c.week ? `Semaine ${c.week} · encore ${festLeft(c.weekEnd - now)}` : '';
   const back = tab === 'home' ? '' : '<button type="button" class="au-back" data-action="aurora-tab" data-value="home" aria-label="Retour au Festival">‹</button>';
   const title = tab === 'home' ? A.title : tab === 'map' ? `${A.title} · ${TITLES.map}` : TITLES[tab] ?? A.title;

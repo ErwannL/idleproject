@@ -15,6 +15,7 @@ import { calendarEvent } from '../src/core/ancients.js';
 import { permanentSsr } from '../src/core/gacha.js';
 import { LIVE_FEATURED_UNITS, LIVE_OFFER_IDS, compareVersions } from '../src/data/live-catalog.js';
 import { COMPANIONS } from '../src/data/companions.js';
+import { FESTIVAL_UNITS } from '../src/data/festival-units.js';
 import { LIVE_OFFERS } from '../src/data/economy.js';
 import {
   applyLive, liveAnnouncements, liveEvent, liveFeatured, liveFlag, liveKnown, liveNow, liveOfferActive, loadLiveCache, refreshLive,
@@ -241,7 +242,7 @@ test('live : paliers bonus — mystère avant l\'objectif, puis la barre vise le
 
 // ---- Catalogue --------------------------------------------------------------------------------------------------------
 test('live : catalogue cohérent avec le code (vedettes = SSR alliés, offres présentes)', () => {
-  const ssr = COMPANIONS.filter((c) => c.kind === 'ally' && c.rarity === 'legendary').map((c) => c.id).sort();
+  const ssr = [...COMPANIONS, ...FESTIVAL_UNITS].filter((c) => c.kind === 'ally' && c.rarity === 'legendary').map((c) => c.id).sort(); // v10.22 : + Ysolde
   assert.deepEqual(Object.keys(LIVE_FEATURED_UNITS).sort(), ssr);
   assert.deepEqual(LIVE_OFFERS.map((o) => o.id).sort(), Object.keys(LIVE_OFFER_IDS).sort());
   assert.ok(compareVersions('9.10.0', '9.3.0') > 0);
@@ -404,7 +405,7 @@ test('déploiement : le calendrier 9.2.9 est repris tout seul (mêmes dates, mê
 });
 
 test('déploiement : vedettes du catalogue dans le même ordre que la rotation 9.2.9', () => {
-  assert.deepEqual(Object.keys(LIVE_FEATURED_UNITS), permanentSsr().map((u) => u.id));
+  assert.deepEqual(Object.keys(LIVE_FEATURED_UNITS).filter((id) => !FESTIVAL_UNITS.some((u) => u.id === id)), permanentSsr().map((u) => u.id)); // v10.22 : Ysolde en plus, hors rotation
   const cal = legacyCalendar(Date.UTC(2026, 10, 3));
   assert.equal(cal.events[0].cycle, 1);
   assert.ok(cal.banners.length >= 6);

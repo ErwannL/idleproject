@@ -7,7 +7,7 @@
 // L'écran vit dans #app (les clics passent par ui.onClick, les fenêtres de récompense s'ouvrent par-dessus) et se
 // redessine quand l'interface est invalidée (ui.js → renderFestHub).
 import { FEST_RULES, LIGHT_PATH, RIFT_BLESSINGS } from '../data/fest.js';
-import { COMPANIONS } from '../data/companions.js';
+import { UNITS } from '../data/banners.js'; // v10.22 : avec Ysolde et Nouki
 import { ZONES } from '../data/zones.js';
 import { grandBoss } from '../data/grand-bosses.js';
 import {
@@ -44,7 +44,7 @@ const TABS = {
   ],
 };
 const bgOf = (zoneIndex) => `assets/bg/${ZONES[zoneIndex]?.id ?? 'plains'}_far.png`;
-const sprite = (id) => { const c = COMPANIONS.find((x) => x.id === id); return c ? img(c.sprite, 'fh-sprite') : ''; };
+const sprite = (id) => { const c = UNITS.find((x) => x.id === id); return c ? img(c.sprite, 'fh-sprite') : ''; };
 
 // Le Titan / Colosse en grand, animé image par image (planche « idle » de sa fiche).
 export function bossArt(id, cls = '') {

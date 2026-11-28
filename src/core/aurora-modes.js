@@ -1,12 +1,11 @@
 // v10.22 (3.5) : moteur des MODES du Festival des Aurores (data/aurora-modes.js) — Brèche des Aurores, Pêche sur glace,
 // Histoire en 14 épisodes, Missions. Progression : state.auroraModes (sanitizeAuroraModes à la lecture de la sauvegarde).
-// Monnaie : `aurora`. Tant que le portefeuille ne la connaît pas (data/economy.js WALLET), elle s'accumule dans
-// state.auroraModes.coins ; dès qu'elle y est, elle va au portefeuille (et la réserve y est versée une fois).
+// Monnaie : les Aurores de l'événement (core/aurora-fest.js) ; voir « Monnaie » plus bas.
 // Combats : `power` = { dps, hpOf(stage) } (même règle que la Brèche des Fêtes, core/fest.js riftFight).
 import { AURORA_BLESSINGS, AURORA_DAILY, AURORA_EVENT, AURORA_FEST, AURORA_FISHING, AURORA_MISSION_TYPES, AURORA_RIFT, AURORA_STORY, AURORA_STORY_RULES } from '../data/aurora-modes.js';
-import { WALLET_KEYS } from '../data/economy.js';
 import { grantReward } from './rewards.js';
-import { addWallet, ensureEconomy } from './wallet.js';
+import { auroraRec } from './aurora-fest.js';
+import { festEarn } from './fest.js';
 import { dayKey } from './income.js';
 import { liveNow } from './live.js';
 
@@ -84,21 +83,27 @@ function touch(state, now) {
 }
 
 // ---- Monnaie --------------------------------------------------------------------------------------------------------
-const walletHasAurora = () => WALLET_KEYS.includes(AURORA_FEST.currency);
-export function addAurora(state, n) {
+// v10.22 (intégration) : UNE seule monnaie, les Aurores de l'événement (core/aurora-fest.js, state.economy.events.aurora_fest
+// .coins, compteur en haut de la page du Festival). Les gains des modes y vont (et comptent pour le passe : fest.earned).
+// Hors du Festival (ou si la fête n'est pas connue), ils attendent dans state.auroraModes.coins, versés à la première occasion
+// (migration des sauvegardes qui ont gagné des Aurores avant la fusion).
+function festCoins(state, now) {
+  const fr = auroraRec(state, now);
+  const r = rec(state);
+  if (fr && r.coins > 0) { festEarn(fr, r.coins); r.coins = 0; } // réserve d'avant l'unification
+  return fr;
+}
+export function addAurora(state, n, now = liveNow()) {
   const c = Math.max(0, Math.round(n));
   if (!c) return 0;
-  if (walletHasAurora()) addWallet(state, AURORA_FEST.currency, c);
+  const fr = festCoins(state, now);
+  if (fr) festEarn(fr, c);
   else rec(state).coins += c;
   return c;
 }
-export function auroraBalance(state) {
-  const r = rec(state);
-  if (walletHasAurora()) {
-    if (r.coins > 0) { addWallet(state, AURORA_FEST.currency, r.coins); r.coins = 0; } // réserve d'avant la monnaie
-    return ensureEconomy(state).wallet[AURORA_FEST.currency] ?? 0;
-  }
-  return r.coins;
+export function auroraBalance(state, now = liveNow()) {
+  const fr = festCoins(state, now);
+  return fr ? fr.coins : rec(state).coins;
 }
 
 // ---- Missions -------------------------------------------------------------------------------------------------------
@@ -134,12 +139,12 @@ export function claimAuroraMission(state, id, now = liveNow()) {
   if (d) {
     if (!d.ready) return null;
     m.done.push(id);
-    return { coins: addAurora(state, d.coins), given: {} };
+    return { coins: addAurora(state, d.coins, now), given: {} };
   }
   const e = list.event.find((x) => x.id === id);
   if (!e?.ready) return null;
   m.claimed.push(id);
-  return { coins: addAurora(state, e.coins), given: grantReward(state, e.give) };
+  return { coins: addAurora(state, e.coins, now), given: grantReward(state, e.give) };
 }
 // « Tout récupérer ».
 export function claimAuroraAll(state, now = liveNow()) {
@@ -221,7 +226,7 @@ export function auroraRiftFight(state, power, now = liveNow()) {
     if (run.hearts <= 0) out.end = endRun(r);
     return out;
   }
-  const coins = addAurora(state, auroraRiftCoins(run, n));
+  const coins = addAurora(state, auroraRiftCoins(run, n), now);
   run.coins += coins;
   auroraTrack(state, 'rift', 1, now);
   const out = { won: true, floor: n, dealt, hp, coins };
@@ -269,11 +274,11 @@ export function fishQuality(pos) {
   const d = Math.abs(Math.max(0, Math.min(1, pos)) - 0.5);
   return d <= FI.perfect ? 'perfect' : d <= FI.good ? 'good' : 'miss';
 }
-function land(state, fr, quality, rate, rng) {
+function land(state, fr, quality, rate, rng, now) {
   const c = FI.catches[quality];
   const [lo, hi] = c.weight;
   const weight = Math.round((lo + (hi - lo) * rng()) * 10) / 10;
-  const coins = addAurora(state, c.coins * rate);
+  const coins = addAurora(state, c.coins * rate, now);
   fr.used += 1;
   fr.total += 1;
   let record = false;
@@ -288,7 +293,7 @@ export function auroraFishCast(state, pos, now = liveNow(), rng = Math.random) {
   const fr = fishRec(state, now);
   if (fr.bite) return { error: 'bite' };
   if (fr.used >= FI.linesPerDay) return { error: 'empty' };
-  const out = land(state, fr, fishQuality(pos), 1, rng);
+  const out = land(state, fr, fishQuality(pos), 1, rng, now);
   auroraTrack(state, 'fish', 1, now);
   if (rng() < FI.biteChance) { fr.bite = { coins: FI.bossCoins }; out.bite = true; }
   return out;
@@ -300,7 +305,7 @@ export function auroraFishAuto(state, now = liveNow(), rng = Math.random) {
   const fr = fishRec(state, now);
   if (fr.bite || fr.used >= FI.linesPerDay) return null;
   const out = [];
-  while (fr.used < FI.linesPerDay) out.push(land(state, fr, 'good', FI.autoRate, rng));
+  while (fr.used < FI.linesPerDay) out.push(land(state, fr, 'good', FI.autoRate, rng, now));
   auroraTrack(state, 'fish', out.length, now);
   return { lines: out, coins: out.reduce((s, x) => s + x.coins, 0) };
 }
@@ -312,7 +317,7 @@ export function auroraFishFight(state, power, now = liveNow()) {
   const hp = power.hpOf(Math.max(1, Math.round(bestStage(state) * FI.bossScale)));
   const dealt = power.dps * FI.bossSeconds;
   const won = dealt >= hp;
-  const coins = won ? addAurora(state, fr.bite.coins) : 0;
+  const coins = won ? addAurora(state, fr.bite.coins, now) : 0;
   fr.bite = null;
   return { won, dealt, hp, coins, boss: FI.boss };
 }
@@ -341,7 +346,7 @@ export function auroraStoryFight(state, n, power, now = liveNow()) {
   if (dealt < hp) return { won: false, n, dealt, hp };
   s.done.push(n);
   auroraTrack(state, 'story', 1, now);
-  const out = { won: true, n, dealt, hp, coins: addAurora(state, ST.coins), given: ST.give[n] ? grantReward(state, ST.give[n]) : {} };
+  const out = { won: true, n, dealt, hp, coins: addAurora(state, ST.coins, now), given: ST.give[n] ? grantReward(state, ST.give[n]) : {} };
   const t = ST.trials[n];
   if (t && !s.trials.includes(t.hero)) { s.trials.push(t.hero); out.trial = t; }
   return out;
@@ -355,6 +360,6 @@ export function auroraTrial(state, hero, power, now = liveNow()) {
   const dealt = power.dps * ST.fightSeconds * 1.5; // l'invité prête main-forte
   const won = dealt >= hp;
   let coins = 0;
-  if (won && !s.tried.includes(hero)) { s.tried.push(hero); coins = addAurora(state, ST.trialCoins); }
+  if (won && !s.tried.includes(hero)) { s.tried.push(hero); coins = addAurora(state, ST.trialCoins, now); }
   return { won, hero, coins };
 }

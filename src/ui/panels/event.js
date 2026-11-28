@@ -16,7 +16,7 @@ import { mBar, mBtn, mBtnGold, mEmpty, mStat, mTitle } from '../mobile-kit.js'; 
 import { currentFest, festMissions, festRecord, festShop, festTotalStages } from '../../core/fest.js'; // v10.14
 import { FEST_RULES } from '../../data/fest.js';
 import { WALLET } from '../../data/economy.js';
-import { COMPANIONS } from '../../data/companions.js';
+import { UNITS } from '../../data/banners.js'; // v10.22 : avec Ysolde et Nouki
 import { ZONES } from '../../data/zones.js';
 import { grandBoss } from '../../data/grand-bosses.js';
 import { pageNarrow } from '../page.js'; // v10.20 (6.3)
@@ -263,8 +263,8 @@ const FEST_ART = { grandNode: 'assets/ui/art106/event_lights_node.png', node: 'a
 // Récompense en icônes : monnaies du portefeuille (tickets, fragments) avec leur icône de boutique, le reste comme partout.
 export const festGive = (g = {}) => Object.entries(g).map(([k, v]) => (WALLET[k] ? `<span class="shop-give">${walletIcon(k)}<b class="num">${v}</b></span>` : rewardIcons({ [k]: v }))).join('');
 export const festCoin = (f) => `<img class="px lt-cur" src="${pickArt(f.art?.currency, FEST_ART.coin)}" alt="" title="${escapeHtml(f.currency)}">`;
-export const unitArt = (id, cls = '') => { const c = COMPANIONS.find((x) => x.id === id); return c ? (hdArt(c, `fest-unit-art ${cls}`) || img(c.sprite, `fest-unit-art ${cls}`)) : ''; };
-export const unitName = (id) => COMPANIONS.find((x) => x.id === id)?.name ?? id;
+export const unitArt = (id, cls = '') => { const c = UNITS.find((x) => x.id === id); return c ? (hdArt(c, `fest-unit-art ${cls}`) || img(c.sprite, `fest-unit-art ${cls}`)) : ''; };
+export const unitName = (id) => UNITS.find((x) => x.id === id)?.name ?? id;
 export const festLeft = (ms) => { const d = Math.floor(ms / 86400000); const h = Math.floor((ms % 86400000) / 3600000); return d >= 1 ? `${d} j ${h} h` : `${Math.max(1, h)} h`; };
 
 export function festPoster(state, f) {

@@ -311,7 +311,7 @@ export function legacyCalendar(t) {
     events.push({ ref: EVENTS.grand.id, cycle: c + 1, start: s, end: s + grandMs });
     events.push({ ref: EVENTS.small.id, cycle: c + 1, start: s + grandMs, end: s + cycleMs });
   }
-  const units = Object.keys(LIVE_FEATURED_UNITS); // même ordre que permanentSsr() (vérifié par les tests)
+  const units = Object.keys(LIVE_FEATURED_UNITS).filter((id) => !LIVE_FEATURED_UNITS[id].limited); // même ordre que permanentSsr() (vérifié par les tests) ; v10.22 : SSR limitées hors rotation
   const period = BANNERS.limited.rotationDays * DAY;
   const k0 = Math.floor((t - anchor) / period);
   const banners = [];
