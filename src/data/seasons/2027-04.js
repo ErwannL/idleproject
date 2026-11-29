@@ -17,7 +17,6 @@ export default {
   todo: [
     'Bannière du grand événement : Nyxapode, le Mille-Pattes du Néant',
     'Icône de monnaie : Étoile noire',
-    'World Boss : assets/world-boss/void_archon/ (idle, attack, death, transform)',
     'Portraits et sprites : Orin, Nyx',
   ],
   missions: null,

@@ -447,7 +447,7 @@ const eventBoss = ({ id, element, elementName, name, title, lore, color, scale, 
   };
 };
 // Planches posées ? (lot 2 : un boss à la fois)
-const DRAWN = { frost_colossus: true, ash_king: true, sylvan_abomination: false, void_archon: false };
+const DRAWN = { frost_colossus: true, ash_king: true, sylvan_abomination: false, void_archon: true };
 export const EVENT_BOSSES = [
   eventBoss({ id: 'frost_colossus', element: 'blue', elementName: 'Eau', name: 'Narvalorn', title: 'la Baleine-Banquise', color: '#7ec8ff', scale: 2.2, colossal: true, drawn: DRAWN.frost_colossus,
     lore: 'Baleine colossale qui jaillit de la banquise, corne de narval en cristal, un iceberg et un village gelé sur le dos.',
@@ -475,7 +475,7 @@ export const EVENT_BOSSES = [
     phase33: ['mante_dance', 'Danse des faux', 'Elle tournoie, ses faux balaient toute l\'équipe.'] }),
   eventBoss({ id: 'void_archon', element: 'dark', elementName: 'Ombre', name: 'Nyxapode', title: 'le Mille-Pattes du Néant', color: '#b04dff', scale: 2.6, colossal: true, drawn: DRAWN.void_archon,
     lore: 'Mille-pattes cosmique dont les anneaux de carapace sont pleins d\'étoiles. Il s\'enroule autour de la scène : seuls la tête et 3 anneaux tiennent dans l\'écran.',
-    beam: ['#b04dff', '#e0a8ff'], art: { box: [24, 30, 214, 210], head: [50, 90], mouth: [38, 110], hand: [40, 104] }, kit: [
+    beam: ['#b04dff', '#e0a8ff'], art: { box: [20, 20, 222, 230], head: [40, 95], mouth: [34, 112], hand: [34, 112] }, kit: [
       ['nyx_bite', 'Morsure du vide', 'Ses mandibules se referment sur le héros.'],
       ['nyx_rings', 'Anneaux', 'Son corps d\'anneaux étoilés traverse l\'écran.'],
       ['nyx_venom', 'Venin d\'étoiles', 'Il crache un venin d\'étoiles sur toute la zone.']],
