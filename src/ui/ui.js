@@ -163,6 +163,10 @@ import shop from './panels/shop.js'; // v9.2.8
 import { shopFreeAvailable } from '../core/store.js'; // v9.2.9 : pastille du bouton Boutique
 import { openWorldBoss } from './world-boss.js'; // v9.2.9 : World Boss
 import { openEventBoss } from './event-boss.js'; // v10.23 lot C-2 : World Boss du mois
+// v10.23 lot E : écran Événements et page du grand événement
+import { closeEventsScreen, openEventPage, openEventsScreen, renderEventsScreen } from './events-screen.js';
+import { rewardsHtml as eventRewardsHtml } from './event-page.js';
+// fin v10.23 lot E
 import eventPanel from './panels/event.js'; // v9.2.8
 import tree, { DEFAULT_ZOOM as TREE_ZOOM, keepResetLists, recenterTree, transcendKeepResetLists } from './panels/tree.js';
 import upgrades from './panels/upgrades.js';
@@ -805,6 +809,7 @@ export class UI {
     };
     this.openModal(`<div class="drawer"><button class="btn small drawer-close" data-action="close-modal" aria-label="Fermer">✕</button><h2 id="modal-title">Menu</h2>
       <div class="drawer-list">${E.map(row).join('')}
+        <button class="drawer-row" data-action="events-open" data-value="now">${img('icon_star')}<b>Événements</b></button>${'' /* v10.23 lot E */}
         <button class="drawer-row" data-action="open-claims">${img('icon_mail')}<b>Courrier et récompenses</b></button>
         <button class="drawer-row" data-action="open-tab" data-value="hero">${img('icon_hero')}<b>Fiche du héros</b></button>
         <button class="drawer-row" data-action="sleep-mode">${img('icon_star')}<b>Veillée au Camp</b></button>
@@ -1276,6 +1281,16 @@ export class UI {
       // v10.14 : Fêtes du mois (ui/panels/event.js, core/fest.js) ; écran à part (ui/fest-hub.js) et Brèche.
       case 'fest-hub-open': if (el.closest('#modal')) this.closeModal(); if (el.closest('#panel') && (this.root?.classList?.contains('m-phone') || this.root?.classList?.contains('page-ui'))) this.closePanel(); /* v10.23 : sur PC aussi, le panneau pleine page (z 50) cachait l'écran de la fête (z 9) */ /* v10.14.1 : sur téléphone le panneau flotte au-dessus de l'écran de la fête */ openFestHub(this, value || null); break;
       case 'fest-hub-tab': festHubTab(this, value); break;
+      // v10.23 lot E : écran Événements (En cours / À venir / Calendrier) et page du grand événement.
+      case 'events-open': case 'event-page-open': {
+        if (el.closest('#modal')) this.closeModal();
+        if (el.closest('#panel') && (this.root?.classList?.contains('m-phone') || this.root?.classList?.contains('page-ui'))) this.closePanel();
+        if (action === 'event-page-open') openEventPage(this); else openEventsScreen(this, value || 'now');
+        break;
+      }
+      case 'events-close': closeEventsScreen(this); this.invalidate(); break;
+      case 'event-page-rewards': this.openModal(eventRewardsHtml(this.state)); break;
+      // fin v10.23 lot E
       // v10.23 lot C-1 : Expédition (coffres d'étoiles, boutons latéraux), reliques, défis
       case 'fest-exp-chest': { const r = a.festExpChest(Number(value)); if (r) this.chestReveal(r.given, `Coffre des ${r.at} étoiles`, r.relic ? `Relique trouvée : ${r.relic.name}` : null); break; }
       case 'fest-exp-side': openExpSide(this, value); break;
@@ -2148,6 +2163,12 @@ export class UI {
     if (this.festHub && !pointer && ((this.dirty && now0 - (this.festHubAt ?? 0) >= 150) || now0 - (this.festHubAt ?? 0) >= 1000)) {
       this.festHubAt = now0;
       renderFestHub(this);
+      if (!this.tab) this.dirty = false;
+    }
+    // v10.23 lot E : écran Événements ouvert (sous l'écran de la fête) : minuteurs et pastilles chaque seconde.
+    if (this.events && !this.festHub && !pointer && ((this.dirty && now0 - (this.eventsAt ?? 0) >= 150) || now0 - (this.eventsAt ?? 0) >= 1000)) {
+      this.eventsAt = now0;
+      renderEventsScreen(this);
       if (!this.tab) this.dirty = false;
     }
     if (this.dirty && this.tab && !pointer && !selectOpen && (holding || userRecent || now0 - this.lastRender >= RENDER_THROTTLE_MS)) {

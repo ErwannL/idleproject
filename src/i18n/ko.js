@@ -543,3 +543,7 @@ PATTERNS.push(...patterns1022Modes());
 // v10.23 lot C-4 : personnages du mois et révélation d'invocation (./ko-1023-units.js).
 import { EXACT_1023_UNITS } from './ko-1023-units.js';
 for (const [k, v] of Object.entries(EXACT_1023_UNITS)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+// v10.23 lot E : écran Événements, page du grand événement, aide « ? » de la fête (./ko-1023-events.js).
+import { EXACT_1023_EVENTS, patterns1023Events } from './ko-1023-events.js';
+for (const [k, v] of Object.entries(EXACT_1023_EVENTS)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+PATTERNS.push(...patterns1023Events());

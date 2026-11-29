@@ -1,0 +1,114 @@
+// v10.23 lot E : PAGE DU GRAND ÉVÉNEMENT (prompt 10.23 § E, image 05 en haut au milieu ; docs/plan-v1023.md § 3 lot E).
+// Grande bannière du boss (silhouette tant que le dessin manque), les deux personnages (« Héros gratuit », « Invocation
+// limitée »), 4 tuiles (Expédition, World Boss, Survie, Défis), 3 boutons (Missions, Récompenses, Boutique), barre du héros
+// gratuit (freeHeroProgress) et accès direct à la bannière. PC : plein écran sans barre de défilement (events1023.css).
+// Un seul bouton doré (Invoquer). Pastilles rouges : seulement ce qui est à récupérer.
+// Actions des autres lots, branchées par leur nom : fest-hub-open (Carte, Missions, Boutique), fest-boss14 (C-2),
+// fest-survival (C-3), fest-exp-side challenges (C-1), fest-exp-chest (C-1), fest-boss14-tier (C-2), fest-survival claim (C-3).
+import { grandBoss } from '../data/grand-bosses.js';
+import { festMissions, festRecord, festTotalStages } from '../core/fest.js';
+import { freeHeroProgress, revealInfo } from '../core/event-heroes.js';
+import { expeditionStatus } from '../core/event-expedition.js';
+import { eventBossStatus } from '../core/event-boss.js';
+import { survivalStatus } from '../core/event-survival.js';
+import { challengeStatus } from '../core/event-challenges.js';
+import { liveNow } from '../core/live.js';
+import { escapeHtml, formatNumber, img } from './common.js';
+import { festCoin, festGive, festLeft, unitArt, unitName } from './panels/event.js';
+import { bossArt } from './fest-hub.js';
+
+const safe = (fn) => { try { return fn(); } catch { return null; } };
+
+// Ce qui est à récupérer, par source (pastilles rouges).
+export function pageClaimables(state, now = liveNow()) {
+  const exp = safe(() => expeditionStatus(state, now));
+  const boss = safe(() => eventBossStatus(state, now));
+  const sv = safe(() => survivalStatus(state, now));
+  const m = safe(() => festMissions(state, now));
+  const chests = exp?.chests?.filter((c) => c.ready) ?? [];
+  const tiers = boss?.tiers?.filter((t) => t.ready && !t.claimed) ?? [];
+  const waves = sv?.rewards?.filter((r) => r.ready) ?? [];
+  const missions = m ? Object.values(m).filter(Array.isArray).flat().filter((x) => x?.ready).length : 0;
+  return { exp, boss, sv, chests, tiers, waves, missions, rewards: chests.length + tiers.length + waves.length, total: chests.length + tiers.length + waves.length + missions };
+}
+
+const badge = (n) => (n > 0 ? `<i class="ev-badge num" aria-label="${n} à récupérer">${n > 9 ? '9+' : n}</i>` : '');
+
+function heroCard(id, kind) {
+  if (!id) return `<span class="ev-pc ${kind} todo"><b>Personnage à venir</b></span>`;
+  const info = revealInfo(id);
+  const tag = kind === 'free' ? `<i class="ev-tag green">Héros gratuit<br>${escapeHtml(unitName(id))} · Épique</i>` : `<i class="ev-tag red">Invocation limitée<br>${escapeHtml(unitName(id))} · Légendaire</i>`;
+  return `<span class="ev-pc ${kind}">${unitArt(id, 'ev-pc-img')}${info?.portraitTodo ? '<em>Portrait à faire</em>' : ''}${tag}</span>`;
+}
+
+function freeBar(p) {
+  if (!p) return '';
+  const pos = (i) => (i / (p.steps.length - 1)) * 100;
+  let fill = 0;
+  p.steps.forEach((s, i) => { if (s.got) fill = pos(i); });
+  const dots = p.steps.map((s, i) => `<span class="ev-fb-step${s.got ? ' on' : ''}" style="left:${pos(i)}%"><small class="num">${s.at === 'shop' ? 'Boutique' : `Étape ${s.at}`}</small><i></i><small>${i === 0 ? escapeHtml(p.name) : '+1 copie'}</small></span>`).join('');
+  return `<section class="ev-box ev-free"><b class="ev-h2 green">Obtenir ${escapeHtml(p.name)} (gratuit) · ${p.got}/${p.total}</b>
+    <small>Étapes 10, 20 et 30 de l'Expédition, puis la boutique. Rien à payer.</small>
+    <div class="ev-fb" role="progressbar" aria-valuenow="${p.got}" aria-valuemin="0" aria-valuemax="${p.total}"><i class="ev-fb-fill" style="width:${fill}%"></i>${dots}</div></section>`;
+}
+
+export function eventPageHtml(state, f) {
+  const now = liveNow();
+  const c = pageClaimables(state, now);
+  const gb = safe(() => grandBoss(f.boss));
+  const drawn = Boolean(f.art?.banner);
+  const bg = drawn ? `url(${f.art.banner})` : `linear-gradient(180deg,rgba(11,17,36,.15),rgba(11,17,36,.8)),url(assets/bg/${gb?.zone ?? 'mountains'}_far.png)`;
+  const timer = f.phase === 'play' ? `⏳ Fin : ${festLeft(f.playEnd - now)}` : `🔁 Échange : ${festLeft(f.end - now)}`;
+  const rec = festRecord(state);
+  const exp = c.exp;
+  const boss = c.boss;
+  const sv = c.sv;
+  const ch = safe(() => challengeStatus(state, now));
+  const tile = (id, label, icon, sub, attrs, n) => `<button type="button" class="ev-tile t-${id}" ${attrs}>${icon}<b>${label}</b><small>${sub}</small>${badge(n)}</button>`;
+  const tiles = [
+    tile('exp', 'Expédition', img('icon_map'), exp ? `${exp.stars}/${exp.total} ★ · ${rec.cleared}/${festTotalStages()}` : `${rec.cleared}/${festTotalStages()}`, 'data-action="fest-hub-open" data-value="adventure"', c.chests.length),
+    tile('boss', 'World Boss', img('icon_boss'), boss ? (boss.unlocked ? `${boss.triesLeft}/${boss.perDay} essais` : `🔒 étape ${boss.unlockStage}`) : 'Bientôt', boss ? 'data-action="fest-boss14"' : 'disabled', c.tiers.length),
+    tile('surv', 'Survie', img('icon_heart'), sv ? `Record : vague ${sv.best}` : 'Bientôt', sv ? 'data-action="fest-survival"' : 'disabled', c.waves.length),
+    tile('chal', 'Défis', img('icon_damage'), ch ? `${ch.cleared}/${ch.list.length} réussis` : 'Bientôt', ch ? 'data-action="fest-exp-side" data-value="challenges"' : 'disabled', 0),
+  ].join('');
+  const btn = (label, icon, attrs, n) => `<button type="button" class="ev-btn" ${attrs}>${icon}<b>${label}</b>${badge(n)}</button>`;
+  const buttons = [
+    btn('Missions', img('icon_book'), 'data-action="fest-hub-open" data-value="missions"', c.missions),
+    btn('Récompenses', img('icon_chest'), 'data-action="event-page-rewards"', c.rewards),
+    btn('Boutique', festCoin(f), 'data-action="fest-hub-open" data-value="shop"', 0),
+  ].join('');
+  const feat = f.featured;
+  const featInfo = revealInfo(feat);
+  return `<header class="ev-top"><span class="ev-head"><i class="ev-chip red">Grand événement (14 jours)</i><b class="ev-h1">${escapeHtml(f.title)}</b></span>
+      <span class="ev-wallet">${festCoin(f)}<b class="num">${formatNumber(rec.coins)}</b><small>${escapeHtml(f.currency)}</small></span>
+      <button type="button" class="ev-close" data-action="events-close" aria-label="Retour aux événements">✕</button></header>
+    <main class="ev-main ev-pg">
+      <section class="ev-hero-band" style="background-image:${bg}">
+        <span class="ev-timer">${timer}</span>
+        ${heroCard(f.freeHero, 'free')}
+        <span class="ev-boss-big">${bossArt(f.boss, 'ev-sil big')}<b>${escapeHtml(gb?.name ?? '')}</b>${drawn ? '' : '<em>Illustration de bannière : dessin à faire</em>'}</span>
+        ${heroCard(feat, 'banner')}
+      </section>
+      <section class="ev-tiles">${tiles}</section>
+      <section class="ev-btns">${buttons}</section>
+      ${freeBar(safe(() => freeHeroProgress(state, now)))}
+      <section class="ev-box ev-summon"><b class="ev-h2">${escapeHtml(unitName(feat))}${featInfo?.title ? `, ${escapeHtml(featInfo.title)}` : ''}</b>
+        <small>Bannière limitée · garantie et pitié habituelles</small>
+        <button type="button" class="m-btn-gold ev-gold" data-action="open-tab" data-value="summon">${img('icon_summon')}<span>Invoquer ›</span></button></section>
+    </main>`;
+}
+
+// Fenêtre « Récompenses » : tout ce qui est prêt, chaque ligne avec l'action de son lot.
+export function rewardsHtml(state) {
+  const c = pageClaimables(state);
+  const row = (label, give, attrs) => `<div class="ev-rw"><span>${label}</span><span class="ev-rw-give">${give ? festGive(give) : ''}</span><button class="btn" ${attrs}>Récupérer</button></div>`;
+  const rows = [
+    ...c.chests.map((x) => row(`Coffre des ${x.at} étoiles`, x.give, `data-action="fest-exp-chest" data-value="${x.at}"`)),
+    ...c.tiers.map((x) => row(`World Boss : ${formatNumber(x.at)} dégâts`, x.give, `data-action="fest-boss14-tier" data-value="${x.at}"`)),
+    ...c.waves.map((x) => row(`Survie : vague ${x.wave}`, x.give, `data-action="fest-survival" data-value="claim|${x.wave}"`)),
+  ];
+  const miss = c.missions ? `<div class="ev-rw"><span>${c.missions} mission${c.missions > 1 ? 's' : ''} terminée${c.missions > 1 ? 's' : ''}</span><span></span><button class="btn" data-action="fest-hub-open" data-value="missions">Voir</button></div>` : '';
+  return `<div class="ev-rewards"><h2 id="modal-title">Récompenses</h2>
+    ${rows.length || miss ? rows.join('') + miss : '<p>Rien à récupérer pour l\'instant.</p>'}
+    <div class="detail-actions"><button class="btn" data-action="close-modal">Fermer</button></div></div>`;
+}

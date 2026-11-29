@@ -85,7 +85,7 @@ export function eventColumn(ui, state, now = Date.now()) {
   if (fest && vis('event')) {
     preloadFestArt(fest);
     const end = fest.phase === 'play' ? fest.playEnd : fest.end;
-    out.push({ id: 'market', art: pickArt(`${A1014}hud_event_fest.png`, fest.kind === 'light' ? LIGHTS_EVENT.art.hud : `${ART}hud_event_pass.png`), name: fest.title, short: 'Fête', timer: fest.phase === 'play' ? shortTime(end - t) : 'échange', badge: festReady(state, t), action: 'fest-hub-open', value: '', soon: end - t < 3600000 });
+    out.push({ id: 'market', art: pickArt(`${A1014}hud_event_fest.png`, fest.kind === 'light' ? LIGHTS_EVENT.art.hud : `${ART}hud_event_pass.png`), name: fest.title, short: 'Fête', timer: fest.phase === 'play' ? shortTime(end - t) : 'échange', badge: festReady(state, t), action: fest.kind === 'aurora' ? 'fest-hub-open' : 'events-open', value: fest.kind === 'aurora' ? '' : 'now' /* v10.23 lot E : écran Événements */, soon: end - t < 3600000 });
   }
   if (ev && vis('event')) {
     const small = Boolean(lightsEvent(t));

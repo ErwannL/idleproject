@@ -343,6 +343,6 @@ function festPage(ui, state, f, news) {
       ['shop', 'Boutique', tab('shop', 'assets/ui/art106/event_lights_shop_chest.png'), escapeHtml(f.currency)]])
     .map(([id, label, art, sub]) => `<button type="button" class="m-card fest-door" data-action="fest-hub-open" data-value="${id}">${art}<b>${label}</b><small>${sub}</small>${bd[id] ? `<i class="fest-pill num" aria-label="${bd[id]} à faire">${bd[id]}</i>` : ''}</button>`).join('');
   return `<div class="m-frame cb-frame fest-page">${mTitle('icon_map', 'Événement', true)}${news}${festPoster(state, f)}
-    ${mBtnGold(f.kind === 'aurora' ? 'Entrer dans le Festival' : 'Entrer dans la fête', { action: 'fest-hub-open', value: '', icon: 'icon_map' })}
-    <div class="fest-doors">${tiles}</div></div>`;
+    ${f.kind === 'grand' /* v10.23 lot E : page du grand événement */ ? mBtnGold('Entrer dans le grand événement', { action: 'event-page-open', value: '', icon: 'icon_map' }) : mBtnGold(f.kind === 'aurora' ? 'Entrer dans le Festival' : 'Entrer dans la fête', { action: 'fest-hub-open', value: '', icon: 'icon_map' })}
+    <div class="fest-doors">${tiles}</div>${f.kind === 'aurora' ? '' : '<button type="button" class="m-btn fest-all-events" data-action="events-open" data-value="now">Tous les événements ›</button>' /* v10.23 lot E */}</div>`;
 }

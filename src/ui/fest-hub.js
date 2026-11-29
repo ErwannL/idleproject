@@ -153,18 +153,27 @@ function hubHtml(state, f, tab, hub = {}) {
 export function festHubHelp(ui) {
   const f = currentFest();
   if (!f) return;
-  const c = f.currency;
   // v10.23 (B6) : jours 1 à 14 grand événement, 15 à 28 secondaire, 29 à la fin du mois échange (boutique seule).
   const P = f.pauseDays ?? 0;
+  // v10.23 lot E : textes refaits pour le grand événement (Expédition, World Boss, Survie, Défis, reliques, deux personnages)
+  // et le secondaire ; anglais et coréen : i18n/en-1023-events.js, ko-1023-events.js. Pas de nom de monnaie dans les
+  // phrases (« la monnaie du mois ») : une seule traduction par ligne.
+  const shards = `ce qui reste à la fin du mois devient des éclats (${FEST_RULES.leftoverShards} par pièce). Tu ne perds rien.`;
   const lines = f.kind === 'grand'
-    ? [['Rythme', `la grande fête dure ${f.days} jours (du 1er au 14), puis vient l'événement secondaire du mois.`],
-      ['Monnaie', `tes ${c} se gagnent sur la Carte, au World Boss, dans la Brèche et avec les missions.`],
-      ['Fin', `le 15 à 0 h, la grande fête ferme : tes ${c} restants passent à l'événement secondaire du mois (même monnaie), sinon ils deviennent des éclats.`],
-      ['Éclats', `ce qui reste à la fin devient des éclats (${FEST_RULES.leftoverShards} par pièce). Tu ne perds rien.`]]
-    : [['Rythme', P > 0 ? `l'événement secondaire dure du 15 au 28, puis ${P} jour${P > 1 ? 's' : ''} d'échange jusqu'à la fin du mois.` : `l'événement secondaire dure du 15 à la fin du mois.`],
-      ['Monnaie', `tes ${c} tombent en jouant (monstres, boss) et avec les missions : elles font avancer le sentier.`],
-      ['Échange', P > 0 ? `du 29 à la fin du mois, il ne reste que la boutique, et le mois suivant est annoncé.` : `pas de jours d'échange ce mois-ci : la boutique ferme avec l'événement.`],
-      ['Éclats', `ce qui reste à la fin devient des éclats (${FEST_RULES.leftoverShards} par pièce). Tu ne perds rien.`]];
+    ? [['Rythme', 'le grand événement dure du 1er au 14. Du 15 au 28 vient l\'événement secondaire, puis les jours d\'échange.'],
+      ['Expédition', '3 régions de 10 étapes. 1 à 3 étoiles par étape selon le temps restant ; coffres à 10, 20 et 30 étoiles.'],
+      ['World Boss', 'ses PV baissent sur les 14 jours. 3 essais par jour ; tes dégâts cumulés débloquent des paliers.'],
+      ['Survie', 'un compagnon contre des vagues, 1 amélioration sur 3 entre deux vagues. Les compagnons du mois comptent double.'],
+      ['Défis', 'un nouveau défi tous les 3 jours, avec une condition (classe, durée, boss).'],
+      ['Reliques', 'trouvées dans les coffres « ? » de l\'Expédition, 3 équipées à la fois, actives seulement pendant l\'événement.'],
+      ['Personnages', 'le héros gratuit se gagne aux étapes 10, 20 et 30 de l\'Expédition et en boutique ; l\'autre est sur la bannière limitée.'],
+      ['Monnaie', 'une seule monnaie pour le mois : elle passe à l\'événement secondaire le 15.'],
+      ['Éclats', shards]]
+    : [['Rythme', P > 0 ? 'l\'événement secondaire dure du 15 au 28, puis viennent les jours d\'échange jusqu\'à la fin du mois.' : 'l\'événement secondaire dure du 15 à la fin du mois.'],
+      ['Mode', 'un mode qui change chaque mois, avec ses missions « Semaine 2 » et sa boutique.'],
+      ['Monnaie', 'la monnaie du mois tombe en jouant et avec les missions.'],
+      ['Échange', P > 0 ? 'du 29 à la fin du mois, il ne reste que la boutique, et le mois suivant est annoncé.' : 'pas de jours d\'échange ce mois-ci : la boutique ferme avec l\'événement.'],
+      ['Éclats', shards]];
   ui.openModal(`<h2>${escapeHtml(f.title)}</h2><ul class="fh-help-list">${lines.map(([k, t]) => `<li><b>${k}</b> ${escapeHtml(t)}</li>`).join('')}</ul>
     <div class="detail-actions"><button class="btn btn-gold" data-action="close-modal">Compris</button></div>`);
 }
