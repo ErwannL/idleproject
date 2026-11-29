@@ -126,7 +126,7 @@ test('grande fête : Carte du héros (bonus du héros du mois), World Boss dès 
   assert.equal(festFight(s, 31, strong, t).error, 'locked');
   const st = festBossStatus(s, t);
   assert.ok(st.open);
-  assert.equal(st.boss, 'ash_king'); // v10.23 lot C-2 : World Boss du mois (février : Roi des Cendres)
+  assert.equal(st.boss, 'ash_king'); // v10.23 lot C-2 : World Boss du mois (février : Ignarok)
   const setup = startFestBoss(s, () => 1000, t);
   assert.equal(setup.bossId, 'ash_king');
   const fin = finishFestBoss(s, setup, { damage: 500, tiers: 2 }, t);

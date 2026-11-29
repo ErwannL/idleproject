@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { EVENT_BOSSES, EVENT_BOSS_TIERS, GRAND_BOSSES, GRAND_BOSS_IDS, eventBossAt, sanitizeBoss14 } from '../src/data/grand-bosses.js';
+import { EVENT_BOSSES, EVENT_BOSS_SHEETS, EVENT_BOSS_TIERS, GRAND_BOSSES, GRAND_BOSS_IDS, eventBossAt, sanitizeBoss14 } from '../src/data/grand-bosses.js';
 import { festMonth, sanitizeFestRecord } from '../src/data/fest.js';
 import { SEASON_PENDING_IDS } from '../src/data/seasons/index.js';
 import { bossHpMax, bossPhase, bossScale, bossTiers, claimBossTier, eventBossRanking, eventBossStatus, finishEventBoss, startEventBoss } from '../src/core/event-boss.js';
@@ -20,11 +20,12 @@ const fresh = () => { resetLive(); const s = createNewState(at(2026, 12, 30)); s
 const unlock = (s, t) => { const strong = { dps: 1e12, hpOf: () => 1 }; for (let n = 1; n <= 30; n += 1) festFight(s, n, strong, t); };
 
 test('C-2 données : 4 World Boss du mois, comme l\'image 06', () => {
+  // v10.24 (§ 1) : 4 monstres nouveaux, mêmes ids, taille 2,2 à 2,6, tous colossaux.
   const want = {
-    frost_colossus: ['Colosse de Givre', 'Eau', 1.8, ['Coup de poing glaciaire', 'Pluie de stalactites', 'Mur de givre'], 'Coulée glaciaire', 'Cœur exposé'],
-    ash_king: ['Roi des Cendres', 'Feu', 1.9, ['Souffle de braises', 'Sceptre-météore', 'Appel des cendres'], 'Trône en fusion', 'Couronne embrasée'],
-    sylvan_abomination: ['Abomination Sylvestre', 'Plante', 1.8, ['Fouet de ronces', 'Nuage de spores', 'Racines'], 'Floraison', 'Trois gueules'],
-    void_archon: ['Archonte du Néant', 'Ombre', 2.0, ['Regard du vide', 'Masques en orbite', 'Faille'], 'Éclipse', 'Effondrement'],
+    frost_colossus: ['Narvalorn', 'Eau', 2.2, ['Coup de queue', 'Corne de cristal', 'Jet d\'évent gelé'], 'La banquise se brise', 'Plongée'],
+    ash_king: ['Ignarok', 'Feu', 2.3, ['Griffes de braise', 'Dard d\'obsidienne', 'Rugissement'], 'La crinière s\'embrase', 'Pluie de dards'],
+    sylvan_abomination: ['Sylvamante', 'Plante', 2.4, ['Faux de ronces', 'Nuée d\'essaim', 'Prière'], 'Les cocons éclosent', 'Danse des faux'],
+    void_archon: ['Nyxapode', 'Ombre', 2.6, ['Morsure du vide', 'Anneaux', 'Venin d\'étoiles'], 'Il s\'enroule', 'Éclipse'],
   };
   assert.deepEqual(EVENT_BOSSES.map((b) => b.id).sort(), Object.keys(want).sort());
   for (const b of EVENT_BOSSES) {
@@ -33,13 +34,13 @@ test('C-2 données : 4 World Boss du mois, comme l\'image 06', () => {
     assert.equal(b.elementName, el);
     assert.ok(b.element && /^#[0-9a-f]{6}$/i.test(b.color));
     assert.equal(b.art.scale, scale);
-    assert.ok(b.art.scale >= 1.8 && b.art.scale <= 2.0);
+    assert.ok(b.art.scale >= 2.2 && b.art.scale <= 2.6);
     assert.deepEqual(b.attacks.map((a) => a.name), attacks);
     assert.deepEqual(b.fight.abilities.map((a) => a.name), attacks, 'les 3 attaques jouées en combat');
     assert.equal(b.phases[66].name, p66);
     assert.equal(b.phases[33].name, p33);
     assert.deepEqual(b.fight.phases.map((p) => p.at), [0.66, 0.33]);
-    assert.equal(Boolean(b.colossal), b.id === 'void_archon');
+    assert.equal(b.colossal, true);
     assert.equal(GRAND_BOSSES[b.id], b, 'lisible par WorldBossFight');
     assert.ok(!GRAND_BOSS_IDS.includes(b.id), 'pas programmable comme World Boss du jour');
     assert.equal(b.test, true, 'hors Panthéon');
@@ -49,7 +50,7 @@ test('C-2 données : 4 World Boss du mois, comme l\'image 06', () => {
 
 test('C-2 dessins : silhouette tant que assets/world-boss/<id>/ n\'a pas les dessins', () => {
   for (const b of EVENT_BOSSES) {
-    const real = ['idle', 'attack', 'death', 'transform'].every((a) => existsSync(`assets/world-boss/${b.id}/${b.id}_${a}.png`));
+    const real = EVENT_BOSS_SHEETS.every((a) => existsSync(`assets/world-boss/${b.id}/${b.id}_${a}.png`));
     assert.equal(b.drawn, real, `${b.id} : drawn suit la présence des dessins`);
     if (!b.drawn) {
       assert.equal(b.art.dir, `assets/world-boss/${b.id}/silhouette`);
@@ -64,7 +65,7 @@ test('C-2 dessins : silhouette tant que assets/world-boss/<id>/ n\'a pas les des
   }
   const fight = new WorldBossFight(createNewState(at(2027, 1, 2)), { seed: 1, maxHp: 1000, bossId: 'frost_colossus' });
   assert.equal(fight.bossId, 'frost_colossus');
-  assert.equal(fight.cfg.name, 'Colosse de Givre');
+  assert.equal(fight.cfg.name, 'Narvalorn');
 });
 
 test('C-2 rotation : janvier Givre, février Cendres, mars Sylvestre, avril Néant, puis version +1', () => {
@@ -72,7 +73,7 @@ test('C-2 rotation : janvier Givre, février Cendres, mars Sylvestre, avril Néa
   assert.deepEqual([0, 1, 2, 3, 4, 7, 8].map((i) => eventBossAt(i)), [
     { id: 'frost_colossus', version: 0 }, { id: 'ash_king', version: 0 }, { id: 'sylvan_abomination', version: 0 }, { id: 'void_archon', version: 0 },
     { id: 'frost_colossus', version: 1 }, { id: 'void_archon', version: 1 }, { id: 'frost_colossus', version: 2 }]);
-  assert.equal(festMonth(4).grand.boss, 'frost_colossus', 'mai 2027 : Colosse de Givre v2');
+  assert.equal(festMonth(4).grand.boss, 'frost_colossus', 'mai 2027 : Narvalorn v2');
   assert.equal(festMonth(7).grand.boss, 'leviathan', 'août 2027 : le géant garde son mois');
   assert.equal(bossTiers(1).length, EVENT_BOSS_TIERS.length + 1, 'version +1 : 1 palier de plus');
   assert.ok(Math.abs(bossHpMax(1) / bossHpMax(0) - 1.5) < 0.03, 'version +1 : ×1,5 PV (arrondi à 2 chiffres)');

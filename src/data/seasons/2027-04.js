@@ -2,7 +2,7 @@
 // Titres et monnaie : propositions à valider (la monnaie d'avril 2027 écrite en 10.14, « Plumes d'aube », suivait l'Archange).
 export default {
   month: '2027-04',
-  boss: 'void_archon', // Archonte du Néant (Ombre, ×2,0, colosse ; lot C2)
+  boss: 'void_archon', // Nyxapode, le Mille-Pattes du Néant (Ombre, ×2,6, colossal ; v10.24)
   featured: 'nyx', // Nyx, Faucheuse du Néant (Légendaire, Ombre, Assassin ; lot C6)
   freeHero: 'orin', // Orin, Moine des étoiles (Épique, Lumière, Soutien ; lot C6)
   secondaryMode: 'relic_hunt', // Chasse aux reliques (lot D, peut attendre la version suivante)
@@ -15,7 +15,7 @@ export default {
   currency: { name: 'Étoiles noires' },
   art: { key: null, banner: null, currency: null },
   todo: [
-    'Bannière du grand événement : Archonte du Néant',
+    'Bannière du grand événement : Nyxapode, le Mille-Pattes du Néant',
     'Icône de monnaie : Étoile noire',
     'World Boss : assets/world-boss/void_archon/ (idle, attack, death, transform)',
     'Portraits et sprites : Orin, Nyx',

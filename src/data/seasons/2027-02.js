@@ -3,7 +3,7 @@
 // déjà écrite en 10.14 (Cœurs de braise), qui colle au thème du feu.
 export default {
   month: '2027-02',
-  boss: 'ash_king', // Roi des Cendres (Feu, ×1,9 ; lot C2)
+  boss: 'ash_king', // Ignarok, la Manticore des Cendres (Feu, ×2,3, colossal ; v10.24)
   featured: 'seraphine', // Séraphine, Flamme écarlate (Légendaire, Feu, Berserker ; lot C6)
   freeHero: 'kael', // Kael, Chevalier des Braises (Épique, Feu, Guerrier ; lot C6)
   secondaryMode: 'tower', // Tour des Épreuves (lot D)
@@ -16,7 +16,7 @@ export default {
   currency: { name: 'Cœurs de braise' },
   art: { key: null, banner: null, currency: 'assets/ui/art1014/fest_2027-02-g_coin.png' },
   todo: [
-    'Bannière du grand événement : Roi des Cendres sur son trône de lave',
+    'Bannière du grand événement : Ignarok, la Manticore des Cendres',
     'World Boss : assets/world-boss/ash_king/ (idle, attack, death, transform)',
     'Portraits et sprites : Kael, Séraphine',
   ],
