@@ -8,6 +8,7 @@ tournée vers la droite. Les images signalées mais vérifiées à l'œil (pose 
 symétrique) sont listées dans VU_CORRECT. Sortie : liste des images douteuses ; code 1 s'il en reste une non vérifiée.
 
 Usage : python3 tools/art/check_orientation.py [--all]
+       python3 tools/art/check_orientation.py --world-boss <id>…   (v10.24 : planches des World Boss du mois)
 """
 import glob
 import os
@@ -81,5 +82,40 @@ def check(show_all=False):
     return bad
 
 
+# Vérifiées à l'œil : tête levée vers le ciel (souffle d'évent), toujours tournée à gauche.
+WB_VU = {('frost_colossus', 'beam3')}
+
+
+def check_world_boss(ids):
+    """v10.24 : planches d'un World Boss (assets/world-boss/<id>/<id>_<anim>.png, une rangée de cadres carrés) comparées
+    à la première image de `idle` (regard à gauche). `death` et `transform` exceptés (chute, mue)."""
+    root = os.path.dirname(os.path.dirname(HERE))
+    bad = []
+    for gid in ids:
+        d = os.path.join(root, 'assets', 'world-boss', gid)
+        idle = Image.open(os.path.join(d, f'{gid}_idle.png')).convert('RGBA')
+        fr = idle.height
+        base = idle.crop((0, 0, fr, fr))
+        bg, mg = _grid(base), _grid(base.transpose(Image.FLIP_LEFT_RIGHT))
+        for p in sorted(glob.glob(os.path.join(d, f'{gid}_*.png'))):
+            anim = os.path.basename(p)[len(gid) + 1:-4]
+            if anim.rstrip('3') in ('death', 'transform'):
+                continue
+            sh = Image.open(p).convert('RGBA')
+            for i in range(sh.width // fr):
+                f = sh.crop((i * fr, 0, i * fr + fr, fr))
+                if not f.getbbox():
+                    bad.append((gid, anim, i)); print(f'VIDE   {gid} {anim} image {i}'); continue
+                s = score(f, bg, mg)
+                if s < SEUIL:
+                    if (gid, anim) in WB_VU:
+                        print(f'vu     {gid} {anim} image {i} : score {s:+.3f}'); continue
+                    bad.append((gid, anim, i)); print(f'DOUTE  {gid} {anim} image {i} : score {s:+.3f}')
+    print(f'{len(bad)} image(s) douteuse(s) (World Boss : {", ".join(ids)}).')
+    return bad
+
+
 if __name__ == '__main__':
+    if '--world-boss' in sys.argv:
+        sys.exit(1 if check_world_boss(sys.argv[sys.argv.index('--world-boss') + 1:]) else 0)
     sys.exit(1 if check('--all' in sys.argv) else 0)

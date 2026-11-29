@@ -57,7 +57,8 @@ test('C-2 dessins : silhouette tant que assets/world-boss/<id>/ n\'a pas les des
       assert.equal(b.art.silhouette, true);
     }
     for (const a of Object.keys(b.art.anims)) {
-      const file = `${b.art.dir}/${b.art.prefix}${a}.png`;
+      if (b.art.anims[a].src) continue; // rise : la chute (death) jouée à l'envers
+      const file = `${b.art.dir}/${b.art.prefix}${b.art.anims[a].src ?? a}.png`;
       assert.ok(existsSync(file), file);
       const png = readFileSync(file);
       assert.equal(png.readUInt32BE(16), b.art.frame * b.art.anims[a].n, `${file} : ${b.art.anims[a].n} images`);

@@ -19,7 +19,6 @@ export default {
   todo: [
     'Bannière du grand événement : Narvalorn, la Baleine-Banquise, qui jaillit de la banquise',
     'Icône de monnaie : Flocon',
-    'World Boss : assets/world-boss/frost_colossus/ (idle, attack, death, transform)',
     'Portraits et sprites : Bram, Hivria',
   ],
   // Missions et boutique : rien de propre à janvier pour l'instant (FEST_MISSIONS et FEST_SHOPS par défaut ; lot C7).

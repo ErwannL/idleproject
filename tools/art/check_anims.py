@@ -8,6 +8,7 @@ Refuse une animation si :
 Sort aussi une planche par personnage (toutes les images, une ligne par animation) à relire à l'œil.
 
 Usage : python3 tools/art/check_anims.py [sortie] [--json frames.json]
+       python3 tools/art/check_anims.py --world-boss <id>…   (v10.24 : World Boss du mois)
   (frames.json : produit par node tools/art/dump_ally_frames.mjs ; fait automatiquement sinon)
 """
 import json
@@ -118,7 +119,43 @@ def check(data, out):
     return report, bad
 
 
+def _wb_diff(a, b):
+    pa, pb = a.getchannel('A').tobytes(), b.getchannel('A').tobytes()
+    ra, rb = a.convert('RGB').tobytes(), b.convert('RGB').tobytes()
+    body = sum(1 for x, y in zip(pa, pb) if x >= 128 or y >= 128) or 1
+    ch = sum(1 for k, (x, y) in enumerate(zip(pa, pb)) if (x >= 128) != (y >= 128) or (x >= 128 and sum(abs(ra[3 * k + j] - rb[3 * k + j]) for j in range(3)) > 60))
+    return ch / body
+
+
+def check_world_boss(ids):
+    """v10.24 : planches des World Boss du mois. Refus : repos sans mouvement (aucune image à 6 % de la première),
+    action (attack, throw, beam, *3) qui change moins de 15 % du corps au plus fort, image vide."""
+    bad = []
+    for gid in ids:
+        d = os.path.join(ROOT, 'assets', 'world-boss', gid)
+        for f in sorted(os.listdir(d)):
+            if not f.endswith('.png'):
+                continue
+            anim = f[len(gid) + 1:-4]
+            sh = Image.open(os.path.join(d, f)).convert('RGBA')
+            fr = sh.height
+            ims = [sh.crop((i * fr, 0, i * fr + fr, fr)).resize((fr // 4, fr // 4), Image.NEAREST) for i in range(sh.width // fr)]
+            if any(not im.getbbox() for im in ims):
+                bad.append((gid, anim, 'image vide'))
+                continue
+            peak = max(_wb_diff(ims[0], im) for im in ims[1:])
+            need = MIN_IDLE if anim.startswith('idle') or anim.startswith('hurt') else MIN_ACTION
+            ok = peak >= need
+            print(f'{"ok    " if ok else "REFUS "} {gid} {anim} : {len(ims)} images, écart max {peak:.0%} (seuil {need:.0%})')
+            if not ok:
+                bad.append((gid, anim, f'{peak:.0%}'))
+    print(f'{len(bad)} refus (World Boss).')
+    return bad
+
+
 if __name__ == '__main__':
+    if '--world-boss' in sys.argv:
+        sys.exit(1 if check_world_boss(sys.argv[sys.argv.index('--world-boss') + 1:]) else 0)
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     out = args[0] if args else os.path.join(ROOT, 'docs', 'animations')
     src = sys.argv[sys.argv.index('--json') + 1] if '--json' in sys.argv else os.path.join(out, 'frames.json')

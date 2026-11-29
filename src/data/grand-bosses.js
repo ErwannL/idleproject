@@ -427,14 +427,14 @@ const eventBoss = ({ id, element, elementName, name, title, lore, color, scale, 
   const sil = { box: art.silBox ?? [4, 8, 120, 114] };
   const look = drawn ? art : sil;
   return {
-    id, element, elementName, name, title, lore, color, accent: color, eventBoss: true, test: true, drawn, ...(colossal ? { colossal: true } : {}),
+    id, element, elementName, name, title, lore, color, accent: color, eventBoss: true, test: true, drawn, ready: drawn, ...(colossal ? { colossal: true } : {}),
     zone: EVENT_ZONE[id],
     attacks: kit.map(([aid, aname, text]) => ({ id: aid, name: aname, text })),
     phases: { 66: { id: phase66[0], name: phase66[1], text: phase66[2] }, 33: { id: phase33[0], name: phase33[1], text: phase33[2] } },
     art: { dir, prefix: `${id}_`, frame, foot: frame - 6, scale, unit: 128 / frame, box: look.box, shadow: Math.round(look.box[2] * 0.4), debris: null, silhouette: !drawn,
       ...(colossal ? { colossal: true } : {}),
       anims: drawn ? eventAnims() : { idle: { n: 8, fps: 8, loop: true }, attack: { n: 9, fps: 16 }, hurt: { n: 6, fps: 16 } },
-      eyes: drawn ? { beam: Array(13).fill(art.mouth), beam3: Array(13).fill(art.mouth3 ?? art.mouth) } : { beam: [] },
+      eyes: drawn ? { beam: Array(13).fill([...art.mouth, ...art.mouth]), beam3: Array(13).fill([...(art.mouth3 ?? art.mouth), ...(art.mouth3 ?? art.mouth)]) } : { beam: [] },
       hands: drawn ? { throw: art.hand, throw3: art.hand3 ?? art.hand } : { throw: [20, 60] },
       head: drawn ? art.head : [sil.box[0] + 10, sil.box[1] + 10],
       abilityAnim: { [kit[0][0]]: 'attack', [kit[1][0]]: 'throw', [kit[2][0]]: 'beam' },
@@ -447,11 +447,11 @@ const eventBoss = ({ id, element, elementName, name, title, lore, color, scale, 
   };
 };
 // Planches posées ? (lot 2 : un boss à la fois)
-const DRAWN = { frost_colossus: false, ash_king: false, sylvan_abomination: false, void_archon: false };
+const DRAWN = { frost_colossus: true, ash_king: false, sylvan_abomination: false, void_archon: false };
 export const EVENT_BOSSES = [
   eventBoss({ id: 'frost_colossus', element: 'blue', elementName: 'Eau', name: 'Narvalorn', title: 'la Baleine-Banquise', color: '#7ec8ff', scale: 2.2, colossal: true, drawn: DRAWN.frost_colossus,
     lore: 'Baleine colossale qui jaillit de la banquise, corne de narval en cristal, un iceberg et un village gelé sur le dos.',
-    beam: ['#7ec8ff', '#d8f2ff'], art: { box: [36, 18, 206, 220], head: [70, 100], mouth: [52, 112], hand: [24, 30] }, kit: [
+    beam: ['#7ec8ff', '#d8f2ff'], art: { box: [10, 18, 236, 232], head: [60, 108], mouth: [138, 98], hand: [16, 22] }, kit: [
       ['narv_tail', 'Coup de queue', 'Sa queue s\'abat : une vague de glace déferle sur l\'équipe.'],
       ['narv_horn', 'Corne de cristal', 'Il charge, la corne de cristal en avant.'],
       ['narv_spout', 'Jet d\'évent gelé', 'Son évent crache une pluie de glace sur l\'équipe.']],
