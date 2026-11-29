@@ -51,4 +51,5 @@ export const EXACT_1024_BOSS = {
   'Il s\'enroule sur lui-même : ses anneaux le protègent.': 'It coils up: its rings shield it.',
   'Éclipse': 'Eclipse',
   'L\'écran devient noir : il faut viser la tête.': 'The screen goes dark: aim for the head.',
+  'Interrompu !': 'Interrupted!',
 };

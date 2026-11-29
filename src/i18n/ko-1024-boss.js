@@ -51,4 +51,5 @@ export const EXACT_1024_BOSS = {
   'Il s\'enroule sur lui-même : ses anneaux le protègent.': '몸을 말아 고리로 자신을 지킨다.',
   'Éclipse': '일식',
   'L\'écran devient noir : il faut viser la tête.': '화면이 어두워진다. 머리를 노려라.',
+  'Interrompu !': '저지!',
 };

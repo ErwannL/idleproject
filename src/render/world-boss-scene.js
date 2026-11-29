@@ -529,6 +529,13 @@ export class WorldBossScene {
     const r = this.r;
     const box = this.bossBox() ?? { x: r.width * 0.7, y: r.groundY - 50, top: r.groundY - 100, w: 80, h: 100, foot: r.groundY };
     // v10.16 : compétence propre d'un Titan (render/titan-skills.js) ; « Réduire les animations » : seulement le coup reçu.
+    // v10.24 : Prière de Sylvamante (charge) : coup déjà joué par la planche `beam` ; interrompue, le boss recule.
+    if (ev.type === 'chargeHit') return;
+    if (ev.type === 'interrupted') {
+      if (!r.focus) this.play(this.fight.phase >= (this.art.phase3At ?? 3) ? 'hurt3' : 'hurt');
+      r.addText('Interrompu !', box.x, box.top + 20, '#9be36d', '#eaffd8', true);
+      return;
+    }
     const own = ev.type !== 'awaken' && (TITAN_SKILLS[ev.id] ?? AURORA_SKILLS[ev.id]); // v10.22 : boss du Festival
     if (own) { if (r.focus) this.heroHurt(ev, 0.3, 0); else own(this, ev, box); return; }
     const heroX = BALANCE.world.heroX * WORLD_SCALE;

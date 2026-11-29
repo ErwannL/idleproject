@@ -484,6 +484,10 @@ export const EVENT_BOSSES = [
 ];
 // Crinière embrasée (66 %) : +50 % de vitesse.
 EVENT_BOSSES[1].fight.phases[0].speed = 1.5;
+// Prière de Sylvamante : 1,5 s de charge, interrompue si l'équipe garde 80 % de son rythme (coup réduit à 30 %).
+EVENT_BOSSES[2].fight.abilities[2].interrupt = { seconds: 1.5, share: 0.8, left: 0.3 };
+// Éclipse de Nyxapode : 6 s pour viser la tête (core/world-boss.js, headHits).
+EVENT_BOSSES[3].fight.phases[1].head = { seconds: 6 };
 for (const b of EVENT_BOSSES) GRAND_BOSSES[b.id] = b;
 export const EVENT_BOSS_IDS = EVENT_BOSSES.map((b) => b.id);
 export const eventBossDef = (id) => EVENT_BOSSES.find((b) => b.id === id) ?? null;
