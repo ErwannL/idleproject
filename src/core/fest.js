@@ -551,7 +551,8 @@ export function festShop(state, now = liveNow()) {
   return list.filter((i) => i.copy !== 'freeHero' || f.freeHero).map((i) => {
     const free = i.copy === 'freeHero';
     const stock = free ? 1 : Math.floor(i.stock * m);
-    const bought = free && rec.fest.hero?.got?.includes('shop') ? 1 : rec.bought[i.id] ?? 0;
+    let bought = free && rec.fest.hero?.got?.includes('shop') ? 1 : rec.bought[i.id] ?? 0;
+    if (i.give?.ssrFragment && monthFragmentRec(state, f, rec).fragment) bought = stock; // v10.23 : fragment Légendaire 1 par mois au plus
     const unit = i.copy === 'hero' ? f.hero : i.copy === 'pet' ? f.pet : free ? f.freeHero : null;
     return { ...i, unit, stock, bought, left: Math.max(0, stock - bought), can: rec.coins >= i.price && bought < stock };
   });
@@ -572,6 +573,7 @@ export function buyFest(state, id, now = liveNow()) {
   rec.bought[id] = (rec.bought[id] ?? 0) + 1;
   if (item.look) { rec.fest.aurora.looks.push(item.look); return { given: {}, units: [], look: item.look }; } // v10.22 : cosmétique du Festival
   if (item.unit) { const u = giveCopy(state, item.unit); return { given: u?.given ?? {}, units: u ? [u] : [] }; }
+  if (item.give?.ssrFragment) monthFragmentRec(state, f, rec).fragment = true; // v10.23 : drapeau du mois partagé
   return { given: grantReward(state, item.give), units: [] };
 }
 
