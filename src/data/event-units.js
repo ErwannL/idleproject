@@ -24,7 +24,7 @@
 // sprite d'allié existant RECOLORÉ (EVENT_RECOLOR, render/recolor-units.js), et l'interface affiche « Portrait à faire »
 // (`portrait: null`) : jamais présenté comme un dessin fini.
 export const EVENT_UNITS = [
-  // ---- Janvier : Colosse de Givre ----
+  // ---- Janvier : Narvalorn ----
   {
     id: 'bram', name: 'Bram', title: 'Brise-Glace', rarity: 'epic', sprite: 'ally_bram', kind: 'ally', fx: '#8fd0ff',
     bannerOnly: true, month: '2027-01', free: true, portrait: null,
@@ -42,7 +42,7 @@ export const EVENT_UNITS = [
     // Ultime « Tempête » : +25 % de dégâts d'équipe pendant 6 s (image 07).
     ultimate: { name: 'Tempête du Blizzard', type: 'rally', every: 30, value: 25, duration: 6, fixed: true },
   },
-  // ---- Février : Roi des Cendres ----
+  // ---- Février : Ignarok ----
   {
     id: 'kael', name: 'Kael', title: 'Chevalier des Braises', rarity: 'epic', sprite: 'ally_kael', kind: 'ally', fx: '#ffb04a',
     bannerOnly: true, month: '2027-02', free: true, portrait: null,
@@ -58,7 +58,7 @@ export const EVENT_UNITS = [
     // Ultime : 5 lames de feu (image 07), 70 % chacune.
     ultimate: { name: 'Cinq lames de feu', type: 'hit', every: 30, value: 0.7, hits: 5, text: 'Frappe 5 fois à 70 % des dégâts du héros' },
   },
-  // ---- Mars : Abomination Sylvestre ----
+  // ---- Mars : Sylvamante ----
   {
     id: 'moussette', name: 'Moussette', title: 'Druidesse', rarity: 'epic', sprite: 'ally_moussette', kind: 'ally', fx: '#8fe07a',
     bannerOnly: true, month: '2027-03', free: true, portrait: null,
@@ -74,7 +74,7 @@ export const EVENT_UNITS = [
     // Ultime : pluie de 12 flèches sur tous les ennemis (même puissance qu'un ultime de Mage).
     ultimate: { name: 'Pluie de ronces', type: 'burst', every: 30, value: 1.85, text: 'Fait pleuvoir 12 flèches sur tous les ennemis (185 % des dégâts)' },
   },
-  // ---- Avril : Archonte du Néant ----
+  // ---- Avril : Nyxapode ----
   {
     id: 'orin', name: 'Orin', title: 'Moine des étoiles', rarity: 'epic', sprite: 'ally_orin', kind: 'ally', fx: '#ffe9a0',
     bannerOnly: true, month: '2027-04', free: true, portrait: null,

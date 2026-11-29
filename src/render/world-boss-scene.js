@@ -101,6 +101,25 @@ export function fitFestival({ k, box, sceneRight, heroRight, screen = 1, margin 
   return { x: Math.floor(right - (bx + bw) * kk), k: kk };
 }
 
+// v10.24 (§ 1) : boss COLOSSAL (taille 2,2 à 2,6 : les World Boss du mois). Il peut dépasser à droite et en haut de la
+// scène ; on cadre sur la TÊTE (`head`, px de l'image) : la tête reste dans l'écran (`top` px sous le haut), le bord gauche
+// du corps ne passe jamais devant le héros (`heroRight`). Téléphone : le corps commence au tiers gauche de la scène au plus
+// tôt (le boss occupe les deux tiers droits, derrière la ligne du héros). Le boss n'est réduit que si la tête sortirait par
+// le haut ou si le corps ne tiendrait pas entre le héros et le bord droit (au moins 45 % de son corps visible).
+export function fitColossal({ k, box, head, sceneRight, sceneLeft = 0, heroRight, groundY, foot, phone = false, top = 20 }) {
+  const [bx, , bw] = box;
+  const [hx, hy] = head;
+  let kk = k;
+  // la tête dans l'écran : groundY - (foot - hy) * k >= top
+  if (foot - hy > 0) kk = Math.min(kk, Math.max(0.1, (groundY - top) / (foot - hy)));
+  const left = Math.max(heroRight, phone ? sceneLeft + (sceneRight - sceneLeft) / 3 : heroRight);
+  // assez de corps visible : au moins 45 % de la largeur du corps avant le bord droit
+  kk = Math.min(kk, Math.max(0.1, (sceneRight - left) / (bw * 0.45)));
+  // la tête ne dépasse jamais à droite
+  kk = Math.min(kk, Math.max(0.1, (sceneRight - 8 - left) / Math.max(1, hx - bx + 12)));
+  return { x: Math.floor(left - bx * kk), k: kk };
+}
+
 export class WorldBossScene {
   constructor(canvas, fight, { calm = false } = {}) {
     this.canvas = canvas;
@@ -169,13 +188,13 @@ export class WorldBossScene {
     this.attacks = this.attacks.filter((x) => x.kind !== 'beam');
   }
 
-  get scale() { return (1.15 + 0.06 * this.fight.phase) * (this.art.scale ?? 1) * (this.titanGrow ?? 1); } // v10.16 : titanGrow (Ronces : +10 %) // v10.15 : `art.scale` réduit un géant très large
+  get scale() { return (1.15 + 0.06 * this.fight.phase) * (this.art.scale ?? 1) * (this.art.unit ?? 1) * (this.titanGrow ?? 1); } // v10.24 : `unit` (planches de 256 px : 0,5) // v10.16 : titanGrow (Ronces : +10 %) // v10.15 : `art.scale` réduit un géant très large
 
   drawColossus(ctx, boss, dt) {
     if (this.r.feelStats) this.r.feelStats.frames++; // v10.16 : mesure (le grand boss n'a pas de flash blanc par coup)
     const r = this.r;
     this.appear = Math.min(1, this.appear + dt * 1.5);
-    const phase3 = this.fight.phase >= 3;
+    const phase3 = this.fight.phase >= (this.art.phase3At ?? 3);
     let name = resolveAnim(this.art, phase3 ? 'idle3' : 'idle');
     let i = 0;
     if (this.anim) {
@@ -211,7 +230,8 @@ export class WorldBossScene {
       ({ x, k } = fitGiant({ x, k, box: this.look.box, sceneRight: r.width - shift, minLeft, screen }));
       // v10.22 (3.3) : boss du Festival des Aurores sur téléphone : ancré au bord droit, jamais sur le héros (il est
       // réduit autant qu'il le faut, sans plancher : le héros reste toujours visible).
-      if (this.art.festival && this.phone) ({ x, k } = fitFestival({ k, box: this.look.box, sceneRight: r.width - shift, heroRight: this.heroX() + PHONE_HERO_CLEAR, screen }));
+      if (this.art.colossal && this.art.head) ({ x, k } = fitColossal({ k, box: this.look.box, head: this.art.head, sceneRight: r.width - shift, sceneLeft: -shift, heroRight: this.heroX() + PHONE_HERO_CLEAR, groundY: r.groundY, foot: this.art.foot, phone: this.phone, top: this.phone ? 6 : 26 }));
+      else if (this.art.festival && this.phone) ({ x, k } = fitFestival({ k, box: this.look.box, sceneRight: r.width - shift, heroRight: this.heroX() + PHONE_HERO_CLEAR, screen }));
     }
     const w = this.art.frame * k;
     const cx = x + w / 2;
@@ -455,8 +475,8 @@ export class WorldBossScene {
       if (off && e.targets) for (const t of e.targets) if (t.id === boss.id) t.x += off;
       r.handleEvent(e, world);
       if (boss && !this.anim) {
-        if (e.type === 'enemyWindup' && e.enemyId === boss.id) this.play(this.fight.phase >= 3 ? 'attack3' : 'attack');
-        else if (e.type === 'heroAttack' && e.crit && e.enemyId === boss.id && this.clock - this.hurtAt > 2.5) { this.hurtAt = this.clock; this.play(this.fight.phase >= 3 ? 'hurt3' : 'hurt'); }
+        if (e.type === 'enemyWindup' && e.enemyId === boss.id) this.play(this.fight.phase >= (this.art.phase3At ?? 3) ? 'attack3' : 'attack');
+        else if (e.type === 'heroAttack' && e.crit && e.enemyId === boss.id && this.clock - this.hurtAt > 2.5) { this.hurtAt = this.clock; this.play(this.fight.phase >= (this.art.phase3At ?? 3) ? 'hurt3' : 'hurt'); }
       }
     }
     world.events.length = 0;
@@ -509,6 +529,13 @@ export class WorldBossScene {
     const r = this.r;
     const box = this.bossBox() ?? { x: r.width * 0.7, y: r.groundY - 50, top: r.groundY - 100, w: 80, h: 100, foot: r.groundY };
     // v10.16 : compétence propre d'un Titan (render/titan-skills.js) ; « Réduire les animations » : seulement le coup reçu.
+    // v10.24 : Prière de Sylvamante (charge) : coup déjà joué par la planche `beam` ; interrompue, le boss recule.
+    if (ev.type === 'chargeHit') return;
+    if (ev.type === 'interrupted') {
+      if (!r.focus) this.play(this.fight.phase >= (this.art.phase3At ?? 3) ? 'hurt3' : 'hurt');
+      r.addText('Interrompu !', box.x, box.top + 20, '#9be36d', '#eaffd8', true);
+      return;
+    }
     const own = ev.type !== 'awaken' && (TITAN_SKILLS[ev.id] ?? AURORA_SKILLS[ev.id]); // v10.22 : boss du Festival
     if (own) { if (r.focus) this.heroHurt(ev, 0.3, 0); else own(this, ev, box); return; }
     const heroX = BALANCE.world.heroX * WORLD_SCALE;
@@ -522,8 +549,10 @@ export class WorldBossScene {
     if (ev.type === 'ability') {
       // v9.3.0 : jet de pierre / rayon des yeux. Animations réduites : seulement le coup reçu.
       if (r.focus) { this.heroHurt(ev, 0.3, 0); return; }
-      const p3 = this.fight.phase >= 3;
-      this.play(ev.id === 'boulder' ? (p3 ? 'throw3' : 'throw') : (p3 ? 'beam3' : 'beam'));
+      const p3 = this.fight.phase >= (this.art.phase3At ?? 3);
+      const own = this.art.abilityAnim?.[ev.id]; // v10.24 : World Boss du mois (1re attaque = attack, 2e = throw, 3e = beam)
+      if (own === 'attack') { this.play(p3 ? 'attack3' : 'attack'); this.heroHurt(ev, 0.45, 6); return; }
+      this.play((own ? own === 'throw' : ev.id === 'boulder') ? (p3 ? 'throw3' : 'throw') : (p3 ? 'beam3' : 'beam'));
       this.anim.ev = ev;
       if (ev.id === 'eyebeam') vfx(r, 'boss_rage', box.x, box.foot, { size: 1.6, tint: p3 ? '#ff7a2a' : (this.art.beamColors?.beam?.[0] ?? '#5ff6ff'), alpha: 0.6 });
       return;
@@ -539,7 +568,12 @@ export class WorldBossScene {
     }
     vfx(r, 'boss_rage', box.x, box.foot, { size: 2.4, tint: color });
     r.burst(box.x, box.top + 10, color, 24, 70);
-    if (ev.id === 'quake') {
+    const phaseAnim = this.art.phaseAnim?.[ev.id]; // v10.24 : 66 % = transform, 33 % = forme de colère (*3)
+    if (phaseAnim) {
+      this.play(phaseAnim);
+      r.later(0.4, () => r.effects.push({ kind: 'beam', x: heroX, color, life: 0.9, max: 0.9, wide: true }));
+      hurt(1.0);
+    } else if (ev.id === 'quake') {
       // Séisme : le Colosse frappe le sol des deux poings, l'onde court jusqu'au héros.
       this.play('quake');
       for (let i = 0; i < 5; i++) {

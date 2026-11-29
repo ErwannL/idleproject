@@ -88,6 +88,8 @@ export class WorldBossFight {
     this.team = equippedCompanions(s).map((c) => c.id);
     this.nextAbility = this.cfg.abilityFirst; // v9.3.0 : prochaine attaque propre (temps de la tentative)
     this.abilityCount = 0;
+    this.interrupts = 0; // v10.24 : Prières interrompues
+    this.headHits = 0; // v10.24 : coups à la tête pendant l'Éclipse
     this.lastSpecial = -99;
   }
 
@@ -112,6 +114,7 @@ export class WorldBossFight {
     step(this.state, this.world, DT, this.rng);
     // v10.22 : point faible d'une phase (Glacéris : l'œil s'ouvre, ×2 dégâts pendant 3 s).
     if (this.weak && this.time < this.weak.until) this.run.damage += (this.run.damage - before) * (this.weak.mul - 1);
+    this.mechanics(before);
     const boss = this.boss;
     if (!boss) return;
     if (!boss.wbInit) {
@@ -142,6 +145,7 @@ export class WorldBossFight {
       const hero = this.world.hero;
       if (!hero.dead) hero.hp = Math.max(1, hero.hp - hit);
       if (ph.weak) this.weak = { mul: ph.weak.mul, until: this.time + ph.weak.seconds };
+      if (ph.head) this.headWindow = { until: this.time + ph.head.seconds, next: this.time }; // v10.24 : Éclipse
       this.out.push({ type: 'phase', phase: this.phase, id: ph.id, name: ph.name, damage: hit, time: this.time, enemyId: boss.id });
       this.lastSpecial = this.time;
     }
@@ -158,8 +162,31 @@ export class WorldBossFight {
     this.lastSpecial = this.time;
     const hit = this.world.heroStats.maxHp * ab.hit * (this.cfg.awaken ** this.layer) * (1 + 0.1 * this.phase);
     const hero = this.world.hero;
+    // v10.24 : attaque à interrompre (Prière de Sylvamante) : le coup tombe à la fin de la charge (mechanics).
+    if (ab.interrupt) { this.charge = { ab, hit, until: this.time + ab.interrupt.seconds, from: this.run.damage, start: this.time }; this.out.push({ type: 'ability', id: ab.id, name: ab.name, phase: this.phase, damage: hit, time: this.time, enemyId: boss.id, charge: ab.interrupt.seconds }); return; }
     if (!hero.dead) hero.hp = Math.max(1, hero.hp - hit);
     this.out.push({ type: 'ability', id: ab.id, name: ab.name, phase: this.phase, damage: hit, time: this.time, enemyId: boss.id });
+  }
+
+  // v10.24 (§ 1) : mécaniques des World Boss du mois, comptées pour les missions (core/event-boss.js trackBossMechanics).
+  //   Prière (`interrupt`) : interrompue si l'équipe inflige pendant la charge au moins `share` de ce qu'elle inflige en
+  //   moyenne sur une durée égale depuis le début de l'essai ; interrompue, le coup ne fait que `left` de ses dégâts.
+  //   Éclipse (`head`) : pendant `seconds`, chaque pas où l'équipe touche compte comme un coup à la tête (au plus 1 par 0,25 s).
+  mechanics(before) {
+    const c = this.charge;
+    if (c && this.time >= c.until) {
+      this.charge = null;
+      const rate = c.from / Math.max(DT, c.start);
+      const dealt = this.run.damage - c.from;
+      const broken = dealt >= rate * (c.until - c.start) * c.ab.interrupt.share;
+      if (broken) this.interrupts += 1;
+      const hero = this.world.hero;
+      const hit = c.hit * (broken ? c.ab.interrupt.left : 1);
+      if (!hero.dead) hero.hp = Math.max(1, hero.hp - hit);
+      this.out.push({ type: broken ? 'interrupted' : 'chargeHit', id: c.ab.id, name: c.ab.name, damage: hit, time: this.time, enemyId: this.boss?.id });
+    }
+    const h = this.headWindow;
+    if (h && this.time < h.until && this.run.damage > before && this.time >= h.next) { this.headHits += 1; h.next = this.time + 0.25; }
   }
 
   applyPhase(boss) {
@@ -181,7 +208,9 @@ export class WorldBossFight {
   result() {
     const cleared = this.maxHp ? this.run.damage / this.maxHp : 0;
     const tiers = this.cfg.tiers.filter((t) => cleared >= t).length;
-    return { damage: Math.floor(this.run.damage), cleared, tiers, layer: this.layer, phase: this.phase, falls: this.run.falls, team: this.team };
+    return { damage: Math.floor(this.run.damage), cleared, tiers, layer: this.layer, phase: this.phase, falls: this.run.falls, team: this.team,
+      ...(this.cfg.abilities.some((a) => a.interrupt) ? { interrupts: this.interrupts } : {}), // v10.24 : Prière de Sylvamante
+      ...(this.cfg.phases.some((p) => p.head) ? { headHits: this.headHits } : {}) }; // v10.24 : Éclipse de Nyxapode
   }
 }
 

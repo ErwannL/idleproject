@@ -398,65 +398,96 @@ export const GRAND_BOSS_IDS = Object.keys(GRAND_BOSSES);
 // mars Sylvestre, avril Néant ; ensuite la même rotation en « version +1 » (1 palier de plus, ×1,5 PV ; core/event-boss.js).
 // PV cumulés sur les 14 jours du grand événement (core/event-boss.js) ; chaque essai garde le moteur des Titans
 // (core/world-boss.js, render/world-boss-scene.js) : 3 attaques (from 0/1/2), phases à 66 % et 33 % de la barre.
-// Dessins : assets/world-boss/<id>/ (idle, attack, death, transform) — PAS ENCORE FAITS. Tant que `drawn` est faux, la
-// scène lit les SILHOUETTES de assets/world-boss/<id>/silhouette/ (tools/art/event_boss_silhouettes.py), jamais un faux dessin.
+// v10.24 (§ 1) : 4 monstres NOUVEAUX et bien plus grands (taille 2,2 à 2,6, `colossal`), mêmes ids : Narvalorn (baleine-
+// banquise), Ignarok (manticore), Sylvamante (mante), Nyxapode (mille-pattes). Planches PixelLab de 256 px
+// (tools/art/pl1024_event_bosses.py) dans assets/world-boss/<id>/ : idle, attack, hurt, throw (2e attaque), beam
+// (3e attaque), death, transform (phase 66 %) et leurs variantes *3 (phase 33 %). `drawn` faux (planches absentes) : la
+// scène lit les SILHOUETTES de assets/world-boss/<id>/silhouette/ (128 px), jamais un faux dessin.
+// `art.unit` : une planche de 256 px vaut 0,5 px de scène par px d'image, pour que `art.scale` reste comparable aux
+// planches de 128 px (Titan ×1,2, Aurorax ×2,0). `art.head` : point de la tête (cadrage, render/world-boss-scene.js).
+// `art.abilityAnim` : animation jouée par chaque attaque ; `art.phaseAnim` : par chaque phase.
 // `test: true` : hors Panthéon (comme les boss du Festival des Aurores). Ajoutés à GRAND_BOSSES (WorldBossFight les lit)
 // mais pas à GRAND_BOSS_IDS (l'admin ne les programme pas comme World Boss du jour : leurs PV sont ceux du mois).
 const EVENT_ZONE = { frost_colossus: 'mountains', ash_king: 'volcano', sylvan_abomination: 'forest', void_archon: 'void' };
-const eventBoss = ({ id, element, elementName, name, title, lore, color, scale, box, beam, colossal = false, kit, phase66, phase33, drawn = false }) => {
+export const EVENT_BOSS_FRAME = 256;
+export const EVENT_BOSS_SHEETS = ['idle', 'attack', 'hurt', 'throw', 'beam', 'death', 'transform', 'idle3', 'attack3', 'hurt3', 'throw3', 'beam3'];
+const eventAnims = () => {
+  const g = GIANT_ANIMS(EVENT_BOSS_FRAME);
+  const out = {};
+  for (const k of EVENT_BOSS_SHEETS) out[k] = { ...(g[k] ?? g[k.replace('3', '')]) };
+  out.hurt3 = { n: 6, fps: 16 };
+  out.rise = { ...g.rise };
+  return out;
+};
+const eventBoss = ({ id, element, elementName, name, title, lore, color, scale, box, beam, colossal = false, kit, phase66, phase33, drawn = false, art = {} }) => {
   const dir = drawn ? `assets/world-boss/${id}` : `assets/world-boss/${id}/silhouette`;
   const fight = { ...COLOSSUS_FIGHT, name, seconds: 60, ...titanKit([...kit, phase66, phase33]) };
   fight.phases = fight.phases.map((p, k) => ({ ...p, at: k === 0 ? 0.66 : 0.33 }));
+  const frame = drawn ? EVENT_BOSS_FRAME : 128;
+  const sil = { box: art.silBox ?? [4, 8, 120, 114] };
+  const look = drawn ? art : sil;
   return {
-    id, element, elementName, name, title, lore, color, accent: color, eventBoss: true, test: true, drawn, ...(colossal ? { colossal: true } : {}),
+    id, element, elementName, name, title, lore, color, accent: color, eventBoss: true, test: true, drawn, ready: drawn, ...(colossal ? { colossal: true } : {}),
     zone: EVENT_ZONE[id],
     attacks: kit.map(([aid, aname, text]) => ({ id: aid, name: aname, text })),
     phases: { 66: { id: phase66[0], name: phase66[1], text: phase66[2] }, 33: { id: phase33[0], name: phase33[1], text: phase33[2] } },
-    art: { dir, prefix: `${id}_`, frame: 128, foot: 122, scale, box, shadow: Math.round(box[2] * 0.4), debris: null, silhouette: !drawn,
-      anims: { idle: { n: 8, fps: 8, loop: true }, attack: { n: 9, fps: 16 }, hurt: { n: 6, fps: 16 } },
-      eyes: { beam: [] }, hands: { throw: [20, 60] }, beamColors: { beam: [...beam, '#ffffff'], beam3: [...beam, '#fff3c8'] }, festival: true,
-      todo: ['idle', 'attack', 'death', 'transform'].map((a) => `assets/world-boss/${id}/${id}_${a}.png`) },
+    art: { dir, prefix: `${id}_`, frame, foot: frame - 6, scale, unit: 128 / frame, box: look.box, shadow: Math.round(look.box[2] * 0.4), debris: null, silhouette: !drawn,
+      ...(colossal ? { colossal: true } : {}),
+      anims: drawn ? eventAnims() : { idle: { n: 8, fps: 8, loop: true }, attack: { n: 9, fps: 16 }, hurt: { n: 6, fps: 16 } },
+      eyes: drawn ? { beam: Array(13).fill([...art.mouth, ...art.mouth]), beam3: Array(13).fill([...(art.mouth3 ?? art.mouth), ...(art.mouth3 ?? art.mouth)]) } : { beam: [] },
+      hands: drawn ? { throw: art.hand, throw3: art.hand3 ?? art.hand } : { throw: [20, 60] },
+      head: drawn ? art.head : [sil.box[0] + 10, sil.box[1] + 10],
+      abilityAnim: { [kit[0][0]]: 'attack', [kit[1][0]]: 'throw', [kit[2][0]]: 'beam' },
+      phaseAnim: { [phase66[0]]: 'transform', [phase33[0]]: 'attack3' },
+      phase3At: 2, // 2 phases (66 % puis 33 %) : forme de colère (*3) dès la 2e
+      beamColors: { beam: [...beam, '#ffffff'], beam3: [...beam, '#fff3c8'] }, festival: true,
+      todo: drawn ? [] : EVENT_BOSS_SHEETS.map((a) => `assets/world-boss/${id}/${id}_${a}.png`) },
     fight,
     rewards: { gems: 30 }, modes: ['event'],
   };
 };
+// Planches posées ? (lot 2 : un boss à la fois)
+const DRAWN = { frost_colossus: true, ash_king: true, sylvan_abomination: true, void_archon: true };
 export const EVENT_BOSSES = [
-  eventBoss({ id: 'frost_colossus', element: 'blue', elementName: 'Eau', name: 'Colosse de Givre', title: 'Golem du glacier', color: '#7ec8ff', scale: 1.8,
-    lore: 'Golem de glace à quatre pattes, fait de blocs de glacier, un cœur de rune bleu qui pulse au centre du torse.',
-    box: [6, 24, 117, 99], beam: ['#7ec8ff', '#d8f2ff'], kit: [
-      ['frost_punch', 'Coup de poing glaciaire', 'Un poing de glace s\'abat sur le héros.'],
-      ['frost_stalactites', 'Pluie de stalactites', 'Des stalactites tombent du ciel sur l\'équipe.'],
-      ['frost_wall', 'Mur de givre', 'Un mur de givre le protège (bouclier 5 s).']],
-    phase66: ['frost_flow', 'Coulée glaciaire', 'Une coulée de glace gèle l\'équipe (gel 2 s).'],
-    phase33: ['frost_heart', 'Cœur exposé', 'Son cœur de rune s\'ouvre : il prend ×2 dégâts pendant 4 s.'] }),
-  eventBoss({ id: 'ash_king', element: 'red', elementName: 'Feu', name: 'Roi des Cendres', title: 'Dragon-roi du trône de lave', color: '#ff6a3d', scale: 1.9,
-    lore: 'Dragon-roi debout sur un trône de lave, couronne de fer rougi, cape de cendres, ailes déchirées.',
-    box: [14, 13, 111, 114], beam: ['#ff6a3d', '#ffc890'], kit: [
-      ['ash_breath', 'Souffle de braises', 'Un souffle de braises balaie l\'équipe.'],
-      ['ash_meteor', 'Sceptre-météore', 'Il lève son sceptre : un météore s\'écrase devant le héros.'],
-      ['ash_call', 'Appel des cendres', 'Deux serviteurs de cendre se lèvent à ses côtés.']],
-    phase66: ['ash_throne', 'Trône en fusion', 'Le trône déborde : le sol brûle sous l\'équipe.'],
-    phase33: ['ash_crown', 'Couronne embrasée', 'Sa couronne s\'embrase : +50 % de vitesse.'] }),
-  eventBoss({ id: 'sylvan_abomination', element: 'green', elementName: 'Plante', name: 'Abomination Sylvestre', title: 'La forêt pourrie', color: '#63d98a', scale: 1.8,
-    lore: 'Masse de racines pourries et de champignons, trois gueules, des lanternes de spores, des cerfs morts dans les branches.',
-    box: [4, 7, 123, 118], beam: ['#9be36d', '#e0ffb0'], kit: [
-      ['sylvan_whip', 'Fouet de ronces', 'Un fouet de ronces cingle le héros.'],
-      ['sylvan_spores', 'Nuage de spores', 'Un nuage de spores empoisonne l\'équipe.'],
-      ['sylvan_roots', 'Racines', 'Des racines sortent du sol et immobilisent le héros.']],
-    phase66: ['sylvan_bloom', 'Floraison', 'Il fleurit : il régénère 2 % de ses PV par seconde.'],
-    phase33: ['sylvan_maws', 'Trois gueules', 'Ses trois gueules mordent en même temps (frappe ×3).'] }),
-  eventBoss({ id: 'void_archon', element: 'dark', elementName: 'Ombre', name: 'Archonte du Néant', title: 'L\'ange inversé', color: '#b04dff', scale: 2.0, colossal: true,
-    lore: 'Entité flottante à six ailes d\'étoiles, masques de porcelaine fêlés en orbite, corps de vide. On ne voit que la tête et les ailes.',
-    box: [2, 8, 125, 101], beam: ['#b04dff', '#e0a8ff'], kit: [
-      ['void_gaze', 'Regard du vide', 'Son regard vide transperce le héros.'],
-      ['void_masks', 'Masques en orbite', 'Les masques fêlés se jettent sur l\'équipe.'],
-      ['void_rift', 'Faille', 'Une faille s\'ouvre et téléporte le héros.']],
-    phase66: ['void_eclipse', 'Éclipse', 'Tout s\'assombrit : l\'écran devient noir.'],
-    phase33: ['void_collapse', 'Effondrement', 'Il prépare son ultime : l\'interrompre avant la fin.'] }),
+  eventBoss({ id: 'frost_colossus', element: 'blue', elementName: 'Eau', name: 'Narvalorn', title: 'la Baleine-Banquise', color: '#7ec8ff', scale: 2.2, colossal: true, drawn: DRAWN.frost_colossus,
+    lore: 'Baleine colossale qui jaillit de la banquise, corne de narval en cristal, un iceberg et un village gelé sur le dos.',
+    beam: ['#7ec8ff', '#d8f2ff'], art: { box: [10, 18, 236, 232], head: [60, 108], mouth: [138, 98], hand: [16, 22] }, kit: [
+      ['narv_tail', 'Coup de queue', 'Sa queue s\'abat : une vague de glace déferle sur l\'équipe.'],
+      ['narv_horn', 'Corne de cristal', 'Il charge, la corne de cristal en avant.'],
+      ['narv_spout', 'Jet d\'évent gelé', 'Son évent crache une pluie de glace sur l\'équipe.']],
+    phase66: ['narv_breakice', 'La banquise se brise', 'La banquise éclate sous l\'équipe.'],
+    phase33: ['narv_dive', 'Plongée', 'Il disparaît sous la glace, puis jaillit sous l\'équipe.'] }),
+  eventBoss({ id: 'ash_king', element: 'red', elementName: 'Feu', name: 'Ignarok', title: 'la Manticore des Cendres', color: '#ff6a3d', scale: 2.3, colossal: true, drawn: DRAWN.ash_king,
+    lore: 'Lion ailé géant à crinière de flammes, queue de scorpion en obsidienne, ailes de chauve-souris brûlées, visage presque humain.',
+    beam: ['#ff6a3d', '#ffc890'], art: { box: [10, 20, 240, 232], head: [34, 110], mouth: [22, 124], hand: [30, 188] }, kit: [
+      ['igna_claws', 'Griffes de braise', 'Ses griffes brûlantes lacèrent le héros.'],
+      ['igna_sting', 'Dard d\'obsidienne', 'Son dard d\'obsidienne empoisonne le héros d\'un feu lent.'],
+      ['igna_roar', 'Rugissement', 'Un rugissement assourdissant étourdit l\'équipe 1 s.']],
+    phase66: ['igna_mane', 'La crinière s\'embrase', 'Sa crinière flambe : il frappe plus vite.'],
+    phase33: ['igna_darts', 'Pluie de dards', 'Des dizaines de dards d\'obsidienne tombent sur l\'équipe.'] }),
+  eventBoss({ id: 'sylvan_abomination', element: 'green', elementName: 'Plante', name: 'Sylvamante', title: 'la Mante Reine des Ronces', color: '#63d98a', scale: 2.4, colossal: true, drawn: DRAWN.sylvan_abomination,
+    lore: 'Mante religieuse colossale, faux faites de ronces, ailes en feuilles mortes, yeux d\'ambre, cocons pendus sous le ventre.',
+    beam: ['#9be36d', '#e0ffb0'], art: { box: [14, 18, 236, 226], head: [64, 96], mouth: [62, 100], hand: [58, 110] }, kit: [
+      ['mante_scythes', 'Faux de ronces', 'Ses deux faux de ronces frappent le héros coup sur coup.'],
+      ['mante_swarm', 'Nuée d\'essaim', 'Une nuée d\'insectes s\'abat sur l\'équipe.'],
+      ['mante_prayer', 'Prière', 'Elle joint ses faux et prie : un coup terrible, à interrompre.']],
+    phase66: ['mante_hatch', 'Les cocons éclosent', 'Les cocons sous son ventre s\'ouvrent.'],
+    phase33: ['mante_dance', 'Danse des faux', 'Elle tournoie, ses faux balaient toute l\'équipe.'] }),
+  eventBoss({ id: 'void_archon', element: 'dark', elementName: 'Ombre', name: 'Nyxapode', title: 'le Mille-Pattes du Néant', color: '#b04dff', scale: 2.6, colossal: true, drawn: DRAWN.void_archon,
+    lore: 'Mille-pattes cosmique dont les anneaux de carapace sont pleins d\'étoiles. Il s\'enroule autour de la scène : seuls la tête et 3 anneaux tiennent dans l\'écran.',
+    beam: ['#b04dff', '#e0a8ff'], art: { box: [20, 20, 222, 230], head: [40, 95], mouth: [34, 112], hand: [34, 112] }, kit: [
+      ['nyx_bite', 'Morsure du vide', 'Ses mandibules se referment sur le héros.'],
+      ['nyx_rings', 'Anneaux', 'Son corps d\'anneaux étoilés traverse l\'écran.'],
+      ['nyx_venom', 'Venin d\'étoiles', 'Il crache un venin d\'étoiles sur toute la zone.']],
+    phase66: ['nyx_coil', 'Il s\'enroule', 'Il s\'enroule sur lui-même : ses anneaux le protègent.'],
+    phase33: ['nyx_eclipse', 'Éclipse', 'L\'écran devient noir : il faut viser la tête.'] }),
 ];
-// Cœur exposé : point faible (core/world-boss.js, `weak`), comme l'œil de Glacéris. Couronne embrasée : +50 % de vitesse.
-EVENT_BOSSES[0].fight.phases[1].weak = { mul: 2, seconds: 4 };
-EVENT_BOSSES[1].fight.phases[1].speed = 1.5;
+// Crinière embrasée (66 %) : +50 % de vitesse.
+EVENT_BOSSES[1].fight.phases[0].speed = 1.5;
+// Prière de Sylvamante : 1,5 s de charge, interrompue si l'équipe garde 80 % de son rythme (coup réduit à 30 %).
+EVENT_BOSSES[2].fight.abilities[2].interrupt = { seconds: 1.5, share: 0.8, left: 0.3 };
+// Éclipse de Nyxapode : 6 s pour viser la tête (core/world-boss.js, headHits).
+EVENT_BOSSES[3].fight.phases[1].head = { seconds: 6 };
 for (const b of EVENT_BOSSES) GRAND_BOSSES[b.id] = b;
 export const EVENT_BOSS_IDS = EVENT_BOSSES.map((b) => b.id);
 export const eventBossDef = (id) => EVENT_BOSSES.find((b) => b.id === id) ?? null;

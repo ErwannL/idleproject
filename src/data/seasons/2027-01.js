@@ -3,7 +3,7 @@
 // Un id encore listé dans SEASON_PENDING_IDS (index.js) est ignoré par le jeu tant que le lot qui le crée ne l'a pas retiré.
 export default {
   month: '2027-01',
-  boss: 'frost_colossus', // World Boss du mois : Colosse de Givre (EVENT_BOSSES, lot C2)
+  boss: 'frost_colossus', // World Boss du mois : Narvalorn, la Baleine-Banquise (EVENT_BOSSES ; v10.24)
   featured: 'hivria', // bannière limitée : Hivria, Sorcière du Blizzard (Légendaire, Eau, Mage ; lot C6)
   freeHero: 'bram', // héros gratuit : Bram, Brise-Glace (Épique, Eau, Gardien ; lot C6)
   secondaryMode: 'rift', // jours 15 à 28 : Faille dimensionnelle (la Brèche ; lot D)
@@ -31,7 +31,6 @@ export default {
       .map((id) => [id, `assets/ui/art1024/2027-01/relic_${id}.png`])),
   },
   todo: [
-    'World Boss : assets/world-boss/frost_colossus/ (idle, attack, death, transform)',
     'Portraits et sprites : Bram, Hivria',
   ],
   // Missions et boutique : rien de propre à janvier pour l'instant (FEST_MISSIONS et FEST_SHOPS par défaut ; lot C7).
