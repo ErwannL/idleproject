@@ -125,3 +125,7 @@
 #app:not(.m-phone) .ev1023.ev-page .ev-boss-big b { font-size: 20px; }
 #app:not(.m-phone) .ev1023.ev-page .ev-tag { font-size: 14px; }
 #app:not(.m-phone) .ev1023.ev-page .ev-timer { font-size: 16px; }
+
+/* Par-dessus l'écran Événements : pas de flèche dorée du guide, ni d'effets d'interface, ni de bandeau « Moment fort ». */
+body:has(#app.m-phone .ev1023) .gold-arrow, body:has(#app.m-phone .ev1023) #ui-vfx, body:has(#app.m-phone .ev1023) .cinematic.banner { display: none; }
+body:has(#app:not(.m-phone) .ev1023) .gold-arrow, body:has(#app:not(.m-phone) .ev1023) #ui-vfx, body:has(#app:not(.m-phone) .ev1023) .cinematic.banner { display: none; }

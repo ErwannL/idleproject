@@ -10,7 +10,7 @@ test('events1023.css : chaque règle est sous #app.m-phone ou #app:not(.m-phone)
   const css = readFileSync('src/ui/events1023.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   const sels = css.split('}').map((r) => r.split('{')[0].trim()).filter((s) => s && !s.startsWith('@'));
   assert.ok(sels.length > 40);
-  for (const s of sels) for (const one of s.split(',')) assert.match(one.trim(), /^#app(\.m-phone|:not\(\.m-phone\))\s/, one);
+  for (const s of sels) for (const one of s.split(',')) assert.match(one.trim(), /^(body:has\()?#app(\.m-phone|:not\(\.m-phone\))\s/, one);
   assert.ok(readFileSync('index.html', 'utf8').includes('src/ui/events1023.css'));
 });
 
