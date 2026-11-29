@@ -179,7 +179,13 @@ export function deskCompanions(ui, state, ctx) {
   const modes = `<div class="m-chips dc-filters">${mChip(`Compagnons ${nAllies}`, { action: 'comp-tab', value: 'ally', on: tab === 'ally' })}${mChip(`Familiers ${nPets}`, { action: 'comp-tab', value: 'pet', on: tab === 'pet' })}
     <span class="dc-sep"></span>${fBtn}</div>${fMenu}`;
   const shown = list.filter((c) => (!ui.view.compRar || c.rarity === ui.view.compRar) && (!ui.view.compEl || unitElement(c.id) === ui.view.compEl));
-  const grid = shown.length ? `<div class="dc-grid">${shown.map((c) => card(state, c, sel)).join('')}</div>` : '<p class="dc-note">Aucun compagnon ne correspond à ces filtres.</p>';
+  // v10.23 (A3) : les unités pas encore obtenues passent en petites cases cadenas sur une ligne à part (même action, même
+  // libellé) : les deux rangées de cartes et la fiche tiennent dans la page, sans barre de défilement interne.
+  const got = shown.filter((c) => state.companions.owned[c.id]);
+  const locked = shown.filter((c) => !state.companions.owned[c.id]);
+  const lockBtn = (c) => `<button type="button" class="dc-lock r-${c.rarity}${c.id === sel.id ? ' sel' : ''}" data-action="companion-sel" data-value="${c.id}" aria-label="${e(c.name)} (pas encore obtenu)" aria-pressed="${c.id === sel.id}" title="${e(c.name)} (pas encore obtenu)">${img('icon_lock')}</button>`;
+  const locks = locked.length ? `<div class="dc-locks" role="group" aria-label="À découvrir"><span class="dc-locks-lbl">À découvrir <b class="num">${locked.length}</b></span>${locked.map(lockBtn).join('')}</div>` : '';
+  const grid = shown.length ? `<div class="dc-grid">${got.map((c) => card(state, c, sel)).join('')}${locks}</div>` : '<p class="dc-note">Aucun compagnon ne correspond à ces filtres.</p>';
   // v10.20 (partie 5) : « Meilleure équipe » dans l'en-tête de « Ton équipe » ; les équipes enregistrées et « Améliorer l'équipe »
   // en une ligne de petits boutons sous la grille (qui défile dans son cadre).
   const main = `${banner(ui, state, sel, bestBtn)}

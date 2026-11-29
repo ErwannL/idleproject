@@ -214,7 +214,8 @@ function mPay(state, pool, currency, gold) {
     return `<button type="button" class="${big ? 'm-btn-gold' : 'm-btn'} m-sum" data-action="summon" data-value="${n}" data-currency="${currency}" data-pool="${pool}" ${ok ? '' : 'disabled'}
       aria-label="${escapeHtml(`×${n} : ${cost(n)} ${name}`)}"><b class="m-sum-x">×${n}</b>${ico}<span class="m-sum-n">${formatNumber(cost(n))}</span></button>`;
   };
-  return `<div class="m-sum-row${gold ? ' main' : ''}">${one(1)}${one(10)}</div>${payWhy(state, pool, currency)}`;
+  // v10.23 : la rangée des tickets reste dans la carte, juste sous les gemmes (data-nodock : pas de pied doré épinglé).
+  return `<div class="m-sum-row${gold ? ' main' : ''}" data-nodock>${one(1)}${one(10)}</div>${payWhy(state, pool, currency)}`;
 }
 
 // v10.16 (B5) : sous les boutons ×1 / ×10, pourquoi celui qui est grisé l'est (« Il te manque 9 tickets ») et où en trouver.
@@ -273,7 +274,7 @@ function phoneView(ui, state, desk = false) {
     <b>${PHONE_POOL_NAME[pool]}</b><span class="eco-chip">${walletIcon(tab.cur)}<b class="num">${formatNumber(walletAmount(state, tab.cur))}</b></span><span class="grow"></span>
     <button type="button" class="m-q${open ? ' on' : ''}" data-action="summon-odds" data-value="${pool}" aria-expanded="${open}" aria-label="Règles et probabilités">?</button></div>`;
   const gauge = `<div class="m-sum-gauge" title="Légendaire garanti dans ${left} invocations"><span class="vt-bar"><i style="width:${Math.round((100 * g.ssr) / BANNERS[pool].hard)}%"></i></span>${img('icon_chest')}<b class="num">${left}</b></div>`;
-  const pay = pool === 'pet' ? mPay(state, pool, 'ticketPet', true) : `${mPay(state, pool, TICKET[pool], true)}${mPay(state, pool, 'gems', false)}`;
+  const pay = pool === 'pet' ? mPay(state, pool, 'ticketPet', true) : `${mPay(state, pool, 'gems', false)}${mPay(state, pool, TICKET[pool], true)}`;
   // v10.14.2 (B9) : téléphone, sous les boutons : « Taux » en pastilles de rareté, puis la pitié en barre (remplace la petite jauge du haut).
   const bn = BANNERS[pool];
   const rate = (cls, label, v, d) => `<span class="m-sum-rate ${cls}"><i></i>${label} <b class="num">${pct(v, d)}</b></span>`;
