@@ -646,3 +646,17 @@ html.reduce-motion #app .fest-hub * { animation: none !important; transition: no
 #app.m-phone .fest-hub .fh-boss-fig { width: min(100%, 260px); }
 #app.m-phone .fest-hub .fh-report-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #app .fest-hub .fh-bg::after { background: linear-gradient(270deg, rgba(11,17,36,.88), rgba(11,17,36,.2) 50%), linear-gradient(180deg, rgba(11,17,36,.55), rgba(11,17,36,.88) 45%, #0b1124); } /* affiche : côté droit sombre derrière le héros du mois */
+
+/* v10.23 lot C-5 : onglets des missions (Jour, Événement, Boss, Défis, Semaine 2). PC et téléphone séparés. */
+#app:not(.m-phone) .fest-hub .fh-mtabs { display: flex; gap: 8px; margin-bottom: 10px; }
+#app:not(.m-phone) .fest-hub .fh-mtab { position: relative; display: flex; align-items: center; gap: 6px; padding: 8px 14px; min-height: 40px; border: 1.5px solid #2c3a66; border-radius: 10px; background: rgba(24,34,63,.92); color: inherit; font-size: 14px; cursor: pointer; }
+#app:not(.m-phone) .fest-hub .fh-mtab img { width: 22px; height: 22px; }
+#app:not(.m-phone) .fest-hub .fh-mlist { max-width: 820px; }
+#app.m-phone .fest-hub .fh-mtabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-bottom: 8px; }
+#app.m-phone .fest-hub .fh-mtab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; min-height: 52px; border: 1.5px solid #2c3a66; border-radius: 10px; background: rgba(24,34,63,.92); color: inherit; font-size: 12px; }
+#app.m-phone .fest-hub .fh-mtab img { width: 20px; height: 20px; }
+#app.m-phone .fest-hub .fh-mtab b { font-size: 12px; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+#app .fest-hub .fh-mtab.on { border-color: #f3d27a; box-shadow: 0 0 8px rgba(243,210,122,.3); }
+#app .fest-hub .fh-mtab:disabled { opacity: .45; cursor: default; }
+#app .fest-hub .fh-mtab .fh-badge { position: absolute; top: -6px; right: -4px; }
+/* fin v10.23 lot C-5 */

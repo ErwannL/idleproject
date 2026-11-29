@@ -2,7 +2,7 @@
 // de la scène, HUD, onglets débloqués progressivement et panneaux (un module par panneau dans ./panels).
 // L'interface ne modifie jamais l'état directement : elle appelle les actions fournies par main.js.
 import { closeFestHub, festHubHelp, festHubTab, openFestHub, renderFestHub } from './fest-hub.js'; // v10.14 : écran de la fête
-import { foldMissions, riftEnd, riftQuitAsk } from './fest-tabs.js'; // v10.14.1 : Brèche, Missions
+import { festMissionsTab, foldMissions, riftEnd, riftQuitAsk } from './fest-tabs.js'; // v10.14.1 : Brèche, Missions (v10.23 lot C-5 : festMissionsTab)
 import { survivalEnd } from './event-survival.js'; // v10.23 lot C-3
 import { openExpSide, refreshExpSide } from './event-expedition.js'; // v10.23 lot C-1
 import { auroraAction } from './panels/aurora-modes.js'; // v10.22 (3.5) : modes du Festival des Aurores
@@ -1330,8 +1330,15 @@ export class UI {
       // fin v10.23 lot C-3
       case 'rift-quit-ask': riftQuitAsk(this); break;
       case 'rift-quit': { if (el.closest('#modal')) this.closeModal(); const r = a.riftQuit(); if (r) riftEnd(this, r); break; }
-      case 'fest-go': closeFestHub(this); if (el.closest('#modal')) this.closeModal(); this.openTab(value); break; // « Y aller » ferme l'écran de la fête
+      case 'fest-go':
+        if (el.closest('#modal')) this.closeModal();
+        if (String(value).startsWith('hub:')) { festHubTab(this, String(value).slice(4)); break; } // v10.23 lot C-5 : « Aller » vers une partie de l'événement
+        closeFestHub(this); this.openTab(value); break; // « Y aller » ferme l'écran de la fête
       case 'fest-fold': foldMissions(value); renderFestHub(this); break;
+      // v10.23 lot C-5 : onglets des missions et « Tout récupérer » de l'onglet
+      case 'fest-missions-tab': festMissionsTab(value); renderFestHub(this); break;
+      case 'fest-mission-all': { const r = a.festMissionsAll(value || null); if (r && Object.keys(r.given).length) this.chestReveal(r.given, 'Missions de l\'événement'); break; }
+      // fin v10.23 lot C-5
       case 'fest-fight': { const r = a.festFight(Number(value)); if (r?.error === 'pause') this.toast('Échange en cours : les combats sont fermés.'); if (r?.won === false && this.festHub) this.festHub.lost = { n: Number(value), at: Date.now() }; this.invalidate(); break; }
       case 'fest-chain': { const r = a.festChain(Number(value)); if (r && this.festHub) this.festHub.lost = { n: Number(value) + (r.won ?? 0), at: Date.now() }; this.invalidate(); break; } // la chaîne s'arrête sur le gardien trop solide
       case 'fest-hub-go': closeFestHub(this); this.openTab(value); break; // v10.14.1 : ferme l'écran de la fête puis ouvre l'onglet (Forge, Invocation, Compagnons)

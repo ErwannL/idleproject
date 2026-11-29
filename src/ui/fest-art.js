@@ -1,7 +1,7 @@
 // v10.14.1 : images de l'écran des Fêtes (assets/ui/art1014/) avec REPLI : on teste l'existence d'un fichier au chargement
 // (Image() : onload / onerror) et, tant qu'on ne sait pas, ou s'il manque, c'est l'image actuelle qui s'affiche. Jamais
 // d'image cassée. L'écran de la fête se redessine chaque seconde : le résultat est pris à la visite suivante.
-import { festBossStatus, festMissions, festPath, festReady, festSummonSteps, riftStatus } from '../core/fest.js';
+import { festBossStatus, festMissionList, festMissions, festPath, festReady, festSummonSteps, riftStatus } from '../core/fest.js';
 
 export const A1014 = 'assets/ui/art1014/';
 const known = new Map(); // url → true (existe) | false (absent) | 'wait'
@@ -34,7 +34,7 @@ export function preloadFestArt(f) {
 // Pastilles « il y a quelque chose à faire » par partie de la fête (écran de la fête et onglet Événement).
 export function festBadges(state, f) {
   const m = festMissions(state);
-  const missions = m ? [...m.daily, ...m.event].filter((x) => x.ready).length : 0;
+  const missions = festMissionList(m).filter((x) => x.ready).length; // v10.23 lot C-5
   const rift = riftStatus(state);
   const steps = [...festSummonSteps(state), ...festPath(state)].filter((s) => s.reached && !s.claimed).length;
   const wb = festBossStatus(state);

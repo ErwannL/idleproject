@@ -1199,7 +1199,7 @@ const actions = {
   festBossLeft(pick = null) { return festBossStatus(state, undefined, pick)?.left ?? 0; },
   eventBossTier(at) { const r = claimBossTier(state, at); done(Boolean(r), null); return r; }, // v10.23 lot C-2
   festMission(id) { const r = claimFestMission(state, id); done(Boolean(r), r ? `Mission réussie : +${r.coins}` : null); return r; },
-  festMissionsAll() { const r = claimFestAll(state); done(Boolean(r), r ? `Missions : +${r.coins}` : null); return r; },
+  festMissionsAll(tab = null) { const r = claimFestAll(state, undefined, tab); /* v10.23 lot C-5 : onglet */done(Boolean(r), r ? `Missions : +${r.coins}` : null); return r; },
   festStep(key) { const r = claimFestStep(state, key); done(Boolean(r), null); return r; },
   festStepsAll() { const r = claimFestSteps(state); done(Boolean(r), null); return r; },
   riftStart() { const r = startRift(state); done(Boolean(r), r ? 'Brèche ouverte : palier 1' : null, '#c9a8ff'); return r; },

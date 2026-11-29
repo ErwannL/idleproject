@@ -11,7 +11,7 @@ import { UNITS } from '../data/banners.js'; // v10.22 : avec Ysolde et Nouki
 import { ZONES } from '../data/zones.js';
 import { grandBoss } from '../data/grand-bosses.js';
 import {
-  currentFest, featuredInTeam, festBossStatus, festMissions, festPath, festReady, festRecord, festShop, festStageLevel, festSummonSteps, festTotalStages,
+  currentFest, featuredInTeam, festBossStatus, festMissionList, festMissions, festPath, festReady, festRecord, festShop, festStageLevel, festSummonSteps, festTotalStages,
   riftCoins, riftDamageMult, riftFloorLevel, riftSeconds, riftStatus,
 } from '../core/fest.js';
 import { liveNow } from '../core/live.js';
@@ -118,7 +118,7 @@ function hubHtml(state, f, tab, hub = {}) {
   const timer = f.phase === 'play' ? `⏳ ${festLeft(f.playEnd - now)}` : `🔁 Échange · ${festLeft(f.end - now)}`;
   const bg = tab === 'rift' ? `${A1014}fest_rift_bg.png` : f.art?.key ?? (f.kind === 'grand' ? bgOf(f.zone) : `${A106}event_lights_key.png`);
   const m = festMissions(state);
-  const missionsReady = [...m.daily, ...m.event].filter((x) => x.ready).length;
+  const missionsReady = festMissionList(m).filter((x) => x.ready).length;
   const rift = riftStatus(state);
   const steps = [...festSummonSteps(state), ...festPath(state)].filter((s) => s.reached && !s.claimed).length;
   const wb = festBossStatus(state);
