@@ -20,6 +20,7 @@
 // Équilibrage : comparés à Ysolde / Nouki (10.22) et aux SSR / SR permanents ; le gratuit est utile (pas plus faible
 // qu'un Épique permanent), aucun ne tue un boss d'un coup (tests/v1023-heroes.test.js, même contrôle que v1022-boss).
 //
+// v10.24 lot 3 : Bram et Hivria sont dessinés (PixelLab, tools/art/pl1024_heroes.py) ; pour les 6 autres :
 // Dessins : AUCUN n'existe (8 portraits + 8 sprites à faire, docs/plan-v1023.md § 6). En attendant, le combat utilise un
 // sprite d'allié existant RECOLORÉ (EVENT_RECOLOR, render/recolor-units.js), et l'interface affiche « Portrait à faire »
 // (`portrait: null`) : jamais présenté comme un dessin fini.
@@ -27,7 +28,7 @@ export const EVENT_UNITS = [
   // ---- Janvier : Colosse de Givre ----
   {
     id: 'bram', name: 'Bram', title: 'Brise-Glace', rarity: 'epic', sprite: 'ally_bram', kind: 'ally', fx: '#8fd0ff',
-    bannerOnly: true, month: '2027-01', free: true, portrait: null,
+    bannerOnly: true, month: '2027-01', free: true, portrait: 'assets/hd/px/ally_bram.webp', // v10.24 lot 3 : dessin PixelLab
     // Tank : PV et armure, +12 % contre les boss (image : +30 % contre les boss gelés, voir IMAGE_07_GAPS).
     passive: { maxHpPct: 10, armor: 5, damageVsBossPct: 12 },
     // Bouclier d'équipe 20 % toutes les 12 s (image 07), 4 s.
@@ -35,7 +36,8 @@ export const EVENT_UNITS = [
   },
   {
     id: 'hivria', name: 'Hivria', title: 'Sorcière du Blizzard', rarity: 'legendary', sprite: 'ally_hivria', kind: 'ally', fx: '#bfe6ff',
-    bannerOnly: true, month: '2027-01', portrait: null,
+    bannerOnly: true, month: '2027-01', portrait: 'assets/hd/px/ally_hivria.webp', // v10.24 lot 3 : dessin PixelLab
+    bannerArt: 'assets/hd/px/banner/ally_hivria.webp', revealArt: 'assets/hd/px/reveal/ally_hivria.webp', // bannière d'invocation, révélation
     passive: { damagePct: 14, critChance: 4 },
     // Blizzard : 4 frappes à 30 % et gel (ralentit la cible de 50 % pendant 1,5 s).
     skill: { name: 'Blizzard', type: 'hit', every: 6, value: 0.3, hits: 4, slow: { pct: 50, seconds: 1.5 }, text: 'Frappe 4 fois à 30 % des dégâts du héros et gèle la cible (−50 % de cadence) pendant 1,5 s' },
@@ -113,8 +115,7 @@ export const IMAGE_07_GAPS = {
 // Recoloration provisoire des sprites (render/recolor-units.js, bloc v10.23 lot C-4) : sprite source, rotation de teinte.
 // Ce n'est PAS le dessin du personnage : l'interface garde « Portrait à faire ».
 export const EVENT_RECOLOR = {
-  ally_bram: { from: 'ally_dwarf', hue: 190, sat: 0.6, light: 0.15, range: [0, 60] }, // nain → nordique au marteau de glace
-  ally_hivria: { from: 'ally_ice_empress', hue: 20, sat: 0.8, light: -0.05, range: [170, 260] }, // bleu nuit
+  // v10.24 lot 3 : Bram et Hivria ont leurs vrais sprites PixelLab (tools/art/pl1024_heroes.py) : plus de recoloration.
   ally_kael: { from: 'ally_squire', hue: 150, sat: 1.1, light: 0, range: [180, 260] }, // armure bleue → rouge et or
   ally_seraphine: { from: 'ally_barbarian', hue: 0, sat: 0.7, light: -0.1, range: [0, 40] }, // noir et rouge
   ally_moussette: { from: 'ally_priestess', hue: 80, sat: 0.8, light: 0, range: [30, 70] }, // robe de mousse

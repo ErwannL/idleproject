@@ -36,3 +36,7 @@
 .summon-fx.sfx-phone .sfx-hero-name { font-size: 32px; }
 .summon-fx.sfx-phone .sfx-hero-title { font-size: 15px; }
 .summon-fx.sfx-phone .sfx-hero-tags { justify-content: center; }
+
+/* v10.24 lot 3 : révélation dessinée (Hivria) et bannière d'invocation illustrée (image PixelLab en fond) */
+.summon-fx .sfx-hero-art img.sfx-hero-reveal { image-rendering: pixelated; width: 288px; height: 384px; object-fit: contain; }
+.summon-fx.sfx-phone .sfx-hero-art img.sfx-hero-reveal { width: min(210px, 54vw); height: auto; }

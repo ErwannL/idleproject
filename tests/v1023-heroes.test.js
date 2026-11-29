@@ -3,7 +3,7 @@
 // (gratuit utile, aucun ne tue un boss d'un coup) et révélation soignée de l'invocation.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const grad = { addColorStop: () => {} };
@@ -19,6 +19,7 @@ globalThis.window ??= globalThis;
 globalThis.Image ??= class { constructor() { this.complete = false; this.naturalWidth = 0; } addEventListener() {} };
 
 const { createNewState, sanitizeState } = await import('../src/core/state.js');
+const DRAWN = ['bram', 'hivria']; // v10.24 lot 3
 const { EVENT_UNITS, EVENT_UNIT_IDS, EVENT_UNIT_ELEMENT, EVENT_UNIT_ROLES, EVENT_RECOLOR, IMAGE_07_GAPS, sanitizeEventHero } = await import('../src/data/event-units.js');
 const { UNITS } = await import('../src/data/banners.js');
 const { COMPANIONS } = await import('../src/data/companions.js');
@@ -51,12 +52,13 @@ test('8 personnages du mois : rareté, élément, rôle (image 07, règle des r�
   for (const u of EVENT_UNITS) {
     assert.equal(byId(u.id), u, `${u.id} dans UNITS`);
     assert.ok(!COMPANIONS.includes(u), 'hors bassin permanent');
-    assert.ok(u.bannerOnly && u.kind === 'ally' && u.portrait === null, `${u.id} : limité, portrait à faire`);
+    const drawn = DRAWN.includes(u.id); // v10.24 lot 3 : Bram et Hivria dessinés
+    assert.ok(u.bannerOnly && u.kind === 'ally' && (drawn ? existsSync(u.portrait) : u.portrait === null), `${u.id} : limité, portrait`);
     assert.deepEqual([u.rarity, unitElement(u.id), COMPANION_ROLES[u.id]], expect[u.id], u.id);
     assert.equal(EVENT_UNIT_ELEMENT[u.id], unitElement(u.id));
     assert.equal(EVENT_UNIT_ROLES[u.id], COMPANION_ROLES[u.id]);
     assert.ok(AURA_COLORS[u.id]?.length >= (u.rarity === 'legendary' ? 3 : 2), `${u.id} : aura`);
-    assert.ok(EVENT_RECOLOR[u.sprite] && byId(EVENT_RECOLOR[u.sprite].from.slice(5)), `${u.id} : sprite provisoire depuis un allié existant`);
+    assert.ok(drawn ? !EVENT_RECOLOR[u.sprite] : EVENT_RECOLOR[u.sprite] && byId(EVENT_RECOLOR[u.sprite].from.slice(5)), `${u.id} : sprite dessiné ou provisoire`);
     assert.ok(IMAGE_07_GAPS[u.id], `${u.id} : écarts avec l'image notés`);
     if (u.rarity === 'legendary') {
       assert.ok(['archer', 'assassin', 'mage', 'berserker'].includes(COMPANION_ROLES[u.id]), 'rôle de bannière');
@@ -165,11 +167,14 @@ test('sprites provisoires recolorés (pas le dessin final), révélation : nom, 
   const { SPRITES } = await import('../src/render/sprites.js');
   await import('../src/render/ally-anim.js');
   for (const u of EVENT_UNITS) {
-    assert.ok(SPRITES[u.sprite], `${u.sprite} recoloré`);
+    assert.ok(SPRITES[u.sprite], `${u.sprite} présent`);
+    if (DRAWN.includes(u.id)) continue; // v10.24 lot 3 : vrai sprite PixelLab
     assert.notDeepEqual(SPRITES[u.sprite].pal, SPRITES[EVENT_RECOLOR[u.sprite].from].pal, `${u.id} : palette différente de la source`);
   }
   const h = revealInfo('hivria');
-  assert.deepEqual([h.name, h.title, h.role.label, h.element.name, h.limited, h.portraitTodo], ['Hivria', 'Sorcière du Blizzard', 'Mage', 'Eau', true, true]);
+  assert.deepEqual([h.name, h.title, h.role.label, h.element.name, h.limited, h.portraitTodo], ['Hivria', 'Sorcière du Blizzard', 'Mage', 'Eau', true, false]);
+  assert.ok(existsSync(h.reveal), 'révélation dessinée');
+  assert.equal(revealInfo('kael').portraitTodo, true);
   assert.equal(revealInfo('nyx').role.label, 'Assassin');
   assert.equal(revealInfo('archangel').portraitTodo, false, 'un SSR dessiné n\'affiche pas « à faire »');
   assert.equal(revealInfo('nope'), null);

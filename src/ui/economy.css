@@ -148,3 +148,7 @@
 #app .sum-fest-line .sum-fest-bar i { display: block; height: 100%; background: #5be37d; }
 #app .sum-fest-line .sum-fest-go { font-size: 20px; line-height: 1; color: #9fb0d8; }
 #app.m-phone .sum-fest-line { font-size: 14px; }
+
+/* v10.24 lot 3 : bannière d'invocation illustrée (image PixelLab en fond, Hivria à droite) */
+.eco-feature.has-banner { flex-direction: row-reverse; background-position: right center; background-size: cover; background-repeat: no-repeat; image-rendering: pixelated; min-height: 120px; }
+.eco-feature.has-banner .eco-feature-art { opacity: 0; width: 40%; }

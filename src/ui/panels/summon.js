@@ -137,7 +137,7 @@ function limitedCard(ui, state) {
   const c = companionById(f.id) ?? f;
   const role = ROLES[COMPANION_ROLES[c.id]];
   const owned = state.companions.owned[c.id];
-  const body = `<div class="eco-feature" style="--vt:${c.fx ?? '#f2c060'}">
+  const body = `<div class="eco-feature${c.bannerArt ? ' has-banner' : ''}" style="--vt:${c.fx ?? '#f2c060'}${c.bannerArt ? `;background-image:linear-gradient(90deg,rgba(8,14,32,.88),rgba(8,14,32,.55) 50%,transparent 75%),url(${c.bannerArt})` : ''}">
       <div class="eco-feature-art">${hdArt(c, 'vt-art') || unitPortrait(f)}</div>
       <div class="eco-feature-info"><div class="vt-ribbon">✦ Vedette ✦</div><div class="vt-name">${escapeHtml(c.name)}</div>
         <div><span class="r-legendary rarity-text">Légendaire</span> ${role ? `· ${escapeHtml(role.label)}` : ''}${owned && !owned.trial ? ` · ${stars(duplicates(owned))}` : ''}</div>
@@ -241,7 +241,7 @@ function mBannerBody(state, pool) {
     const c = companionById(f.id) ?? f;
     const role = ROLES[COMPANION_ROLES[c.id]];
     const owned = state.companions.owned[c.id];
-    return `<div class="eco-feature m-sum-feature" style="--vt:${c.fx ?? '#f2c060'}"><div class="eco-feature-art">${hdArt(c, 'vt-art') || unitPortrait(f)}</div>
+    return `<div class="eco-feature m-sum-feature${c.bannerArt ? ' has-banner' : ''}" style="--vt:${c.fx ?? '#f2c060'}${c.bannerArt ? `;background-image:linear-gradient(90deg,rgba(8,14,32,.88),rgba(8,14,32,.55) 50%,transparent 75%),url(${c.bannerArt})` : ''}"><div class="eco-feature-art">${hdArt(c, 'vt-art') || unitPortrait(f)}</div>
       <div class="eco-feature-info"><div class="vt-ribbon">✦ Vedette ✦</div><div class="vt-name">${escapeHtml(c.name)}</div>
         <div><span class="r-legendary rarity-text">Légendaire</span>${role ? ` · ${escapeHtml(role.label)}` : ''}${owned && !owned.trial ? ` · ${stars(duplicates(owned))}` : ''}</div>
         <div class="muted">Jusqu'au ${dateText(featuredEnds() - 86400000)}</div></div></div>${festMilestoneLine(state)}`;
