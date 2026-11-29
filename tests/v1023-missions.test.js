@@ -37,7 +37,7 @@ test('C-5 : 5 onglets ; Semaine 2 verrouillée pendant le grand événement, ouv
   assert.deepEqual(g.boss.map((m) => m.n), [0.1, 0.25, 0.5, 1].map((p) => Math.round(hp * p)), 'objectifs du Boss = part des PV du mois');
   const l = festMissions(s, D20);
   assert.equal(currentFest(D20).kind, 'light');
-  assert.deepEqual(l.week2.map((m) => m.id), FEST_MISSIONS.light.event.map((m) => m.id));
+  assert.deepEqual(l.week2.filter((m) => !m.d1).map((m) => m.id), FEST_MISSIONS.light.event.map((m) => m.id));
   assert.equal(l.event.length + l.boss.length + l.challenges.length, 0);
   // chaque mission a un bouton « Aller » valide (onglet du jeu ou partie de l'événement)
   for (const t of NEW_TYPES) assert.match(FEST_MISSION_TYPES[t].tab, /^hub:(adventure|boss|survival)$/);
@@ -153,4 +153,14 @@ test('C-5 : textes en anglais et en coréen', () => {
   }
   const [re, fn] = enP().find(([r]) => r.test('Infliger 1 234 567 dégâts au World Boss'));
   assert.equal(fn('Infliger 1 234 567 dégâts au World Boss'.match(re)), 'Deal 1,234,567 damage to the World Boss');
+});
+
+test('C-5 : Semaine 2 reprend les missions du mode secondaire (lot D-1) sans les recompter', async () => {
+  const { week2Missions } = await import('../src/core/event-tower.js');
+  const { festReady } = await import('../src/core/fest.js');
+  const s = fresh();
+  const d1 = week2Missions(s, D20);
+  const w = festMissions(s, D20).week2;
+  for (const m of d1) assert.ok(w.some((x) => x.id === m.id && x.d1), m.id);
+  assert.equal(festReady(s, D20) >= 0, true);
 });

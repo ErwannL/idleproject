@@ -5,6 +5,7 @@ import { closeFestHub, festHubHelp, festHubTab, openFestHub, renderFestHub } fro
 import { festMissionsTab, foldMissions, riftEnd, riftQuitAsk } from './fest-tabs.js'; // v10.14.1 : Brèche, Missions (v10.23 lot C-5 : festMissionsTab)
 import { survivalEnd } from './event-survival.js'; // v10.23 lot C-3
 import { openExpSide, refreshExpSide } from './event-expedition.js'; // v10.23 lot C-1
+import { towerEnd } from './event-tower.js'; // v10.23 lot D-1 : Tour des Épreuves (événement secondaire)
 import { auroraAction } from './panels/aurora-modes.js'; // v10.22 (3.5) : modes du Festival des Aurores
 import campPanel, { bastionAction, bastionBadge, bastionLiveKey, openBastion } from './panels/camp.js'; // v9.7.1 (lot 6) · v10.3 : le Bastion
 import { HudQuests } from './hud-quests.js'; // v10.6 (partie 2)
@@ -1282,6 +1283,18 @@ export class UI {
       case 'fest-relic-equip': { const [id, slot] = String(value).split('|'); a.festRelicEquip(id, Number(slot)); refreshExpSide(this); break; }
       case 'fest-relic-up': a.festRelicUp(value); refreshExpSide(this); break;
       case 'fest-challenge': if (value) a.festChallenge(value); openExpSide(this, 'challenges'); break;
+      // v10.23 lot D-1 : événement secondaire (jours 15 à 28) : onglet du mode (Faille = Brèche, Tour des Épreuves), Semaine 2.
+      case 'fest-secondary': if (el.closest('#modal')) this.closeModal(); if (el.closest('#panel') && (this.root?.classList?.contains('m-phone') || this.root?.classList?.contains('page-ui'))) this.closePanel(); openFestHub(this, 'secondary'); break;
+      case 'fest-tower': {
+        const [op, arg] = String(value ?? '').split('|');
+        if (op === 'claim') { const r = a.eventTowerClaim(Number(arg)); if (r) this.chestReveal(r.given, `Tour des Épreuves · étage ${r.at}`); break; }
+        if (op === 'start') { a.eventTowerStart(); break; }
+        if (op === 'quit') { const r = a.eventTowerQuit(); if (r) towerEnd(this, r); break; }
+        if (op === 'fight') { const r = a.eventTowerFight(); if (r?.error === 'pause') this.toast('Échange en cours : la Tour est fermée.'); if (r?.end) towerEnd(this, r.end); }
+        break;
+      }
+      case 'fest-week2': a.festWeek2(value); break;
+      // fin v10.23 lot D-1
       // v10.22 : Festival des Aurores (ui/aurora-hub.js). Points d'entrée des modes livrés à part : aurora-rift, aurora-fishing,
       // aurora-story, aurora-missions (écran choisi : registerAuroraScreen dans ui/aurora-hub.js).
       case 'aurora-tab': festHubTab(this, value || 'home'); break;

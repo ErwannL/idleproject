@@ -20,6 +20,7 @@ import { sanitizeSurvival } from './event-survival.js'; // v10.23 lot C-3
 
 import { sanitizeExp } from './event-relics.js'; // v10.23 lot C-1 : rec.fest.exp
 import { sanitizeEventHero } from './event-units.js'; // v10.23 lot C-4 : copies du héros gratuit (rec.fest.hero)
+import { WEEK2_SHOP, sanitizeSecondary } from './event-tower.js'; // v10.23 lot D-1 : Tour des Épreuves, Semaine 2, boutique 2
 
 const DAY = 86400000;
 
@@ -174,6 +175,7 @@ export const FEST_SHOPS = {
     { id: 'pett', give: { ticketPet: 1 }, price: 25, stock: 5 },
     { id: 'keys', give: { keys: 2 }, price: 15, stock: 4 },
     { id: 'shards', give: { shards: 300 }, price: 10, stock: 8 },
+    ...WEEK2_SHOP, // v10.23 lot D-1 : boutique de la 2e partie du mois (grimoires, pierres d'ascension)
   ],
 };
 
@@ -440,6 +442,7 @@ export function sanitizeFestRecord(raw) {
     ...(raw.boss14 && typeof raw.boss14 === 'object' ? { boss14: sanitizeBoss14(raw.boss14) } : {}), // v10.23 lot C-2
     ...(raw.exp && typeof raw.exp === 'object' ? { exp: sanitizeExp(raw.exp) } : {}), // v10.23 lot C-1
     ...(raw.hero && typeof raw.hero === 'object' ? { hero: sanitizeEventHero(raw.hero) } : {}), // v10.23 lot C-4 : copies du héros gratuit
+    ...sanitizeSecondary(raw), // v10.23 lot D-1 : rec.fest.tower, rec.fest.week2
   };
 }
 
