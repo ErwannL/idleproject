@@ -28,10 +28,10 @@ export const SEASONS = Object.fromEntries([m202701, m202702, m202703, m202704].m
 
 // Modes de l'événement secondaire (jours 15 à 28). `ready` : jouable dans cette version (lot D le passe à true).
 export const SECONDARY_MODES = {
-  rift: { name: 'Faille dimensionnelle', ready: false }, // la Brèche (core/fest.js) : à brancher sur le secondaire (lot D)
-  tower: { name: 'Tour des Épreuves', ready: false }, // à adapter de core/tower.js, enregistrement à part (lot D)
-  squad: { name: 'Escouade des Compagnons', ready: false }, // à créer (lot D, peut attendre la version suivante)
-  relic_hunt: { name: 'Chasse aux reliques', ready: false }, // à créer (lot D, peut attendre la version suivante)
+  rift: { name: 'Faille dimensionnelle', ready: true }, // v10.23 lot D-1 : la Brèche (core/fest.js) ouverte au secondaire
+  tower: { name: 'Tour des Épreuves', ready: true }, // v10.23 lot D-1 : core/event-tower.js (enregistrement à part)
+  squad: { name: 'Escouade des Compagnons', ready: false }, // reporté en 10.24 (lot D-2)
+  relic_hunt: { name: 'Chasse aux reliques', ready: false }, // reporté en 10.24 (lot D-2)
 };
 // Rotation automatique du mode secondaire (image 08 : janvier Faille, février Tour, mars Escouade, avril Chasse, puis on recommence).
 export const SECONDARY_ORDER = ['rift', 'tower', 'squad', 'relic_hunt'];

@@ -18,6 +18,10 @@ import { liveEvent, liveKnown, liveNow } from './live.js';
 import { AURORA_FEST, AURORA_ID, auroraWeek, bossWindowOpen, dayEnd, dayStart } from '../data/aurora-fest.js'; // v10.22 : Festival des Aurores
 import { killGoldAt } from './economy.js';
 import { auroraMissions, auroraRiftStatus } from './aurora-modes.js'; // v10.22 (intégration)
+// v10.23 lot D-1 : événement secondaire (Faille = la Brèche au secondaire, Tour des Épreuves, missions « Semaine 2 »)
+import { SECONDARY_MODES } from '../data/seasons/index.js';
+import { secondaryReadyCount } from './event-tower.js';
+// fin v10.23 lot D-1
 
 const DAY = FEST_DAY;
 const R = FEST_RULES;
@@ -282,6 +286,15 @@ function seedOf(text) {
 // Un palier perdu coûte un cœur (3 au départ) ; sans cœur, la course s'arrête. La monnaie de chaque palier est gagnée
 // tout de suite (rien n'est perdu à la défaite). 2 entrées par jour, 6 au plus en réserve.
 const RF = () => R.rift;
+// v10.23 lot D-1 : la Brèche est aussi le mode « Faille dimensionnelle » de l'événement secondaire (jours 15 à 28) quand le
+// mois l'a choisi (secondaryMode 'rift'). Enregistrement : celui de la feuille du secondaire (rien de partagé avec le grand).
+const riftHere = (f) => grandLike(f) || (f?.kind === 'light' && f.secondaryMode === 'rift' && Boolean(SECONDARY_MODES.rift?.ready));
+function week2Note(f, rec, key) { // progrès des missions « Semaine 2 » (data/event-tower.js), compté une seule fois ici
+  if (f.kind !== 'light') return;
+  rec.fest.week2 ??= { p: { floors: 0, runs: 0 }, claimed: [] };
+  rec.fest.week2.p[key] = (rec.fest.week2.p[key] ?? 0) + 1;
+}
+// fin v10.23 lot D-1
 function riftRec(rec, now) {
   const today = dayKey(now);
   rec.fest.rift ??= { stock: RF().perDay, refill: today, run: null, best: 0, firsts: [] };
@@ -304,13 +317,13 @@ export const riftCoins = (f, run, n) => Math.round((RF().coins.base + RF().coins
 
 export function riftStatus(state, now = liveNow()) {
   const f = currentFest(now);
-  if (!grandLike(f)) return null;
+  if (!riftHere(f) /* v10.23 lot D-1 */) return null;
   const r = riftRec(ensure(state, f), now);
   return { open: playing(f), stock: r.stock, maxStock: RF().maxStock, perDay: RF().perDay, run: r.run, best: r.best, firsts: r.firsts, floors: RF().floors };
 }
 export function startRift(state, now = liveNow()) {
   const f = currentFest(now);
-  if (!playing(f) || !grandLike(f)) return null;
+  if (!playing(f) || !riftHere(f) /* v10.23 lot D-1 */) return null;
   const r = riftRec(ensure(state, f), now);
   if (r.run || r.stock <= 0) return null;
   r.stock -= 1;
@@ -339,7 +352,7 @@ export function riftOffer(seed, n) {
 // Combat du palier en cours. `power` = { dps, hpOf(stage) }.
 export function riftFight(state, power, now = liveNow()) {
   const f = currentFest(now);
-  if (!grandLike(f)) return { error: 'closed' };
+  if (!riftHere(f) /* v10.23 lot D-1 */) return { error: 'closed' };
   if (!playing(f)) return { error: 'pause' };
   const rec = ensure(state, f);
   const r = riftRec(rec, now);
@@ -351,21 +364,22 @@ export function riftFight(state, power, now = liveNow()) {
   if (dealt < hp) {
     run.hearts -= 1;
     const out = { won: false, floor: n, dealt, hp, hearts: run.hearts };
-    if (run.hearts <= 0) out.end = endRun(r);
+    if (run.hearts <= 0) { out.end = endRun(r); week2Note(f, rec, 'runs'); } // v10.23 lot D-1
     return out;
   }
   const coins = earn(rec, riftCoins(f, run, n));
   run.coins += coins;
+  week2Note(f, rec, 'floors'); // v10.23 lot D-1
   const out = { won: true, floor: n, dealt, hp, coins };
   const bonus = RF().firstClear[n];
   if (bonus && !r.firsts.includes(n)) { r.firsts.push(n); out.given = grantReward(state, bonus); }
-  if (n >= RF().floors) { run.floor = n + 1; out.end = endRun(r); return out; }
+  if (n >= RF().floors) { run.floor = n + 1; out.end = endRun(r); week2Note(f, rec, 'runs'); return out; } // v10.23 lot D-1 : week2Note
   run.offer = riftOffer(run.seed, n);
   return out;
 }
 export function riftPick(state, id, now = liveNow()) {
   const f = currentFest(now);
-  if (!playing(f) || !grandLike(f)) return null;
+  if (!playing(f) || !riftHere(f) /* v10.23 lot D-1 */) return null;
   const r = riftRec(ensure(state, f), now);
   const run = r.run;
   if (!run?.offer?.includes(id)) return null;
@@ -377,8 +391,10 @@ export function riftPick(state, id, now = liveNow()) {
 }
 export function riftQuit(state, now = liveNow()) {
   const f = currentFest(now);
-  if (!grandLike(f)) return null;
-  const r = riftRec(ensure(state, f), now);
+  if (!riftHere(f) /* v10.23 lot D-1 */) return null;
+  const rec = ensure(state, f); // v10.23 lot D-1
+  const r = riftRec(rec, now);
+  if (r.run) week2Note(f, rec, 'runs'); // v10.23 lot D-1
   return r.run ? endRun(r) : null;
 }
 
@@ -431,7 +447,8 @@ export function festReady(state, now = liveNow()) {
   }
   const m = festMissions(state, now);
   const rift = riftStatus(state, now);
-  return steps + [...m.daily, ...m.event].filter((x) => x.ready).length + (rift?.open && rift.stock > 0 && !rift.run ? 1 : 0);
+  return steps + [...m.daily, ...m.event].filter((x) => x.ready).length + (rift?.open && rift.stock > 0 && !rift.run ? 1 : 0)
+    + secondaryReadyCount(state, now); // v10.23 lot D-1 : missions « Semaine 2 », paliers et ascension de la Tour
 }
 export function claimFestSteps(state, now = liveNow()) {
   const keys = [...festSummonSteps(state, now).map((s) => ({ s, k: `s${s.index}` })), ...festPath(state, now).map((s) => ({ s, k: `p${s.index}` }))]

@@ -16,6 +16,7 @@
 import { GIANTS, GIANT_ORDER, READY_GIANTS } from './grand-bosses.js'; // v10.15 : géants dans les rotations
 import { AURORA_ID, AURORA_FEST, auroraOpen, auroraSheet } from './aurora-fest.js'; // v10.22 : Festival des Aurores (fête hors série)
 import { SECONDARY_MODES, SECONDARY_ORDER, seasonIdReady, seasonOf } from './seasons/index.js'; // v10.23 (B) : configuration des mois
+import { WEEK2_SHOP, sanitizeSecondary } from './event-tower.js'; // v10.23 lot D-1 : Tour des Épreuves, Semaine 2, boutique 2
 
 const DAY = 86400000;
 
@@ -131,6 +132,7 @@ export const FEST_SHOPS = {
     { id: 'pett', give: { ticketPet: 1 }, price: 25, stock: 5 },
     { id: 'keys', give: { keys: 2 }, price: 15, stock: 4 },
     { id: 'shards', give: { shards: 300 }, price: 10, stock: 8 },
+    ...WEEK2_SHOP, // v10.23 lot D-1 : boutique de la 2e partie du mois (grimoires, pierres d'ascension)
   ],
 };
 
@@ -389,6 +391,7 @@ export function sanitizeFestRecord(raw) {
     until: int(raw.until, 1e15), settled: raw.settled === true,
     ...(raw.rift && typeof raw.rift === 'object' ? { rift: sanitizeRift(raw.rift, int, strs) } : {}),
     ...(raw.aurora && typeof raw.aurora === 'object' ? { aurora: sanitizeAurora(raw.aurora, int, strs) } : {}),
+    ...sanitizeSecondary(raw), // v10.23 lot D-1 : rec.fest.tower, rec.fest.week2
   };
 }
 
