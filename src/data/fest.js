@@ -16,6 +16,7 @@
 import { GIANTS, GIANT_ORDER, READY_GIANTS } from './grand-bosses.js'; // v10.15 : géants dans les rotations
 import { AURORA_ID, AURORA_FEST, auroraOpen, auroraSheet } from './aurora-fest.js'; // v10.22 : Festival des Aurores (fête hors série)
 import { SECONDARY_MODES, SECONDARY_ORDER, seasonIdReady, seasonOf } from './seasons/index.js'; // v10.23 (B) : configuration des mois
+import { sanitizeExp } from './event-relics.js'; // v10.23 lot C-1 : rec.fest.exp
 
 const DAY = 86400000;
 
@@ -389,6 +390,7 @@ export function sanitizeFestRecord(raw) {
     until: int(raw.until, 1e15), settled: raw.settled === true,
     ...(raw.rift && typeof raw.rift === 'object' ? { rift: sanitizeRift(raw.rift, int, strs) } : {}),
     ...(raw.aurora && typeof raw.aurora === 'object' ? { aurora: sanitizeAurora(raw.aurora, int, strs) } : {}),
+    ...(raw.exp && typeof raw.exp === 'object' ? { exp: sanitizeExp(raw.exp) } : {}), // v10.23 lot C-1
   };
 }
 

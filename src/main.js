@@ -109,6 +109,10 @@ import { auroraPeriod, auroraxReport, auroraxStatus, finishAurorax, startAurorax
 import { festEarn } from './core/fest.js';
 import { FEST_RULES } from './data/fest.js';
 import { grandBoss } from './data/grand-bosses.js'; // v10.22 : Festival des Aurores
+// v10.23 lot C-1 : Expédition (coffres d'étoiles), reliques temporaires, défis de l'événement
+import { claimStarChest as claimExpChest } from './core/event-expedition.js';
+import { equipRelic, upgradeRelic } from './core/event-relics.js';
+import { startEventChallenge } from './core/event-challenges.js';
 import { buyFest, claimFestAll, claimFestMission, claimFestStep, claimFestSteps, festBossStatus, festFight, finishFestBoss, settleFests, startFestBoss } from './core/fest.js'; // v10.14 : Fêtes du mois
 import { legacyMessage, settleLegacyEvents } from './core/migrations-v1023.js'; // v10.23 (B3) : fin de l'ancien calendrier 9.2.9
 import { bossHpForDay } from './core/world-boss.js'; // v9.2.9 : World Boss en vrai combat
@@ -1147,7 +1151,18 @@ const actions = {
     const hpOf = (stage) => enemyStats(stage, bossesForStage(stage)[0], true).hp;
     const r = festFight(state, n, { dps: computeHeroStats(state).dps, hpOf });
     if (r.error) return r;
-    done(true, r.won ? `Étape ${n} réussie : +${r.reward.coins}` : `Étape ${n} : gardien trop solide`, r.won ? '#7fe0a0' : '#ff8a6a');
+    done(true, r.won ? (r.replay ? `Étape ${n} rejouée : ${r.stars.stars}/3 étoiles` /* v10.23 lot C-1 */ : `Étape ${n} réussie : +${r.reward.coins}`) : `Étape ${n} : gardien trop solide`, r.won ? '#7fe0a0' : '#ff8a6a');
+    return r;
+  },
+  // v10.23 lot C-1 : Expédition, reliques, défis
+  festExpChest(at) { const r = claimExpChest(state, at); done(Boolean(r), r ? `Coffre des ${r.at} étoiles ouvert` : null, '#f2d083'); return r; },
+  festRelicEquip(id, slot) { const ok = equipRelic(state, id || null, slot); done(ok, null); return ok; },
+  festRelicUp(id) { const r = upgradeRelic(state, id); done(Boolean(r), r ? `Relique niveau ${r.level}` : null, '#f2d083'); return r; },
+  festChallenge(id) {
+    const hpOf = (stage) => enemyStats(stage, bossesForStage(stage)[0], true).hp;
+    const r = startEventChallenge(state, id, { dps: computeHeroStats(state).dps, hpOf });
+    if (r.error) { if (r.problem) ui.toast(r.problem, '#ff8a6a'); return r; }
+    done(true, r.won ? (r.again ? 'Défi déjà réussi' : `Défi réussi : +${r.reward.coins}`) : `Défi : ${r.pct} % des PV du gardien`, r.won ? '#7fe0a0' : '#ff8a6a');
     return r;
   },
   festChain(from) {
