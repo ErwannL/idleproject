@@ -13,6 +13,8 @@ import { escapeHtml, formatNumber, img, rewardIcons } from './common.js';
 const starRow = (n, max = 3, cls = '') => `<span class="ex-stars ${cls}" role="img" aria-label="${n} étoile${n > 1 ? 's' : ''} sur ${max}">${
   Array.from({ length: max }, (_, i) => img('icon_star', `ex-star${i < n ? ' on' : ''}`)).join('')}</span>`;
 const todo = (icon) => `<span class="ex-todo" title="Dessin à faire">${img(icon, 'ex-todo-ico')}<small>Dessin à faire</small></span>`;
+// v10.24 lot 4 : icône dessinée de la relique (art.relics du mois, PixelLab), sinon la case « Dessin à faire ».
+const relicArt = (r) => { const u = currentFest()?.art?.relics?.[r.id]; return u ? `<span class="ex-todo drawn"><img class="px ex-relic-ico" src="${u}" alt=""></span>` : todo(r.icon); };
 
 // Marques d'une étape de la Carte : étoiles (étape franchie) et coffre « ? » (étapes 5, 15, 25).
 export function expNodeMarks(state, n) {
@@ -50,16 +52,16 @@ function relicsHtml(state) {
   if (!st) return '<p>Les reliques ne servent que pendant le grand événement.</p>';
   const slots = st.equipped.map((id, i) => {
     const r = st.list.find((x) => x.id === id);
-    return `<span class="ex-slot${r ? ' full' : ''}">${r ? `${todo(r.icon)}<b>${escapeHtml(r.name)}</b><small>Niv. ${r.level}</small><button type="button" class="m-btn" data-action="fest-relic-equip" data-value="|${i}">Retirer</button>` : `<small>Place ${i + 1} libre</small>`}</span>`;
+    return `<span class="ex-slot${r ? ' full' : ''}">${r ? `${relicArt(r)}<b>${escapeHtml(r.name)}</b><small>Niv. ${r.level}</small><button type="button" class="m-btn" data-action="fest-relic-equip" data-value="|${i}">Retirer</button>` : `<small>Place ${i + 1} libre</small>`}</span>`;
   }).join('');
   const free = st.equipped.indexOf(null);
   const rows = st.list.map((r) => {
     const where = r.source[0] === 's' ? `coffre « ? » de l'étape ${r.source.slice(1)}` : `coffre des ${r.source.slice(1)} étoiles`;
-    if (!r.owned) return `<li class="ex-relic off">${todo(r.icon)}<span><b>${escapeHtml(r.name)}</b><small>${escapeHtml(r.text)}</small><small>À trouver : ${where}</small></span></li>`;
+    if (!r.owned) return `<li class="ex-relic off">${relicArt(r)}<span><b>${escapeHtml(r.name)}</b><small>${escapeHtml(r.text)}</small><small>À trouver : ${where}</small></span></li>`;
     const equip = r.equipped >= 0 ? `<span class="ex-tag">Équipée</span>`
       : `<button type="button" class="m-btn" data-action="fest-relic-equip" data-value="${r.id}|${free >= 0 ? free : 0}">${free >= 0 ? 'Équiper' : 'Remplacer la place 1'}</button>`;
     const up = r.cost !== null ? `<button type="button" class="m-btn" data-action="fest-relic-up" data-value="${r.id}" ${r.canUp ? '' : 'disabled'}>Niv. ${r.level + 1} : ${formatNumber(r.cost)} ${escapeHtml(st.currency ?? '')}</button>` : '<span class="ex-tag">Niv. max</span>';
-    return `<li class="ex-relic">${todo(r.icon)}<span><b>${escapeHtml(r.name)} · niv. ${r.level}/${RELIC_RULES.maxLevel}</b><small>${escapeHtml(r.text)}</small>${r.next ? `<small>Niv. suivant : ${escapeHtml(r.next)}</small>` : ''}</span><span class="ex-relic-act">${equip}${up}</span></li>`;
+    return `<li class="ex-relic">${relicArt(r)}<span><b>${escapeHtml(r.name)} · niv. ${r.level}/${RELIC_RULES.maxLevel}</b><small>${escapeHtml(r.text)}</small>${r.next ? `<small>Niv. suivant : ${escapeHtml(r.next)}</small>` : ''}</span><span class="ex-relic-act">${equip}${up}</span></li>`;
   }).join('');
   return `<h2 id="modal-title">Reliques du mois</h2>
     <p class="ex-note">${RELIC_RULES.slots} équipées à la fois · actives seulement pendant le grand événement, perdues à la fin · ${formatNumber(st.coins)} ${escapeHtml(st.currency ?? '')}</p>
@@ -68,7 +70,7 @@ function relicsHtml(state) {
 
 function effectsHtml(state) {
   const fx = relicEffects(state);
-  const list = fx.length ? fx.map((e) => `<li class="ex-relic">${todo(e.icon)}<span><b>${escapeHtml(e.name)}</b><small>${escapeHtml(e.text)}${e.active ? '' : ' (inactif pendant l\'échange)'}</small></span></li>`).join('')
+  const list = fx.length ? fx.map((e) => `<li class="ex-relic">${relicArt(e)}<span><b>${escapeHtml(e.name)}</b><small>${escapeHtml(e.text)}${e.active ? '' : ' (inactif pendant l\'échange)'}</small></span></li>`).join('')
     : '<li class="ex-relic off"><span><b>Aucune relique équipée</b><small>Ouvre les coffres « ? » de la Carte et les coffres d\'étoiles.</small></span></li>';
   return `<h2 id="modal-title">Effets actifs</h2><ul class="ex-relics">${list}</ul>`;
 }

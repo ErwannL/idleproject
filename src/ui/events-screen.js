@@ -83,7 +83,7 @@ function listHtml(state, tab) {
 
 // Bannière : le dessin du mois s'il existe, sinon le décor du monde et la silhouette du boss (« Dessin à faire »).
 function bannerBg(g) {
-  if (g?.art?.banner) return `url(${g.art.banner})`;
+  if (g?.art?.banner) return `linear-gradient(90deg,rgba(11,17,36,.82),rgba(11,17,36,0) 58%),url(${g.art.banner})`;
   return `linear-gradient(90deg,rgba(11,17,36,.92),rgba(11,17,36,.35)),url(assets/bg/${grandBoss(g.boss)?.zone ?? 'mountains'}_far.png)`;
 }
 
@@ -91,11 +91,13 @@ function grandCard(state, g, now, claim, cycle) {
   const live = currentFest(now);
   const on = cycle.phase === 'grand' && live?.kind === 'grand';
   const when = on ? `⏳ ${festLeft(g.end - now)}` : now < g.start ? `Débute dans ${festLeft(g.start - now)}` : 'Terminé';
-  return `<button type="button" class="ev-card ev-grand${on ? ' on' : ' off'}" ${on ? 'data-action="event-page-open"' : 'disabled'}>
+  // v10.24 lot 4 : carte illustrée (art.banner, PixelLab) ; le boss est dans la scène, plus de case à droite.
+  const drawn = Boolean(g.art?.banner);
+  return `<button type="button" class="ev-card ev-grand${on ? ' on' : ' off'}${drawn ? ' drawn' : ''}" ${on ? 'data-action="event-page-open"' : 'disabled'}>
     <span class="ev-card-bg" style="background-image:${bannerBg(g)}"></span>
     <span class="ev-card-txt"><i class="ev-chip red">Grand événement · J1 → J14</i><b class="ev-title">${escapeHtml(g.title)}</b>
-      <small>World Boss · Expédition · Survie · Défis · Reliques</small><span class="ev-timer">${when}</span></span>
-    <span class="ev-boss-box">${bossArt(g.boss, 'ev-sil')}<small>${escapeHtml(bossName(g.boss))}</small>${g.art?.banner ? '' : '<em>Dessin à faire</em>'}</span>
+      <small>${drawn ? `World Boss : ${escapeHtml(bossName(g.boss))}` : 'World Boss · Expédition · Survie · Défis · Reliques'}</small><span class="ev-timer">${when}</span></span>
+    ${drawn ? '' : `<span class="ev-boss-box">${bossArt(g.boss, 'ev-sil')}<small>${escapeHtml(bossName(g.boss))}</small><em>Dessin à faire</em></span>`}
     ${claim ? `<i class="ev-badge num">${claim}</i>` : ''}</button>`;
 }
 
@@ -136,7 +138,7 @@ function nowHtml(state, m, now, claim) {
 
 function nextCard(n, now) {
   if (!n) return '<div class="ev-card ev-empty">Rien d\'annoncé pour l\'instant.</div>';
-  return `<div class="ev-card ev-next"><i class="ev-chip red">${escapeHtml(monthName(n.month))}</i><b class="ev-title">${escapeHtml(n.title)}</b>
+  return `<div class="ev-card ev-next${n.banner ? ' drawn' : ''}">${n.banner ? `<span class="ev-card-bg" style="background-image:linear-gradient(90deg,rgba(11,17,36,.85),rgba(11,17,36,.1) 70%),url(${n.banner})"></span>` : ''}<i class="ev-chip red">${escapeHtml(monthName(n.month))}</i><b class="ev-title">${escapeHtml(n.title)}</b>
     <small>World Boss : ${escapeHtml(bossName(n.boss))}${n.freeHero ? ` · gratuit : ${escapeHtml(unitName(n.freeHero))}` : ''} · bannière : ${escapeHtml(unitName(n.featured))}</small>
     <span class="ev-timer">Débute dans ${festLeft(n.start - now)}</span></div>`;
 }

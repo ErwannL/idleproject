@@ -13,9 +13,8 @@ export default {
     secondaryTagline: '3 compagnons contre 5 boss enchaînés.',
   },
   currency: { name: 'Bourgeons' },
-  art: { key: null, banner: null, currency: 'assets/ui/art1014/fest_2027-03-g_coin.png' },
+  art: { key: 'assets/ui/art1024/2027-03/key.png', banner: 'assets/ui/art1024/2027-03/banner.png', currency: 'assets/ui/art1024/2027-03/currency.png' }, // v10.24 lot 5 (PixelLab)
   todo: [
-    'Bannière du grand événement : Abomination Sylvestre',
     'World Boss : assets/world-boss/sylvan_abomination/ (idle, attack, death, transform)',
     'Portraits et sprites : Moussette, Lysandre',
   ],

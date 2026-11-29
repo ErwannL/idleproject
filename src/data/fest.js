@@ -321,6 +321,8 @@ export function festMonth(index) {
   // Titre du secondaire : seulement quand son mode est jouable (sinon la petite fête de la 10.14 tourne, sous son nom).
   const sl = { ...(modeReady && t.secondary ? { title: t.secondary } : {}), ...(modeReady && t.secondaryTagline ? { tagline: t.secondaryTagline } : {}),
     ...(season?.currency?.name ? { currency: season.currency.name } : {}) }; // une seule monnaie pour le mois (core/fest.js : report le 15)
+  if (season?.mapTitle) sg.mapTitle = season.mapTitle; // v10.24 lot 4 : titre de la Carte (sinon « Carte de <vedette> »)
+  if (season?.regions) sg.regions = season.regions;
   const g = { accent, ...auto.grand, ...(hand?.grand ?? {}), ...sg };
   const l = { accent, ...auto.light, ...(hand?.light ?? {}), ...sl };
   if (season?.art) { // dessins du mois : seulement ceux qui existent (null = « Dessin à faire », l'interface garde la silhouette)
@@ -345,7 +347,7 @@ export function festCycleAt(t) {
   const d = new Date(t);
   const key = monthKey(d.getFullYear(), d.getMonth() + 1);
   const i = monthIndexOf(key);
-  const nextOf = (k) => { const mo = festMonth(k); return { month: mo.month, start: mo.grand.start, title: mo.grand.title, boss: mo.grand.boss, featured: mo.grand.featured, freeHero: mo.grand.freeHero }; };
+  const nextOf = (k) => { const mo = festMonth(k); return { month: mo.month, start: mo.grand.start, title: mo.grand.title, boss: mo.grand.boss, featured: mo.grand.featured, freeHero: mo.grand.freeHero, banner: mo.grand.art?.banner ?? null }; };
   if (auroraOpen(t)) return { phase: 'aurora', month: key, day: d.getDate(), sheet: auroraSheet(), next: nextOf(0) };
   if (i === -1 && t >= auroraSheet().end) return { phase: 'exchange', month: key, day: d.getDate(), sheet: null, next: nextOf(0) };
   if (i < 0 || i >= FEST_RULES.monthsAhead) return null;

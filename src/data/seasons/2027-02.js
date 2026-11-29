@@ -14,9 +14,8 @@ export default {
     secondaryTagline: '20 étages, une règle par étage.',
   },
   currency: { name: 'Cœurs de braise' },
-  art: { key: null, banner: null, currency: 'assets/ui/art1014/fest_2027-02-g_coin.png' },
+  art: { key: 'assets/ui/art1024/2027-02/key.png', banner: 'assets/ui/art1024/2027-02/banner.png', currency: 'assets/ui/art1024/2027-02/currency.png' }, // v10.24 lot 5 (PixelLab)
   todo: [
-    'Bannière du grand événement : Roi des Cendres sur son trône de lave',
     'World Boss : assets/world-boss/ash_king/ (idle, attack, death, transform)',
     'Portraits et sprites : Kael, Séraphine',
   ],

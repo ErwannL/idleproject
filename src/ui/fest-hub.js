@@ -263,7 +263,7 @@ function adventure(state, f, hub = {}) {
     : open ? `<button type="button" class="fh-bonus act" data-action="fest-hub-go" data-value="${owned ? 'companions' : 'summon'}"><b>${pct}</b><small>${owned ? 'Mettre dans l\'équipe ›' : 'Invoquer ›'}</small></button>`
       : `<span class="fh-bonus"><b>${pct}</b><small>avec le héros dans l'équipe</small></span>`;
   return `<div class="fh-adv">
-    <section class="fh-mapcol"><b class="fh-h">${img('icon_map')} Carte de ${escapeHtml(unitName(f.featured))} · ${rec.cleared}/${total}</b>
+    <section class="fh-mapcol"><b class="fh-h">${img('icon_map')} ${escapeHtml(f.mapTitle ?? `Carte de ${unitName(f.featured)}`)} ·${rec.cleared}/${total}</b>
       <div class="fh-map">${regions}</div>${fight}${expeditionBar(state) /* v10.23 lot C-1 */}
       <small class="fh-help">Étape ${M.bossUnlockStage} : World Boss · étape ${M.fragmentStage} : fragment Légendaire universel ${festGive({ ssrFragment: 1 })}</small></section>
     <section class="fh-herocol">

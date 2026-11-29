@@ -25,7 +25,7 @@ export function revealInfo(id) {
   return { id, name: u.name, title: u.title ?? '', rarity: u.rarity, sprite: u.sprite, fx: u.fx ?? '#ffd86a',
     role: role ? { label: role.label, icon: role.icon, color: role.color } : null,
     element: el ? { name: el.name, icon: el.icon, color: el.color } : null,
-    limited: Boolean(u.bannerOnly), portraitTodo: EVENT_UNIT_IDS.includes(id) || FESTIVAL_IDS.has(id) };
+    limited: Boolean(u.bannerOnly), portraitTodo: !u.portrait && (EVENT_UNIT_IDS.includes(id) || FESTIVAL_IDS.has(id)), portrait: u.portrait ?? null };
 }
 const heroRec = (rec) => { rec.fest.hero ??= { got: [] }; return rec.fest.hero; };
 

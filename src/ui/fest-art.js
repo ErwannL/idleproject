@@ -26,7 +26,7 @@ export const artKnown = (url) => known.get(url) === true;
 export function preloadFestArt(f) {
   if (!f) return;
   const a = f.art ?? {};
-  [a.key, ...(a.regions ?? []), a.arena, a.currency, a.path, a.node, a.nodeDone, `${A1014}fest_rift_bg.png`, `${A1014}hud_event_fest.png`,
+  [a.key, a.banner, ...(a.regions ?? []), ...Object.values(a.tiles ?? {}), ...Object.values(a.relics ?? {}), a.arena, a.currency, a.path, a.node, a.nodeDone, `${A1014}fest_rift_bg.png`, `${A1014}hud_event_fest.png`,
     ...['adventure', 'boss', 'rift', 'missions', 'shop', 'path'].map((t) => `${A1014}fest_tab_${t}.png`),
     ...['strength', 'fury', 'time', 'loot', 'heart', 'focus'].map((b) => `${A1014}rift_bless_${b}.png`)].forEach((u) => pickArt(u, null));
 }
