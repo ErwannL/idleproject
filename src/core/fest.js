@@ -18,6 +18,7 @@ import { liveEvent, liveKnown, liveNow } from './live.js';
 import { AURORA_FEST, AURORA_ID, auroraWeek, bossWindowOpen, dayEnd, dayStart } from '../data/aurora-fest.js'; // v10.22 : Festival des Aurores
 import { killGoldAt } from './economy.js';
 import { auroraMissions, auroraRiftStatus } from './aurora-modes.js'; // v10.22 (intégration)
+import { eventBossStatus, finishEventBoss, isEventBoss, startEventBoss } from './event-boss.js'; // v10.23 lot C-2
 
 const DAY = FEST_DAY;
 const R = FEST_RULES;
@@ -239,6 +240,12 @@ export function festBossStatus(state, now = liveNow(), pick = null) {
     return { open: open0, pause: false, unlockStage: b.unlockStage, window: b.window, opensAt: b.opensAt, closesAt: b.closesAt, beaten: b.beaten, list: now0.list, left: open0 ? Math.max(0, per0 - used0) : 0, perDay: per0,
       best: rec.boss.best ?? 0, boss: b.id, ranking: Boolean(b.ranking), today: rec.boss.day === today0 ? rec.boss.today ?? 0 : 0, tiers: rec.boss.day === today0 ? rec.boss.tiers ?? 0 : 0 };
   }
+  // v10.23 lot C-2 : World Boss du mois (PV cumulés sur 14 jours, core/event-boss.js) — même forme pour l'écran de la fête.
+  if (f.kind === 'grand' && isEventBoss(f.boss)) {
+    const e = eventBossStatus(state, now);
+    return { open: e.open, pause: !playing(f), unlockStage: e.unlockStage, left: e.triesLeft, perDay: e.perDay, best: rec.boss.best ?? 0, boss: f.boss,
+      today: 0, tiers: 0, event14: e };
+  }
   const per = f.params.attemptsPerDay ?? R.boss.attemptsPerDay;
   const today = dayKey(now);
   const used = rec.boss.day === today ? rec.boss.used : 0;
@@ -249,6 +256,7 @@ export function festBossStatus(state, now = liveNow(), pick = null) {
 export function startFestBoss(state, hpOf, now = liveNow(), pick = null) {
   const st = festBossStatus(state, now, pick);
   if (!st?.open || st.left <= 0) return null;
+  if (st.event14) return startEventBoss(state, hpOf, now); // v10.23 lot C-2
   const f = currentFest(now);
   const rec = ensure(state, f);
   const today = dayKey(now);
@@ -260,6 +268,7 @@ export function startFestBoss(state, hpOf, now = liveNow(), pick = null) {
 export function finishFestBoss(state, setup, result, now = liveNow()) {
   const f = currentFest(now);
   if (!f || !setup || setup.event !== f.id) return null;
+  if (setup.boss14) return finishEventBoss(state, setup, result, now); // v10.23 lot C-2
   const rec = ensure(state, f);
   if (rec.boss.day !== setup.day) return null;
   const damage = Math.max(0, Math.floor(result.damage));

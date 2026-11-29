@@ -13,7 +13,7 @@
 // d'un coup) et par les tests. Les 6 premiers mois sont écrits à la main (FEST_MONTHS) ; au-delà, la rotation
 // automatique (festMonth) prend le relais à partir des listes FEST_POOLS.
 
-import { GIANTS, GIANT_ORDER, READY_GIANTS } from './grand-bosses.js'; // v10.15 : géants dans les rotations
+import { GIANTS, GIANT_ORDER, READY_GIANTS, eventBossAt, sanitizeBoss14 } from './grand-bosses.js'; // v10.15 : géants dans les rotations
 import { AURORA_ID, AURORA_FEST, auroraOpen, auroraSheet } from './aurora-fest.js'; // v10.22 : Festival des Aurores (fête hors série)
 import { SECONDARY_MODES, SECONDARY_ORDER, seasonIdReady, seasonOf } from './seasons/index.js'; // v10.23 (B) : configuration des mois
 import { sanitizeSurvival } from './event-survival.js'; // v10.23 lot C-3
@@ -254,7 +254,8 @@ export function festMonth(index) {
   const season = seasonOf(key);
   const r = index - ROT_SHIFT; // rang dans les rotations
   const days = new Date(y, m, 0).getDate();
-  const boss = ok(season?.boss) ?? festBoss(r);
+  // v10.23 lot C-2 : à partir de mai 2027, les World Boss du mois tournent (version +1) sauf les mois d'un géant.
+  const boss = ok(season?.boss) ?? ((b) => (index >= 4 && !GIANT_BY_ID[b] ? eventBossAt(index).id : b))(festBoss(r));
   const giant = GIANT_BY_ID[boss];
   const featured = ok(season?.featured) ?? pick(FEST_POOLS.featured, r);
   const freeHero = ok(season?.freeHero);
@@ -394,6 +395,7 @@ export function sanitizeFestRecord(raw) {
     // v10.23 lot C-3 : Survie des Compagnons (data/event-survival.js)
     ...(raw.survival && typeof raw.survival === 'object' ? { survival: sanitizeSurvival(raw.survival) } : {}),
     // fin v10.23 lot C-3
+    ...(raw.boss14 && typeof raw.boss14 === 'object' ? { boss14: sanitizeBoss14(raw.boss14) } : {}), // v10.23 lot C-2
   };
 }
 
