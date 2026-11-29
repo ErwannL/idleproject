@@ -13,7 +13,7 @@ import { walletIcon } from './shop.js';
 import { stageLabel } from '../../core/combat.js';
 import { A1014, festBadges, pickArt, preloadFestArt } from '../fest-art.js'; // v10.14.1
 import { mBar, mBtn, mBtnGold, mEmpty, mStat, mTitle } from '../mobile-kit.js'; // v10.12
-import { currentFest, festMissions, festRecord, festShop, festTotalStages } from '../../core/fest.js'; // v10.14
+import { currentFest, festMissionList, festMissions, festRecord, festShop, festTotalStages } from '../../core/fest.js'; // v10.14
 import { FEST_RULES } from '../../data/fest.js';
 import { WALLET } from '../../data/economy.js';
 import { UNITS } from '../../data/banners.js'; // v10.22 : avec Ysolde et Nouki
@@ -324,7 +324,7 @@ export function festShopHtml(state, f) {
 function festPage(ui, state, f, news) {
   preloadFestArt(f);
   const m0 = festMissions(state);
-  const ready = [...m0.daily, ...m0.event].filter((x) => x.ready).length;
+  const ready = festMissionList(m0).filter((x) => x.ready).length; // v10.23 lot C-5
   const bd = festBadges(state, f);
   const tab = (id, old) => `<img class="px" src="${pickArt(`${A1014}fest_tab_${id}.png`, old)}" alt="">`;
   const tiles = (f.kind === 'aurora' // v10.22 : portes du Festival des Aurores (chacune ouvre son écran)

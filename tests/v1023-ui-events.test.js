@@ -46,7 +46,7 @@ test('textes du lot E traduits en anglais et en coréen (mêmes clés, motifs)',
 
 test('page du grand événement : 4 tuiles, 3 boutons, un seul bouton doré, actions des autres lots par leur nom', () => {
   const src = readFileSync('src/ui/event-page.js', 'utf8');
-  for (const a of ['fest-boss14', 'fest-survival', 'fest-exp-side', 'fest-hub-open', 'event-page-rewards', 'open-tab']) assert.ok(src.includes(`data-action="${a}"`), a);
+  for (const a of ['fest-boss14', 'fest-survival', 'fest-exp-side', 'fest-hub-open', 'fest-go', 'event-page-rewards', 'open-tab']) assert.ok(src.includes(`data-action="${a}"`), a);
   assert.equal((src.match(/m-btn-gold|btn-gold/g) ?? []).length, 1);
   const ui = readFileSync('src/ui/ui.js', 'utf8');
   for (const a of ['events-open', 'event-page-open', 'events-close', 'event-page-rewards']) assert.ok(ui.includes(`case '${a}'`), a);

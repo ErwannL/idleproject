@@ -98,6 +98,44 @@ const EVENT_LIGHT = [
   { id: 'l_login', type: 'login', n: 7, coins: 30, give: { gems: 200 } },
 ];
 export const FEST_MISSIONS = { grand: { daily: DAILY_GRAND, event: EVENT_GRAND }, light: { daily: DAILY_LIGHT, event: EVENT_LIGHT } };
+// v10.23 lot C-5 : missions en 5 onglets (Jour, Événement, Boss, Défis, Semaine 2) et nouveaux types (C7).
+// Les compteurs sont envoyés une seule fois par les lots C-1 à C-3 (trackMissions) : ici, seulement des listes.
+// `pct` (boss_damage) : objectif = part des PV du World Boss du mois (son échelle dépend du joueur, core/event-boss.js).
+// `ssrFragment` : fragment Légendaire universel, 1 par mois au plus (drapeau rec.fragment du grand événement, partagé avec la
+// Carte) ; déjà pris ce mois-ci → FEST_FRAGMENT_SUBSTITUTE à la place. Pas d'essences, pas de nouvelle monnaie.
+Object.assign(FEST_MISSION_TYPES, {
+  expedition_stages: { label: 'Franchir {n} étapes de l\'Expédition', tab: 'hub:adventure' },
+  expedition_stars: { label: 'Gagner {n} étoiles d\'Expédition', tab: 'hub:adventure' },
+  boss_damage: { label: 'Infliger {n} dégâts au World Boss', tab: 'hub:boss' },
+  survival_wave: { label: 'Atteindre la vague {n} en Survie', tab: 'hub:survival' },
+  challenge_clears: { label: 'Réussir {n} défis', tab: 'hub:adventure' },
+  relics_found: { label: 'Trouver {n} reliques', tab: 'hub:adventure' },
+});
+FEST_MISSIONS.aurora = { daily: DAILY_GRAND, event: [...EVENT_GRAND] }; // le Festival des Aurores garde ses listes de la 10.22
+EVENT_GRAND.push(
+  { id: 'g_exp_stages', type: 'expedition_stages', n: 30, coins: 50, give: { gems: 300 } },
+  { id: 'g_exp_stars', type: 'expedition_stars', n: 60, coins: 50, give: { grimoire: 20 } },
+  { id: 'g_exp_stars90', type: 'expedition_stars', n: 90, coins: 60, give: { ascension: 10 } },
+  { id: 'g_relics', type: 'relics_found', n: 6, coins: 40, give: { shards: 500 } },
+);
+FEST_MISSIONS.grand.boss = [
+  { id: 'b_10', type: 'boss_damage', pct: 0.1, coins: 30, give: { gold: 20000 } },
+  { id: 'b_25', type: 'boss_damage', pct: 0.25, coins: 40, give: { ticketLimited: 1 } },
+  { id: 'b_50', type: 'boss_damage', pct: 0.5, coins: 50, give: { gems: 200 } },
+  { id: 'b_100', type: 'boss_damage', pct: 1, coins: 60, give: { ssrFragment: 1 } },
+];
+FEST_MISSIONS.grand.challenges = [
+  { id: 'c_1', type: 'challenge_clears', n: 1, coins: 20, give: { gems: 100 } },
+  { id: 'c_3', type: 'challenge_clears', n: 3, coins: 30, give: { grimoire: 15 } },
+  { id: 'c_5', type: 'challenge_clears', n: 5, coins: 40, give: { ticketLimited: 2 } },
+  { id: 'v_10', type: 'survival_wave', n: 10, coins: 20, give: { ascension: 5 } },
+  { id: 'v_25', type: 'survival_wave', n: 25, coins: 30, give: { shards: 600 } },
+  { id: 'v_40', type: 'survival_wave', n: 40, coins: 40, give: { gems: 250 } },
+];
+FEST_MISSIONS.light.week2 = EVENT_LIGHT; // Semaine 2 : les missions du secondaire (jours 15 à 28)
+export const FEST_MISSION_TABS = ['daily', 'event', 'boss', 'challenges', 'week2'];
+export const FEST_FRAGMENT_SUBSTITUTE = { gems: 300 };
+// fin v10.23 lot C-5
 
 // Sentier de la petite fête : on avance au total de monnaie GAGNÉE (dépenser ne fait pas reculer).
 // `hero` / `pet` : un exemplaire du héros / familier gratuit de la fête (déjà au maximum : sa conversion habituelle).
@@ -127,6 +165,7 @@ export const FEST_SHOPS = {
     { id: 'ascension', give: { ascension: 5 }, price: 20, stock: 4 },
     { id: 'keys', give: { keys: 2 }, price: 15, stock: 5 },
     { id: 'shards', give: { shards: 300 }, price: 10, stock: 10 },
+    { id: 'freehero', copy: 'freeHero', price: 150, stock: 1 }, // v10.23 lot C-5 : copie du héros gratuit (grantFreeHeroCopy 'shop')
   ],
   light: [
     { id: 'hero', copy: 'hero', price: 120, stock: 2 },

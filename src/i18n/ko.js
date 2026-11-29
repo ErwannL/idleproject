@@ -547,3 +547,7 @@ for (const [k, v] of Object.entries(EXACT_1023_UNITS)) if (!Object.hasOwn(EXACT,
 import { EXACT_1023_EVENTS, patterns1023Events } from './ko-1023-events.js';
 for (const [k, v] of Object.entries(EXACT_1023_EVENTS)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
 PATTERNS.push(...patterns1023Events());
+// v10.23 lot C-5 : missions en 5 onglets (./ko-1023-missions.js).
+import { EXACT_1023_MISSIONS, patterns1023Missions } from './ko-1023-missions.js';
+for (const [k, v] of Object.entries(EXACT_1023_MISSIONS)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+PATTERNS.push(...patterns1023Missions());

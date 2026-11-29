@@ -73,9 +73,9 @@ export function eventPageHtml(state, f) {
   ].join('');
   const btn = (label, icon, attrs, n) => `<button type="button" class="ev-btn" ${attrs}>${icon}<b>${label}</b>${badge(n)}</button>`;
   const buttons = [
-    btn('Missions', img('icon_book'), 'data-action="fest-hub-open" data-value="missions"', c.missions),
+    btn('Missions', img('icon_book'), 'data-action="fest-go" data-value="hub:missions"', c.missions),
     btn('Récompenses', img('icon_chest'), 'data-action="event-page-rewards"', c.rewards),
-    btn('Boutique', festCoin(f), 'data-action="fest-hub-open" data-value="shop"', 0),
+    btn('Boutique', festCoin(f), 'data-action="fest-go" data-value="hub:shop"', 0),
   ].join('');
   const feat = f.featured;
   const featInfo = revealInfo(feat);

@@ -109,12 +109,14 @@ export function riftEnd(ui, end, given = null) {
 // ---- Missions ----------------------------------------------------------------------------------------------------
 const MISSION_ART = { kills: 'event_lights_mission_monsters', bosses: 'event_lights_mission_bosses', dungeons: 'event_lights_mission_dungeon', summons: 'event_lights_mission_summons' };
 const fold = { daily: false, event: false };
+// v10.23 lot C-5 : icônes des nouveaux types (icônes existantes, pas de nouveau dessin)
+const MISSION_ICON = { expedition_stages: 'icon_map', expedition_stars: 'icon_star', boss_damage: 'icon_damage', survival_wave: 'icon_heart', challenge_clears: 'icon_trophy', relics_found: 'icon_chest' };
 export function foldMissions(key) { if (key in fold) fold[key] = !fold[key]; }
 const toMidnight = (now) => { const d = new Date(now); d.setHours(24, 0, 0, 0); return d.getTime() - now; };
 const hm = (ms) => { const m = Math.max(1, Math.ceil(ms / 60000)); return `${Math.floor(m / 60)} h ${pad2(m % 60)}`; };
 
 function missionCard(f, m, solo) {
-  const art = MISSION_ART[m.type] ? `<img class="px" src="${A106}${MISSION_ART[m.type]}.png" alt="">` : img(m.type === 'upgrades' ? 'icon_upgrade' : 'icon_star');
+  const art = MISSION_ART[m.type] ? `<img class="px" src="${A106}${MISSION_ART[m.type]}.png" alt="">` : img(m.type === 'upgrades' ? 'icon_upgrade' : MISSION_ICON[m.type] ?? 'icon_star'); // v10.23 lot C-5 : MISSION_ICON
   const pct = Math.round(Math.min(1, m.p / m.n) * 100);
   const btn = m.done ? '<span class="fh-stamp">Faite ✓</span>'
     : m.ready ? `<button type="button" class="${solo ? 'm-btn-gold' : 'm-btn fh-claim'}" data-action="fest-mission" data-value="${m.id}">Récupérer</button>`
@@ -129,16 +131,48 @@ function missionList(f, list, key, solo) {
   const foot = done.length ? `<button type="button" class="fh-fold" data-action="fest-fold" data-value="${key}" aria-expanded="${fold[key]}">${done.length} ${done.length > 1 ? 'faites' : 'faite'} ${fold[key] ? '▾' : '▸'}</button>${fold[key] ? done.map((x) => missionCard(f, x, false)).join('') : ''}` : '';
   return `${todo.map((x) => missionCard(f, x, solo === x.id)).join('')}${foot}`;
 }
+// v10.23 lot C-5 : 5 onglets (Jour, Événement, Boss, Défis, Semaine 2), « Tout récupérer » de l'onglet, boutons « Aller ».
+const M_TABS = [
+  { id: 'daily', label: 'Jour', icon: 'icon_timer' }, { id: 'event', label: 'Événement', icon: 'icon_trophy' },
+  { id: 'boss', label: 'Boss', icon: 'icon_damage' }, { id: 'challenges', label: 'Défis', icon: 'icon_star' },
+  { id: 'week2', label: 'Semaine 2', icon: 'icon_map' },
+];
+const mView = { tab: 'daily' };
+for (const k of ['boss', 'challenges', 'week2']) fold[k] = false;
+export function festMissionsTab(tab) { if (M_TABS.some((t) => t.id === tab)) mView.tab = tab; }
 export function missionsTab(state, f) {
   const m = festMissions(state);
-  const all = [...m.daily, ...m.event];
-  const ready = all.filter((x) => x.ready);
-  const solo = ready.length === 1 ? ready[0].id : null;
-  const left = f.phase === 'play' ? `Missions du jour : elles changent à minuit · ${hm(toMidnight(liveNow()))}` : 'Les missions sont fermées pendant l\'échange.';
-  return `<div class="fh-banner">${img('icon_timer')}<span>${left}</span>${ready.length > 1 ? `<button type="button" class="m-btn-gold" data-action="fest-missions-all">Tout récupérer (${ready.length})</button>` : ''}</div>
+  if (f.kind === 'aurora') { // v10.22 : le Festival garde ses deux colonnes
+    const ready = [...m.daily, ...m.event].filter((x) => x.ready);
+    const solo = ready.length === 1 ? ready[0].id : null;
+    const left = f.phase === 'play' ? `Missions du jour : elles changent à minuit · ${hm(toMidnight(liveNow()))}` : 'Les missions sont fermées pendant l\'échange.';
+    return `<div class="fh-banner">${img('icon_timer')}<span>${left}</span>${ready.length > 1 ? `<button type="button" class="m-btn-gold" data-action="fest-missions-all">Tout récupérer (${ready.length})</button>` : ''}</div>
     <div class="fh-cols"><section><b class="fh-h">${img('icon_timer')} Missions du jour</b>${missionList(f, m.daily, 'daily', solo)}</section>
     <section><b class="fh-h">${img('icon_trophy')} Missions de la fête</b>${missionList(f, m.event, 'event', solo)}</section></div>`;
+  }
+  // Petite fête (jours 15 à 28) : on ouvre sur Semaine 2 tant qu'on n'a rien choisi d'autre qui ait des missions.
+  let tab = mView.tab;
+  if (!m[tab]?.length && !(tab === 'week2' && m.week2Opens)) tab = 'daily';
+  const list = m[tab] ?? [];
+  const ready = list.filter((x) => x.ready);
+  const solo = ready.length === 1 ? ready[0].id : null;
+  const nav = M_TABS.map((t) => {
+    const n = (m[t.id] ?? []).filter((x) => x.ready).length;
+    const off = !(m[t.id]?.length) && !(t.id === 'week2' && m.week2Opens);
+    return `<button type="button" class="fh-mtab${t.id === tab ? ' on' : ''}" data-action="fest-missions-tab" data-value="${t.id}" aria-pressed="${t.id === tab}" ${off ? 'disabled' : ''}>${img(t.icon)}<b>${t.label}</b>${n ? `<i class="fh-badge num">${n}</i>` : ''}</button>`;
+  }).join('');
+  const left = f.phase !== 'play' ? 'Les missions sont fermées pendant l\'échange.'
+    : tab === 'daily' ? `Missions du jour : elles changent à minuit · ${hm(toMidnight(liveNow()))}`
+      : tab === 'boss' ? 'Dégâts cumulés au World Boss du mois.'
+        : tab === 'challenges' ? 'Défis de l\'Expédition et record de Survie.'
+          : tab === 'week2' ? 'Missions de l\'événement secondaire (jours 15 à 28).' : 'Missions du grand événement (jours 1 à 14).';
+  const lockWeek2 = tab === 'week2' && !list.length && m.week2Opens
+    ? `<div class="fh-card fh-lock">${img('icon_lock')} S'ouvre le ${new Date(m.week2Opens).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}.</div>` : '';
+  return `<nav class="fh-mtabs" aria-label="Onglets des missions">${nav}</nav>
+    <div class="fh-banner">${img('icon_timer')}<span>${left}</span>${ready.length > 1 ? `<button type="button" class="m-btn-gold" data-action="fest-mission-all" data-value="${tab}">Tout récupérer (${ready.length})</button>` : ''}</div>
+    <section class="fh-mlist">${lockWeek2}${missionList(f, list, tab, solo)}</section>`;
 }
+// fin v10.23 lot C-5
 
 // ---- Boutique ----------------------------------------------------------------------------------------------------
 const SHOP_LOOK = {
@@ -156,7 +190,7 @@ const SHOP_LOOK = {
 const isFeatured = (i) => Boolean(i.unit || i.give?.ssrFragment);
 function shopCard(state, f, i, big = false, gold = big) {
   let art; let name; let qty = ''; let sub = '';
-  if (i.unit) { art = unitArt(i.unit, big ? 'big' : 'shop'); name = `Copie : ${escapeHtml(unitName(i.unit))}`; sub = i.copy === 'pet' ? 'Familier gratuit de la fête' : 'Héros gratuit de la fête'; }
+  if (i.unit) { art = unitArt(i.unit, big ? 'big' : 'shop'); name = `Copie : ${escapeHtml(unitName(i.unit))}`; sub = i.copy === 'pet' ? 'Familier gratuit de la fête' : i.copy === 'freeHero' ? 'Héros gratuit du mois · copie de la boutique' : 'Héros gratuit de la fête'; } // v10.23 lot C-5
   else {
     const [k, v] = Object.entries(i.give)[0];
     const look = SHOP_LOOK[k] ?? { name: k, icon: 'icon_chest' };

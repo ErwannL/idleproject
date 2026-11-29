@@ -22,6 +22,10 @@ import { eventBossStatus, finishEventBoss, isEventBoss, startEventBoss } from '.
 // v10.23 lot C-1 : Expédition (étoiles, coffres « ? », héros gratuit) et reliques temporaires
 import { expeditionStageWon, expeditionStars } from './event-expedition.js';
 import { relicBonus } from './event-relics.js';
+// v10.23 lot C-5 : missions en 5 onglets, fragment 1/mois, copie du héros gratuit en boutique
+import { FEST_FRAGMENT_SUBSTITUTE, FEST_MISSION_TABS } from '../data/fest.js';
+import { grantFreeHeroCopy } from './event-heroes.js';
+import { claimWeek2, week2Missions } from './event-tower.js'; // Semaine 2 : missions du mode secondaire (lot D-1)
 // v10.23 lot D-1 : événement secondaire (Faille = la Brèche au secondaire, Tour des Épreuves, missions « Semaine 2 »)
 import { SECONDARY_MODES } from '../data/seasons/index.js';
 import { secondaryReadyCount } from './event-tower.js';
@@ -87,7 +91,7 @@ function earn(rec, coins) {
 const missionLabel = (m) => FEST_MISSION_TYPES[m.type].label.replace('{n}', m.n.toLocaleString('fr-FR'));
 // Missions du jour : même tirage pour tous (graine = jour + fête), `count` différentes.
 export function dailyMissions(f, now = liveNow()) {
-  const pool = missionsOf(f).daily;
+  const pool = f.missions?.daily ?? missionsOf(f).daily; // v10.23 lot C-5 : fichier de saison d'abord
   let h = 2166136261;
   for (const ch of `${f.id}#${dayKey(now)}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   const idx = pool.map((_, i) => i);
@@ -116,13 +120,60 @@ export function festMissions(state, now = liveNow()) {
     const done = dd.done.includes(m.id);
     return { ...m, p, done, ready: open && !done && p >= m.n, tab: FEST_MISSION_TYPES[m.type].tab };
   });
-  const ev = missionsOf(f).event.map((m) => {
-    const p = Math.min(m.n, rec.goals[m.id] ?? 0);
-    const done = rec.claimed.includes(m.id);
-    return { ...m, label: missionLabel(m), p, done, ready: !done && p >= m.n, tab: FEST_MISSION_TYPES[m.type].tab };
-  });
-  return { daily: day, event: ev };
+  // v10.23 lot C-5 : 4 listes « longues » (Événement, Boss, Défis, Semaine 2) en plus du Jour.
+  const lists = goalLists(f);
+  const hpMax = lists.boss.length ? eventBossStatus(state, now)?.hpMax ?? 0 : 0;
+  const out = { daily: day };
+  for (const k of FEST_MISSION_TABS.slice(1)) {
+    out[k] = lists[k].map((m0) => {
+      const m = m0.pct ? { ...m0, n: Math.max(1, Math.round(hpMax * m0.pct)) } : m0;
+      if (m0.pct && !(hpMax > 0)) return null; // pas de World Boss du mois : pas d'objectif chiffrable
+      const p = Math.min(m.n, rec.goals[m.id] ?? 0);
+      const done = rec.claimed.includes(m.id);
+      return { ...m, label: missionLabel(m), p, done, ready: !done && p >= m.n, tab: FEST_MISSION_TYPES[m.type].tab, list: k };
+    }).filter(Boolean);
+  }
+  // Missions du mode secondaire (Faille, Tour : core/event-tower.js, lot D-1), réutilisées telles quelles ; `d1` : réclamées par claimWeek2.
+  if (f.kind === 'light') {
+    const go = SECONDARY_MODES[f.secondaryMode]?.ready ? 'hub:secondary' : null;
+    out.week2.push(...week2Missions(state, now).map((m) => ({ ...m, list: 'week2', d1: true, tab: go })));
+  }
+  // Semaine 2 vue pendant le grand événement : verrouillée jusqu'au 15 (missions du secondaire du même mois).
+  if (f.kind === 'grand' && !out.week2.length) {
+    const l = festSheet(String(f.sheet ?? '').replace(/-g$/, '-l'));
+    if (l) out.week2Opens = l.start;
+  }
+  return out;
 }
+// v10.23 lot C-5 : toutes les missions des 5 onglets à plat.
+export const festMissionList = (m) => (m ? FEST_MISSION_TABS.flatMap((k) => m[k] ?? []) : []);
+// Listes du mois : celles du fichier de saison (`grand.missions`) passent avant les listes par défaut.
+function goalLists(f) {
+  const base = missionsOf(f);
+  const own = f.missions ?? {};
+  const grand = f.kind === 'grand';
+  return {
+    event: f.kind === 'light' ? [] : own.event ?? base.event,
+    boss: grand ? own.boss ?? base.boss ?? [] : [],
+    challenges: grand ? own.challenges ?? base.challenges ?? [] : [],
+    week2: f.kind === 'light' ? own.week2 ?? base.week2 ?? base.event : [],
+  };
+}
+// Fragment Légendaire universel : 1 par mois au plus, drapeau partagé avec la Carte (rec.fragment du grand événement).
+function monthFragmentRec(state, f, rec) {
+  if (f.kind !== 'light') return rec;
+  const g = festSheet(String(f.sheet ?? '').replace(/-l$/, '-g'));
+  return g ? ensure(state, g) : rec;
+}
+function grantMissionGive(state, f, rec, give) {
+  if (!give?.ssrFragment) return grantReward(state, give);
+  const fr = monthFragmentRec(state, f, rec);
+  const { ssrFragment, ...rest } = give;
+  if (fr.fragment) return grantReward(state, { ...rest, ...Object.fromEntries(Object.entries(FEST_FRAGMENT_SUBSTITUTE).map(([k, v]) => [k, (rest[k] ?? 0) + v])) });
+  fr.fragment = true;
+  return grantReward(state, { ...rest, ssrFragment: 1 });
+}
+// fin v10.23 lot C-5
 
 // Appelé par trackMissions (core/missions.js) : missions du jour, de la fête, et monnaie au fil du jeu (petite fête).
 export function festTrack(state, type, amount = 1, now = liveNow()) {
@@ -132,7 +183,11 @@ export function festTrack(state, type, amount = 1, now = liveNow()) {
   const rec = ensure(state, f);
   const dd = daily(rec, now);
   dd.p[type] = (dd.p[type] ?? 0) + amount;
-  for (const m of missionsOf(f).event) if (m.type === type) rec.goals[m.id] = Math.min(m.n, (rec.goals[m.id] ?? 0) + amount);
+  // v10.23 lot C-5 : les 4 listes longues ; `pct` (dégâts au World Boss) : objectif variable, cumul non plafonné.
+  const lists = goalLists(f);
+  for (const m of FEST_MISSION_TABS.slice(1).flatMap((k) => lists[k])) {
+    if (m.type === type) rec.goals[m.id] = m.pct ? (rec.goals[m.id] ?? 0) + amount : Math.min(m.n, (rec.goals[m.id] ?? 0) + amount);
+  }
   if (f.kind === 'light' && (type === 'kills' || type === 'bosses')) {
     const t = rec.fest.trickle;
     if (t.day !== dd.day) Object.assign(t, { day: dd.day, got: 0, kills: 0 });
@@ -161,17 +216,19 @@ export function claimFestMission(state, id, now = liveNow()) {
     daily(rec, now).done.push(id);
     return { coins: earn(rec, d.coins * mult(f, 'coinMult')), given: {} };
   }
-  const m = list.event.find((x) => x.id === id);
+  const m = festMissionList(list).find((x) => x.id === id && x.list); // v10.23 lot C-5 : les 4 listes longues
   if (!m?.ready) return null;
+  if (m.d1) return claimWeek2(state, id, now); // v10.23 lot C-5 : mission du mode secondaire (lot D-1)
   rec.claimed.push(id);
-  return { coins: earn(rec, m.coins * mult(f, 'coinMult')), given: grantReward(state, m.give) };
+  return { coins: earn(rec, m.coins * mult(f, 'coinMult')), given: grantMissionGive(state, f, rec, m.give) }; // v10.23 lot C-5
 }
-export function claimFestAll(state, now = liveNow()) {
+// v10.23 lot C-5 : `tab` (facultatif) = ne récupérer que cet onglet.
+export function claimFestAll(state, now = liveNow(), tab = null) {
   const list = festMissions(state, now);
   if (!list) return null;
   let coins = 0;
   const given = {};
-  for (const m of [...list.daily, ...list.event].filter((x) => x.ready)) {
+  for (const m of (tab && list[tab] ? list[tab] : festMissionList(list)).filter((x) => x.ready)) {
     const r = claimFestMission(state, m.id, now);
     if (!r) continue;
     coins += r.coins;
@@ -465,7 +522,8 @@ export function festReady(state, now = liveNow()) {
   }
   const m = festMissions(state, now);
   const rift = riftStatus(state, now);
-  return steps + [...m.daily, ...m.event].filter((x) => x.ready).length + (rift?.open && rift.stock > 0 && !rift.run ? 1 : 0)
+  // v10.23 lot C-5 : missions des 5 onglets, sauf celles du mode secondaire (déjà dans secondaryReadyCount, lot D-1)
+  return steps + festMissionList(m).filter((x) => x.ready && !x.d1).length + (rift?.open && rift.stock > 0 && !rift.run ? 1 : 0)
     + secondaryReadyCount(state, now); // v10.23 lot D-1 : missions « Semaine 2 », paliers et ascension de la Tour
 }
 export function claimFestSteps(state, now = liveNow()) {
@@ -488,10 +546,14 @@ export function festShop(state, now = liveNow()) {
   const rec = ensure(state, f);
   if (f.kind === 'aurora') return auroraShopItems(state, rec, f, now); // v10.22 : boutique en deux semaines
   const m = mult(f, 'shopStockMult');
-  return FEST_SHOPS[f.kind].map((i) => {
-    const stock = Math.floor(i.stock * m);
-    const bought = rec.bought[i.id] ?? 0;
-    const unit = i.copy === 'hero' ? f.hero : i.copy === 'pet' ? f.pet : null;
+  // v10.23 lot C-5 : boutique du fichier de saison d'abord ; copie du héros gratuit (1 seule, grantFreeHeroCopy 'shop').
+  const list = (f.kind === 'grand' && f.shop) || FEST_SHOPS[f.kind];
+  return list.filter((i) => i.copy !== 'freeHero' || f.freeHero).map((i) => {
+    const free = i.copy === 'freeHero';
+    const stock = free ? 1 : Math.floor(i.stock * m);
+    let bought = free && rec.fest.hero?.got?.includes('shop') ? 1 : rec.bought[i.id] ?? 0;
+    if (i.give?.ssrFragment && monthFragmentRec(state, f, rec).fragment) bought = stock; // v10.23 : fragment Légendaire 1 par mois au plus
+    const unit = i.copy === 'hero' ? f.hero : i.copy === 'pet' ? f.pet : free ? f.freeHero : null;
     return { ...i, unit, stock, bought, left: Math.max(0, stock - bought), can: rec.coins >= i.price && bought < stock };
   });
 }
@@ -500,10 +562,18 @@ export function buyFest(state, id, now = liveNow()) {
   const item = festShop(state, now).find((i) => i.id === id);
   if (!f || !item?.can) return null;
   const rec = ensure(state, f);
+  if (item.copy === 'freeHero') { // v10.23 lot C-5 : copie « boutique » du héros gratuit, une seule fois
+    const u = grantFreeHeroCopy(state, f, 'shop');
+    if (!u) return null;
+    rec.coins -= item.price;
+    rec.bought[id] = (rec.bought[id] ?? 0) + 1;
+    return { given: u.given ?? {}, units: [u] };
+  }
   rec.coins -= item.price;
   rec.bought[id] = (rec.bought[id] ?? 0) + 1;
   if (item.look) { rec.fest.aurora.looks.push(item.look); return { given: {}, units: [], look: item.look }; } // v10.22 : cosmétique du Festival
   if (item.unit) { const u = giveCopy(state, item.unit); return { given: u?.given ?? {}, units: u ? [u] : [] }; }
+  if (item.give?.ssrFragment) monthFragmentRec(state, f, rec).fragment = true; // v10.23 : drapeau du mois partagé
   return { given: grantReward(state, item.give), units: [] };
 }
 
