@@ -13,9 +13,8 @@ export default {
     secondaryTagline: 'Une grille de 5×5 cases, 5 pioches par jour.',
   },
   currency: { name: 'Étoiles noires' },
-  art: { key: null, banner: null, currency: null },
+  art: { key: 'assets/ui/art1024/2027-04/key.png', banner: 'assets/ui/art1024/2027-04/banner.png', currency: 'assets/ui/art1024/2027-04/currency.png' }, // v10.24 lot 5 (PixelLab)
   todo: [
-    'Bannière du grand événement : Archonte du Néant',
     'Icône de monnaie : Étoile noire',
     'World Boss : assets/world-boss/void_archon/ (idle, attack, death, transform)',
     'Portraits et sprites : Orin, Nyx',

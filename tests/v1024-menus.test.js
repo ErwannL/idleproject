@@ -9,7 +9,7 @@ import { festMonth } from '../src/data/fest.js';
 const size = (p) => { const b = readFileSync(p); return [b.readUInt32BE(16), b.readUInt32BE(20)]; }; // en-tête PNG
 
 test('v10.24 : chaque dessin déclaré dans data/seasons existe, à la taille du tableau § 2.1', () => {
-  for (const s of Object.values(SEASONS).filter((x) => x.art?.key)) {
+  for (const s of Object.values(SEASONS)) {
     const a = s.art;
     for (const p of seasonArtPaths(s)) assert.ok(existsSync(p), `${s.month} : ${p}`);
     assert.deepEqual(size(a.key), [1100, 300], `${s.month} key`);
@@ -30,4 +30,12 @@ test('v10.24 : janvier a ses 3 décors, ses 6 tuiles et l\'icône de ses 6 reliq
   assert.equal(g.mapTitle, 'Les terres du Grand Gel');
   assert.deepEqual(g.regions, ['Avant-poste gelé', 'Forêt de sapins', 'Sanctuaire de glace']);
   assert.equal(g.art.regions[0], a.regions[0]);
+});
+
+test('v10.24 : février à avril ont une nouvelle bannière (pas l\'ancien thème art1014) et leur monnaie', () => {
+  for (const i of [1, 2, 3]) {
+    const g = festMonth(i).grand;
+    assert.ok(g.art.key.includes('art1024/'), g.month);
+    assert.ok(g.art.currency.includes('art1024/'));
+  }
 });
