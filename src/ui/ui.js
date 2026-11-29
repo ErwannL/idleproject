@@ -3,6 +3,7 @@
 // L'interface ne modifie jamais l'état directement : elle appelle les actions fournies par main.js.
 import { closeFestHub, festHubHelp, festHubTab, openFestHub, renderFestHub } from './fest-hub.js'; // v10.14 : écran de la fête
 import { foldMissions, riftEnd, riftQuitAsk } from './fest-tabs.js'; // v10.14.1 : Brèche, Missions
+import { survivalEnd } from './event-survival.js'; // v10.23 lot C-3
 import { auroraAction } from './panels/aurora-modes.js'; // v10.22 (3.5) : modes du Festival des Aurores
 import campPanel, { bastionAction, bastionBadge, bastionLiveKey, openBastion } from './panels/camp.js'; // v9.7.1 (lot 6) · v10.3 : le Bastion
 import { HudQuests } from './hud-quests.js'; // v10.6 (partie 2)
@@ -1307,6 +1308,18 @@ export class UI {
         break;
       }
       case 'rift-pick': a.riftPick(value); break;
+      // v10.23 lot C-3 : Survie des Compagnons (onglet « Survie » de l'écran de la fête) ; sans valeur : ouvre l'onglet.
+      case 'fest-survival': {
+        const [op, arg] = String(value ?? '').split('|');
+        if (op === 'start') a.survivalStart(arg);
+        else if (op === 'fight') { const r = a.survivalFight(); if (r?.end) survivalEnd(this, r.end); }
+        else if (op === 'pick') a.survivalPick(arg);
+        else if (op === 'quit') { const r = a.survivalQuit(); if (r) survivalEnd(this, r); }
+        else if (op === 'claim') { const r = a.survivalClaim(Number(arg)); if (r) this.chestReveal(r.given, `Survie · vague ${r.wave}`); }
+        else festHubTab(this, 'survival');
+        break;
+      }
+      // fin v10.23 lot C-3
       case 'rift-quit-ask': riftQuitAsk(this); break;
       case 'rift-quit': { if (el.closest('#modal')) this.closeModal(); const r = a.riftQuit(); if (r) riftEnd(this, r); break; }
       case 'fest-go': closeFestHub(this); if (el.closest('#modal')) this.closeModal(); this.openTab(value); break; // « Y aller » ferme l'écran de la fête

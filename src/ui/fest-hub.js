@@ -20,6 +20,8 @@ import { WORLD_BOSS } from '../core/world-boss.js';
 import { escapeHtml, formatNumber, img } from './common.js';
 import { festCoin, festGive, festLeft, festSteps, unitArt, unitName } from './panels/event.js';
 import { missionsTab, pathTab, riftTab, shopTab } from './fest-tabs.js'; // v10.14.1
+import { survivalTab } from './event-survival.js'; // v10.23 lot C-3
+import { survivalStatus } from '../core/event-survival.js'; // v10.23 lot C-3
 import { pickArt, preloadFestArt } from './fest-art.js';
 import { AURORA_TABS, auroraHubHtml } from './aurora-hub.js'; // v10.22 : Festival des Aurores
 import { walletIcon } from './panels/shop.js';
@@ -34,6 +36,7 @@ const TABS = {
     { id: 'adventure', label: 'Aventure', art: `${A1014}fest_tab_adventure.png` },
     { id: 'boss', label: 'World Boss', art: null },
     { id: 'rift', label: 'Brèche', art: `${A1014}fest_tab_rift.png` },
+    { id: 'survival', label: 'Survie', art: null }, // v10.23 lot C-3 : Survie des Compagnons (icône : dessin à faire)
     { id: 'missions', label: 'Missions', art: `${A1014}fest_tab_missions.png` },
     { id: 'shop', label: 'Boutique', art: `${A1014}fest_tab_shop.png` },
   ],
@@ -119,12 +122,13 @@ function hubHtml(state, f, tab, hub = {}) {
   const steps = [...festSummonSteps(state), ...festPath(state)].filter((s) => s.reached && !s.claimed).length;
   const wb = festBossStatus(state);
   const badge = { missions: missionsReady, rift: rift?.open && rift.stock > 0 && !rift.run ? rift.stock : 0, adventure: steps, path: steps, boss: wb?.open ? wb.left : 0 };
+  { const sv = survivalStatus(state); badge.survival = sv?.open ? sv.rewards.filter((x) => x.ready).length || (sv.run ? 0 : sv.triesLeft) : 0; } // v10.23 lot C-3
   const nav = TABS[f.kind].map((t) => {
-    const art = t.id === 'boss' ? bossArt(f.boss, 'mini') : `<img class="px" src="${t.art}" alt="">`;
+    const art = t.id === 'boss' ? bossArt(f.boss, 'mini') : !t.art ? img('icon_heart') : `<img class="px" src="${t.art}" alt="">`; // v10.23 lot C-3 : onglet sans dessin
     return `<button type="button" class="fh-tab${t.id === tab ? ' on' : ''}" data-action="fest-hub-tab" data-value="${t.id}" aria-pressed="${t.id === tab}">
       <span class="fh-tab-art">${art}</span><b>${t.label}</b>${badge[t.id] ? `<i class="fh-badge num">${badge[t.id]}</i>` : ''}</button>`;
   }).join('');
-  const body = { adventure: adventure, boss: bossTab, rift: riftTab, missions: missionsTab, shop: shopTab, path: pathTab }[tab] ?? adventure;
+  const body = { adventure: adventure, boss: bossTab, rift: riftTab, survival: survivalTab, missions: missionsTab, shop: shopTab, path: pathTab }[tab] ?? adventure;
   // La monnaie rebondit quand on gagne (animation décalée de ce qui s'est déjà écoulé : un redessin ne la relance pas).
   const since = Date.now() - (hub.bumpAt ?? 0);
   const bump = hub.bumpAt && since < 450 && !reduceMotion() ? ` bump" style="animation-delay:-${Math.round(since)}ms` : '';

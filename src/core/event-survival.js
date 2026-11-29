@@ -1,0 +1,155 @@
+// v10.23 lot C-3 : SURVIE DES COMPAGNONS — moteur (règles et récompenses : data/event-survival.js).
+// Pendant le grand événement (jours 1 à 14, phase de jeu). Enregistrement : rec.fest.survival =
+//   { day, tries, best, bestUnit, claimed: [10..70], run: { unit, wave, hp, max, upgrades: [], offer: [] | null, seed } | null }.
+// Combat résolu vague par vague sur le modèle de la Brèche (core/fest.js riftFight) : `power` = { dps, hpOf(niveau) },
+// dps = dégâts par seconde du héros ; le compagnon en porte une part (SURVIVAL_RULES.unitShare × son multiplicateur).
+// Missions : trackMissions('survival_wave', +n) seulement quand le record monte (jamais compté deux fois).
+import { SURVIVAL_REWARDS, SURVIVAL_RULES, SURVIVAL_UPGRADES } from '../data/event-survival.js';
+import { currentFest, festEnsure } from './fest.js';
+import { companionById, companionMultiplier } from './companions.js';
+import { grantReward } from './rewards.js';
+import { dayKey } from './income.js';
+import { liveNow } from './live.js';
+import { trackMissions } from './missions.js';
+
+const S = SURVIVAL_RULES;
+// Point d'accroche pour les reliques du mois (lot C-1 : relicBonus('survivalTries')) : essais en plus par jour.
+export const SURVIVAL_HOOKS = { extraTries: () => 0 };
+
+const open = (f) => Boolean(f) && f.kind === 'grand';
+const playing = (f) => open(f) && f.phase === 'play';
+function rec(state, f, now) {
+  const r = festEnsure(state, f);
+  r.fest.survival ??= { day: '', tries: 0, best: 0, bestUnit: '', claimed: [], run: null };
+  const s = r.fest.survival;
+  const today = dayKey(now);
+  if (s.day !== today) { s.day = today; s.tries = 0; }
+  return s;
+}
+export const survivalTriesMax = (state, now = liveNow()) => S.triesPerDay + Math.max(0, Math.floor(SURVIVAL_HOOKS.extraTries(state, now) ?? 0));
+// Compagnons du mois : vedette de la bannière et héros gratuit de la feuille en cours.
+export const survivalFeatured = (f) => [f?.featured, f?.freeHero].filter(Boolean);
+export const isSurvivalFeatured = (f, id) => survivalFeatured(f).includes(id);
+
+const sum = (run, key) => (run?.upgrades ?? []).reduce((a, id) => a + (SURVIVAL_UPGRADES[id]?.[key] ?? 0), 0);
+export const survivalSeconds = (run) => Math.max(8, S.fightSeconds + sum(run, 'secs'));
+export const survivalDamageMult = (run) => 1 + sum(run, 'dmg');
+export const survivalArmor = (run) => Math.min(0.6, sum(run, 'armor'));
+export const survivalWaveLevel = (state, n) => {
+  const best = Math.max(1, state.records?.bestStage ?? 1, state.maxStage ?? 1);
+  return Math.max(1, Math.round(best * (S.scale.from + S.scale.per * n)));
+};
+// Dégâts par seconde du compagnon seul (avant améliorations) ; ×2 pour un compagnon du mois.
+export function survivalUnitDps(state, f, unitId, heroDps) {
+  const owned = state.companions?.owned?.[unitId];
+  if (!owned || owned.trial) return 0;
+  return Math.max(0, heroDps) * S.unitShare * companionMultiplier(state, unitId) * (isSurvivalFeatured(f, unitId) ? S.featuredMult : 1);
+}
+
+export function survivalStatus(state, now = liveNow()) {
+  const f = currentFest(now);
+  if (!open(f)) return null;
+  const s = rec(state, f, now);
+  const max = survivalTriesMax(state, now);
+  return {
+    open: playing(f), tries: s.tries, triesMax: max, triesLeft: Math.max(0, max - s.tries), best: s.best, bestUnit: s.bestUnit,
+    run: s.run, featured: survivalFeatured(f), maxWave: S.maxWave,
+    rewards: Object.entries(SURVIVAL_REWARDS).map(([w, give]) => ({ wave: Number(w), give, ready: s.best >= Number(w) && !s.claimed.includes(Number(w)), claimed: s.claimed.includes(Number(w)) })),
+  };
+}
+
+const seedOf = (str) => { let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h; };
+export function startSurvival(state, unitId, now = liveNow()) {
+  const f = currentFest(now);
+  if (!playing(f)) return null;
+  const s = rec(state, f, now);
+  const c = companionById(unitId);
+  const owned = state.companions?.owned?.[unitId];
+  if (s.run || !c || !owned || owned.trial || s.tries >= survivalTriesMax(state, now)) return null;
+  s.tries += 1;
+  s.run = { unit: unitId, wave: 1, hp: S.lives, max: S.lives, upgrades: [], offer: null, seed: seedOf(`${f.id}#${dayKey(now)}#${s.tries}#${unitId}`) };
+  return s.run;
+}
+
+// Offre de 3 améliorations différentes après la vague n (graine de l'essai : même tirage au rechargement).
+export function survivalOffer(seed, n) {
+  const ids = Object.keys(SURVIVAL_UPGRADES);
+  let h = (seed ^ Math.imul(n + 1, 2654435761)) >>> 0;
+  const out = [];
+  while (out.length < 3) {
+    h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+    const id = ids[h % ids.length];
+    if (!out.includes(id)) out.push(id);
+  }
+  return out;
+}
+function endRun(s) {
+  const reached = s.run.wave - (s.run.offer ? 0 : 1);
+  const out = { unit: s.run.unit, waves: Math.min(S.maxWave, Math.max(0, reached)), best: s.best };
+  s.run = null;
+  return out;
+}
+
+// Combat de la vague en cours. `power` = { dps (héros), hpOf(niveau) }.
+export function survivalFight(state, power, now = liveNow()) {
+  const f = currentFest(now);
+  if (!open(f)) return { error: 'closed' };
+  if (!playing(f)) return { error: 'pause' };
+  const s = rec(state, f, now);
+  const run = s.run;
+  if (!run || run.offer) return { error: 'state' };
+  const n = run.wave;
+  const hp = power.hpOf(survivalWaveLevel(state, n)) * (1 - survivalArmor(run));
+  const dealt = survivalUnitDps(state, f, run.unit, power.dps) * survivalSeconds(run) * survivalDamageMult(run);
+  if (dealt < hp) {
+    run.hp -= 1;
+    const out = { won: false, wave: n, dealt, hp, lives: run.hp };
+    if (run.hp <= 0) out.end = endRun(s);
+    return out;
+  }
+  const out = { won: true, wave: n, dealt, hp };
+  if (n > s.best) { // le record monte : missions comptées une seule fois par vague
+    out.record = n - s.best;
+    s.best = n;
+    s.bestUnit = run.unit;
+    trackMissions(state, 'survival_wave', out.record);
+  }
+  out.ready = SURVIVAL_REWARDS[n] && !s.claimed.includes(n) ? n : null;
+  if (n >= S.maxWave) { run.wave = n + 1; out.end = endRun(s); return out; }
+  run.offer = survivalOffer(run.seed, n);
+  return out;
+}
+
+export function survivalPick(state, id, now = liveNow()) {
+  const f = currentFest(now);
+  if (!playing(f)) return null;
+  const s = rec(state, f, now);
+  const run = s.run;
+  if (!run?.offer?.includes(id)) return null;
+  const u = SURVIVAL_UPGRADES[id];
+  run.upgrades.push(id);
+  if (u.lives) { run.max += u.lives; run.hp += u.lives; }
+  if (u.heal) run.hp = Math.min(run.max, run.hp + u.heal);
+  run.offer = null;
+  run.wave += 1;
+  return run;
+}
+
+export function survivalQuit(state, now = liveNow()) {
+  const f = currentFest(now);
+  if (!open(f)) return null;
+  const s = rec(state, f, now);
+  return s.run ? endRun(s) : null;
+}
+
+// Récompense d'une vague palier (10, 20 … 70) : une fois par mois, quand le record l'a atteinte.
+export function claimSurvivalWave(state, wave, now = liveNow()) {
+  const f = currentFest(now);
+  if (!open(f)) return null;
+  const s = rec(state, f, now);
+  const w = Number(wave);
+  const give = SURVIVAL_REWARDS[w];
+  if (!give || s.best < w || s.claimed.includes(w)) return null;
+  s.claimed.push(w);
+  return { wave: w, given: grantReward(state, give) };
+}

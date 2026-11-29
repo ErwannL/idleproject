@@ -103,6 +103,7 @@ import { buyLights, claimLightsAll, claimLightsStep } from './core/lights.js'; /
 import { claimBounty106, foldBounty, refuseBounty } from './core/herald-bounty.js'; // v10.6 (partie 2)
 import { BLACK_MARKET_SHARDS, ascendItems, buyBlackMarket, canAscend, canEngrave, engraveItem } from './core/bastion-ages.js'; // v10.8
 import { buyEventItem, claimEventGoal, fightStage, finishWorldBoss, startWorldBoss, worldBossStatus } from './core/ancients.js';
+import { claimSurvivalWave, startSurvival, survivalFight, survivalPick, survivalQuit } from './core/event-survival.js'; // v10.23 lot C-3
 import { riftFight, riftPick, riftQuit, startRift } from './core/fest.js'; // v10.14 : la Brèche (mode de la grande fête)
 import { auroraChain, auroraRegionBossFinish, auroraRegionBossStart, auroraRec, claimAuroraGift, claimAuroraPass, unlockAuroraPremium } from './core/aurora-fest.js';
 import { auroraPeriod, auroraxReport, auroraxStatus, finishAurorax, startAurorax } from './core/aurora-boss.js'; // v10.22 : classement d'Aurorax
@@ -1193,6 +1194,20 @@ const actions = {
   },
   riftPick(id) { const r = riftPick(state, id); done(Boolean(r), null); return r; },
   riftQuit() { const r = riftQuit(state); done(Boolean(r), r ? `Brèche quittée : ${r.cleared} palier${r.cleared > 1 ? 's' : ''}, +${r.coins}` : null); return r; },
+  // v10.23 lot C-3 : Survie des Compagnons (core/event-survival.js)
+  survivalStart(unitId) { const r = startSurvival(state, unitId); done(Boolean(r), r ? 'Survie : vague 1' : null, '#c9a8ff'); return r; },
+  survivalFight() {
+    const hpOf = (stage) => enemyStats(stage, bossesForStage(stage)[0], true).hp;
+    const r = survivalFight(state, { dps: computeHeroStats(state).dps, hpOf });
+    if (r.error) return r;
+    const msg = r.won ? `Vague ${r.wave} repoussée${r.record ? ' · nouveau record' : ''}` : r.end ? `Survie terminée à la vague ${r.wave}` : `Vague ${r.wave} trop forte (${r.lives} vie${r.lives > 1 ? 's' : ''})`;
+    done(true, msg, r.won ? '#7fe0a0' : '#ff8a6a');
+    return r;
+  },
+  survivalPick(id) { const r = survivalPick(state, id); done(Boolean(r), null); return r; },
+  survivalQuit() { const r = survivalQuit(state); done(Boolean(r), r ? `Survie quittée : ${r.waves} vague${r.waves > 1 ? 's' : ''}` : null); return r; },
+  survivalClaim(wave) { const r = claimSurvivalWave(state, wave); done(Boolean(r), null); return r; },
+  // fin v10.23 lot C-3
   festBuy(id) { const r = buyFest(state, id); done(Boolean(r), r ? 'Échange effectué' : null); return r; },
   // v10.22 : Festival des Aurores (core/aurora-fest.js) — Carte des Terres boréales, passe, cadeaux du calendrier.
   auroraChain() {
