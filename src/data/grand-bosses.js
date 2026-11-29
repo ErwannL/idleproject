@@ -447,7 +447,7 @@ const eventBoss = ({ id, element, elementName, name, title, lore, color, scale, 
   };
 };
 // Planches posées ? (lot 2 : un boss à la fois)
-const DRAWN = { frost_colossus: true, ash_king: false, sylvan_abomination: false, void_archon: false };
+const DRAWN = { frost_colossus: true, ash_king: true, sylvan_abomination: false, void_archon: false };
 export const EVENT_BOSSES = [
   eventBoss({ id: 'frost_colossus', element: 'blue', elementName: 'Eau', name: 'Narvalorn', title: 'la Baleine-Banquise', color: '#7ec8ff', scale: 2.2, colossal: true, drawn: DRAWN.frost_colossus,
     lore: 'Baleine colossale qui jaillit de la banquise, corne de narval en cristal, un iceberg et un village gelé sur le dos.',
@@ -459,7 +459,7 @@ export const EVENT_BOSSES = [
     phase33: ['narv_dive', 'Plongée', 'Il disparaît sous la glace, puis jaillit sous l\'équipe.'] }),
   eventBoss({ id: 'ash_king', element: 'red', elementName: 'Feu', name: 'Ignarok', title: 'la Manticore des Cendres', color: '#ff6a3d', scale: 2.3, colossal: true, drawn: DRAWN.ash_king,
     lore: 'Lion ailé géant à crinière de flammes, queue de scorpion en obsidienne, ailes de chauve-souris brûlées, visage presque humain.',
-    beam: ['#ff6a3d', '#ffc890'], art: { box: [14, 24, 228, 214], head: [40, 120], mouth: [30, 132], hand: [200, 80] }, kit: [
+    beam: ['#ff6a3d', '#ffc890'], art: { box: [10, 20, 240, 232], head: [34, 110], mouth: [22, 124], hand: [30, 188] }, kit: [
       ['igna_claws', 'Griffes de braise', 'Ses griffes brûlantes lacèrent le héros.'],
       ['igna_sting', 'Dard d\'obsidienne', 'Son dard d\'obsidienne empoisonne le héros d\'un feu lent.'],
       ['igna_roar', 'Rugissement', 'Un rugissement assourdissant étourdit l\'équipe 1 s.']],

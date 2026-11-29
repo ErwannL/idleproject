@@ -17,7 +17,6 @@ export default {
   art: { key: null, banner: null, currency: 'assets/ui/art1014/fest_2027-02-g_coin.png' },
   todo: [
     'Bannière du grand événement : Ignarok, la Manticore des Cendres',
-    'World Boss : assets/world-boss/ash_king/ (idle, attack, death, transform)',
     'Portraits et sprites : Kael, Séraphine',
   ],
   missions: null,
