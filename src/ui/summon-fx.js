@@ -5,6 +5,27 @@ import { companionById } from '../core/companions.js';
 import { animCanvas } from './animator.js';
 import { escapeHtml, rarityLabel } from './common.js';
 import { calm, playOn, sprite } from './ui-vfx.js'; // v9.2.6 : portail, rayon et explosion en pixel art (PixelLab)
+// v10.23 lot C-4 : révélation soignée d'un Légendaire (grande image, nom, titre, rôle, élément).
+import { revealInfo } from '../core/event-heroes.js';
+import { img } from './common.js';
+
+// v10.23 lot C-4 : grand panneau du premier héros Légendaire obtenu. Le sprite affiché est celui du combat ; s'il n'est que
+// provisoire (personnage du mois ou du Festival), le panneau le dit (« Portrait à faire ») : jamais un faux dessin.
+function heroSpotlight(results) {
+  const r = results.find((u) => u.rarity === 'legendary' && u.kind !== 'hero' && revealInfo(u.id));
+  const info = r ? revealInfo(r.id) : null;
+  if (!info) return '';
+  const tag = (o, cls) => (o ? `<span class="sfx-hero-tag ${cls}" style="--c:${o.color}">${cls === 'role' ? img(o.icon) : `<i>${o.icon}</i>`}${escapeHtml(o.label ?? o.name)}</span>` : '');
+  return `<div class="sfx-hero" style="--hc:${info.fx}" data-unit="${escapeHtml(info.id)}">
+      <div class="sfx-hero-art">${animCanvas(`foe:${info.sprite}`, 64, 56, 4)}${info.portraitTodo ? '<span class="sfx-hero-todo">Portrait à faire · sprite provisoire</span>' : ''}</div>
+      <div class="sfx-hero-txt">
+        <span class="sfx-hero-rar"><span>${rarityLabel(info.rarity)}</span>${info.limited ? ' · <span>Bannière limitée</span>' : ''}</span>
+        <b class="sfx-hero-name">${escapeHtml(info.name)}</b>${info.title ? `<span class="sfx-hero-title">${escapeHtml(info.title)}</span>` : ''}
+        <div class="sfx-hero-tags">${tag(info.role, 'role')}${tag(info.element, 'elem')}</div>
+        ${r.isNew ? '<em class="sfx-hero-new">Nouveau !</em>' : ''}
+      </div>
+    </div>`;
+}
 
 const ORDER = ['common', 'rare', 'epic', 'legendary'];
 
@@ -25,7 +46,7 @@ export function playSummonReveal(results) {
   document.querySelector('.summon-fx')?.remove();
   const best = ORDER.filter((r) => results.some((u) => u.rarity === r)).at(-1) ?? 'common';
   const el = document.createElement('div');
-  el.className = `summon-fx best-${best}`;
+  el.className = `summon-fx best-${best}${document.getElementById('app')?.classList.contains('m-phone') ? ' sfx-phone' : ''}`; // v10.23 lot C-4 : mise en page téléphone / PC
   el.innerHTML = `<div class="sfx-portal"><i></i><i></i><i></i></div><div class="sfx-beam"></div><div class="sfx-flash"></div>
     <div class="sfx-cards count-${Math.min(results.length, 10)}">${results.map((r, i) => `
       <div class="sfx-card r-${r.rarity}" style="--i:${i}">
@@ -34,7 +55,7 @@ export function playSummonReveal(results) {
           ${r.isNew ? '<em>Nouveau !</em>' : r.refund ? `<small>+${r.refund} gemmes</small>` : '<small>+1 ★</small>'}
           ${r.ultimateUnlocked ? '<em class="sfx-ult">Ultime débloquée</em>' : ''}</div>
       </div>`).join('')}</div>
-    <div class="sfx-hint">Clique pour tout révéler</div>`;
+    <div class="sfx-hint">Clique pour tout révéler</div>${heroSpotlight(results) /* v10.23 lot C-4 */}`;
   document.body.appendChild(el);
   // v9.2.6 : portail animé au centre, rayon de la meilleure rareté (sprites, rien en animations réduites).
   if (!calm()) {
@@ -45,7 +66,7 @@ export function playSummonReveal(results) {
   }
   const cards = [...el.querySelectorAll('.sfx-card')];
   const timers = [];
-  const finish = () => { el.classList.add('done'); el.querySelector('.sfx-hint').textContent = 'Touche pour fermer'; };
+  const finish = () => { el.classList.add('done'); el.querySelector('.sfx-hint').textContent = 'Touche pour fermer'; el.querySelector('.sfx-hero')?.classList.add('show'); }; // v10.23 lot C-4 : le grand panneau du Légendaire après les cartes
   const flipAll = () => { timers.forEach(clearTimeout); cards.forEach((c) => c.classList.add('flipped')); finish(); };
   // Portail (0,9 s), faisceau, puis une carte toutes les 0,22 s (pause plus longue avant un SSR).
   let at = 1100;
@@ -64,7 +85,9 @@ export function playSummonReveal(results) {
     at += 220;
   });
   timers.push(setTimeout(finish, at));
-  el.addEventListener('click', () => {
+  el.addEventListener('click', (e) => {
+    const spot = el.querySelector('.sfx-hero.show'); // v10.23 lot C-4 : un clic ferme d'abord le panneau du Légendaire
+    if (spot) { e.stopPropagation(); spot.remove(); return; }
     if (!el.classList.contains('done')) flipAll();
     else el.remove();
   });

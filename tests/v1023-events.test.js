@@ -175,8 +175,9 @@ test('festMonth lit la configuration : titres et monnaie tout de suite, ids « �
     assert.ok(GB.GRAND_BOSSES[mo.grand.boss] || bossIds().has(mo.grand.boss));
     if (!SECONDARY_MODES[s.secondaryMode].ready) assert.notEqual(mo.light.title, s.titles.secondary, 'mode pas encore jouable : pas son titre');
   }
-  // Février garde les unités de la 10.14 tant que les siennes ne sont pas créées (rotation décalée d'un mois).
-  assert.equal(festMonth(1).grand.featured, 'demon_queen');
+  // v10.23 lot C-4 : les personnages du mois existent : février prend les siens (Séraphine, Kael).
+  assert.equal(festMonth(1).grand.featured, 'seraphine');
+  assert.equal(festMonth(1).grand.freeHero, 'kael');
   assert.equal(festMonth(1).light.hero, 'rose_blade');
   // Au-delà des fichiers : rotation automatique, mode secondaire tournant.
   assert.equal(festMonth(4).season, null);

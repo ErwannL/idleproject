@@ -540,3 +540,6 @@ PATTERNS.push(...patterns1022Fete(lookup));
 import { EXACT_1022_MODES, patterns1022Modes } from './ko-1022-modes.js';
 for (const [k, v] of Object.entries(EXACT_1022_MODES)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
 PATTERNS.push(...patterns1022Modes());
+// v10.23 lot C-4 : personnages du mois et révélation d'invocation (./ko-1023-units.js).
+import { EXACT_1023_UNITS } from './ko-1023-units.js';
+for (const [k, v] of Object.entries(EXACT_1023_UNITS)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;

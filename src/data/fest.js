@@ -16,6 +16,7 @@
 import { GIANTS, GIANT_ORDER, READY_GIANTS } from './grand-bosses.js'; // v10.15 : géants dans les rotations
 import { AURORA_ID, AURORA_FEST, auroraOpen, auroraSheet } from './aurora-fest.js'; // v10.22 : Festival des Aurores (fête hors série)
 import { SECONDARY_MODES, SECONDARY_ORDER, seasonIdReady, seasonOf } from './seasons/index.js'; // v10.23 (B) : configuration des mois
+import { sanitizeEventHero } from './event-units.js'; // v10.23 lot C-4 : copies du héros gratuit (rec.fest.hero)
 
 const DAY = 86400000;
 
@@ -206,6 +207,7 @@ export const FEST_NAMES = {
   demon_queen: 'Reine démone', sylvan_guardian: 'Gardienne sylvestre', archangel: 'Archange', shadow_lord: 'Seigneur de l\'ombre', ice_empress: 'Impératrice des glaces',
   rose_blade: 'Lame rose', elf_archer: 'Archère elfe', high_priest: 'Grand prêtre', ninja: 'Ninja', witch: 'Sorcière', barbarian: 'Barbare',
   crystal_hedgehog: 'Hérisson de cristal', fairy: 'Fée des bois', golem: 'Mini-golem', owl: 'Hibou érudit',
+  bram: 'Bram', hivria: 'Hivria', kael: 'Kael', seraphine: 'Séraphine', moussette: 'Moussette', lysandre: 'Lysandre', orin: 'Orin', nyx: 'Nyx', // v10.23 lot C-4
 };
 
 // ---- Calendrier ----------------------------------------------------------------------------------------------------
@@ -389,6 +391,7 @@ export function sanitizeFestRecord(raw) {
     until: int(raw.until, 1e15), settled: raw.settled === true,
     ...(raw.rift && typeof raw.rift === 'object' ? { rift: sanitizeRift(raw.rift, int, strs) } : {}),
     ...(raw.aurora && typeof raw.aurora === 'object' ? { aurora: sanitizeAurora(raw.aurora, int, strs) } : {}),
+    ...(raw.hero && typeof raw.hero === 'object' ? { hero: sanitizeEventHero(raw.hero) } : {}), // v10.23 lot C-4 : copies du héros gratuit
   };
 }
 
