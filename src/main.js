@@ -105,6 +105,7 @@ import { BLACK_MARKET_SHARDS, ascendItems, buyBlackMarket, canAscend, canEngrave
 import { buyEventItem, claimEventGoal, fightStage, finishWorldBoss, startWorldBoss, worldBossStatus } from './core/ancients.js';
 import { claimSurvivalWave, startSurvival, survivalFight, survivalPick, survivalQuit } from './core/event-survival.js'; // v10.23 lot C-3
 import { riftFight, riftPick, riftQuit, startRift } from './core/fest.js'; // v10.14 : la Brèche (mode de la grande fête)
+import { claimTowerFloor as eventTowerClaim, claimWeek2, startTower as startEventTower, towerFight as eventTowerFight, towerQuit as eventTowerQuit } from './core/event-tower.js'; // v10.23 lot D-1 : Tour des Épreuves, Semaine 2
 import { auroraChain, auroraRegionBossFinish, auroraRegionBossStart, auroraRec, claimAuroraGift, claimAuroraPass, unlockAuroraPremium } from './core/aurora-fest.js';
 import { auroraPeriod, auroraxReport, auroraxStatus, finishAurorax, startAurorax } from './core/aurora-boss.js'; // v10.22 : classement d'Aurorax
 import { festEarn } from './core/fest.js';
@@ -1228,6 +1229,19 @@ const actions = {
   survivalClaim(wave) { const r = claimSurvivalWave(state, wave); done(Boolean(r), null); return r; },
   // fin v10.23 lot C-3
   festBuy(id) { const r = buyFest(state, id); done(Boolean(r), r ? 'Échange effectué' : null); return r; },
+  // v10.23 lot D-1 : événement secondaire — Tour des Épreuves (core/event-tower.js) et missions « Semaine 2 ».
+  eventTowerStart() { const r = startEventTower(state); done(Boolean(r), r ? 'Tour des Épreuves : étage 1' : null, '#c9a8ff'); return r; },
+  eventTowerFight() {
+    const hpOf = (stage) => enemyStats(stage, bossesForStage(stage)[0], true).hp;
+    const r = eventTowerFight(state, { dps: computeHeroStats(state).dps, hpOf });
+    if (r.error) return r;
+    done(true, r.won ? `Étage ${r.floor} franchi : +${r.coins}` : `Étage ${r.floor} : gardien trop solide, ascension terminée`, r.won ? '#7fe0a0' : '#ff8a6a');
+    return r;
+  },
+  eventTowerQuit() { const r = eventTowerQuit(state); done(Boolean(r), r ? `Ascension terminée : étage ${r.reached}` : null); return r; },
+  eventTowerClaim(at) { const r = eventTowerClaim(state, at); done(Boolean(r), null); return r; },
+  festWeek2(id) { const r = claimWeek2(state, id); done(Boolean(r), r ? `Mission réussie : +${r.coins}` : null); return r; },
+  // fin v10.23 lot D-1
   // v10.22 : Festival des Aurores (core/aurora-fest.js) — Carte des Terres boréales, passe, cadeaux du calendrier.
   auroraChain() {
     const hpOf = (stage) => enemyStats(stage, bossesForStage(stage)[0], true).hp;

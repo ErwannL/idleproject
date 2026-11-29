@@ -70,7 +70,7 @@ test('admin : la feuille de la fête s\'affiche « 2027-02-g · Fête des Cœurs
   const { LIVE_EVENT_TYPES } = await import('../src/data/live-catalog.js');
   const p = LIVE_EVENT_TYPES.fest.params.sheet;
   assert.equal(p.labels['2027-02-g'], '2027-02-g · Le Règne des Cendres', 'v10.23 : titre du fichier de saison data/seasons/2027-02.js');
-  assert.equal(p.labels['2027-02-l'], '2027-02-l · Bal des Lames roses');
+  assert.equal(p.labels['2027-02-l'], '2027-02-l · Tour des Épreuves', 'v10.23 lot D-1 : mode secondaire jouable → titre du fichier de saison');
   assert.ok(p.values.every((id) => p.labels[id].startsWith(`${id} · `)));
   const admin = (await import('node:fs')).readFileSync(new URL('../site/admin/live-admin.js', import.meta.url), 'utf8');
   assert.match(admin, /p\.labels\?\.\[x\]/, 'le menu admin lit les libellés');
