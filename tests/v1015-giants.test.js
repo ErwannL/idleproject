@@ -94,7 +94,9 @@ test('un géant prêt se combat avec le moteur commun', () => {
 
 test('Fêtes : les 6 mois écrits gardent leur Titan, un mois sur deux ensuite accueille un géant prêt', () => {
   const before = ['titan_ember', 'titan_thorn', 'titan_sun', 'titan_void', 'titan_tide', 'colossus'];
-  for (let i = 0; i < FEST_MONTHS.length; i++) assert.equal(festMonth(i + 1).grand.boss, before[i]); // v10.23 : mois n° 0 = janvier 2027
+  // v10.23 lot C-2 : les World Boss du mois (EVENT_BOSSES) remplacent les Titans écrits : rotation janvier Givre… avril Néant, puis version +1.
+  const rot = ['frost_colossus', 'ash_king', 'sylvan_abomination', 'void_archon'];
+  for (let i = 0; i < FEST_MONTHS.length; i++) assert.equal(festMonth(i + 1).grand.boss, rot[(i + 1) % 4], `mois ${i + 1} (${before[i]} avant la 10.23)`);
   // Aucun géant prêt : la rotation d'avant, inchangée.
   for (let i = 0; i < 24; i++) assert.equal(festBoss(i, []), FEST_POOLS.boss[i % FEST_POOLS.boss.length]);
   // Tous prêts : mois 7, 9, 11… = géants dans l'ordre ; mois 8, 10… = Titans.

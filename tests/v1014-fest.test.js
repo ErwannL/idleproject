@@ -52,7 +52,9 @@ test('rotation : unités existantes, aucun héros vedette ni boss répété trop
   const months = Array.from({ length: 24 }, (_, i) => festMonth(i));
   for (let i = 0; i < months.length; i += 1) {
     for (let k = 1; k < FEST_POOLS.featured.length && i + k < months.length; k += 1) assert.notEqual(months[i].grand.featured, months[i + k].grand.featured);
-    for (let k = 1; k < FEST_POOLS.boss.length && i + k < months.length; k += 1) assert.notEqual(months[i].grand.boss, months[i + k].grand.boss);
+    // v10.23 lot C-2 : les 4 World Boss du mois reviennent tous les 4 mois (version +1) ; les autres boss, pas avant leur tour.
+    const gap = GRAND_BOSSES[months[i].grand.boss]?.eventBoss ? 4 : FEST_POOLS.boss.length;
+    for (let k = 1; k < gap && i + k < months.length; k += 1) assert.notEqual(months[i].grand.boss, months[i + k].grand.boss);
   }
   assert.equal(FEST_SHEET_IDS.length, FEST_RULES.monthsAhead * 2 + 1, 'v10.22 : + le Festival des Aurores');
   assert.equal(festSheet('2027-03-l').hero, 'elf_archer');
@@ -122,9 +124,9 @@ test('grande fête : Carte du héros (bonus du héros du mois), World Boss dès 
   assert.equal(festFight(s, 1, { dps: 0, hpOf: () => 1 }, t).error, 'locked');
   const st = festBossStatus(s, t);
   assert.ok(st.open);
-  assert.equal(st.boss, 'titan_ember');
+  assert.equal(st.boss, 'ash_king'); // v10.23 lot C-2 : World Boss du mois (février : Roi des Cendres)
   const setup = startFestBoss(s, () => 1000, t);
-  assert.equal(setup.bossId, 'titan_ember');
+  assert.equal(setup.bossId, 'ash_king');
   const fin = finishFestBoss(s, setup, { damage: 500, tiers: 2 }, t);
   assert.equal(fin.coins, FEST_RULES.boss.coinsBase + 2 * FEST_RULES.boss.coinsPerTier);
   startFestBoss(s, () => 1000, t); startFestBoss(s, () => 1000, t);

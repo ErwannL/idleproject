@@ -110,6 +110,7 @@ import { festEarn } from './core/fest.js';
 import { FEST_RULES } from './data/fest.js';
 import { grandBoss } from './data/grand-bosses.js'; // v10.22 : Festival des Aurores
 import { buyFest, claimFestAll, claimFestMission, claimFestStep, claimFestSteps, festBossStatus, festFight, finishFestBoss, settleFests, startFestBoss } from './core/fest.js'; // v10.14 : Fêtes du mois
+import { claimBossTier } from './core/event-boss.js'; // v10.23 lot C-2 : World Boss du mois
 import { legacyMessage, settleLegacyEvents } from './core/migrations-v1023.js'; // v10.23 (B3) : fin de l'ancien calendrier 9.2.9
 import { bossHpForDay } from './core/world-boss.js'; // v9.2.9 : World Boss en vrai combat
 import { bossesForStage, enemyStats, isBossStage, stageInZone } from './core/combat.js';
@@ -1178,6 +1179,7 @@ const actions = {
     return r;
   },
   festBossLeft(pick = null) { return festBossStatus(state, undefined, pick)?.left ?? 0; },
+  eventBossTier(at) { const r = claimBossTier(state, at); done(Boolean(r), null); return r; }, // v10.23 lot C-2
   festMission(id) { const r = claimFestMission(state, id); done(Boolean(r), r ? `Mission réussie : +${r.coins}` : null); return r; },
   festMissionsAll() { const r = claimFestAll(state); done(Boolean(r), r ? `Missions : +${r.coins}` : null); return r; },
   festStep(key) { const r = claimFestStep(state, key); done(Boolean(r), null); return r; },

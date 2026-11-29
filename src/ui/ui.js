@@ -160,6 +160,7 @@ import summon from './panels/summon.js';
 import shop from './panels/shop.js'; // v9.2.8
 import { shopFreeAvailable } from '../core/store.js'; // v9.2.9 : pastille du bouton Boutique
 import { openWorldBoss } from './world-boss.js'; // v9.2.9 : World Boss
+import { openEventBoss } from './event-boss.js'; // v10.23 lot C-2 : World Boss du mois
 import eventPanel from './panels/event.js'; // v9.2.8
 import tree, { DEFAULT_ZOOM as TREE_ZOOM, keepResetLists, recenterTree, transcendKeepResetLists } from './panels/tree.js';
 import upgrades from './panels/upgrades.js';
@@ -1316,6 +1317,14 @@ export class UI {
       case 'fest-hub-go': closeFestHub(this); this.openTab(value); break; // v10.14.1 : ferme l'écran de la fête puis ouvre l'onglet (Forge, Invocation, Compagnons)
       case 'fest-boss':
         openWorldBoss(this.state, { start: () => a.festBossStart(), finish: (setup, r) => { const res = a.festBossFinish(setup, r); if (res && this.festHub) this.festHub.bossReport = res; return res; }, left: () => a.festBossLeft(), closed: () => this.invalidate() });
+        break;
+      // v10.23 lot C-2 : World Boss du mois (PV cumulés sur 14 jours) : fenêtre, essai, paliers, classement local.
+      case 'fest-boss14': openEventBoss(this); break;
+      case 'fest-boss14-rank': openEventBoss(this, 'rank'); break;
+      case 'fest-boss14-tier': { const r = a.eventBossTier(Number(value)); if (r) { this.closeModal(); this.chestReveal(r.given, 'Palier du World Boss'); } break; }
+      case 'fest-boss14-fight':
+        if (el.closest('#modal')) this.closeModal();
+        openWorldBoss(this.state, { start: () => a.festBossStart(), finish: (setup, r) => { const res = a.festBossFinish(setup, r); if (res && this.festHub) this.festHub.bossReport = res; return res; }, left: () => a.festBossLeft(), closed: () => { this.invalidate(); openEventBoss(this); } });
         break;
       case 'fest-mission': a.festMission(value); break;
       case 'fest-missions-all': a.festMissionsAll(); break;

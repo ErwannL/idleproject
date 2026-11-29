@@ -393,3 +393,96 @@ export const READY_GIANTS = GIANTS.filter((g) => g.ready).map((g) => g.id);
 export const GIANT_ORDER = GIANTS.map((g) => g.id);
 // Grands boss que l'admin peut programmer (catalogue live) : fiches complètes, Titans du jour et géants prêts.
 export const GRAND_BOSS_IDS = Object.keys(GRAND_BOSSES);
+
+// v10.23 lot C-2 : WORLD BOSS DU MOIS (image 06 du prompt 10.23) — un par grand événement : janvier Givre, février Cendres,
+// mars Sylvestre, avril Néant ; ensuite la même rotation en « version +1 » (1 palier de plus, ×1,5 PV ; core/event-boss.js).
+// PV cumulés sur les 14 jours du grand événement (core/event-boss.js) ; chaque essai garde le moteur des Titans
+// (core/world-boss.js, render/world-boss-scene.js) : 3 attaques (from 0/1/2), phases à 66 % et 33 % de la barre.
+// Dessins : assets/world-boss/<id>/ (idle, attack, death, transform) — PAS ENCORE FAITS. Tant que `drawn` est faux, la
+// scène lit les SILHOUETTES de assets/world-boss/<id>/silhouette/ (tools/art/event_boss_silhouettes.py), jamais un faux dessin.
+// `test: true` : hors Panthéon (comme les boss du Festival des Aurores). Ajoutés à GRAND_BOSSES (WorldBossFight les lit)
+// mais pas à GRAND_BOSS_IDS (l'admin ne les programme pas comme World Boss du jour : leurs PV sont ceux du mois).
+const EVENT_ZONE = { frost_colossus: 'mountains', ash_king: 'volcano', sylvan_abomination: 'forest', void_archon: 'void' };
+const eventBoss = ({ id, element, elementName, name, title, lore, color, scale, box, beam, colossal = false, kit, phase66, phase33, drawn = false }) => {
+  const dir = drawn ? `assets/world-boss/${id}` : `assets/world-boss/${id}/silhouette`;
+  const fight = { ...COLOSSUS_FIGHT, name, seconds: 60, ...titanKit([...kit, phase66, phase33]) };
+  fight.phases = fight.phases.map((p, k) => ({ ...p, at: k === 0 ? 0.66 : 0.33 }));
+  return {
+    id, element, elementName, name, title, lore, color, accent: color, eventBoss: true, test: true, drawn, ...(colossal ? { colossal: true } : {}),
+    zone: EVENT_ZONE[id],
+    attacks: kit.map(([aid, aname, text]) => ({ id: aid, name: aname, text })),
+    phases: { 66: { id: phase66[0], name: phase66[1], text: phase66[2] }, 33: { id: phase33[0], name: phase33[1], text: phase33[2] } },
+    art: { dir, prefix: `${id}_`, frame: 128, foot: 122, scale, box, shadow: Math.round(box[2] * 0.4), debris: null, silhouette: !drawn,
+      anims: { idle: { n: 8, fps: 8, loop: true }, attack: { n: 9, fps: 16 }, hurt: { n: 6, fps: 16 } },
+      eyes: { beam: [] }, hands: { throw: [20, 60] }, beamColors: { beam: [...beam, '#ffffff'], beam3: [...beam, '#fff3c8'] }, festival: true,
+      todo: ['idle', 'attack', 'death', 'transform'].map((a) => `assets/world-boss/${id}/${id}_${a}.png`) },
+    fight,
+    rewards: { gems: 30 }, modes: ['event'],
+  };
+};
+export const EVENT_BOSSES = [
+  eventBoss({ id: 'frost_colossus', element: 'blue', elementName: 'Eau', name: 'Colosse de Givre', title: 'Golem du glacier', color: '#7ec8ff', scale: 1.8,
+    lore: 'Golem de glace à quatre pattes, fait de blocs de glacier, un cœur de rune bleu qui pulse au centre du torse.',
+    box: [6, 24, 117, 99], beam: ['#7ec8ff', '#d8f2ff'], kit: [
+      ['frost_punch', 'Coup de poing glaciaire', 'Un poing de glace s\'abat sur le héros.'],
+      ['frost_stalactites', 'Pluie de stalactites', 'Des stalactites tombent du ciel sur l\'équipe.'],
+      ['frost_wall', 'Mur de givre', 'Un mur de givre le protège (bouclier 5 s).']],
+    phase66: ['frost_flow', 'Coulée glaciaire', 'Une coulée de glace gèle l\'équipe (gel 2 s).'],
+    phase33: ['frost_heart', 'Cœur exposé', 'Son cœur de rune s\'ouvre : il prend ×2 dégâts pendant 4 s.'] }),
+  eventBoss({ id: 'ash_king', element: 'red', elementName: 'Feu', name: 'Roi des Cendres', title: 'Dragon-roi du trône de lave', color: '#ff6a3d', scale: 1.9,
+    lore: 'Dragon-roi debout sur un trône de lave, couronne de fer rougi, cape de cendres, ailes déchirées.',
+    box: [14, 13, 111, 114], beam: ['#ff6a3d', '#ffc890'], kit: [
+      ['ash_breath', 'Souffle de braises', 'Un souffle de braises balaie l\'équipe.'],
+      ['ash_meteor', 'Sceptre-météore', 'Il lève son sceptre : un météore s\'écrase devant le héros.'],
+      ['ash_call', 'Appel des cendres', 'Deux serviteurs de cendre se lèvent à ses côtés.']],
+    phase66: ['ash_throne', 'Trône en fusion', 'Le trône déborde : le sol brûle sous l\'équipe.'],
+    phase33: ['ash_crown', 'Couronne embrasée', 'Sa couronne s\'embrase : +50 % de vitesse.'] }),
+  eventBoss({ id: 'sylvan_abomination', element: 'green', elementName: 'Plante', name: 'Abomination Sylvestre', title: 'La forêt pourrie', color: '#63d98a', scale: 1.8,
+    lore: 'Masse de racines pourries et de champignons, trois gueules, des lanternes de spores, des cerfs morts dans les branches.',
+    box: [4, 7, 123, 118], beam: ['#9be36d', '#e0ffb0'], kit: [
+      ['sylvan_whip', 'Fouet de ronces', 'Un fouet de ronces cingle le héros.'],
+      ['sylvan_spores', 'Nuage de spores', 'Un nuage de spores empoisonne l\'équipe.'],
+      ['sylvan_roots', 'Racines', 'Des racines sortent du sol et immobilisent le héros.']],
+    phase66: ['sylvan_bloom', 'Floraison', 'Il fleurit : il régénère 2 % de ses PV par seconde.'],
+    phase33: ['sylvan_maws', 'Trois gueules', 'Ses trois gueules mordent en même temps (frappe ×3).'] }),
+  eventBoss({ id: 'void_archon', element: 'dark', elementName: 'Ombre', name: 'Archonte du Néant', title: 'L\'ange inversé', color: '#b04dff', scale: 2.0, colossal: true,
+    lore: 'Entité flottante à six ailes d\'étoiles, masques de porcelaine fêlés en orbite, corps de vide. On ne voit que la tête et les ailes.',
+    box: [2, 8, 125, 101], beam: ['#b04dff', '#e0a8ff'], kit: [
+      ['void_gaze', 'Regard du vide', 'Son regard vide transperce le héros.'],
+      ['void_masks', 'Masques en orbite', 'Les masques fêlés se jettent sur l\'équipe.'],
+      ['void_rift', 'Faille', 'Une faille s\'ouvre et téléporte le héros.']],
+    phase66: ['void_eclipse', 'Éclipse', 'Tout s\'assombrit : l\'écran devient noir.'],
+    phase33: ['void_collapse', 'Effondrement', 'Il prépare son ultime : l\'interrompre avant la fin.'] }),
+];
+// Cœur exposé : point faible (core/world-boss.js, `weak`), comme l'œil de Glacéris. Couronne embrasée : +50 % de vitesse.
+EVENT_BOSSES[0].fight.phases[1].weak = { mul: 2, seconds: 4 };
+EVENT_BOSSES[1].fight.phases[1].speed = 1.5;
+for (const b of EVENT_BOSSES) GRAND_BOSSES[b.id] = b;
+export const EVENT_BOSS_IDS = EVENT_BOSSES.map((b) => b.id);
+export const eventBossDef = (id) => EVENT_BOSSES.find((b) => b.id === id) ?? null;
+// Rotation : mois n° i des Fêtes (0 = janvier 2027) → boss i % 4, version ⌊i / 4⌋ (0 = première version).
+export const EVENT_BOSS_ORDER = ['frost_colossus', 'ash_king', 'sylvan_abomination', 'void_archon'];
+export const eventBossAt = (monthIndex) => ({ id: EVENT_BOSS_ORDER[((monthIndex % 4) + 4) % 4], version: Math.max(0, Math.floor(monthIndex / 4)) });
+// Paliers de contribution (dégâts cumulés du joueur sur les 14 jours), valeurs de référence avant ajustement au record.
+export const EVENT_BOSS_TIERS = [
+  { at: 1e7, give: { gems: 100 } },
+  { at: 5e7, give: { ticketLimited: 2 } },
+  { at: 2e8, give: { gems: 300 } },
+  { at: 1e9, give: { ticketLimited: 3, gems: 200 } },
+  { at: 2e9, give: { ssrFragment: 1 } },
+];
+// Palier ajouté à chaque version (+1) : le double du précédent.
+export const EVENT_BOSS_EXTRA_TIER = { gems: 300, ssrFragment: 1 };
+export const EVENT_BOSS_RULES = { triesPerDay: 3, days: 14, hpPerVersion: 1.5, hpOverLastTier: 1.25, ranking: 10, fullShare: 0.9 };
+// Nettoyage de rec.fest.boss14 (appelé par sanitizeFestRecord, data/fest.js).
+export function sanitizeBoss14(b) {
+  if (!b || typeof b !== 'object') return undefined;
+  const num = (v, max = 1e300) => (Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
+  const day = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
+  return {
+    boss: EVENT_BOSS_IDS.includes(b.boss) ? b.boss : '', version: num(b.version, 1000), scale: Number.isFinite(b.scale) && b.scale > 0 ? Math.min(1e12, b.scale) : 0,
+    hpMax: num(b.hpMax), dealt: num(b.dealt), day: day(b.day), used: num(b.used, 99),
+    tiers: Array.isArray(b.tiers) ? [...new Set(b.tiers.filter((n) => Number.isFinite(n) && n > 0))].slice(0, 12) : [],
+    runs: Array.isArray(b.runs) ? b.runs.filter((r) => r && Number.isFinite(r.d) && r.d >= 0).slice(0, EVENT_BOSS_RULES.ranking).map((r) => ({ d: num(r.d), day: day(r.day) })) : [],
+  };
+}
