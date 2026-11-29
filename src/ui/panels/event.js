@@ -263,7 +263,14 @@ const FEST_ART = { grandNode: 'assets/ui/art106/event_lights_node.png', node: 'a
 // Récompense en icônes : monnaies du portefeuille (tickets, fragments) avec leur icône de boutique, le reste comme partout.
 export const festGive = (g = {}) => Object.entries(g).map(([k, v]) => (WALLET[k] ? `<span class="shop-give">${walletIcon(k)}<b class="num">${v}</b></span>` : rewardIcons({ [k]: v }))).join('');
 export const festCoin = (f) => `<img class="px lt-cur" src="${pickArt(f.art?.currency, FEST_ART.coin)}" alt="" title="${escapeHtml(f.currency)}">`;
-export const unitArt = (id, cls = '') => { const c = UNITS.find((x) => x.id === id); return c ? ((!c.festival && hdArt(c, `fest-unit-art ${cls}`)) || img(c.sprite, `fest-unit-art ${cls}`)) : ''; }; // v10.22 : Ysolde, Nouki, Pompon n'ont pas d'illustration HD : leur sprite
+export const unitArt = (id, cls = '') => {
+  const c = UNITS.find((x) => x.id === id);
+  if (!c) return '';
+  // v10.24 lot 4 : portrait dessiné de l'unité (`portrait` de data/event-units.js) dès que le fichier existe ; sinon le repli d'avant.
+  const p = c.portrait ? pickArt(c.portrait, null) : null;
+  if (p) return `<img class="px fest-unit-art fest-portrait ${cls}" src="${p}" alt="">`;
+  return (!c.festival && hdArt(c, `fest-unit-art ${cls}`)) || img(c.sprite, `fest-unit-art ${cls}`);
+}; // v10.22 : Ysolde, Nouki, Pompon n'ont pas d'illustration HD : leur sprite
 export const unitName = (id) => UNITS.find((x) => x.id === id)?.name ?? id;
 export const festLeft = (ms) => { const d = Math.floor(ms / 86400000); const h = Math.floor((ms % 86400000) / 3600000); return d >= 1 ? `${d} j ${h} h` : `${Math.max(1, h)} h`; };
 

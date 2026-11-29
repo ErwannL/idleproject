@@ -12,7 +12,7 @@ import { currentFest } from '../src/core/fest.js';
 import { legacyLeftovers, legacyMessage, settleLegacyEvents } from '../src/core/migrations-v1023.js';
 import { resetLive } from '../src/core/live.js';
 import { createNewState, sanitizeState } from '../src/core/state.js';
-import { SEASONS, SEASON_PENDING_IDS, SECONDARY_MODES, seasonProblems } from '../src/data/seasons/index.js';
+import { SEASONS, SEASON_PENDING_IDS, SECONDARY_MODES, seasonArtPaths, seasonProblems } from '../src/data/seasons/index.js';
 import * as GB from '../src/data/grand-bosses.js';
 import { UNITS } from '../src/data/banners.js';
 import { LIVE_FEATURED_UNITS } from '../src/data/live-catalog.js';
@@ -131,7 +131,7 @@ test('configuration des mois : schéma de chaque fichier data/seasons/AAAA-MM.js
   for (const [k, s] of Object.entries(SEASONS)) {
     assert.equal(s.month, k);
     assert.deepEqual(seasonProblems(s), [], k);
-    for (const p of Object.values(s.art ?? {})) if (p) assert.ok(existsSync(p), `${k} : dessin introuvable ${p} (mettre null = « Dessin à faire »)`);
+    for (const p of seasonArtPaths(s)) assert.ok(existsSync(p), `${k} : dessin introuvable ${p} (mettre null = « Dessin à faire »)`);
   }
   assert.deepEqual(seasonProblems({ month: '2027-13', boss: 3, secondaryMode: 'x', extra: 1 }).length, 4, 'le contrôle du schéma attrape les erreurs');
   // Rotation du mode secondaire (image 08).

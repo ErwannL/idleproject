@@ -56,45 +56,49 @@ export function eventPageHtml(state, f) {
   const now = liveNow();
   const c = pageClaimables(state, now);
   const gb = safe(() => grandBoss(f.boss));
-  const drawn = Boolean(f.art?.banner);
-  const bg = drawn ? `url(${f.art.banner})` : `linear-gradient(180deg,rgba(11,17,36,.15),rgba(11,17,36,.8)),url(assets/bg/${gb?.zone ?? 'mountains'}_far.png)`;
+  const drawn = Boolean(f.art?.banner && f.art?.key); // v10.24 lot 4 : bannière de page `key` (1100×300) du mois
+  const bg = drawn ? `linear-gradient(180deg,rgba(11,17,36,.55),rgba(11,17,36,0) 40%,rgba(11,17,36,0) 70%,rgba(11,17,36,.6)),url(${f.art.key})` : `linear-gradient(180deg,rgba(11,17,36,.15),rgba(11,17,36,.8)),url(assets/bg/${gb?.zone ?? 'mountains'}_far.png)`;
   const timer = f.phase === 'play' ? `⏳ Fin : ${festLeft(f.playEnd - now)}` : `🔁 Échange : ${festLeft(f.end - now)}`;
   const rec = festRecord(state);
   const exp = c.exp;
   const boss = c.boss;
   const sv = c.sv;
   const ch = safe(() => challengeStatus(state, now));
-  const tile = (id, label, icon, sub, attrs, n) => `<button type="button" class="ev-tile t-${id}" ${attrs}>${icon}<b>${label}</b><small>${sub}</small>${badge(n)}</button>`;
+  // v10.24 lot 4 : 6 tuiles illustrées (art.tiles, PixelLab) ; sans dessin, l'icône du jeu comme avant.
+  const T = f.art?.tiles ?? {};
+  const tile = (id, label, icon, sub, attrs, n) => {
+    const art = T[id];
+    return `<button type="button" class="ev-tile t-${id}${art ? ' drawn' : ''}" ${attrs}>${art ? `<span class="ev-tile-art" style="background-image:url(${art})"></span>` : icon}
+      <span class="ev-tile-txt"><b>${label}</b><small>${sub}</small></span>${badge(n)}</button>`;
+  };
   const tiles = [
-    tile('exp', 'Expédition', img('icon_map'), exp ? `${exp.stars}/${exp.total} ★ · ${rec.cleared}/${festTotalStages()}` : `${rec.cleared}/${festTotalStages()}`, 'data-action="fest-hub-open" data-value="adventure"', c.chests.length),
+    tile('adventure', 'Expédition', img('icon_map'), exp ? `${exp.stars}/${exp.total} ★ · ${rec.cleared}/${festTotalStages()}` : `${rec.cleared}/${festTotalStages()}`, 'data-action="fest-hub-open" data-value="adventure"', c.chests.length),
     tile('boss', 'World Boss', img('icon_boss'), boss ? (boss.unlocked ? `${boss.triesLeft}/${boss.perDay} essais` : `🔒 étape ${boss.unlockStage}`) : 'Bientôt', boss ? 'data-action="fest-boss14"' : 'disabled', c.tiers.length),
-    tile('surv', 'Survie', img('icon_heart'), sv ? `Record : vague ${sv.best}` : 'Bientôt', sv ? 'data-action="fest-survival"' : 'disabled', c.waves.length),
-    tile('chal', 'Défis', img('icon_damage'), ch ? `${ch.cleared}/${ch.list.length} réussis` : 'Bientôt', ch ? 'data-action="fest-exp-side" data-value="challenges"' : 'disabled', 0),
-  ].join('');
-  const btn = (label, icon, attrs, n) => `<button type="button" class="ev-btn" ${attrs}>${icon}<b>${label}</b>${badge(n)}</button>`;
-  const buttons = [
-    btn('Missions', img('icon_book'), 'data-action="fest-go" data-value="hub:missions"', c.missions),
-    btn('Récompenses', img('icon_chest'), 'data-action="event-page-rewards"', c.rewards),
-    btn('Boutique', festCoin(f), 'data-action="fest-go" data-value="hub:shop"', 0),
+    tile('survival', 'Survie', img('icon_heart'), sv ? `Record : vague ${sv.best}` : 'Bientôt', sv ? 'data-action="fest-survival"' : 'disabled', c.waves.length),
+    tile('challenges', 'Défis', img('icon_damage'), ch ? `${ch.cleared}/${ch.list.length} réussis` : 'Bientôt', ch ? 'data-action="fest-exp-side" data-value="challenges"' : 'disabled', 0),
+    tile('missions', 'Missions', img('icon_book'), c.missions ? `${c.missions} à récupérer` : 'Jour · Événement · Boss', 'data-action="fest-go" data-value="hub:missions"', c.missions),
+    tile('shop', 'Boutique', festCoin(f), escapeHtml(f.currency), 'data-action="fest-go" data-value="hub:shop"', 0),
   ].join('');
   const feat = f.featured;
   const featInfo = revealInfo(feat);
-  return `<header class="ev-top"><span class="ev-head"><i class="ev-chip red">Grand événement (14 jours)</i><b class="ev-h1">${escapeHtml(f.title)}</b></span>
+  return `<header class="ev-top"><span class="ev-head"><i class="ev-chip red">Grand événement (14 jours)</i>${drawn ? '' : `<b class="ev-h1">${escapeHtml(f.title)}</b>`}</span>
       <span class="ev-wallet">${festCoin(f)}<b class="num">${formatNumber(rec.coins)}</b><small>${escapeHtml(f.currency)}</small></span>
       <button type="button" class="ev-close" data-action="events-close" aria-label="Retour aux événements">✕</button></header>
     <main class="ev-main ev-pg">
-      <section class="ev-hero-band" style="background-image:${bg}">
-        <span class="ev-timer">${timer}</span>
+      <section class="ev-hero-band${drawn ? ' drawn' : ''}" style="background-image:${bg}">
+        <span class="ev-band-txt">${drawn ? `<b class="ev-band-title">${escapeHtml(f.title)}</b>` : ''}<span class="ev-timer">${timer}</span></span>
         ${heroCard(f.freeHero, 'free')}
-        <span class="ev-boss-big">${bossArt(f.boss, 'ev-sil big')}<b>${escapeHtml(gb?.name ?? '')}</b>${drawn ? '' : '<em>Illustration de bannière : dessin à faire</em>'}</span>
+        ${drawn ? '<span class="ev-band-gap"></span>' : `<span class="ev-boss-big">${bossArt(f.boss, 'ev-sil big')}<b>${escapeHtml(gb?.name ?? '')}</b><em>Illustration de bannière : dessin à faire</em></span>`}
         ${heroCard(feat, 'banner')}
       </section>
       <section class="ev-tiles">${tiles}</section>
-      <section class="ev-btns">${buttons}</section>
-      ${freeBar(safe(() => freeHeroProgress(state, now)))}
-      <section class="ev-box ev-summon"><b class="ev-h2">${escapeHtml(unitName(feat))}${featInfo?.title ? `, ${escapeHtml(featInfo.title)}` : ''}</b>
-        <small>Bannière limitée · garantie et pitié habituelles</small>
-        <button type="button" class="m-btn-gold ev-gold" data-action="open-tab" data-value="summon">${img('icon_summon')}<span>Invoquer ›</span></button></section>
+      <section class="ev-foot">
+        ${freeBar(safe(() => freeHeroProgress(state, now)))}
+        <section class="ev-box ev-summon"><b class="ev-h2">${escapeHtml(unitName(feat))}${featInfo?.title ? `, ${escapeHtml(featInfo.title)}` : ''}</b>
+          <small>Bannière limitée · garantie et pitié habituelles</small>
+          <button type="button" class="m-btn ev-btn ev-rw-btn" data-action="event-page-rewards">${img('icon_chest')}<b>Récompenses</b>${badge(c.rewards)}</button>
+          <button type="button" class="m-btn-gold ev-gold" data-action="open-tab" data-value="summon">${img('icon_summon')}<span>Invoquer ›</span></button></section>
+      </section>
     </main>`;
 }
 

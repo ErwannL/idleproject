@@ -9,7 +9,9 @@
 //   secondaryMode  mode des jours 15 à 28 : une clé de SECONDARY_MODES
 //   titles         { grand, grandTagline, secondary, secondaryTagline } (textes)
 //   currency       { name } : nom de la monnaie du mois
-//   art            { key, banner, currency } : chemins de dessins EXISTANTS, ou null (« Dessin à faire »)
+//   art            { key, banner, currency, regions: [3], tiles: { adventure, boss, survival, challenges, missions, shop },
+//                  relics: { id: chemin } } : chemins de dessins EXISTANTS, ou null (« Dessin à faire »)
+//   mapTitle       titre de la Carte (« Les terres du Grand Gel ») ; regions : noms des 3 régions de la Carte
 //   todo           liste des dessins à faire (texte libre, repris dans docs/plan-v1023.md)
 //   missions       null ou { daily: [{ type, n, coins }], event: [{ id, type, n, coins, give }] } (types : MISSION_TYPES_OK)
 //   shop           null ou [{ id, give | copy, price, stock }]
@@ -48,11 +50,18 @@ export const seasonIdReady = (id) => typeof id === 'string' && id !== '' && !PEN
 export const MISSION_TYPES_OK = ['login', 'kills', 'bosses', 'dungeons', 'summons', 'upgrades',
   'expedition_stages', 'expedition_stars', 'boss_damage', 'survival_wave', 'challenge_clears', 'relics_found'];
 
+// v10.24 : tous les chemins de dessins d'un mois (pour le test « aucun fichier manquant »).
+export const SEASON_ART_KEYS = ['key', 'banner', 'currency', 'regions', 'tiles', 'relics'];
+export function seasonArtPaths(s) {
+  const a = s?.art ?? {};
+  return [a.key, a.banner, a.currency, ...(a.regions ?? []), ...Object.values(a.tiles ?? {}), ...Object.values(a.relics ?? {})].filter(Boolean);
+}
+
 // Configuration du mois 'AAAA-MM', ou null.
 export const seasonOf = (month) => SEASONS[month] ?? null;
 
 // Contrôle du schéma (sans les ids, vérifiés par le test contre les données du jeu). Renvoie la liste des problèmes.
-const KEYS = ['month', 'boss', 'featured', 'freeHero', 'secondaryMode', 'titles', 'currency', 'art', 'todo', 'missions', 'shop', 'dates'];
+const KEYS = ['month', 'boss', 'featured', 'freeHero', 'secondaryMode', 'titles', 'currency', 'mapTitle', 'regions', 'art', 'todo', 'missions', 'shop', 'dates'];
 export function seasonProblems(s) {
   const out = [];
   const str = (v) => typeof v === 'string' && v.trim() !== '';
@@ -63,7 +72,15 @@ export function seasonProblems(s) {
   if (s.secondaryMode != null && !SECONDARY_MODES[s.secondaryMode]) out.push(`secondaryMode inconnu : ${s.secondaryMode}`);
   if (s.titles != null) for (const [k, v] of Object.entries(s.titles)) if (!['grand', 'grandTagline', 'secondary', 'secondaryTagline'].includes(k) || !str(v)) out.push(`titles.${k}`);
   if (s.currency != null && !str(s.currency.name)) out.push('currency.name');
-  if (s.art != null) for (const [k, v] of Object.entries(s.art)) if (!['key', 'banner', 'currency'].includes(k) || (v !== null && !str(v))) out.push(`art.${k}`);
+  if (s.art != null) {
+    for (const [k, v] of Object.entries(s.art)) {
+      if (!SEASON_ART_KEYS.includes(k)) { out.push(`art.${k}`); continue; }
+      const list = v === null ? [] : k === 'regions' ? v : k === 'tiles' || k === 'relics' ? Object.values(v ?? {}) : [v];
+      if (!Array.isArray(list) || !list.every(str)) out.push(`art.${k}`);
+    }
+  }
+  if (s.mapTitle != null && !str(s.mapTitle)) out.push('mapTitle');
+  if (s.regions != null && !(Array.isArray(s.regions) && s.regions.length === 3 && s.regions.every(str))) out.push('regions');
   if (s.todo != null && !(Array.isArray(s.todo) && s.todo.every(str))) out.push('todo');
   if (s.missions != null) {
     const { daily = [], event = [] } = s.missions;

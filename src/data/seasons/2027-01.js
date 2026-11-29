@@ -14,11 +14,23 @@ export default {
     secondaryTagline: 'La Brèche s\'ouvre pour la quinzaine.',
   },
   currency: { name: 'Flocons' }, // une seule monnaie d'événement (image 05) ; icône : dessin à faire
+  // v10.24 lot 4 : titre de la Carte et noms de ses 3 régions ; dessins PixelLab (tools/art/pl1024_menus.py).
+  mapTitle: 'Les terres du Grand Gel',
+  regions: ['Avant-poste gelé', 'Forêt de sapins', 'Sanctuaire de glace'],
   // Dessins : null = « Dessin à faire » (silhouette ou case vide à l'écran, jamais un faux dessin).
-  art: { key: null, banner: null, currency: null },
+  art: {
+    key: 'assets/ui/art1024/2027-01/key.png', // Narvalorn jaillit de la banquise, Bram à gauche, Hivria à droite (1100×300)
+    banner: 'assets/ui/art1024/2027-01/banner.png', // même scène recadrée (960×240)
+    currency: 'assets/ui/art1024/2027-01/currency.png', // Flocon (64×64)
+    regions: ['assets/ui/art1024/2027-01/region1.png', 'assets/ui/art1024/2027-01/region2.png', 'assets/ui/art1024/2027-01/region3.png'],
+    tiles: {
+      adventure: 'assets/ui/art1024/2027-01/tile_adventure.png', boss: 'assets/ui/art1024/2027-01/tile_boss.png', survival: 'assets/ui/art1024/2027-01/tile_survival.png',
+      challenges: 'assets/ui/art1024/2027-01/tile_challenges.png', missions: 'assets/ui/art1024/2027-01/tile_missions.png', shop: 'assets/ui/art1024/2027-01/tile_shop.png',
+    },
+    relics: Object.fromEntries(['frost_shard', 'ember_charm', 'trail_compass', 'spare_heart', 'trial_seal', 'sand_glass']
+      .map((id) => [id, `assets/ui/art1024/2027-01/relic_${id}.png`])),
+  },
   todo: [
-    'Bannière du grand événement : Colosse de Givre dans la neige (image 05)',
-    'Icône de monnaie : Flocon',
     'World Boss : assets/world-boss/frost_colossus/ (idle, attack, death, transform)',
     'Portraits et sprites : Bram, Hivria',
   ],

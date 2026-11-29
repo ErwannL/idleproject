@@ -85,3 +85,7 @@
 #app.m-phone #modal .ex-relic, #app.m-phone #modal .ex-chal { flex-wrap: wrap; }
 #app.m-phone #modal .ex-relic-act { flex-direction: row; flex-wrap: wrap; width: 100%; }
 #app.m-phone .fest-hub .ex-side-btn { flex: 1 1 0; justify-content: center; }
+/* v10.24 lot 4 : icônes dessinées des reliques (PixelLab) */
+#app:not(.m-phone) #modal .ex-todo.drawn, #app.m-phone #modal .ex-todo.drawn { border: 1px solid rgba(143,208,255,.5); background: rgba(10,16,36,.7); opacity: 1; }
+#app:not(.m-phone) #modal .ex-relic-ico { width: 48px; height: 48px; image-rendering: pixelated; }
+#app.m-phone #modal .ex-relic-ico { width: 42px; height: 42px; image-rendering: pixelated; }

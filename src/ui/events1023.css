@@ -111,21 +111,55 @@
 #app:not(.m-phone) .ev1023.ev-list .ev-boss-box { width: 28%; }
 #app:not(.m-phone) .ev1023.ev-list .ev-boss-box .fh-boss-art.ev-sil { width: min(100%, 140px); }
 #app:not(.m-phone) .ev1023.ev-list .ev-cal { grid-column: span 1; }
-#app:not(.m-phone) .ev1023.ev-page .ev-main { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto auto; gap: 12px; padding: 14px 24px; overflow: hidden; }
-#app:not(.m-phone) .ev1023.ev-page .ev-hero-band { grid-column: 1 / -1; min-height: 0; }
-#app:not(.m-phone) .ev1023.ev-page .ev-tiles { grid-column: 1; }
-#app:not(.m-phone) .ev1023.ev-page .ev-btns { grid-column: 2; }
-#app:not(.m-phone) .ev1023.ev-page .ev-tile, #app:not(.m-phone) .ev1023.ev-page .ev-btn { min-height: 96px; }
-#app:not(.m-phone) .ev1023.ev-page .ev-tile img, #app:not(.m-phone) .ev1023.ev-page .ev-btn img { width: 44px; height: 44px; }
-#app:not(.m-phone) .ev1023.ev-page .ev-tile b, #app:not(.m-phone) .ev1023.ev-page .ev-btn b { font-size: 16px; }
-#app:not(.m-phone) .ev1023.ev-page .ev-pc-img { max-height: none; height: 100%; }
-#app:not(.m-phone) .ev1023.ev-page .ev-pc { justify-content: space-between; }
-#app:not(.m-phone) .ev1023.ev-page .ev-boss-big { min-height: 0; }
-#app:not(.m-phone) .ev1023.ev-page .ev-boss-big .fh-boss-art { height: calc(100% - 40px); width: auto; max-width: 100%; min-height: 0; }
-#app:not(.m-phone) .ev1023.ev-page .ev-boss-big b { font-size: 20px; }
-#app:not(.m-phone) .ev1023.ev-page .ev-tag { font-size: 14px; }
-#app:not(.m-phone) .ev1023.ev-page .ev-timer { font-size: 16px; }
+/* ---------- v10.24 lot 4 : écrans illustrés (bannière key/banner, 6 tuiles, portraits) ---------- */
+#app.m-phone .ev1023 .ev-card.drawn > :not(.ev-card-bg):not(.ev-badge), #app:not(.m-phone) .ev1023 .ev-card.drawn > :not(.ev-card-bg):not(.ev-badge) { position: relative; }
+#app.m-phone .ev1023 .ev-next.drawn, #app:not(.m-phone) .ev1023 .ev-next.drawn { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 120px; }
+#app.m-phone .ev1023 .ev-card-bg, #app:not(.m-phone) .ev1023 .ev-card-bg { image-rendering: pixelated; }
+#app.m-phone .ev1023 .ev-grand.drawn .ev-card-txt, #app:not(.m-phone) .ev1023 .ev-grand.drawn .ev-card-txt { max-width: 70%; }
+#app.m-phone .ev1023 .ev-hero-img.fest-portrait, #app:not(.m-phone) .ev1023 .ev-hero-img.fest-portrait { max-width: 100%; max-height: 100%; }
+#app.m-phone .ev1023 .ev-hero-band.drawn, #app:not(.m-phone) .ev1023 .ev-hero-band.drawn { grid-template-columns: auto 1fr auto; grid-template-rows: auto 1fr; align-items: end; background-size: cover; background-position: center; image-rendering: pixelated; }
+#app.m-phone .ev1023 .ev-band-txt, #app:not(.m-phone) .ev1023 .ev-band-txt { grid-column: 1 / -1; align-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+#app.m-phone .ev1023 .ev-band-title, #app:not(.m-phone) .ev1023 .ev-band-title { font-size: 26px; line-height: 1.1; color: #fff; text-shadow: 0 2px 0 #000, 0 0 8px #000; }
+#app.m-phone .ev1023 .ev-hero-band.drawn .ev-pc, #app:not(.m-phone) .ev1023 .ev-hero-band.drawn .ev-pc { width: 120px; background: rgba(5,8,18,.55); }
+#app.m-phone .ev1023 .ev-tiles, #app:not(.m-phone) .ev1023 .ev-tiles { grid-template-columns: repeat(3, 1fr); }
+#app.m-phone .ev1023 .ev-tile.drawn, #app:not(.m-phone) .ev1023 .ev-tile.drawn { justify-content: flex-end; padding: 0; overflow: hidden; aspect-ratio: 2 / 1; background: #0b1124; }
+#app.m-phone .ev1023 .ev-tile-art, #app:not(.m-phone) .ev1023 .ev-tile-art { position: absolute; inset: 0; background-size: cover; background-position: center; image-rendering: pixelated; }
+#app.m-phone .ev1023 .ev-tile-txt, #app:not(.m-phone) .ev1023 .ev-tile-txt { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; min-width: 0; }
+#app.m-phone .ev1023 .ev-tile.drawn .ev-tile-txt, #app:not(.m-phone) .ev1023 .ev-tile.drawn .ev-tile-txt { padding: 3px 4px 4px; background: linear-gradient(180deg, rgba(8,12,28,.55), rgba(8,12,28,.92)); }
+#app.m-phone .ev1023 .ev-foot, #app:not(.m-phone) .ev1023 .ev-foot { display: grid; gap: 10px; }
+#app.m-phone .ev1023 .ev-rw-btn, #app:not(.m-phone) .ev1023 .ev-rw-btn { position: relative; flex-direction: row; gap: 6px; min-height: 44px; padding: 6px 14px; }
+#app.m-phone .ev1023 .ev-rw-btn img, #app:not(.m-phone) .ev1023 .ev-rw-btn img { width: 24px; height: 24px; }
+#app.m-phone .ev1023 .ev-rw-btn .ev-badge, #app:not(.m-phone) .ev1023 .ev-rw-btn .ev-badge { top: -8px; right: -8px; }
 
+/* Téléphone : bannière recadrée, personnages en bas de la bannière, tuiles 3 × 2 */
+#app.m-phone .ev1023 .ev-hero-band.drawn { min-height: 210px; padding: 8px; }
+#app.m-phone .ev1023 .ev-hero-band.drawn .ev-pc { width: 92px; padding: 4px 2px; }
+#app.m-phone .ev1023 .ev-hero-band.drawn .ev-pc-img { max-height: 64px; }
+#app.m-phone .ev1023 .ev-hero-band.drawn .ev-tag { font-size: 10px; }
+#app.m-phone .ev1023 .ev-band-title { font-size: 22px; }
+#app.m-phone .ev1023 .ev-tile.drawn b { font-size: 13px; }
+#app.m-phone .ev1023 .ev-summon .ev-rw-btn { flex: 0 0 auto; }
+
+/* PC : une page, rien ne défile à 1920×1080 ; à 1366×768 seule la zone principale défile */
+#app:not(.m-phone) .ev1023.ev-page .ev-main { width: min(1240px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 12px; padding: 14px 24px; overflow-x: hidden; overflow-y: auto; }
+#app:not(.m-phone) .ev1023.ev-page .ev-hero-band { flex: 0 0 auto; min-height: 220px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-hero-band.drawn { aspect-ratio: 1100 / 300; min-height: 0; max-height: min(290px, 30vh); }
+#app:not(.m-phone) .ev1023.ev-page .ev-hero-band.drawn .ev-pc { width: 140px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-hero-band.drawn .ev-pc-img { max-height: 110px; height: auto; }
+#app:not(.m-phone) .ev1023.ev-page .ev-band-title { font-size: 34px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-tiles { flex: 0 0 auto; gap: 12px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-tile.drawn { aspect-ratio: auto; height: clamp(104px, 14vh, 150px); }
+#app:not(.m-phone) .ev1023.ev-page .ev-tile b { font-size: 17px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-tile small { font-size: 12px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-foot { flex: 0 0 auto; grid-template-columns: 1.4fr 1fr; align-items: stretch; }
+#app:not(.m-phone) .ev1023.ev-page .ev-timer { font-size: 16px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-tag { font-size: 13px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-boss-big .fh-boss-art { width: min(100%, 160px); }
+#app:not(.m-phone) .ev1023.ev-page .ev-summon { align-content: center; }
+#app:not(.m-phone) .ev1023.ev-page .ev-summon .ev-rw-btn, #app:not(.m-phone) .ev1023.ev-page .ev-summon .ev-gold { flex: 1 1 0; }
+
+#app:not(.m-phone) .ev1023.ev-list .ev-grand.drawn { aspect-ratio: 4 / 1; min-height: 0; }
+#app.m-phone .ev1023 .ev-grand.drawn { min-height: 150px; }
 /* Par-dessus l'écran Événements : pas de flèche dorée du guide, ni d'effets d'interface, ni de bandeau « Moment fort ». */
 body:has(#app.m-phone .ev1023) .gold-arrow, body:has(#app.m-phone .ev1023) #ui-vfx, body:has(#app.m-phone .ev1023) .cinematic.banner { display: none; }
 body:has(#app:not(.m-phone) .ev1023) .gold-arrow, body:has(#app:not(.m-phone) .ev1023) #ui-vfx, body:has(#app:not(.m-phone) .ev1023) .cinematic.banner { display: none; }
