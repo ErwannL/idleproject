@@ -18,7 +18,7 @@ import { liveEvent, liveKnown, liveNow } from './live.js';
 import { AURORA_FEST, AURORA_ID, auroraWeek, bossWindowOpen, dayEnd, dayStart } from '../data/aurora-fest.js'; // v10.22 : Festival des Aurores
 import { killGoldAt } from './economy.js';
 import { auroraMissions, auroraRiftStatus } from './aurora-modes.js'; // v10.22 (intégration)
-import { eventBossStatus, finishEventBoss, isEventBoss, startEventBoss } from './event-boss.js'; // v10.23 lot C-2
+import { claimBossTier, eventBossStatus, finishEventBoss, isEventBoss, startEventBoss } from './event-boss.js'; // v10.23 lot C-2 (+ claimBossTier : v10.24 lot 4bis)
 // v10.23 lot C-1 : Expédition (étoiles, coffres « ? », héros gratuit) et reliques temporaires
 import { expeditionStageWon, expeditionStars } from './event-expedition.js';
 import { relicBonus } from './event-relics.js';
@@ -30,6 +30,13 @@ import { claimWeek2, week2Missions } from './event-tower.js'; // Semaine 2 : mis
 import { SECONDARY_MODES } from '../data/seasons/index.js';
 import { secondaryReadyCount } from './event-tower.js';
 // fin v10.23 lot D-1
+// v10.24 lot 4bis : quêtes d'histoire (7 par grand événement) et missions des mécaniques des nouveaux boss
+import { GENERIC_QUESTS, STORY_GOALS, STORY_RULES } from '../data/event-quests.js';
+import { seasonOf } from '../data/seasons/index.js';
+import { claimSurvivalWave, survivalStatus } from './event-survival.js';
+import { claimStarChest, expeditionStatus } from './event-expedition.js';
+import { challengeStatus } from './event-challenges.js';
+// fin v10.24 lot 4bis
 
 const DAY = FEST_DAY;
 const R = FEST_RULES;
@@ -123,7 +130,7 @@ export function festMissions(state, now = liveNow()) {
   // v10.23 lot C-5 : 4 listes « longues » (Événement, Boss, Défis, Semaine 2) en plus du Jour.
   const lists = goalLists(f);
   const hpMax = lists.boss.length ? eventBossStatus(state, now)?.hpMax ?? 0 : 0;
-  const out = { daily: day };
+  const out = { daily: day, story: storyQuests(state, f, rec, now) }; // v10.24 lot 4bis : onglet Histoire
   for (const k of FEST_MISSION_TABS.slice(1)) {
     out[k] = lists[k].map((m0) => {
       const m = m0.pct ? { ...m0, n: Math.max(1, Math.round(hpMax * m0.pct)) } : m0;
@@ -146,7 +153,7 @@ export function festMissions(state, now = liveNow()) {
   return out;
 }
 // v10.23 lot C-5 : toutes les missions des 5 onglets à plat.
-export const festMissionList = (m) => (m ? FEST_MISSION_TABS.flatMap((k) => m[k] ?? []) : []);
+export const festMissionList = (m) => (m ? ['story', ...FEST_MISSION_TABS].flatMap((k) => m[k] ?? []) : []); // v10.24 lot 4bis : + Histoire
 // Listes du mois : celles du fichier de saison (`grand.missions`) passent avant les listes par défaut.
 function goalLists(f) {
   const base = missionsOf(f);
@@ -154,7 +161,7 @@ function goalLists(f) {
   const grand = f.kind === 'grand';
   return {
     event: f.kind === 'light' ? [] : own.event ?? base.event,
-    boss: grand ? own.boss ?? base.boss ?? [] : [],
+    boss: grand ? [...(own.boss ?? base.boss ?? []), ...(BOSS_MECH_MISSIONS[f.boss] ?? [])] : [], // v10.24 lot 4bis : mécaniques du boss
     challenges: grand ? own.challenges ?? base.challenges ?? [] : [],
     week2: f.kind === 'light' ? own.week2 ?? base.week2 ?? base.event : [],
   };
@@ -219,6 +226,7 @@ export function claimFestMission(state, id, now = liveNow()) {
   const m = festMissionList(list).find((x) => x.id === id && x.list); // v10.23 lot C-5 : les 4 listes longues
   if (!m?.ready) return null;
   if (m.d1) return claimWeek2(state, id, now); // v10.23 lot C-5 : mission du mode secondaire (lot D-1)
+  if (m.story) return claimStory(state, f, rec, m); // v10.24 lot 4bis : quête d'histoire
   rec.claimed.push(id);
   return { coins: earn(rec, m.coins * mult(f, 'coinMult')), given: grantMissionGive(state, f, rec, m.give) }; // v10.23 lot C-5
 }
@@ -228,14 +236,103 @@ export function claimFestAll(state, now = liveNow(), tab = null) {
   if (!list) return null;
   let coins = 0;
   const given = {};
+  const units = [];
   for (const m of (tab && list[tab] ? list[tab] : festMissionList(list)).filter((x) => x.ready)) {
     const r = claimFestMission(state, m.id, now);
     if (!r) continue;
     coins += r.coins;
     for (const [k, v] of Object.entries(r.given)) given[k] = (given[k] ?? 0) + v;
+    if (r.units) units.push(...r.units); // v10.24 lot 4bis : copie du héros gratuit (quête 7)
   }
-  return coins || Object.keys(given).length ? { coins, given } : null;
+  return coins || Object.keys(given).length || units.length ? { coins, given, units } : null;
 }
+
+// v10.24 lot 4bis : QUÊTES D'HISTOIRE (prompt 10.24 § 2 bis ; data/event-quests.js, data/seasons/AAAA-MM.js `quests`).
+// Quête n ouverte le jour n du grand événement, rattrapable jusqu'à la fin du jour 14 (après : le secondaire, plus de quête).
+// Progrès LU dans l'état (étapes franchies, record de Survie, défis réussis, essais du boss) : rien n'est compté deux fois.
+// Gains : monnaie du mois (earn), give (grantMissionGive : fragment 1/mois), quête 7 = copie du héros gratuit sous la clé
+// 'quest' de grantFreeHeroCopy (indépendante des étapes 10/20/30 et de la boutique).
+export function storyQuestList(f) {
+  if (!f || f.kind !== 'grand') return [];
+  return seasonOf(String(f.sheet ?? f.id ?? '').replace(/^fest-/, '').slice(0, 7))?.quests ?? GENERIC_QUESTS;
+}
+export const storyRec = (rec) => { rec.fest.story ??= { claimed: [], p: {} }; rec.fest.story.p ??= {}; return rec.fest.story; };
+const sv0 = (fn) => { try { return fn(); } catch { return null; } };
+function storyProgress(state, f, rec, type, now) {
+  if (type === 'expedition_stage') return rec.cleared ?? 0;
+  if (type === 'boss_try') return storyRec(rec).p.boss ?? 0;
+  if (type === 'survival_wave') return sv0(() => survivalStatus(state, now)?.best) ?? rec.fest.survival?.best ?? 0;
+  if (type === 'challenge') return sv0(() => challengeStatus(state, now)?.cleared) ?? 0;
+  return 0;
+}
+const whoOf = (f, w) => (w === 'free' ? f.freeHero : w === 'featured' ? f.featured : w);
+export function storyQuests(state, f, rec, now = liveNow()) {
+  const list = storyQuestList(f);
+  if (!list.length) return [];
+  const st = storyRec(rec);
+  return list.map((q) => {
+    const g = STORY_GOALS[q.goal.type];
+    const n = q.goal.n;
+    const p = Math.min(n, storyProgress(state, f, rec, q.goal.type, now));
+    const unlocked = f.day >= q.day && f.day <= STORY_RULES.lastDay;
+    const open = playing(f) && unlocked;
+    const done = st.claimed.includes(q.id);
+    return { id: `s_${q.id}`, qid: q.id, day: q.day, title: q.title, type: q.goal.type, n, p, coins: q.coins, give: q.give ?? null,
+      copy: Boolean(q.copy), copyOf: q.copy ? f.freeHero : null, label: g.label.replace('{n}', n.toLocaleString('fr-FR')).replace('{s}', n > 1 ? 's' : ''), icon: g.icon,
+      talk: (q.talk ?? []).map((t) => ({ who: whoOf(f, t.who), text: t.text })),
+      locked: !unlocked, done, ready: open && !done && p >= n, tab: g.go, list: 'story', story: true };
+  });
+}
+function claimStory(state, f, rec, m) {
+  const st = storyRec(rec);
+  if (st.claimed.includes(m.qid)) return null;
+  st.claimed.push(m.qid);
+  const given = grantMissionGive(state, f, rec, m.give);
+  const units = [];
+  if (m.copy) { const u = grantFreeHeroCopy(state, f, 'quest'); if (u) { units.push(u); for (const [k, v] of Object.entries(u.given ?? {})) given[k] = (given[k] ?? 0) + v; } }
+  return { coins: earn(rec, m.coins * mult(f, 'coinMult')), given, units };
+}
+// Essai terminé sur le World Boss du mois (core/event-boss.js finishEventBoss) : objectif « boss_try » des quêtes.
+export function storyBossTry(state, f) { const st = storyRec(ensure(state, f)); st.p.boss = (st.p.boss ?? 0) + 1; }
+
+// « Tout récupérer » de l'écran Récompenses de l'événement : coffres d'étoiles, paliers du boss, paliers de Survie, jalons
+// d'invocation, missions et quêtes prêtes. Chaque source garde sa propre règle (rien n'est donné deux fois).
+// Renvoie { given, coins, units, count } ou null.
+export function claimEventRewardsAll(state, now = liveNow()) {
+  const f = currentFest(now);
+  if (!f) return null;
+  const given = {};
+  const units = [];
+  let count = 0;
+  const add = (r) => { if (!r) return; count += 1; for (const [k, v] of Object.entries(r.given ?? {})) given[k] = (given[k] ?? 0) + v; if (r.units) units.push(...r.units.filter(Boolean)); };
+  for (const c of sv0(() => expeditionStatus(state, now)?.chests) ?? []) if (c.ready) add(claimStarChest(state, c.at, now));
+  for (const t of sv0(() => eventBossStatus(state, now)?.tiers) ?? []) if (t.ready && !t.claimed) add(claimBossTier(state, t.at, now));
+  for (const w of sv0(() => survivalStatus(state, now)?.rewards) ?? []) if (w.ready) add(claimSurvivalWave(state, w.wave, now));
+  for (const s of festSummonSteps(state, now)) if (s.reached && !s.claimed) add(claimFestStep(state, `s${s.index}`, now));
+  const m = claimFestAll(state, now);
+  let coins = 0;
+  if (m) { coins = m.coins; add(m); }
+  return count ? { given, coins, units, count } : null;
+}
+
+// Missions des MÉCANIQUES des 4 World Boss du mois (onglet Boss), comptées par core/event-boss.js à la fin d'un essai.
+Object.assign(FEST_MISSION_TYPES, {
+  boss_floe: { label: 'Briser la banquise de Narvalorn {n} fois', tab: 'hub:boss' },
+  boss_horn: { label: 'Briser la corne de Narvalorn {n} fois', tab: 'hub:boss' },
+  boss_mane: { label: 'Embraser la crinière d\'Ignarok {n} fois', tab: 'hub:boss' },
+  boss_darts: { label: 'Survivre à la Pluie de dards d\'Ignarok {n} fois', tab: 'hub:boss' },
+  boss_cocoons: { label: 'Faire éclore les cocons de Sylvamante {n} fois', tab: 'hub:boss' },
+  boss_prayer: { label: 'Interrompre la Prière de Sylvamante {n} fois', tab: 'hub:boss' },
+  boss_coil: { label: 'Percer l\'enroulement de Nyxapode {n} fois', tab: 'hub:boss' },
+  boss_head: { label: 'Viser la tête de Nyxapode pendant l\'Éclipse {n} fois', tab: 'hub:boss' },
+});
+export const BOSS_MECH_MISSIONS = {
+  frost_colossus: [{ id: 'bm_floe', type: 'boss_floe', n: 5, coins: 30, give: { grimoire: 10 } }, { id: 'bm_horn', type: 'boss_horn', n: 3, coins: 40, give: { ticketLimited: 1 } }],
+  ash_king: [{ id: 'bm_mane', type: 'boss_mane', n: 5, coins: 30, give: { grimoire: 10 } }, { id: 'bm_darts', type: 'boss_darts', n: 3, coins: 40, give: { ticketLimited: 1 } }],
+  sylvan_abomination: [{ id: 'bm_cocoons', type: 'boss_cocoons', n: 5, coins: 30, give: { grimoire: 10 } }, { id: 'bm_prayer', type: 'boss_prayer', n: 3, coins: 40, give: { ticketLimited: 1 } }],
+  void_archon: [{ id: 'bm_coil', type: 'boss_coil', n: 5, coins: 30, give: { grimoire: 10 } }, { id: 'bm_head', type: 'boss_head', n: 3, coins: 40, give: { ticketLimited: 1 } }],
+};
+// fin v10.24 lot 4bis
 
 // ---- Grande fête : Carte du héros ----------------------------------------------------------------------------------
 export const festTotalStages = () => R.map.regions * R.map.stagesPerRegion;

@@ -4,6 +4,7 @@
 import { FEST_RULES, LIGHT_PATH, RIFT_BLESSINGS } from '../data/fest.js';
 import { currentFest, festMissions, festPath, festRecord, festShop, riftCoins, riftDamageMult, riftFloorLevel, riftSeconds, riftStatus } from '../core/fest.js';
 import { COMPANIONS } from '../data/companions.js';
+import { UNITS } from '../data/banners.js'; // v10.24 lot 4bis : portraits de l'histoire
 import { liveNow } from '../core/live.js';
 import { stageLabel } from '../core/combat.js';
 import { escapeHtml, formatNumber, img, rewardIcons } from './common.js';
@@ -133,11 +134,12 @@ function missionList(f, list, key, solo) {
 }
 // v10.23 lot C-5 : 5 onglets (Jour, Événement, Boss, Défis, Semaine 2), « Tout récupérer » de l'onglet, boutons « Aller ».
 const M_TABS = [
+  { id: 'story', label: 'Histoire', icon: 'icon_book' }, // v10.24 lot 4bis : en tête
   { id: 'daily', label: 'Jour', icon: 'icon_timer' }, { id: 'event', label: 'Événement', icon: 'icon_trophy' },
   { id: 'boss', label: 'Boss', icon: 'icon_damage' }, { id: 'challenges', label: 'Défis', icon: 'icon_star' },
   { id: 'week2', label: 'Semaine 2', icon: 'icon_map' },
 ];
-const mView = { tab: 'daily' };
+const mView = { tab: 'story' }; // v10.24 lot 4bis : Histoire d'abord (repli sur Jour hors grand événement)
 for (const k of ['boss', 'challenges', 'week2']) fold[k] = false;
 export function festMissionsTab(tab) { if (M_TABS.some((t) => t.id === tab)) mView.tab = tab; }
 export function missionsTab(state, f) {
@@ -153,14 +155,11 @@ export function missionsTab(state, f) {
   // Petite fête (jours 15 à 28) : on ouvre sur Semaine 2 tant qu'on n'a rien choisi d'autre qui ait des missions.
   let tab = mView.tab;
   if (!m[tab]?.length && !(tab === 'week2' && m.week2Opens)) tab = 'daily';
+  if (tab === 'story') return storyTab(f, m, M_TABS.map((t) => missionNav(m, t, tab)).join('')); // v10.24 lot 4bis
   const list = m[tab] ?? [];
   const ready = list.filter((x) => x.ready);
   const solo = ready.length === 1 ? ready[0].id : null;
-  const nav = M_TABS.map((t) => {
-    const n = (m[t.id] ?? []).filter((x) => x.ready).length;
-    const off = !(m[t.id]?.length) && !(t.id === 'week2' && m.week2Opens);
-    return `<button type="button" class="fh-mtab${t.id === tab ? ' on' : ''}" data-action="fest-missions-tab" data-value="${t.id}" aria-pressed="${t.id === tab}" ${off ? 'disabled' : ''}>${img(t.icon)}<b>${t.label}</b>${n ? `<i class="fh-badge num">${n}</i>` : ''}</button>`;
-  }).join('');
+  const nav = M_TABS.map((t) => missionNav(m, t, tab)).join('');
   const left = f.phase !== 'play' ? 'Les missions sont fermées pendant l\'échange.'
     : tab === 'daily' ? `Missions du jour : elles changent à minuit · ${hm(toMidnight(liveNow()))}`
       : tab === 'boss' ? 'Dégâts cumulés au World Boss du mois.'
@@ -173,6 +172,46 @@ export function missionsTab(state, f) {
     <section class="fh-mlist">${lockWeek2}${missionList(f, list, tab, solo)}</section>`;
 }
 // fin v10.23 lot C-5
+function missionNav(m, t, tab) {
+  const n = (m[t.id] ?? []).filter((x) => x.ready).length;
+  const off = !(m[t.id]?.length) && !(t.id === 'week2' && m.week2Opens);
+  return `<button type="button" class="fh-mtab${t.id === tab ? ' on' : ''}" data-action="fest-missions-tab" data-value="${t.id}" aria-pressed="${t.id === tab}" ${off ? 'disabled' : ''}>${img(t.icon)}<b>${t.label}</b>${n ? `<i class="fh-badge num">${n}</i>` : ''}</button>`;
+}
+
+// v10.24 lot 4bis : onglet « Histoire » (7 quêtes, une de plus par jour, rattrapables jusqu'au jour 14 ; core/fest.js storyQuests).
+// Portraits : champ `portrait` de la fiche de l'unité (dessins d'un autre lot), repli sur son illustration ou son sprite.
+export function storyFace(id, cls = '') {
+  const u = UNITS.find((x) => x.id === id);
+  if (!u) return '';
+  return u.portrait ? `<img class="px fh-face ${cls}" src="${escapeHtml(u.portrait)}" alt="${escapeHtml(u.name)}">` : `<span class="fh-face ${cls}">${unitArt(id, 'fh-face-img')}</span>`;
+}
+function storyBubbles(q) {
+  return q.talk.map((t, i) => `<div class="fh-talk${i % 2 ? ' r' : ''}">${storyFace(t.who)}<p><b>${escapeHtml(unitName(t.who))}</b>${escapeHtml(t.text)}</p></div>`).join('');
+}
+function storyCard(f, q, solo) {
+  const pct = Math.round(Math.min(1, q.p / q.n) * 100);
+  const btn = q.done ? '<span class="fh-stamp">Faite ✓</span>'
+    : q.locked ? `<span class="fh-lockd">${img('icon_lock')} Jour ${q.day}</span>`
+      : q.ready ? `<button type="button" class="${solo ? 'm-btn-gold' : 'm-btn fh-claim'}" data-action="fest-story" data-value="${q.id}">Récupérer</button>`
+        : f.phase === 'play' ? `<button type="button" class="m-btn" data-action="fest-go" data-value="${q.tab}">Aller</button>` : '';
+  const copy = q.copy ? `<span class="shop-give fh-copy">${storyFace(q.copyOf, 'mini')}<b>+1 copie</b></span>` : '';
+  return `<div class="fh-mission fh-quest${q.done ? ' done' : ''}${q.ready ? ' ready' : ''}${q.locked ? ' locked' : ''}"><span class="fh-mission-art">${img(q.icon)}<small class="num">J${q.day}</small></span>
+    <span class="fh-mission-body"><b>${escapeHtml(q.title)}</b><small>${escapeHtml(q.label)}</small>${q.locked ? '' : `<span class="fh-bar"><i style="width:${pct}%"></i><small class="num">${formatNumber(q.p)} / ${formatNumber(q.n)}</small></span>`}
+      <span class="fh-mission-gift">${festCoin(f)}<b class="num">+${q.coins}</b>${q.give ? festGive(q.give) : ''}${copy}</span></span>${btn}</div>`;
+}
+function storyTab(f, m, nav) {
+  const list = m.story;
+  const ready = list.filter((x) => x.ready);
+  const solo = ready.length === 1 ? ready[0].id : null;
+  const open = list.filter((x) => !x.locked);
+  const today = open.filter((x) => !x.done).slice(-1)[0] ?? open.slice(-1)[0];
+  const left = f.phase !== 'play' ? 'Les quêtes sont fermées pendant l\'échange.' : 'Une quête de plus chaque jour (jours 1 à 7), à rattraper jusqu\'au jour 14.';
+  const bubble = today ? `<section class="fh-card fh-story-day"><b class="fh-h">${img('icon_book')} Jour ${today.day} · ${escapeHtml(today.title)}</b>${storyBubbles(today)}</section>` : '';
+  return `<nav class="fh-mtabs" aria-label="Onglets des missions">${nav}</nav>
+    <div class="fh-banner">${img('icon_book')}<span>${left}</span>${ready.length > 1 ? `<button type="button" class="m-btn-gold" data-action="fest-mission-all" data-value="story">Tout récupérer (${ready.length})</button>` : ''}</div>
+    ${bubble}<section class="fh-mlist">${list.map((q) => storyCard(f, q, solo === q.id)).join('')}</section>`;
+}
+// fin v10.24 lot 4bis
 
 // ---- Boutique ----------------------------------------------------------------------------------------------------
 const SHOP_LOOK = {

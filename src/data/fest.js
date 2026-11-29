@@ -442,6 +442,8 @@ export function sanitizeFestRecord(raw) {
     ...(raw.boss14 && typeof raw.boss14 === 'object' ? { boss14: sanitizeBoss14(raw.boss14) } : {}), // v10.23 lot C-2
     ...(raw.exp && typeof raw.exp === 'object' ? { exp: sanitizeExp(raw.exp) } : {}), // v10.23 lot C-1
     ...(raw.hero && typeof raw.hero === 'object' ? { hero: sanitizeEventHero(raw.hero) } : {}), // v10.23 lot C-4 : copies du héros gratuit
+    // v10.24 lot 4bis : quêtes d'histoire (rec.fest.story = { claimed: ['q1'…], p: { boss } })
+    ...(raw.story && typeof raw.story === 'object' ? { story: { claimed: strs(raw.story.claimed, 7).filter((k) => /^q[1-7]$/.test(k)), p: map(raw.story.p) } } : {}),
     ...sanitizeSecondary(raw), // v10.23 lot D-1 : rec.fest.tower, rec.fest.week2
   };
 }

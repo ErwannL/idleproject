@@ -129,3 +129,34 @@
 /* Par-dessus l'écran Événements : pas de flèche dorée du guide, ni d'effets d'interface, ni de bandeau « Moment fort ». */
 body:has(#app.m-phone .ev1023) .gold-arrow, body:has(#app.m-phone .ev1023) #ui-vfx, body:has(#app.m-phone .ev1023) .cinematic.banner { display: none; }
 body:has(#app:not(.m-phone) .ev1023) .gold-arrow, body:has(#app:not(.m-phone) .ev1023) #ui-vfx, body:has(#app:not(.m-phone) .ev1023) .cinematic.banner { display: none; }
+
+/* v10.24 lot 4bis : écran Récompenses en une page (états à gagner / prêt / récupéré) et onglet Histoire des Missions.
+   PC et téléphone : mêmes règles ; sur téléphone les rangées défilent à l'horizontale. */
+#app.m-phone .ev-rw-page, #app:not(.m-phone) .ev-rw-page { display: grid; gap: 10px; max-width: 920px; }
+#app.m-phone .ev-rw-sec, #app:not(.m-phone) .ev-rw-sec { display: grid; gap: 4px; padding: 8px 10px; border: 1.5px solid #2c3a66; border-radius: 12px; background: rgba(24,34,63,.92); }
+#app.m-phone .ev-rw-sec > small, #app:not(.m-phone) .ev-rw-sec > small { color: #9fb0d8; }
+#app.m-phone .ev-rw-row, #app:not(.m-phone) .ev-rw-row { display: flex; flex-wrap: wrap; gap: 8px; }
+#app.m-phone .ev-rw-row { flex-wrap: nowrap; overflow-x: auto; }
+#app.m-phone .ev-rc, #app:not(.m-phone) .ev-rc { position: relative; flex: 0 0 auto; min-width: 76px; display: grid; justify-items: center; gap: 2px; padding: 6px; border: 2px solid #3a4775; border-radius: 10px; background: #141c36; color: #e8eeff; font: inherit; }
+#app.m-phone .ev-rc.ready, #app:not(.m-phone) .ev-rc.ready { border-color: #6fe08a; cursor: pointer; }
+#app.m-phone .ev-rc.got, #app:not(.m-phone) .ev-rc.got { opacity: .6; }
+#app.m-phone .ev-rc img, #app:not(.m-phone) .ev-rc img { max-width: 32px; max-height: 32px; image-rendering: pixelated; }
+#app.m-phone .ev-rc .ev-badge.dot, #app:not(.m-phone) .ev-rc .ev-badge.dot { position: absolute; top: -5px; right: -5px; width: 14px; height: 14px; border-radius: 50%; background: #e23b3b; border: 2px solid #fff; }
+#app.m-phone .ev-rc-ok, #app:not(.m-phone) .ev-rc-ok { position: absolute; top: -6px; right: -4px; color: #6fe08a; font: 700 16px/1 sans-serif; font-style: normal; }
+#app.m-phone .ev-rk, #app:not(.m-phone) .ev-rk { display: grid; gap: 2px; min-width: 96px; padding: 6px 8px; border-radius: 10px; background: #141c36; }
+#app.m-phone .fest-hub .fh-quest.locked, #app:not(.m-phone) .fest-hub .fh-quest.locked { opacity: .55; }
+#app.m-phone .fest-hub .fh-mission-art small, #app:not(.m-phone) .fest-hub .fh-mission-art small { display: block; color: #ffd86a; font-weight: 700; }
+#app.m-phone .fest-hub .fh-mission-body > small, #app:not(.m-phone) .fest-hub .fh-mission-body > small { display: block; color: #b8c4e6; }
+#app.m-phone .fest-hub .fh-lockd, #app:not(.m-phone) .fest-hub .fh-lockd { display: inline-flex; align-items: center; gap: 4px; color: #9fb0d8; white-space: nowrap; }
+#app.m-phone .fest-hub .fh-lockd img, #app:not(.m-phone) .fest-hub .fh-lockd img { width: 18px; height: 18px; }
+#app.m-phone .fest-hub .fh-story-day, #app:not(.m-phone) .fest-hub .fh-story-day { display: grid; gap: 6px; padding: 8px 10px; margin-bottom: 8px; }
+#app.m-phone .fest-hub .fh-talk, #app:not(.m-phone) .fest-hub .fh-talk { display: flex; align-items: flex-start; gap: 8px; }
+#app.m-phone .fest-hub .fh-talk.r, #app:not(.m-phone) .fest-hub .fh-talk.r { flex-direction: row-reverse; text-align: right; }
+#app.m-phone .fest-hub .fh-talk p, #app:not(.m-phone) .fest-hub .fh-talk p { margin: 0; padding: 6px 10px; border-radius: 12px; background: #eef3ff; color: #1a2240; max-width: 78%; }
+#app.m-phone .fest-hub .fh-talk p b, #app:not(.m-phone) .fest-hub .fh-talk p b { display: block; font-size: 12px; color: #3a5bb8; }
+#app.m-phone .fh-face, #app:not(.m-phone) .fh-face { flex: 0 0 auto; display: inline-grid; place-items: center; width: 48px; height: 48px; overflow: hidden; border-radius: 10px; background: #0d1430; }
+#app.m-phone .fh-face img, #app:not(.m-phone) .fh-face img, #app.m-phone img.fh-face, #app:not(.m-phone) img.fh-face { max-width: 100%; max-height: 100%; image-rendering: pixelated; object-fit: contain; }
+#app.m-phone .fh-face.mini, #app:not(.m-phone) .fh-face.mini, #app.m-phone img.fh-face.mini, #app:not(.m-phone) img.fh-face.mini { width: 28px; height: 28px; }
+#app.m-phone .fest-hub .fh-copy, #app:not(.m-phone) .fest-hub .fh-copy { display: inline-flex; align-items: center; gap: 4px; }
+#app.m-phone .fest-hub .fh-talk p { max-width: 70%; font-size: 13px; }
+/* fin v10.24 lot 4bis */

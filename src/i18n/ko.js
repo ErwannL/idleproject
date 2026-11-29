@@ -554,3 +554,7 @@ PATTERNS.push(...patterns1023Missions());
 // v10.24 (§ 1) : World Boss du mois : Narvalorn, Ignarok, Sylvamante, Nyxapode (./ko-1024-boss.js).
 import { EXACT_1024_BOSS } from './ko-1024-boss.js';
 for (const [k, v] of Object.entries(EXACT_1024_BOSS)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+// v10.24 lot 4bis : quêtes d'histoire, missions des nouveaux boss, écran Récompenses (./ko-1024-quests.js).
+import { EXACT_1024_QUESTS, patterns1024Quests } from './ko-1024-quests.js';
+for (const [k, v] of Object.entries(EXACT_1024_QUESTS)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+PATTERNS.push(...patterns1024Quests());

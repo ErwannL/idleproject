@@ -34,7 +34,7 @@ test('C-5 : 5 onglets ; Semaine 2 verrouillée pendant le grand événement, ouv
   assert.equal(g.week2Opens, at(2027, 1, 15, 0));
   assert.ok(g.event.some((m) => m.type === 'expedition_stages') && g.event.some((m) => m.type === 'relics_found'));
   const hp = eventBossStatus(s, D3).hpMax;
-  assert.deepEqual(g.boss.map((m) => m.n), [0.1, 0.25, 0.5, 1].map((p) => Math.round(hp * p)), 'objectifs du Boss = part des PV du mois');
+  assert.deepEqual(g.boss.filter((m) => m.pct).map((m) => m.n), [0.1, 0.25, 0.5, 1].map((p) => Math.round(hp * p)), 'objectifs du Boss = part des PV du mois');
   const l = festMissions(s, D20);
   assert.equal(currentFest(D20).kind, 'light');
   assert.deepEqual(l.week2.filter((m) => !m.d1).map((m) => m.id), FEST_MISSIONS.light.event.map((m) => m.id));

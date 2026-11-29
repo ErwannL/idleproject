@@ -1291,6 +1291,9 @@ export class UI {
       }
       case 'events-close': closeEventsScreen(this); this.invalidate(); break;
       case 'event-page-rewards': this.openModal(eventRewardsHtml(this.state)); break;
+      // v10.24 lot 4bis : quête d'histoire (copie du héros gratuit à la quête 7) et « Tout récupérer » des Récompenses
+      case 'fest-story': { const r = a.festStory(value); if (r) this.chestReveal(r.given, 'Quête de l\'histoire', (r.units ?? []).map((u) => `${u.name}${u.isNew ? ' rejoint l\'équipe !' : ` : ${u.stars}★`}`).join(' · ') || null); break; }
+      case 'event-rewards-all': { const r = a.eventRewardsAll(); if (r) { this.closeModal(); this.chestReveal(r.given, 'Récompenses de l\'événement', r.units.map((u) => `${u.name}${u.isNew ? ' rejoint l\'équipe !' : ` : ${u.stars}★`}`).join(' · ') || null); } break; }
       // fin v10.23 lot E
       // v10.23 lot C-1 : Expédition (coffres d'étoiles, boutons latéraux), reliques, défis
       case 'fest-exp-chest': { const r = a.festExpChest(Number(value)); if (r) this.chestReveal(r.given, `Coffre des ${r.at} étoiles`, r.relic ? `Relique trouvée : ${r.relic.name}` : null); break; }

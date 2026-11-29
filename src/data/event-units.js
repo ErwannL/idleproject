@@ -125,10 +125,12 @@ export const EVENT_RECOLOR = {
 
 // Copies du héros gratuit : étapes 10, 20, 30 de l'Expédition et 1 en boutique (core/event-heroes.js).
 export const FREE_HERO_STEPS = [10, 20, 30, 'shop'];
+// v10.24 lot 4bis : copie de la quête d'histoire n° 7 (clé propre, hors de la barre « Obtenir … » des étapes 10/20/30/boutique).
+export const FREE_HERO_EXTRA_KEYS = ['quest'];
 
 // Nettoyage d'une sauvegarde (data/fest.js sanitizeFestRecord, bloc v10.23 lot C-4) : `rec.fest.hero = { got: [...] }`.
 export function sanitizeEventHero(raw) {
   if (!raw || typeof raw !== 'object') return undefined;
-  const got = Array.isArray(raw.got) ? raw.got.map(String).filter((k) => FREE_HERO_STEPS.map(String).includes(k)) : [];
+  const got = Array.isArray(raw.got) ? raw.got.map(String).filter((k) => [...FREE_HERO_STEPS, ...FREE_HERO_EXTRA_KEYS].map(String).includes(k)) : [];
   return { got: [...new Set(got)] };
 }
