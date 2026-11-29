@@ -214,8 +214,9 @@ function mPay(state, pool, currency, gold) {
     return `<button type="button" class="${big ? 'm-btn-gold' : 'm-btn'} m-sum" data-action="summon" data-value="${n}" data-currency="${currency}" data-pool="${pool}" ${ok ? '' : 'disabled'}
       aria-label="${escapeHtml(`×${n} : ${cost(n)} ${name}`)}"><b class="m-sum-x">×${n}</b>${ico}<span class="m-sum-n">${formatNumber(cost(n))}</span></button>`;
   };
-  // v10.23 : la rangée des tickets reste dans la carte, juste sous les gemmes (data-nodock : pas de pied doré épinglé).
-  return `<div class="m-sum-row${gold ? ' main' : ''}" data-nodock>${one(1)}${one(10)}</div>${payWhy(state, pool, currency)}`;
+  // v10.23 (A1) : la rangée des tickets reste dans la carte, juste sous les gemmes (data-nodock : pas de pied doré épinglé ;
+  // data-gold-top : son bouton doré est voulu à cette place, contrôle « doré en bas » des audits, comme « Équiper le meilleur »).
+  return `<div class="m-sum-row${gold ? ' main' : ''}" data-nodock data-gold-top>${one(1)}${one(10)}</div>${payWhy(state, pool, currency)}`;
 }
 
 // v10.16 (B5) : sous les boutons ×1 / ×10, pourquoi celui qui est grisé l'est (« Il te manque 9 tickets ») et où en trouver.

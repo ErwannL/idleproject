@@ -42,7 +42,7 @@ test('A3/A5 : pc1023.css ne touche qu\'au PC, telephone1023.css qu\'au télépho
 
 test('A1 : rangée des tickets dans la carte (data-nodock), gemmes avant tickets', () => {
   const src = readFileSync('src/ui/panels/summon.js', 'utf8');
-  assert.match(src, /class="m-sum-row\$\{gold \? ' main' : ''\}" data-nodock>/);
+  assert.match(src, /class="m-sum-row\$\{gold \? ' main' : ''\}" data-nodock data-gold-top>/);
   assert.match(src, /mPay\(state, pool, 'gems', false\)\}\$\{mPay\(state, pool, TICKET\[pool\], true\)/);
 });
 
