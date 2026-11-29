@@ -13,12 +13,14 @@
 //   todo           liste des dessins à faire (texte libre, repris dans docs/plan-v1023.md)
 //   missions       null ou { daily: [{ type, n, coins }], event: [{ id, type, n, coins, give }] } (types : MISSION_TYPES_OK)
 //   shop           null ou [{ id, give | copy, price, stock }]
+//   quests         v10.24 : 7 quêtes d'histoire (data/event-quests.js) ; absent = jeu générique de repli
 //   dates          null ou { grandEnd, secondaryEnd } : jours du mois où finissent le grand événement et le secondaire
 //                  (exclus ; par défaut 15 et 29 : 1-14 grand, 15-28 secondaire, 29-fin échange)
 //
 // Ids « à créer » : tant qu'un id est dans SEASON_PENDING_IDS, le jeu l'ignore (repli sur la rotation automatique) et le test
 // (tests/v1023-seasons.test.js) vérifie qu'il n'existe PAS encore. Le lot qui le crée (docs/plan-v1023.md) le retire de la liste :
 // le test vérifie alors qu'il existe vraiment.
+import { questProblems } from '../event-quests.js'; // v10.24 lot 4bis : quêtes d'histoire
 import m202701 from './2027-01.js';
 import m202702 from './2027-02.js';
 import m202703 from './2027-03.js';
@@ -52,7 +54,7 @@ export const MISSION_TYPES_OK = ['login', 'kills', 'bosses', 'dungeons', 'summon
 export const seasonOf = (month) => SEASONS[month] ?? null;
 
 // Contrôle du schéma (sans les ids, vérifiés par le test contre les données du jeu). Renvoie la liste des problèmes.
-const KEYS = ['month', 'boss', 'featured', 'freeHero', 'secondaryMode', 'titles', 'currency', 'art', 'todo', 'missions', 'shop', 'dates'];
+const KEYS = ['month', 'boss', 'featured', 'freeHero', 'secondaryMode', 'titles', 'currency', 'art', 'todo', 'missions', 'shop', 'dates', 'quests'];
 export function seasonProblems(s) {
   const out = [];
   const str = (v) => typeof v === 'string' && v.trim() !== '';
@@ -70,6 +72,7 @@ export function seasonProblems(s) {
     for (const m of daily) if (!MISSION_TYPES_OK.includes(m.type) || !(m.n > 0) || !(m.coins >= 0)) out.push(`missions.daily ${m.type}`);
     for (const m of event) if (!str(m.id) || !MISSION_TYPES_OK.includes(m.type) || !(m.n > 0) || !(m.coins >= 0)) out.push(`missions.event ${m.id}`);
   }
+  if (s.quests != null) out.push(...questProblems(s.quests)); // v10.24 lot 4bis
   if (s.shop != null) for (const i of s.shop) if (!str(i.id) || !(i.price > 0) || !(i.stock > 0) || (!i.give && !i.copy)) out.push(`shop ${i.id}`);
   if (s.dates != null) {
     const { grandEnd = 15, secondaryEnd = 29 } = s.dates;

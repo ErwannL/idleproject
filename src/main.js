@@ -117,7 +117,7 @@ import { grantFreeHeroCopy } from './core/event-heroes.js'; // v10.23 lot C-4 : 
 setFreeHeroGranter(grantFreeHeroCopy);
 import { equipRelic, upgradeRelic } from './core/event-relics.js';
 import { startEventChallenge } from './core/event-challenges.js';
-import { buyFest, claimFestAll, claimFestMission, claimFestStep, claimFestSteps, festBossStatus, festFight, finishFestBoss, settleFests, startFestBoss } from './core/fest.js'; // v10.14 : Fêtes du mois
+import { buyFest, claimFestAll, claimFestMission, claimFestStep, claimFestSteps, claimEventRewardsAll, festBossStatus, festFight, finishFestBoss, settleFests, startFestBoss } from './core/fest.js'; // v10.14 : Fêtes du mois
 import { claimBossTier } from './core/event-boss.js'; // v10.23 lot C-2 : World Boss du mois
 import { legacyMessage, settleLegacyEvents } from './core/migrations-v1023.js'; // v10.23 (B3) : fin de l'ancien calendrier 9.2.9
 import { bossHpForDay } from './core/world-boss.js'; // v9.2.9 : World Boss en vrai combat
@@ -1202,6 +1202,9 @@ const actions = {
   festMission(id) { const r = claimFestMission(state, id); done(Boolean(r), r ? `Mission réussie : +${r.coins}` : null); return r; },
   festMissionsAll(tab = null) { const r = claimFestAll(state, undefined, tab); /* v10.23 lot C-5 : onglet */done(Boolean(r), r ? `Missions : +${r.coins}` : null); return r; },
   festStep(key) { const r = claimFestStep(state, key); done(Boolean(r), null); return r; },
+  // v10.24 lot 4bis : quête d'histoire et « Tout récupérer » de l'écran Récompenses de l'événement
+  festStory(id) { const r = claimFestMission(state, id); done(Boolean(r), r ? `Quête réussie : +${r.coins}` : null); return r; },
+  eventRewardsAll() { const r = claimEventRewardsAll(state); done(Boolean(r), null); return r; },
   festStepsAll() { const r = claimFestSteps(state); done(Boolean(r), null); return r; },
   riftStart() { const r = startRift(state); done(Boolean(r), r ? 'Brèche ouverte : palier 1' : null, '#c9a8ff'); return r; },
   riftFight() {

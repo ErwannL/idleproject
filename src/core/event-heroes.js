@@ -4,7 +4,7 @@
 // notée dans l'enregistrement du grand événement : `rec.fest.hero = { got: ['10', '20', …] }` (rien n'est gardé d'un mois
 // à l'autre ; nettoyage : data/event-units.js sanitizeEventHero).
 // Appelée par le lot C-1 (étapes de l'Expédition) et par la boutique (lot C-5) ; lue par l'interface (lot E).
-import { EVENT_UNIT_IDS, FREE_HERO_STEPS } from '../data/event-units.js';
+import { EVENT_UNIT_IDS, FREE_HERO_EXTRA_KEYS, FREE_HERO_STEPS } from '../data/event-units.js';
 import { FESTIVAL_UNITS } from '../data/festival-units.js';
 import { COMPANION_ROLES, ROLES } from '../data/synergies.js';
 import { ELEMENTS, unitElement } from './elements.js';
@@ -12,7 +12,7 @@ import { UNITS } from '../data/banners.js';
 import { currentFest, festEnsure, giveCopy } from './fest.js';
 import { liveNow } from './live.js';
 
-const KEYS = FREE_HERO_STEPS.map(String);
+const KEYS = [...FREE_HERO_STEPS, ...FREE_HERO_EXTRA_KEYS].map(String); // v10.24 lot 4bis : + 'quest' (quête d'histoire 7)
 const FESTIVAL_IDS = new Set(FESTIVAL_UNITS.filter((u) => u.kind === 'ally').map((u) => u.id)); // Ysolde, Nouki : sprites recolorés aussi
 
 // Fiche de la révélation soignée d'un Légendaire (ui/summon-fx.js, bloc v10.23 lot C-4) : nom, titre, rôle, élément, et si

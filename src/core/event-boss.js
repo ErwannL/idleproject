@@ -12,7 +12,7 @@
 // PV du boss du jour (bossHpForDay) comme les autres Fêtes ; seuls les dégâts comptent pour la barre du mois.
 import { EVENT_BOSS_EXTRA_TIER, EVENT_BOSS_RULES, EVENT_BOSS_TIERS, eventBossAt, eventBossDef } from '../data/grand-bosses.js';
 import { FEST_RULES } from '../data/fest.js';
-import { currentFest, festEarn, festEnsure } from './fest.js';
+import { currentFest, festEarn, festEnsure, storyBossTry } from './fest.js'; // v10.24 lot 4bis : storyBossTry
 import { dayKey } from './income.js';
 import { liveNow } from './live.js';
 import { grantReward } from './rewards.js';
@@ -146,6 +146,7 @@ export function finishEventBoss(state, setup, result, now = liveNow()) {
   const tiers = result?.tiers ?? 0;
   const coins = festEarn(rec, (FEST_RULES.boss.coinsBase + FEST_RULES.boss.coinsPerTier * tiers) * (f.params?.coinMult ?? 1));
   if (damage > 0) trackMissions(state, 'boss_damage', damage);
+  trackBossMechanics(state, f, result); // v10.24 lot 4bis
   const ready = bossTiers(b.version, b.scale).filter((t) => b.dealt >= t.at && !b.tiers.includes(t.at)).map((t) => t.at);
   return { damage, raw, coins, record: damage > best, best: Math.max(best, damage), tiers, hpLeft, hpMax: b.hpMax,
     phase: bossPhase(hpLeft, b.hpMax), phaseChanged: bossPhase(hpLeft, b.hpMax) !== phaseBefore, defeated: hpLeft <= 0, ready, event14: true };
@@ -161,6 +162,30 @@ export function claimBossTier(state, at, now = liveNow()) {
   b.tiers.push(t.at);
   return { at: t.at, given: grantReward(state, t.give) };
 }
+
+// v10.24 lot 4bis : missions des mécaniques des nouveaux boss (core/fest.js BOSS_MECH_MISSIONS), envoyées une seule fois
+// par essai terminé, d'après ce que le combat a réellement atteint (WorldBossFight.result()) :
+//   `phase` : phases franchies dans la barre de l'essai (1 = seuil 66 %, 2 = seuil 33 %) ;
+//   `interrupts` / `headHits` : comptes fournis par le moteur quand l'attaque le permet (Prière, Éclipse). Tant que le moteur
+//   ne les envoie pas, la phase 33 % atteinte compte pour 1 (la Danse des faux suit la Prière, l'Éclipse est la phase 33 %).
+// Quêtes d'histoire : 1 essai de plus (objectif « boss_try »).
+const MECH = {
+  frost_colossus: { p66: 'boss_floe', p33: 'boss_horn' }, // banquise brisée ; corne brisée (Plongée)
+  ash_king: { p66: 'boss_mane', p33: 'boss_darts' }, // crinière embrasée ; Pluie de dards
+  sylvan_abomination: { p66: 'boss_cocoons', p33: 'boss_prayer', count: 'interrupts' }, // cocons ; Prière interrompue
+  void_archon: { p66: 'boss_coil', p33: 'boss_head', count: 'headHits' }, // enroulement ; tête visée pendant l'Éclipse
+};
+export function trackBossMechanics(state, f, result) {
+  storyBossTry(state, f);
+  const m = MECH[f.boss];
+  const ph = Math.max(0, Math.floor(result?.phase ?? 0));
+  if (!m) return;
+  if (ph >= 1) trackMissions(state, m.p66, 1);
+  const extra = m.count && Number.isFinite(result?.[m.count]) ? Math.max(0, Math.floor(result[m.count])) : null;
+  const n33 = extra ?? (ph >= 2 ? 1 : 0);
+  if (n33 > 0) trackMissions(state, m.p33, n33);
+}
+// fin v10.24 lot 4bis
 
 function seedOf(text) {
   let h = 2166136261;

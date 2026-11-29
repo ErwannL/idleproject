@@ -98,17 +98,5 @@ export function eventPageHtml(state, f) {
     </main>`;
 }
 
-// Fenêtre « Récompenses » : tout ce qui est prêt, chaque ligne avec l'action de son lot.
-export function rewardsHtml(state) {
-  const c = pageClaimables(state);
-  const row = (label, give, attrs) => `<div class="ev-rw"><span>${label}</span><span class="ev-rw-give">${give ? festGive(give) : ''}</span><button class="btn" ${attrs}>Récupérer</button></div>`;
-  const rows = [
-    ...c.chests.map((x) => row(`Coffre des ${x.at} étoiles`, x.give, `data-action="fest-exp-chest" data-value="${x.at}"`)),
-    ...c.tiers.map((x) => row(`World Boss : ${formatNumber(x.at)} dégâts`, x.give, `data-action="fest-boss14-tier" data-value="${x.at}"`)),
-    ...c.waves.map((x) => row(`Survie : vague ${x.wave}`, x.give, `data-action="fest-survival" data-value="claim|${x.wave}"`)),
-  ];
-  const miss = c.missions ? `<div class="ev-rw"><span>${c.missions} mission${c.missions > 1 ? 's' : ''} terminée${c.missions > 1 ? 's' : ''}</span><span></span><button class="btn" data-action="fest-hub-open" data-value="missions">Voir</button></div>` : '';
-  return `<div class="ev-rewards"><h2 id="modal-title">Récompenses</h2>
-    ${rows.length || miss ? rows.join('') + miss : '<p>Rien à récupérer pour l\'instant.</p>'}
-    <div class="detail-actions"><button class="btn" data-action="close-modal">Fermer</button></div></div>`;
-}
+// v10.24 lot 4bis : l'écran « Récompenses » a son propre module (ui/event-rewards.js), son propre bouton doré.
+export { rewardsHtml } from './event-rewards.js';
