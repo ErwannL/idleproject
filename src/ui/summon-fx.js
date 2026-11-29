@@ -17,7 +17,7 @@ function heroSpotlight(results) {
   if (!info) return '';
   const tag = (o, cls) => (o ? `<span class="sfx-hero-tag ${cls}" style="--c:${o.color}">${cls === 'role' ? img(o.icon) : `<i>${o.icon}</i>`}${escapeHtml(o.label ?? o.name)}</span>` : '');
   return `<div class="sfx-hero" style="--hc:${info.fx}" data-unit="${escapeHtml(info.id)}">
-      <div class="sfx-hero-art">${animCanvas(`foe:${info.sprite}`, 64, 56, 4)}${info.portraitTodo ? '<span class="sfx-hero-todo">Portrait à faire · sprite provisoire</span>' : ''}</div>
+      <div class="sfx-hero-art">${info.reveal ? `<img class="px sfx-hero-reveal" src="${info.reveal}" alt="">` /* v10.24 lot 3 */ : animCanvas(`foe:${info.sprite}`, 64, 56, 4)}${info.portraitTodo ? '<span class="sfx-hero-todo">Portrait à faire · sprite provisoire</span>' : ''}</div>
       <div class="sfx-hero-txt">
         <span class="sfx-hero-rar"><span>${rarityLabel(info.rarity)}</span>${info.limited ? ' · <span>Bannière limitée</span>' : ''}</span>
         <b class="sfx-hero-name">${escapeHtml(info.name)}</b>${info.title ? `<span class="sfx-hero-title">${escapeHtml(info.title)}</span>` : ''}
