@@ -447,7 +447,7 @@ const eventBoss = ({ id, element, elementName, name, title, lore, color, scale, 
   };
 };
 // Planches posées ? (lot 2 : un boss à la fois)
-const DRAWN = { frost_colossus: true, ash_king: true, sylvan_abomination: false, void_archon: true };
+const DRAWN = { frost_colossus: true, ash_king: true, sylvan_abomination: true, void_archon: true };
 export const EVENT_BOSSES = [
   eventBoss({ id: 'frost_colossus', element: 'blue', elementName: 'Eau', name: 'Narvalorn', title: 'la Baleine-Banquise', color: '#7ec8ff', scale: 2.2, colossal: true, drawn: DRAWN.frost_colossus,
     lore: 'Baleine colossale qui jaillit de la banquise, corne de narval en cristal, un iceberg et un village gelé sur le dos.',
@@ -467,7 +467,7 @@ export const EVENT_BOSSES = [
     phase33: ['igna_darts', 'Pluie de dards', 'Des dizaines de dards d\'obsidienne tombent sur l\'équipe.'] }),
   eventBoss({ id: 'sylvan_abomination', element: 'green', elementName: 'Plante', name: 'Sylvamante', title: 'la Mante Reine des Ronces', color: '#63d98a', scale: 2.4, colossal: true, drawn: DRAWN.sylvan_abomination,
     lore: 'Mante religieuse colossale, faux faites de ronces, ailes en feuilles mortes, yeux d\'ambre, cocons pendus sous le ventre.',
-    beam: ['#9be36d', '#e0ffb0'], art: { box: [20, 10, 220, 236], head: [190, 60], mouth: [186, 64], hand: [150, 60] }, kit: [
+    beam: ['#9be36d', '#e0ffb0'], art: { box: [14, 18, 236, 226], head: [64, 96], mouth: [62, 100], hand: [58, 110] }, kit: [
       ['mante_scythes', 'Faux de ronces', 'Ses deux faux de ronces frappent le héros coup sur coup.'],
       ['mante_swarm', 'Nuée d\'essaim', 'Une nuée d\'insectes s\'abat sur l\'équipe.'],
       ['mante_prayer', 'Prière', 'Elle joint ses faux et prie : un coup terrible, à interrompre.']],

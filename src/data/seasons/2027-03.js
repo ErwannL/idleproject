@@ -16,7 +16,6 @@ export default {
   art: { key: null, banner: null, currency: 'assets/ui/art1014/fest_2027-03-g_coin.png' },
   todo: [
     'Bannière du grand événement : Sylvamante, la Mante Reine des Ronces',
-    'World Boss : assets/world-boss/sylvan_abomination/ (idle, attack, death, transform)',
     'Portraits et sprites : Moussette, Lysandre',
   ],
   missions: null,

@@ -5,6 +5,7 @@
   python3 -I tools/art/pl1024_event_bosses.py --preview pick <id> <graine>   retient un essai → pixellab1024/<id>/rest.png
   python3 -I tools/art/pl1024_event_bosses.py --preview sheet                planche de contrôle → tools/art/preview_event_bosses.png
   python3 -I tools/art/pl1024_event_bosses.py --anim rest3 <id> [graine…]    pose de colère (phase 33 %) par /edit-image-pixen
+  python3 -I tools/art/pl1024_event_bosses.py --anim mirror <id>          pose tournée à droite → miroir (regard à gauche)
   python3 -I tools/art/pl1024_event_bosses.py --anim gen <id> <anim>:<graine>…   /animate-pixminimax → pixellab1024/<id>/_raw/<anim>_s<graine>/g*.png
   python3 -I tools/art/pl1024_event_bosses.py --anim contact <id> <anim>_s<graine>  planche numérotée (contrôle)
   python3 -I tools/art/pl1024_event_bosses.py --anim take <id> <anim> <anim>_s<graine> [i0,i1,…]  retient n images
@@ -302,6 +303,10 @@ if __name__ == '__main__':
     elif mode == '--anim':
         if cmd == 'rest3':
             rest3(args[0], [int(s) for s in args[1:]] or [1, 2])
+        elif cmd == 'mirror':  # pose générée tournée à droite : miroir horizontal (aucun dessin), comme MIRROR de pixellab_anim.py
+            for w in ('rest', 'rest3'):
+                view(args[0], w).transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(RAW, args[0], f'{w}.png'))
+            print(args[0], 'rest et rest3 retournés (regard à gauche)')
         elif cmd == 'gen':
             gid = args[0]
             jobs = [(gid, a.split(':')[0], int(a.split(':')[1])) for a in args[1:]]
