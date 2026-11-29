@@ -19,6 +19,7 @@ import { SECONDARY_MODES, SECONDARY_ORDER, seasonIdReady, seasonOf } from './sea
 import { sanitizeSurvival } from './event-survival.js'; // v10.23 lot C-3
 
 import { sanitizeExp } from './event-relics.js'; // v10.23 lot C-1 : rec.fest.exp
+import { sanitizeEventHero } from './event-units.js'; // v10.23 lot C-4 : copies du héros gratuit (rec.fest.hero)
 
 const DAY = 86400000;
 
@@ -209,6 +210,7 @@ export const FEST_NAMES = {
   demon_queen: 'Reine démone', sylvan_guardian: 'Gardienne sylvestre', archangel: 'Archange', shadow_lord: 'Seigneur de l\'ombre', ice_empress: 'Impératrice des glaces',
   rose_blade: 'Lame rose', elf_archer: 'Archère elfe', high_priest: 'Grand prêtre', ninja: 'Ninja', witch: 'Sorcière', barbarian: 'Barbare',
   crystal_hedgehog: 'Hérisson de cristal', fairy: 'Fée des bois', golem: 'Mini-golem', owl: 'Hibou érudit',
+  bram: 'Bram', hivria: 'Hivria', kael: 'Kael', seraphine: 'Séraphine', moussette: 'Moussette', lysandre: 'Lysandre', orin: 'Orin', nyx: 'Nyx', // v10.23 lot C-4
 };
 
 // ---- Calendrier ----------------------------------------------------------------------------------------------------
@@ -398,6 +400,7 @@ export function sanitizeFestRecord(raw) {
     // fin v10.23 lot C-3
     ...(raw.boss14 && typeof raw.boss14 === 'object' ? { boss14: sanitizeBoss14(raw.boss14) } : {}), // v10.23 lot C-2
     ...(raw.exp && typeof raw.exp === 'object' ? { exp: sanitizeExp(raw.exp) } : {}), // v10.23 lot C-1
+    ...(raw.hero && typeof raw.hero === 'object' ? { hero: sanitizeEventHero(raw.hero) } : {}), // v10.23 lot C-4 : copies du héros gratuit
   };
 }
 

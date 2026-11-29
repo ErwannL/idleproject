@@ -41,6 +41,9 @@ export const AURA_COLORS = {
   sylvan_guardian: ['#f2ffd8', '#7fe07a', '#1f8a4a'],
   aurora_blade: ['#ffffff', '#8cffd2', '#b07bff'], // v10.22 (3.4) : Ysolde (aurore)
   snow_hunter: ['#e8f6ff', '#7ec8ff'], // Nouki
+  // v10.23 lot C-4 : personnages du mois (data/event-units.js)
+  bram: ['#e8f6ff', '#8fd0ff'], hivria: ['#ffffff', '#bfe6ff', '#3f6bff'], kael: ['#ffe0a0', '#ff8a3a'], seraphine: ['#ffe0d0', '#ff4a3a', '#6a1010'],
+  moussette: ['#f0ffd8', '#8fe07a'], lysandre: ['#ffe0c0', '#5fd06a', '#c0402a'], orin: ['#fffbe0', '#ffe9a0'], nyx: ['#efe0ff', '#b06bff', '#2a0a4a'],
 };
 
 const COUNT = { legendary: 3, epic: 2 };

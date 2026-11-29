@@ -1,5 +1,6 @@
 // v10.14 : FÊTES DU MOIS — calendrier (6 mois écrits + rotation), moteur (missions, Carte du héros, World Boss, jalons,
 // sentier, boutique, échange, conversion de fin), live-ops (type « fest ») et serveur (calendrier programmé d'un coup).
+import { EVENT_UNITS } from '../src/data/event-units.js'; // v10.23 lot C-4
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FEST_MONTHS, FEST_NAMES, FEST_POOLS, FEST_RULES, FEST_SHEET_IDS, FEST_SHOPS, LIGHT_PATH, festAt, festLiveItems, festMonth, festSheet } from '../src/data/fest.js';
@@ -48,7 +49,7 @@ test('rotation : unités existantes, aucun héros vedette ni boss répété trop
   for (const id of FEST_POOLS.freeHero) assert.equal(COMPANIONS.find((c) => c.id === id).kind, 'ally');
   for (const id of FEST_POOLS.freePet) assert.notEqual(COMPANIONS.find((c) => c.id === id).kind, 'ally');
   for (const id of FEST_POOLS.boss) assert.ok(GRAND_BOSSES[id], id);
-  for (const [id, name] of Object.entries(FEST_NAMES)) assert.equal(COMPANIONS.find((c) => c.id === id)?.name, name, id);
+  for (const [id, name] of Object.entries(FEST_NAMES)) assert.equal([...COMPANIONS, ...EVENT_UNITS].find((c) => c.id === id)?.name, name, id); // v10.23 lot C-4 : + personnages du mois
   const months = Array.from({ length: 24 }, (_, i) => festMonth(i));
   for (let i = 0; i < months.length; i += 1) {
     for (let k = 1; k < FEST_POOLS.featured.length && i + k < months.length; k += 1) assert.notEqual(months[i].grand.featured, months[i + k].grand.featured);
@@ -69,7 +70,7 @@ test('sans serveur : le calendrier des Fêtes remplace le cycle 9.2.9 (v10.23 : 
   assert.equal(currentEvent(at(2027, 2, 3)), null, 'février : plus d\'ancien cycle');
   const g = currentFest(at(2027, 2, 3));
   assert.equal(g.kind, 'grand');
-  assert.equal(g.featured, 'demon_queen');
+  assert.equal(g.featured, 'seraphine'); // v10.23 lot C-4 : Séraphine, vedette de février
   assert.equal(g.phase, 'play');
   assert.equal(g.day, 3);
   assert.equal(currentFest(at(2027, 2, 15)).kind, 'light', 'v10.23 : le 15, le secondaire commence');
@@ -80,8 +81,8 @@ test('sans serveur : le calendrier des Fêtes remplace le cycle 9.2.9 (v10.23 : 
   assert.equal(l.pet, 'crystal_hedgehog');
   assert.equal(currentFest(at(2027, 2, 28)).phase, 'play', 'v10.23 : février (28 jours) n\'a pas d\'échange');
   assert.equal(currentFest(at(2027, 1, 29)).phase, 'pause', 'v10.23 : échange du 29 au 31 janvier');
-  assert.equal(featuredUnit('limited', at(2027, 2, 20)).id, 'demon_queen', 'héros du mois sur la bannière tout le mois');
-  assert.equal(featuredUnit('limited', at(2027, 3, 2)).id, 'sylvan_guardian');
+  assert.equal(featuredUnit('limited', at(2027, 2, 20)).id, 'seraphine', 'héros du mois sur la bannière tout le mois');
+  assert.equal(featuredUnit('limited', at(2027, 3, 2)).id, 'lysandre'); // v10.23 lot C-4
   assert.equal(festAt(at(2027, 3, 16)).sheet, '2027-03-l', 'v10.23 : le 16 mars, secondaire');
 });
 
@@ -115,8 +116,8 @@ test('grande fête : Carte du héros (bonus du héros du mois), World Boss dès 
   assert.equal(festBossStatus(s, t).open, false);
   const r1 = festFight(s, 1, strong, t);
   assert.equal(r1.reward.coins, FEST_RULES.map.stageCoins);
-  s.companions.owned.demon_queen = { stars: 1, level: 1 };
-  s.companions.equipped = ['demon_queen'];
+  s.companions.owned.seraphine = { stars: 1, level: 1 };
+  s.companions.equipped = ['seraphine']; // v10.23 lot C-4 : vedette de février
   const r2 = festFight(s, 2, strong, t);
   assert.equal(r2.reward.coins, Math.round(FEST_RULES.map.stageCoins * (1 + FEST_RULES.map.featuredBonus)));
   for (let n = 3; n <= 30; n += 1) assert.ok(festFight(s, n, strong, t).won);
@@ -209,7 +210,7 @@ test('live-ops : type « fest » au catalogue ; la feuille et les réglages vien
   const f = festMonth(2).grand;
   applyLive({ schema: 1, programmed: true, events: [{ id: 7, type: 'fest', title: f.title, start: f.start, end: f.end, minClient: '10.14.0', params: { sheet: '2027-03-g', coinMult: 2 } }] }, t, { local: t });
   const cur = currentFest(t);
-  assert.equal(cur.featured, 'sylvan_guardian');
+  assert.equal(cur.featured, 'lysandre'); // v10.23 lot C-4 : vedette de mars
   assert.ok(cur.live);
   const s = createNewState(t);
   assert.equal(festFight(s, 1, { dps: 1e12, hpOf: () => 1 }, t).reward.coins, FEST_RULES.map.stageCoins * 2);

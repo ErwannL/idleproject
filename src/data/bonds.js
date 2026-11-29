@@ -18,6 +18,15 @@ export const BONDS = [
     scene: ['Ysolde : « Votre glace, ma lumière. »', 'Impératrice des glaces : « Rien ne nous échappera. »'] },
   { id: 'aurora_hunt', pair: ['snow_hunter', 'aurora_blade'], name: 'Chasse boréale', bonus: { attackSpeedPct: 10 },
     scene: ['Nouki : « Pompon a senti la piste ! »', 'Ysolde : « Alors suivons-la, vite. »'] },
+  // v10.23 lot C-4 : liens des personnages du mois (le gratuit et la vedette du même mois).
+  { id: 'month_frost', pair: ['bram', 'hivria'], name: 'Grand Gel', bonus: { maxHpPct: 8 },
+    scene: ['Bram : « Je brise la glace, tu la fais tomber. »', 'Hivria : « Et le blizzard fera le reste. »'] },
+  { id: 'month_ember', pair: ['kael', 'seraphine'], name: 'Cendres jumelles', bonus: { damagePct: 6 },
+    scene: ['Kael : « Ton épée fume plus que la mienne. »', 'Séraphine : « Elle brûle, nuance. »'] },
+  { id: 'month_bloom', pair: ['moussette', 'lysandre'], name: 'Sous-bois', bonus: { companionPowerPct: 8 },
+    scene: ['Moussette : « Les ronces t\'obéissent ? »', 'Lysandre : « Elles me doivent bien ça. »'] },
+  { id: 'month_eclipse', pair: ['orin', 'nyx'], name: 'Étoile et Néant', bonus: { critChance: 5 },
+    scene: ['Orin : « Même la nuit a ses étoiles. »', 'Nyx : « Et même les étoiles s\'éteignent. »'] },
 ];
 
 export function activeBonds(state) {

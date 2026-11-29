@@ -6,6 +6,7 @@
 // remplacée).
 import { SPRITES } from './sprites.js';
 import { FESTIVAL_RECOLOR } from '../data/festival-units.js';
+import { EVENT_RECOLOR } from '../data/event-units.js'; // v10.23 lot C-4 : sprites provisoires des personnages du mois
 
 function hsl([r, g, b]) {
   r /= 255; g /= 255; b /= 255;
@@ -34,7 +35,7 @@ const recolorPal = (pal, rule) => (pal ? Object.fromEntries(Object.entries(pal).
 export const RECOLOR_ANIMS = {};
 export function recolorUnits(anims = null) {
   let n = 0;
-  for (const [to, rule] of Object.entries(FESTIVAL_RECOLOR)) {
+  for (const [to, rule] of Object.entries({ ...FESTIVAL_RECOLOR, ...EVENT_RECOLOR /* v10.23 lot C-4 */ })) {
     const from = rule.from;
     for (const key of Object.keys(SPRITES)) {
       if (key !== from && !key.startsWith(`${from}_`)) continue;

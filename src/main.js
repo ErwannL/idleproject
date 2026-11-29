@@ -111,7 +111,9 @@ import { festEarn } from './core/fest.js';
 import { FEST_RULES } from './data/fest.js';
 import { grandBoss } from './data/grand-bosses.js'; // v10.22 : Festival des Aurores
 // v10.23 lot C-1 : Expédition (coffres d'étoiles), reliques temporaires, défis de l'événement
-import { claimStarChest as claimExpChest } from './core/event-expedition.js';
+import { claimStarChest as claimExpChest, setFreeHeroGranter } from './core/event-expedition.js';
+import { grantFreeHeroCopy } from './core/event-heroes.js'; // v10.23 lot C-4 : héros gratuit aux étapes 10/20/30
+setFreeHeroGranter(grantFreeHeroCopy);
 import { equipRelic, upgradeRelic } from './core/event-relics.js';
 import { startEventChallenge } from './core/event-challenges.js';
 import { buyFest, claimFestAll, claimFestMission, claimFestStep, claimFestSteps, festBossStatus, festFight, finishFestBoss, settleFests, startFestBoss } from './core/fest.js'; // v10.14 : Fêtes du mois

@@ -38,8 +38,8 @@ export const SECONDARY_ORDER = ['rift', 'tower', 'squad', 'relic_hunt'];
 
 // Ids prévus par le prompt 10.23 et pas encore créés. Chaque lot retire les siens en les créant (docs/plan-v1023.md).
 export const SEASON_PENDING_IDS = {
-  boss: [], // v10.23 lot C-2 : frost_colossus, ash_king, sylvan_abomination, void_archon créés (data/grand-bosses.js, EVENT_BOSSES)
-  unit: ['bram', 'hivria', 'kael', 'seraphine', 'moussette', 'lysandre', 'orin', 'nyx'], // lot C6 (personnages du mois)
+  boss: [], // v10.23 lot C-2 : créés (data/grand-bosses.js, EVENT_BOSSES)
+  unit: [], // v10.23 lot C-4 : créés (data/event-units.js)
 };
 const PENDING = new Set([...SEASON_PENDING_IDS.boss, ...SEASON_PENDING_IDS.unit]);
 export const seasonIdReady = (id) => typeof id === 'string' && id !== '' && !PENDING.has(id);

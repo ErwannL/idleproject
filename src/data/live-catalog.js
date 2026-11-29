@@ -105,6 +105,11 @@ export const LIVE_FEATURED_UNITS = {
   shadow_lord: { since: '9.2.8', label: 'Seigneur de l\'ombre' },
   sylvan_guardian: { since: '9.2.8', label: 'Gardienne sylvestre' },
   aurora_blade: { since: '10.22.0', label: 'Ysolde, Lame des Aurores', limited: true }, // v10.22 : SSR limitée du Festival (data/festival-units.js)
+  // v10.23 lot C-4 : vedettes des bannières du mois (data/event-units.js)
+  hivria: { since: '10.23.0', label: 'Hivria, Sorcière du Blizzard', limited: true },
+  seraphine: { since: '10.23.0', label: 'Séraphine, Flamme écarlate', limited: true },
+  lysandre: { since: '10.23.0', label: 'Lysandre, Archère des Ronces', limited: true },
+  nyx: { since: '10.23.0', label: 'Nyx, Faucheuse du Néant', limited: true },
 };
 
 // Offres de boutique activables (data/economy.js LIVE_OFFERS) : invisibles tant que la config ne les active pas.

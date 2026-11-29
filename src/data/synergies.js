@@ -20,6 +20,7 @@ export const COMPANION_ROLES = {
   priestess: 'healer', high_priest: 'healer', sylvan_guardian: 'healer', archangel: 'healer',
   mercenary: 'berserker', barbarian: 'berserker',
   aurora_blade: 'assassin', snow_hunter: 'archer', // v10.22 (3.4) : Ysolde, Nouki (data/festival-units.js)
+  bram: 'guardian', hivria: 'mage', kael: 'berserker', seraphine: 'berserker', moussette: 'healer', lysandre: 'archer', orin: 'healer', nyx: 'assassin', // v10.23 lot C-4 (data/event-units.js EVENT_UNIT_ROLES)
   demo_ssr: 'assassin', // v9.1.3 (doc4 partie B) : perso de bannière de démonstration (data/banners.js, inactif par défaut)
 };
 
