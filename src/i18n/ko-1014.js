@@ -9,7 +9,7 @@ const d = (s) => String(s).replace(/(\d),(\d)/g, '$1.$2'); // 소수점 쉼표 �
 export const FEST_CURRENCIES_KO = {
   'Cœurs de braise': '불씨 하트', 'Bourgeons': '새싹', "Plumes d'aube": '새벽 깃털', "Éclats d'éclipse": '월식 조각',
   'Flocons': '눈송이', 'Médailles': '메달', 'Pétales': '꽃잎', "Flèches d'or": '황금 화살', 'Cierges': '양초',
-  'Shuriken': '수리검', 'Braises de lune': '달빛 불씨', 'Lauriers': '월계관', 'Insignes': '휘장', 'Jetons': '토큰',
+  'Shuriken': '수리검', 'Braises de lune': '달빛 불씨', 'Lauriers': '월계관', 'Étoiles noires': '검은 별', 'Insignes': '휘장', 'Jetons': '토큰',
 };
 const CUR = `(${[...Object.keys(FEST_CURRENCIES_KO), 'pièces'].map(esc).join('|')})`;
 const N = '([+\\-−~]?\\d+(?:[,.]\\d+)?(?: (?:K|M|B|T|Qa|Qi))?)';
@@ -22,6 +22,8 @@ export const EXACT_1014 = {
   'Grande fête': '대축제', 'Petite fête': '소축제', 'Fête': '축제',
   'Brèche': '틈새', 'Sentier': '오솔길', 'Échange': '교환', 'échange': '교환',
   'Palier': '단계',
+  // ---- v10.23 (B) : mois configurés (data/seasons/AAAA-MM.js) : titres, phrases, modes secondaires
+  'La Nuit du Grand Gel': '대혹한의 밤', 'Le grand froid s\'abat sur le royaume.': '거대한 추위가 왕국을 덮친다.', 'Le Règne des Cendres': '잿더미의 통치', 'Les cendres retombent sur le royaume.': '왕국에 재가 쏟아진다.', 'La Forêt corrompue': '타락한 숲', 'Des racines pourries envahissent les bois.': '썩은 뿌리가 숲을 뒤덮는다.', 'L\'Éclipse du Néant': '공허의 일식', 'Le ciel s\'assombrit, le Néant s\'ouvre.': '하늘이 어두워진다: 공허가 열린다.', 'Faille dimensionnelle': '차원의 균열', 'La Brèche s\'ouvre pour la quinzaine.': '보름 동안 틈새가 열린다.', 'Tour des Épreuves': '시련의 탑', '20 étages, une règle par étage.': '20층, 층마다 규칙 하나.', 'Escouade des Compagnons': '동료 분대', '3 compagnons contre 5 boss enchaînés.': '동료 3명 대 연속 보스 5명.', 'Chasse aux reliques': '유물 사냥', 'Une grille de 5×5 cases, 5 pioches par jour.': '5×5 칸, 하루 5번 파기.',
   // ---- FEST_MONTHS: 제목, 문구, 지역
   'Fête des Cœurs ardents': '타오르는 하트 축제',
   'La Reine démone ouvre son bal de braises.': '마녀 여왕이 불씨의 무도회를 열어요.',

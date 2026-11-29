@@ -122,6 +122,9 @@ export const EVENT_INCOME = {
 export const EVENTS = {
   anchor: '2026-11-02', // lundi, début du cycle n° 1 (heure locale) — à fixer par le développeur
   cycleDays: 28, grandDays: 14,
+  // v10.23 (B) : fin de l'ancien calendrier (Expédition des Anciens, Marché des Lueurs) : le 27/12/2026 à minuit (heure locale).
+  // Il se tait aussi pendant le Festival des Aurores ; ensuite, les Fêtes du mois (data/fest.js) sont le seul moteur.
+  end: '2026-12-28',
   grand: {
     id: 'ancients', name: 'Expédition des Anciens', currency: 'eventCoins',
     regions: [

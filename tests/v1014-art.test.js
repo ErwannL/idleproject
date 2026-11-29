@@ -35,9 +35,9 @@ test('v10.14.1 : icônes fixes de l\'écran de la fête présentes', () => {
 });
 
 test('v10.14.1 : les mois de la rotation automatique gardent le repli (pas d\'art)', () => {
-  const auto = festMonth(6);
+  const auto = festMonth(7); // v10.23 : janvier 2027 est le mois n° 0 ; août 2027 = premier mois automatique
   assert.equal(auto.handWritten, false);
   assert.equal(auto.grand.art, undefined);
   assert.equal(auto.light.art, undefined);
-  assert.ok(festMonth(0).grand.art.key.endsWith('2027-02-g_key.png'));
+  assert.ok(festMonth(1).grand.art.key.endsWith('2027-02-g_key.png'));
 });

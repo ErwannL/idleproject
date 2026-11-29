@@ -408,7 +408,10 @@ test('déploiement : vedettes du catalogue dans le même ordre que la rotation 9
   assert.deepEqual(Object.keys(LIVE_FEATURED_UNITS).filter((id) => !FESTIVAL_UNITS.some((u) => u.id === id)), permanentSsr().map((u) => u.id)); // v10.22 : Ysolde en plus, hors rotation
   const cal = legacyCalendar(Date.UTC(2026, 10, 3));
   assert.equal(cal.events[0].cycle, 1);
-  assert.ok(cal.banners.length >= 6);
+  assert.ok(cal.banners.length >= 3);
+  // v10.23 (B) : rien de l'ancien calendrier après le début du Festival des Aurores (14/12/2026).
+  const stop = new Date(2026, 11, 14).getTime();
+  assert.ok([...cal.events, ...cal.banners].every((x) => x.end <= stop));
 });
 
 test('client live : config vide d\'un serveur qui n\'a jamais rien programmé → calendrier automatique gardé', () => {

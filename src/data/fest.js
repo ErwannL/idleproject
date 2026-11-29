@@ -1,4 +1,8 @@
 // v10.14 : FÊTES DU MOIS — le système d'événements (docs/evenements-v1014.md).
+// v10.23 (B) : SEUL moteur d'événements à partir de janvier 2027 (l'ancien calendrier 9.2.9 s'arrête le 27/12/2026 à minuit).
+// Cycle du mois (image 08 du prompt 10.23) : jours 1 à 14 grand événement, 15 à 28 événement secondaire, 29 à la fin du mois
+// échange (boutique seule, annonce du mois suivant ; pas d'échange en février de 28 jours). La grande fête n'a plus d'échange à
+// elle : elle finit le 15 à 0 h (monnaie restante → éclats). Configuration d'un mois : data/seasons/AAAA-MM.js (festMonth).
 // Chaque mois civil porte deux événements, suivis chacun de 2 jours d'échange (boutique seule) :
 //   - la GRANDE FÊTE (jours 1 à 14) : le héros du mois à invoquer (bannière vedette), la Carte du héros (30 étapes),
 //     le World Boss du thème, les jalons d'invocation, des missions du jour et de la fête, une boutique de fête ;
@@ -11,13 +15,17 @@
 
 import { GIANTS, GIANT_ORDER, READY_GIANTS } from './grand-bosses.js'; // v10.15 : géants dans les rotations
 import { AURORA_ID, AURORA_FEST, auroraOpen, auroraSheet } from './aurora-fest.js'; // v10.22 : Festival des Aurores (fête hors série)
+import { SECONDARY_MODES, SECONDARY_ORDER, seasonIdReady, seasonOf } from './seasons/index.js'; // v10.23 (B) : configuration des mois
 
 const DAY = 86400000;
 
 export const FEST_RULES = {
-  firstMonth: '2027-02', // premier mois géré par les Fêtes (le calendrier 9.2.9 tourne jusque-là)
+  firstMonth: '2027-01', // v10.23 : premier mois géré par les Fêtes (avant : le Festival des Aurores, puis l'échange du 28 au 31/12)
+  rotationStart: '2027-02', // v10.23 : mois n° 0 des rotations (FEST_POOLS, festBoss) : février 2027 garde ses unités de la 10.14
   grandDays: 14, // jours de jeu de la grande fête (du 1er au 14)
-  pauseDays: 2, // jours d'échange après chaque fête : boutique et récompenses déjà gagnées seulement
+  // v10.23 : jours du mois où finissent le grand événement et le secondaire (exclus) ; du 29 à la fin du mois : échange.
+  cycle: { grandEnd: 15, secondaryEnd: 29 },
+  pauseDays: 0, // v10.23 : plus d'échange après la grande fête (avant : 2) ; l'échange du mois est la fin du secondaire (feuille.pauseDays)
   monthsAhead: 24, // feuilles connues du catalogue live (2 ans) ; au-delà : nouvelle mise à jour
   // Carte du héros (grande fête) : 3 régions × 10 étapes, combat automatique résolu d'un coup (comme l'Expédition).
   map: {
@@ -231,32 +239,74 @@ export function festBoss(index, ready = READY_GIANTS) {
 }
 const GIANT_BY_ID = Object.fromEntries(GIANTS.map((g) => [g.id, g]));
 
+// v10.23 : écart entre le mois n° 0 des Fêtes (janvier 2027) et le mois n° 0 des rotations (février 2027).
+const ROT_SHIFT = (() => { const [a, b] = FEST_RULES.rotationStart.split('-').map(Number); const [c, d] = FEST_RULES.firstMonth.split('-').map(Number); return (a - c) * 12 + (b - d); })();
+const ok = (id) => (seasonIdReady(id) ? id : null); // id d'un fichier de saison, s'il existe déjà dans le jeu
+
 // Mois n (0 = premier mois des Fêtes) : ses deux fêtes, dates comprises.
+// v10.23 : la configuration du mois (data/seasons/AAAA-MM.js) passe avant la rotation automatique pour boss, vedette, héros
+// gratuit, mode secondaire, titres, monnaie, dessins, missions, boutique et dates ; un id encore « à créer » est ignoré.
 export function festMonth(index) {
   const { y, m, key } = monthAt(index);
   const hand = FEST_MONTHS.find((x) => x.month === key);
+  const season = seasonOf(key);
+  const r = index - ROT_SHIFT; // rang dans les rotations
   const days = new Date(y, m, 0).getDate();
-  const P = FEST_RULES.pauseDays;
-  const boss = festBoss(index);
+  const boss = ok(season?.boss) ?? festBoss(r);
   const giant = GIANT_BY_ID[boss];
-  const featured = pick(FEST_POOLS.featured, index);
-  const hero = pick(FEST_POOLS.freeHero, index);
-  const pet = pick(FEST_POOLS.freePet, index);
+  const featured = ok(season?.featured) ?? pick(FEST_POOLS.featured, r);
+  const freeHero = ok(season?.freeHero);
+  const hero = pick(FEST_POOLS.freeHero, r);
+  const pet = pick(FEST_POOLS.freePet, r);
+  const secondaryMode = season?.secondaryMode ?? pick(SECONDARY_ORDER, index);
+  const ge = season?.dates?.grandEnd ?? FEST_RULES.cycle.grandEnd;
+  const se = Math.min(days + 1, season?.dates?.secondaryEnd ?? FEST_RULES.cycle.secondaryEnd);
   const gStart = localMs(y, m, 1);
-  const gPlay = localMs(y, m, 1 + FEST_RULES.grandDays);
-  const lStart = localMs(y, m, 1 + FEST_RULES.grandDays + P);
-  const lPlay = localMs(y, m, days + 1 - P);
+  const lStart = localMs(y, m, ge);
+  const lPlay = localMs(y, m, se);
   const next = localMs(y, m + 1, 1);
   const auto = { grand: { title: `Fête du héros : ${FEST_NAMES[featured] ?? featured}`, tagline: 'Le héros du mois t\'attend.', currency: 'Insignes', regions: ['Avant-poste', 'Terres du héros', 'Sanctuaire'] },
     light: { title: `Foire : ${FEST_NAMES[hero] ?? hero}`, tagline: 'Un héros et un familier gratuits à gagner.', currency: 'Jetons' } };
   const accent = BOSS_ACCENT[boss] ?? giant?.accent ?? '#c9a14a';
-  const g = { accent, ...auto.grand, ...(hand?.grand ?? {}) };
-  const l = { accent, ...auto.light, ...(hand?.light ?? {}) };
+  const t = season?.titles ?? {};
+  const modeReady = Boolean(SECONDARY_MODES[secondaryMode]?.ready);
+  const sg = { ...(t.grand ? { title: t.grand } : {}), ...(t.grandTagline ? { tagline: t.grandTagline } : {}), ...(season?.currency?.name ? { currency: season.currency.name } : {}) };
+  // Titre du secondaire : seulement quand son mode est jouable (sinon la petite fête de la 10.14 tourne, sous son nom).
+  const sl = { ...(modeReady && t.secondary ? { title: t.secondary } : {}), ...(modeReady && t.secondaryTagline ? { tagline: t.secondaryTagline } : {}),
+    ...(season?.currency?.name ? { currency: season.currency.name } : {}) }; // une seule monnaie pour le mois (core/fest.js : report le 15)
+  const g = { accent, ...auto.grand, ...(hand?.grand ?? {}), ...sg };
+  const l = { accent, ...auto.light, ...(hand?.light ?? {}), ...sl };
+  if (season?.art) { // dessins du mois : seulement ceux qui existent (null = « Dessin à faire », l'interface garde la silhouette)
+    const a = Object.fromEntries(Object.entries(season.art).filter(([, v]) => v));
+    if (Object.keys(a).length) g.art = { ...(g.art ?? {}), ...a };
+    if (season.currency?.name && l.art) l.art = { ...l.art, currency: a.currency ?? null }; // icône de la monnaie du mois (ou à faire)
+  }
   return {
-    index, month: key, handWritten: Boolean(hand),
-    grand: { id: `fest-${key}-g`, sheet: `${key}-g`, kind: 'grand', index, ...g, featured, boss, zone: giant?.mapZone ?? pick(FEST_POOLS.zone, index), start: gStart, playEnd: gPlay, end: lStart },
-    light: { id: `fest-${key}-l`, sheet: `${key}-l`, kind: 'light', index, ...l, hero, pet, start: lStart, playEnd: lPlay, end: next },
+    index, month: key, handWritten: Boolean(hand), season: season ? key : null,
+    grand: { id: `fest-${key}-g`, sheet: `${key}-g`, kind: 'grand', index, ...g, featured, freeHero, boss, zone: giant?.mapZone ?? pick(FEST_POOLS.zone, r),
+      ...(season?.missions ? { missions: season.missions } : {}), ...(season?.shop ? { shop: season.shop } : {}),
+      start: gStart, playEnd: lStart, end: lStart, pauseDays: 0 },
+    light: { id: `fest-${key}-l`, sheet: `${key}-l`, kind: 'light', index, ...l, hero, pet, secondaryMode, secondaryReady: modeReady,
+      start: lStart, playEnd: lPlay, end: next, pauseDays: Math.max(0, Math.round((next - lPlay) / DAY)) },
   };
+}
+
+// v10.23 : où en est le cycle à l'instant t (sans serveur). { phase, month, day, sheet, next } ou null avant le Festival.
+//   phase : 'aurora' (Festival des Aurores, 14 → 27/12/2026), 'grand' (jours 1 à 14), 'secondary' (15 à 28), 'exchange'
+//   (29 à la fin du mois, et du 28 au 31/12/2026 après le Festival) ; `next` : le mois suivant à annoncer.
+export function festCycleAt(t) {
+  const d = new Date(t);
+  const key = monthKey(d.getFullYear(), d.getMonth() + 1);
+  const i = monthIndexOf(key);
+  const nextOf = (k) => { const mo = festMonth(k); return { month: mo.month, start: mo.grand.start, title: mo.grand.title, boss: mo.grand.boss, featured: mo.grand.featured, freeHero: mo.grand.freeHero }; };
+  if (auroraOpen(t)) return { phase: 'aurora', month: key, day: d.getDate(), sheet: auroraSheet(), next: nextOf(0) };
+  if (i === -1 && t >= auroraSheet().end) return { phase: 'exchange', month: key, day: d.getDate(), sheet: null, next: nextOf(0) };
+  if (i < 0 || i >= FEST_RULES.monthsAhead) return null;
+  const mo = festMonth(i);
+  const next = i + 1 < FEST_RULES.monthsAhead ? nextOf(i + 1) : null;
+  if (t < mo.grand.end) return { phase: 'grand', month: key, day: d.getDate(), sheet: mo.grand, next };
+  if (t < mo.light.playEnd) return { phase: 'secondary', month: key, day: d.getDate(), sheet: mo.light, next };
+  return { phase: 'exchange', month: key, day: d.getDate(), sheet: mo.light, next };
 }
 
 // Feuille par identifiant (« 2027-02-g », « 2027-02-l ») ou null.

@@ -4,6 +4,42 @@ Code : `src/data/fest.js` (feuilles, calendrier, rotation), `src/core/fest.js` (
 (`festPage`), `src/ui/fest1014.css`, `server/live.mjs` (`importFestCalendar`), tests `tests/v1014-fest.test.js`.
 Captures : `docs/screenshots/v10.14/`.
 
+## v10.23 : un seul moteur d'événements
+
+Depuis la 10.23, les Fêtes du mois sont le **seul** moteur d'événements (plan : `docs/plan-v1023.md`).
+
+- **Fin de l'ancien calendrier 9.2.9** (Expédition des Anciens, Marché des Lueurs ; `core/ancients.js`) : muet pendant le
+  Festival des Aurores (14 → 27/12/2026) et fini le **27/12/2026 à minuit** (`EVENTS.end = '2026-12-28'`). Côté serveur,
+  `legacyCalendar` (`server/live.mjs`) ne programme plus rien après le 14/12/2026 ; côté client, un élément live « ancients »
+  ou « lights » déjà programmé est ignoré à partir de là.
+- **Migration** (`core/migrations-v1023.js`) : dès que l'ancien moteur se tait, les écus et les Lueurs restants sont changés
+  en éclats (`FEST_RULES.leftoverShards`, 10 par pièce), avec un message unique. Sauvegardes conservées (pas de montée de
+  `SAVE_VERSION`). Test : `tests/v1023-events.test.js`.
+- **Festival des Aurores** inchangé (14 → 27/12/2026). Du **28 au 31/12** : jours d'échange de décembre (aucune fête ouverte,
+  `festCycleAt` annonce janvier).
+- **Premier mois des Fêtes : janvier 2027** (`FEST_RULES.firstMonth = '2027-01'`). Les rotations gardent leur point de départ
+  en février 2027 (`FEST_RULES.rotationStart`) : les unités et Titans de février à juillet 2027 ne bougent pas.
+
+### Le cycle d'un mois (v10.23)
+
+| Jours | Quoi | Ce que le joueur fait |
+| --- | --- | --- |
+| 1 → 14 | **Grand événement** (feuille `AAAA-MM-g`) | Héros du mois, Carte, World Boss, missions, jalons, boutique ; fin le 15 à 0 h : la monnaie restante passe au secondaire si le mois a une seule monnaie (fichier de saison), sinon éclats |
+| 15 → 28 | **Événement secondaire** (feuille `AAAA-MM-l`) | Mode tournant du mois (`secondaryMode` : Faille, Tour, Escouade, Chasse) ; tant que son mode n'est pas livré, la petite fête de la 10.14 (sentier, héros et familier gratuits) |
+| 29 → fin du mois | **Échange** (phase `pause` de la feuille `-l`) | Boutique seule, annonce du mois suivant ; février de 28 jours n'en a pas |
+
+`festCycleAt(t)` (data/fest.js) dit où en est le cycle : `aurora`, `grand`, `secondary`, `exchange`, et le mois suivant.
+
+### Configuration d'un mois : `src/data/seasons/AAAA-MM.js`
+
+Lue par `festMonth()` au travers de `src/data/seasons/index.js` (schéma complet en tête de ce fichier). Champs : `boss`,
+`featured`, `freeHero`, `secondaryMode`, `titles`, `currency`, `art` (chemins existants ou `null` = « Dessin à faire »),
+`todo` (dessins à faire), `missions`, `shop`, `dates` (`grandEnd`, `secondaryEnd`). Ce qui manque vient de la rotation
+automatique. Un id encore dans `SEASON_PENDING_IDS` est ignoré par le jeu (repli sur la rotation) ; le lot qui le crée le
+retire de la liste. Un mode secondaire ne prend son titre que quand `SECONDARY_MODES[mode].ready` est vrai.
+Fichiers livrés : janvier à avril 2027 (Colosse de Givre / Bram / Hivria / Faille ; Roi des Cendres / Kael / Séraphine /
+Tour ; Abomination Sylvestre / Moussette / Lysandre / Escouade ; Archonte du Néant / Orin / Nyx / Chasse).
+
 ## L'écran de la fête
 
 Une interface à part, plein cadre (`src/ui/fest-hub.js`), ouverte par l'icône « Fête » de la colonne d'événements ou
@@ -28,7 +64,7 @@ La petite fête a la même interface avec Sentier (héros et familier gratuits e
 - 2 entrées par jour, jusqu'à 6 en réserve (on peut rater 2 jours sans rien perdre).
 - Premières fois (une fois par fête) : palier 5 → 1 ticket limité ; palier 10 → 2 tickets limités et 200 gemmes.
 
-## Le rythme d'un mois
+## Le rythme d'un mois (10.14 à 10.22 ; remplacé en 10.23, voir plus haut)
 
 | Jours | Quoi | Ce que le joueur fait |
 | --- | --- | --- |
@@ -81,9 +117,9 @@ le sentier (3 copies de chaque) et achète les copies de la boutique : c'est le 
 | Juin 2027 | Solstice de Givre | Impératrice des glaces | Titan des Marées | Flocons | Sabbat de la Saint-Jean (17 → 28) | Sorcière | Hérisson de cristal | Braises de lune |
 | Juillet 2027 | Festival des Titans | Reine démone (retour) | Colosse des Anciens | Médailles | Jeux des Champions (17 → 29) | Barbare | Fée des bois | Lauriers |
 
-Décembre et janvier gardent le calendrier repris de la 9.2.9 (Expédition / Marché des Lueurs jusqu'au 25 janvier),
-puis une semaine sans événement jusqu'au 1er février. Pour démarrer plus tôt : changer `FEST_RULES.firstMonth`
-(et retirer dans l'admin les éléments 9.2.9 qui chevauchent).
+v10.23 : ce tableau est celui de la 10.14. Les dates des petites fêtes sont maintenant 15 → 28 ; les titres, monnaies et
+unités de février à avril 2027 viennent de `src/data/seasons/` dès que leurs unités existent (titres et monnaie tout de
+suite). Janvier 2027 est le premier mois des Fêtes ; l'ancien calendrier 9.2.9 s'arrête au Festival des Aurores.
 
 ## Les rotations
 

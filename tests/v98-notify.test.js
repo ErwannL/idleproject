@@ -31,10 +31,10 @@ test('fêtes : « La fête commence » le jour 1 à 12 h, jamais la nuit', () =>
   const n = list.find((x) => x.id === 5);
   assert.ok(n, 'annoncée');
   assert.equal(n.at, at(2027, 2, 1, 12));
-  assert.match(n.body, /Cœurs ardents/);
+  assert.match(n.body, /Règne des Cendres/); // v10.23 : titre de data/seasons/2027-02.js
   assert.ok(quiet(list));
   const later = planNotifications(fest(), at(2027, 2, 1, 13)).find((x) => x.id === 5);
-  assert.equal(later.at, festMonth(0).light.start + 12 * 3_600_000, 'fête déjà commencée : on annonce la suivante');
+  assert.equal(later.at, festMonth(1).light.start + 12 * 3_600_000, 'fête déjà commencée : on annonce la suivante');
 });
 
 test('fêtes : Brèche pleine à 6/6, à 18 h, seulement pendant le jeu', () => {

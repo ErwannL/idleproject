@@ -8,6 +8,7 @@ import {
 } from '../src/data/live-catalog.js';
 import { BANNERS, EVENTS } from '../src/data/economy.js'; // v9.3.0 : reprise du calendrier automatique de la 9.2.9
 import { festLiveItems } from '../src/data/fest.js'; // v10.14 : Fêtes du mois
+import { auroraStart } from '../src/data/aurora-fest.js'; // v10.23 (B) : l'ancien calendrier s'arrête au Festival des Aurores
 
 export const LIVE_SCHEMA = 1;
 const DAY = 86400000;
@@ -319,7 +320,11 @@ export function legacyCalendar(t) {
   for (let k = k0; anchor + k * period < until; k += 1) {
     banners.push({ ref: units[((k % units.length) + units.length) % units.length], start: anchor + k * period, end: anchor + (k + 1) * period });
   }
-  return { events: events.filter((e) => e.end > t), banners: banners.filter((b) => b.end > t) };
+  // v10.23 (B) : rien de l'ancien calendrier après le début du Festival des Aurores (14/12/2026) ; il est fini le 27/12 à minuit
+  // (EVENTS.end) et les Fêtes du mois prennent le relais. Les éléments à cheval sont raccourcis, ceux d'après sont retirés.
+  const stop = Math.min(auroraStart(), new Date(`${EVENTS.end}T00:00:00`).getTime());
+  const cut = (x) => ({ ...x, end: Math.min(x.end, stop) });
+  return { events: events.filter((e) => e.start < stop).map(cut).filter((e) => e.end > t), banners: banners.filter((b) => b.start < stop).map(cut).filter((b) => b.end > t) };
 }
 
 function seedLegacyCalendar(db, meta, t) {

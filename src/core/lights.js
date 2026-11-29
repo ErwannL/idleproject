@@ -89,18 +89,24 @@ export function lightsMissions(state, now = liveNow()) {
   });
 }
 
+// Lueurs gagnées au total par un enregistrement d'événement (v10.23 : aussi lu par core/migrations-v1023.js).
+export function lightsEarned(r, goals) {
+  let earned = 0;
+  for (const g of goals) {
+    const p = Math.min(g.target, r.goals?.[g.id] ?? 0);
+    const per = LIGHTS_EVENT.trickle[g.type];
+    if (per) earned += Math.floor(p / per);
+    if (r.claimed?.includes(g.id)) earned += LIGHTS_EVENT.lantern[g.type] ?? 5;
+  }
+  return earned;
+}
+
 // Lueurs gagnées au total (lanternes allumées + avancée des missions), dépensées, et en poche.
 export function lightsWallet(state, now = liveNow()) {
   const ev = lightsEvent(now);
   const r = ev && rec(state, now);
   if (!r) return { earned: 0, spent: 0, have: 0 };
-  let earned = 0;
-  for (const g of eventGoals(ev)) {
-    const p = Math.min(g.target, r.goals[g.id] ?? 0);
-    const per = LIGHTS_EVENT.trickle[g.type];
-    if (per) earned += Math.floor(p / per);
-    if (r.claimed.includes(g.id)) earned += LIGHTS_EVENT.lantern[g.type] ?? 5;
-  }
+  const earned = lightsEarned(r, eventGoals(ev));
   const spent = r.lights.spent ?? 0;
   return { earned, spent, have: Math.max(0, earned - spent) };
 }

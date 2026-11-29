@@ -43,7 +43,8 @@ export function currentFest(now = liveNow()) {
     if (!sheet) return null;
     ({ start, end } = sheet);
   }
-  const playEnd = Math.max(start + DAY, end - (sheet.pauseDays ?? R.pauseDays) * DAY); // v10.22 : le Festival n'a pas d'échange
+  // v10.22 : le Festival n'a pas d'échange. v10.23 : dates de la feuille quand le calendrier n'a pas été déplacé (heure d'été comprise).
+  const playEnd = end === sheet.end && start === sheet.start && sheet.playEnd ? sheet.playEnd : Math.max(start + DAY, end - (sheet.pauseDays ?? R.pauseDays) * DAY);
   return { ...sheet, start, end, playEnd, live, params, phase: now < playEnd ? 'play' : 'pause',
     day: Math.floor((now - start) / DAY) + 1, days: Math.max(1, Math.round((playEnd - start) / DAY)) };
 }
@@ -502,12 +503,30 @@ export function settleFests(state, now = liveNow()) {
     if (!fr || fr.settled || !(fr.until > 0) || now < fr.until) continue;
     fr.settled = true;
     if (id === AURORA_ID) { settleAurora(state, rec); continue; } // v10.22 : les Aurores deviennent de l'or
+    if (rec.coins > 0 && carryToSecondary(state, id, rec, now)) continue; // v10.23 : une seule monnaie pour le mois
     if (rec.coins > 0) { shards += rec.coins * R.leftoverShards; rec.coins = 0; }
   }
   if (shards > 0) grantReward(state, { shards });
   return shards;
 }
 
+
+// v10.23 (B) : une seule monnaie pour le mois (image 05) : à la fin du grand événement (le 15 à 0 h), sa monnaie restante passe
+// à l'événement secondaire du même mois quand les deux portent la même monnaie (fichier data/seasons/AAAA-MM.js) ; elle se
+// dépense dans la boutique du secondaire et ce qui reste à la fin du mois devient des éclats. Sinon : éclats tout de suite.
+// Le report ne fait pas avancer le sentier du secondaire (`fest.earned` inchangé). Renvoie le montant reporté (0 : rien).
+function carryToSecondary(state, id, rec, now) {
+  const m = /^fest-(\d{4}-\d{2})-g$/.exec(id);
+  if (!m) return 0;
+  const g = festSheet(`${m[1]}-g`);
+  const l = festSheet(`${m[1]}-l`);
+  if (!g || !l || g.currency !== l.currency || now >= l.end) return 0;
+  const coins = rec.coins;
+  ensure(state, l).coins += coins;
+  rec.coins = 0;
+  rec.fest.carried = coins;
+  return coins;
+}
 
 // v10.22 : fin du Festival des Aurores (27/12 à minuit) : chaque Aurore restante vaut l'or de `leftoverGoldKills` monstres de
 // l'étape record. Renvoie l'or versé (aussi gardé dans fest.aurora.gold pour l'annonce).

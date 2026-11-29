@@ -21,17 +21,20 @@ const DAY = 86400000;
 const at = (y, m, d, h = 12) => new Date(y, m - 1, d, h).getTime(); // heure locale, comme le calendrier
 const fresh = () => { resetLive(); const s = createNewState(at(2027, 1, 20)); s.companions.owned = {}; return s; };
 
-test('calendrier : 6 mois écrits à la main (février → juillet 2027), grande puis petite fête, 2 jours d\'échange', () => {
+// v10.23 (B) : janvier 2027 devient le mois n° 0 ; cycle 1-14 grand, 15-28 secondaire, 29-fin échange (pas d'échange après le grand).
+test('calendrier : 6 mois écrits à la main (février → juillet 2027), grand événement 1-14, secondaire 15-28, échange 29-fin', () => {
   assert.deepEqual(FEST_MONTHS.map((m) => m.month), ['2027-02', '2027-03', '2027-04', '2027-05', '2027-06', '2027-07']);
-  for (let i = 0; i < 6; i += 1) {
+  assert.equal(festMonth(0).month, '2027-01');
+  for (let i = 1; i <= 6; i += 1) {
     const { grand: g, light: l, handWritten } = festMonth(i);
     assert.ok(handWritten);
     const d0 = new Date(g.start);
     assert.equal(d0.getDate(), 1, 'la grande fête commence le 1er');
     assert.equal(Math.round((g.playEnd - g.start) / DAY), 14, '14 jours de jeu');
-    assert.equal(Math.round((g.end - g.playEnd) / DAY), FEST_RULES.pauseDays, 'échange');
-    assert.equal(l.start, g.end, 'la petite fête suit l\'échange');
-    assert.equal(Math.round((l.end - l.playEnd) / DAY), FEST_RULES.pauseDays, 'échange');
+    assert.equal(g.end, g.playEnd, 'v10.23 : pas d\'échange après le grand événement');
+    assert.equal(l.start, g.end, 'le secondaire commence le 15');
+    assert.equal(new Date(l.playEnd).getDate() === 29 || new Date(l.playEnd).getDate() === 1, true, 'le secondaire finit le 28 au soir');
+    assert.equal(Math.round((l.end - l.playEnd) / DAY), new Date(l.end - DAY).getDate() - 28, 'échange : du 29 à la fin du mois');
     assert.ok(Math.round((l.playEnd - l.start) / DAY) >= 10, 'petite fête : au moins 10 jours');
     assert.equal(l.end, festMonth(i + 1).grand.start, 'mois suivant enchaîné');
     assert.ok(g.title && g.currency && g.regions.length === 3 && l.title && l.currency);
@@ -57,25 +60,27 @@ test('rotation : unités existantes, aucun héros vedette ni boss répété trop
   assert.ok(festMonth(8).grand.title.startsWith('Fête du héros'), 'au-delà des mois écrits : titre automatique');
 });
 
-test('sans serveur : le calendrier des Fêtes remplace le cycle 9.2.9 à partir de février 2027', () => {
+test('sans serveur : le calendrier des Fêtes remplace le cycle 9.2.9 (v10.23 : dès janvier 2027)', () => {
   resetLive();
-  assert.ok(currentEvent(at(2027, 1, 10)), 'janvier : ancien cycle');
-  assert.equal(currentFest(at(2027, 1, 10)), null);
+  assert.equal(currentEvent(at(2027, 1, 10)), null, 'v10.23 : janvier, plus d\'ancien cycle');
+  assert.equal(currentFest(at(2027, 1, 10)).sheet, '2027-01-g');
   assert.equal(currentEvent(at(2027, 2, 3)), null, 'février : plus d\'ancien cycle');
   const g = currentFest(at(2027, 2, 3));
   assert.equal(g.kind, 'grand');
   assert.equal(g.featured, 'demon_queen');
   assert.equal(g.phase, 'play');
   assert.equal(g.day, 3);
-  assert.equal(currentFest(at(2027, 2, 15)).phase, 'pause');
+  assert.equal(currentFest(at(2027, 2, 15)).kind, 'light', 'v10.23 : le 15, le secondaire commence');
+  assert.equal(currentFest(at(2027, 2, 15)).phase, 'play');
   const l = currentFest(at(2027, 2, 18));
   assert.equal(l.kind, 'light');
   assert.equal(l.hero, 'rose_blade');
   assert.equal(l.pet, 'crystal_hedgehog');
-  assert.equal(currentFest(at(2027, 2, 27)).phase, 'pause');
+  assert.equal(currentFest(at(2027, 2, 28)).phase, 'play', 'v10.23 : février (28 jours) n\'a pas d\'échange');
+  assert.equal(currentFest(at(2027, 1, 29)).phase, 'pause', 'v10.23 : échange du 29 au 31 janvier');
   assert.equal(featuredUnit('limited', at(2027, 2, 20)).id, 'demon_queen', 'héros du mois sur la bannière tout le mois');
   assert.equal(featuredUnit('limited', at(2027, 3, 2)).id, 'sylvan_guardian');
-  assert.equal(festAt(at(2027, 3, 16)).sheet, '2027-03-g', 'échange de mars');
+  assert.equal(festAt(at(2027, 3, 16)).sheet, '2027-03-l', 'v10.23 : le 16 mars, secondaire');
 });
 
 test('missions : du jour (3, même tirage pour tous) et de la fête ; rien ne compte pendant l\'échange', () => {
@@ -95,9 +100,9 @@ test('missions : du jour (3, même tirage pour tous) et de la fête ; rien ne co
   assert.equal(r.coins, kills.coins);
   assert.equal(festRecord(s, t).coins, before + kills.coins);
   assert.equal(claimFestMission(s, kills.id, t), null, 'une seule fois');
-  const pause = at(2027, 2, 16);
+  const pause = at(2027, 1, 30); // v10.23 : échange du 29 au 31 janvier
   festTrack(s, 'bosses', 999, pause);
-  assert.equal(festRecord(s, pause).goals.g_bosses ?? 0, 0);
+  assert.equal(festRecord(s, pause).goals.l_bosses ?? 0, 0);
 });
 
 test('grande fête : Carte du héros (bonus du héros du mois), World Boss dès l\'étape 10, jalons d\'invocation', () => {
@@ -132,7 +137,7 @@ test('grande fête : Carte du héros (bonus du héros du mois), World Boss dès 
   const got = claimFestStep(s, 's1', t);
   assert.equal(got.given.ticketLimited, 3);
   assert.equal(claimFestStep(s, 's1', t), null);
-  assert.equal(festFight(s, 31, strong, at(2027, 2, 16)).error, 'pause');
+  assert.equal(festFight(s, 31, strong, at(2027, 2, 16)).error, 'closed', 'v10.23 : le 16, la grande fête est finie');
 });
 
 test('petite fête : héros et familier gratuits sur le sentier, copies en boutique', () => {
@@ -159,9 +164,9 @@ test('petite fête : héros et familier gratuits sur le sentier, copies en bouti
   const b = buyFest(s, 'hero', t);
   assert.equal(b.units[0].stars, 2, 'une étoile de plus');
   assert.equal(festRecord(s, t).coins, 600 - FEST_SHOPS.light[0].price);
-  // Pendant l'échange : la boutique reste ouverte.
-  festRecord(s, at(2027, 2, 27)).coins = 500;
-  assert.ok(buyFest(s, 'pet', at(2027, 2, 27)));
+  // Pendant l'échange : la boutique reste ouverte (v10.23 : du 29 à la fin du mois ; février n'en a pas, janvier si).
+  festRecord(s, at(2027, 2, 28)).coins = 500;
+  assert.ok(buyFest(s, 'pet', at(2027, 2, 28)));
   // Au maximum : conversion habituelle, rien de perdu.
   s.companions.owned.rose_blade.stars = 6;
   const over = giveCopy(s, 'rose_blade');
@@ -176,13 +181,19 @@ test('fin d\'échange : monnaie restante convertie en éclats, une seule fois ; 
   const back = sanitizeState(JSON.parse(JSON.stringify(s)), undefined, t);
   const rec = back.economy.events['fest-2027-02-g'];
   assert.equal(rec.coins, 30);
-  assert.equal(rec.fest.until, festMonth(0).grand.end);
+  assert.equal(rec.fest.until, festMonth(1).grand.end);
   assert.deepEqual(back.economy.events['lights-3'].lights, { steps: [0, 2], spent: 12, bought: { keys: 1 } }, 'Lueurs gardées au rechargement');
   const shards = back.materials.shards;
   assert.equal(settleFests(back, at(2027, 2, 10)), 0, 'pas avant la fin');
-  assert.equal(settleFests(back, at(2027, 2, 17, 1)), 30 * FEST_RULES.leftoverShards);
-  assert.equal(back.materials.shards, shards + 300);
+  // v10.23 : le 15 à 0 h, la monnaie du grand événement passe au secondaire (même monnaie du mois, data/seasons/2027-02.js) ;
+  // ce qui reste à la fin du mois devient des éclats.
+  assert.equal(settleFests(back, at(2027, 2, 15, 1)), 0, 'reportée, pas convertie');
+  assert.equal(back.economy.events['fest-2027-02-l'].coins, 30);
+  assert.equal(back.economy.events['fest-2027-02-l'].fest.earned, 0, 'le report ne fait pas avancer le sentier');
   assert.equal(settleFests(back, at(2027, 2, 18)), 0, 'une seule fois');
+  assert.equal(settleFests(back, at(2027, 3, 1, 1)), 30 * FEST_RULES.leftoverShards, 'fin du mois : éclats');
+  assert.equal(back.materials.shards, shards + 300);
+  assert.equal(settleFests(back, at(2027, 3, 2)), 0, 'une seule fois');
 });
 
 test('live-ops : type « fest » au catalogue ; la feuille et les réglages viennent de la config', () => {
@@ -192,7 +203,7 @@ test('live-ops : type « fest » au catalogue ; la feuille et les réglages vien
   resetLive();
   setLiveClientVersion('10.14.0');
   const t = at(2027, 3, 3);
-  const f = festMonth(1).grand;
+  const f = festMonth(2).grand;
   applyLive({ schema: 1, programmed: true, events: [{ id: 7, type: 'fest', title: f.title, start: f.start, end: f.end, minClient: '10.14.0', params: { sheet: '2027-03-g', coinMult: 2 } }] }, t, { local: t });
   const cur = currentFest(t);
   assert.equal(cur.featured, 'sylvan_guardian');
@@ -210,20 +221,23 @@ test('serveur : 6 mois programmés au premier démarrage, une fois ; import sans
   const t0 = Date.UTC(2026, 10, 25, 9);
   createLive({ db, now: () => t0 });
   const items = db.prepare("SELECT * FROM live_items WHERE ref = 'fest' ORDER BY starts_at").all();
-  assert.equal(items.length, 12, '6 mois × 2 fêtes (v10.22 : le Festival des Aurores chevauche le calendrier 9.2.9 de décembre : sauté, à programmer depuis l\'admin)');
-  assert.equal(JSON.parse(items[0].data).params.sheet, '2027-02-g');
+  // v10.23 : l'ancien calendrier s'arrête au début du Festival (14/12) : le Festival se programme ; janvier 2027 est le 1er mois.
+  assert.equal(items.length, 13, 'Festival des Aurores + 6 mois × 2 fêtes');
+  assert.equal(JSON.parse(items[0].data).params.sheet, 'aurora_fest');
+  assert.equal(JSON.parse(items[1].data).params.sheet, '2027-01-g');
   const heroes = db.prepare("SELECT ref FROM live_items WHERE kind = 'banner' AND title LIKE 'Héros du mois%' ORDER BY starts_at").all().map((r) => r.ref);
-  assert.deepEqual(heroes, [0, 1, 2, 3, 4, 5].map((i) => festMonth(i).grand.featured));
+  assert.deepEqual(heroes, ['aurora_blade', ...[0, 1, 2, 3, 4, 5].map((i) => festMonth(i).grand.featured)], 'v10.23 : Ysolde (Festival), puis le héros de chaque mois');
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM live_items WHERE ref IN ('ancients', 'lights') AND ends_at > ?").get(new Date(2026, 11, 14).getTime()).n, 0, 'v10.23 : rien de l\'ancien calendrier après le 14/12');
   const n = db.prepare('SELECT COUNT(*) AS n FROM live_items').get().n;
   createLive({ db, now: () => t0 });
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM live_items').get().n, n, 'idempotent');
   const meta = { get: () => null, set: () => {} };
-  assert.deepEqual(importFestCalendar(db, meta, t0, { months: 6 }), { added: 0, skipped: 20 }, 'tout est déjà occupé (v10.22 : + le Festival et la bannière d\'Ysolde, livrée à part)');
+  assert.deepEqual(importFestCalendar(db, meta, t0, { months: 6 }), { added: 0, skipped: 20 }, 'tout est déjà occupé (Festival, bannière d\'Ysolde, 6 mois)');
   const more = importFestCalendar(db, meta, t0, { months: 8 });
-  assert.equal(more.added, 6, 'août et septembre ajoutés');
+  assert.equal(more.added, 6, 'juillet et août ajoutés');
   const { events } = festLiveItems(t0, 1);
   assert.equal(events[0].sheet, 'aurora_fest');
-  assert.equal(events[1].sheet, '2027-02-g');
+  assert.equal(events[1].sheet, '2027-01-g');
 });
 
 test('Brèche : 2 entrées par jour (6 en réserve), bénédictions, cœurs, premières fois, sauvegarde', async () => {
@@ -274,7 +288,7 @@ test('Brèche : 2 entrées par jour (6 en réserve), bénédictions, cœurs, pre
   const back = sanitizeState(JSON.parse(JSON.stringify(s)), undefined, t2);
   assert.deepEqual(back.economy.events['fest-2027-02-g'].fest.rift.run.floor, 1);
   assert.equal(back.economy.events['fest-2027-02-g'].fest.rift.best, 5);
-  // Fermée pendant l'échange et pendant la petite fête.
+  // Fermée après le grand événement (v10.23 : le 15) et pendant la petite fête.
   assert.equal(startRift(s, at(2027, 2, 15)), null);
   assert.equal(riftStatus(s, at(2027, 2, 20)), null);
 });

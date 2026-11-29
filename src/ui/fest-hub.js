@@ -135,7 +135,7 @@ function hubHtml(state, f, tab, hub = {}) {
     <header class="fh-top">
       <span class="fh-head"><small>${f.kind === 'grand' ? 'Grande fête' : 'Petite fête'} · jour ${Math.min(f.day, f.days)}/${f.days}</small>
         <span class="fh-title"><b>${escapeHtml(f.title)}</b><button type="button" class="fh-help-btn" data-action="fest-hub-help" aria-label="Comment ça marche ?">?</button></span></span>
-      <span class="fh-timer"><b>${timer}</b>${f.phase === 'play' ? `<small>puis ${FEST_RULES.pauseDays} jours d'échange</small>` : ''}</span>
+      <span class="fh-timer"><b>${timer}</b>${f.phase === 'play' && f.pauseDays > 0 ? `<small>puis ${f.pauseDays} jour${f.pauseDays > 1 ? 's' : ''} d'échange</small>` : ''}</span>
       <span class="fh-wallet${bump}" title="${escapeHtml(f.currency)}">${festCoin(f)}<b class="num">${formatNumber(rec.coins)}</b><small>${escapeHtml(f.currency)}</small></span>
       <button type="button" class="fh-close" data-action="fest-hub-close" aria-label="Fermer">✕</button>
     </header>
@@ -149,15 +149,16 @@ export function festHubHelp(ui) {
   const f = currentFest();
   if (!f) return;
   const c = f.currency;
-  const P = FEST_RULES.pauseDays;
+  // v10.23 (B6) : jours 1 à 14 grand événement, 15 à 28 secondaire, 29 à la fin du mois échange (boutique seule).
+  const P = f.pauseDays ?? 0;
   const lines = f.kind === 'grand'
-    ? [['Rythme', `la grande fête dure ${f.days} jours, puis ${P} jours d'échange, puis la petite fête du mois.`],
+    ? [['Rythme', `la grande fête dure ${f.days} jours (du 1er au 14), puis vient l'événement secondaire du mois.`],
       ['Monnaie', `tes ${c} se gagnent sur la Carte, au World Boss, dans la Brèche et avec les missions.`],
-      ['Échange', `les ${P} derniers jours, les combats sont fermés et la boutique reste ouverte.`],
+      ['Fin', `le 15 à 0 h, la grande fête ferme : tes ${c} restants passent à l'événement secondaire du mois (même monnaie), sinon ils deviennent des éclats.`],
       ['Éclats', `ce qui reste à la fin devient des éclats (${FEST_RULES.leftoverShards} par pièce). Tu ne perds rien.`]]
-    : [['Rythme', `la petite fête dure jusqu'à l'échange des ${P} derniers jours du mois.`],
+    : [['Rythme', P > 0 ? `l'événement secondaire dure du 15 au 28, puis ${P} jour${P > 1 ? 's' : ''} d'échange jusqu'à la fin du mois.` : `l'événement secondaire dure du 15 à la fin du mois.`],
       ['Monnaie', `tes ${c} tombent en jouant (monstres, boss) et avec les missions : elles font avancer le sentier.`],
-      ['Échange', `les ${P} derniers jours, il ne reste que la boutique.`],
+      ['Échange', P > 0 ? `du 29 à la fin du mois, il ne reste que la boutique, et le mois suivant est annoncé.` : `pas de jours d'échange ce mois-ci : la boutique ferme avec l'événement.`],
       ['Éclats', `ce qui reste à la fin devient des éclats (${FEST_RULES.leftoverShards} par pièce). Tu ne perds rien.`]];
   ui.openModal(`<h2>${escapeHtml(f.title)}</h2><ul class="fh-help-list">${lines.map(([k, t]) => `<li><b>${k}</b> ${escapeHtml(t)}</li>`).join('')}</ul>
     <div class="detail-actions"><button class="btn btn-gold" data-action="close-modal">Compris</button></div>`);

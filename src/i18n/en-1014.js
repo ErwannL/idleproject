@@ -10,7 +10,7 @@ const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const FEST_CURRENCIES_EN = {
   'Cœurs de braise': 'Ember Hearts', 'Bourgeons': 'Buds', "Plumes d'aube": 'Dawn Feathers', "Éclats d'éclipse": 'Eclipse Shards',
   'Flocons': 'Snowflakes', 'Médailles': 'Medals', 'Pétales': 'Petals', "Flèches d'or": 'Golden Arrows', 'Cierges': 'Candles',
-  'Shuriken': 'Shuriken', 'Braises de lune': 'Moon Embers', 'Lauriers': 'Laurels', 'Insignes': 'Badges', 'Jetons': 'Tokens',
+  'Shuriken': 'Shuriken', 'Braises de lune': 'Moon Embers', 'Lauriers': 'Laurels', 'Étoiles noires': 'Black Stars', 'Insignes': 'Badges', 'Jetons': 'Tokens',
 };
 const CUR = `(${[...Object.keys(FEST_CURRENCIES_EN), 'pièces'].map(esc).join('|')})`;
 const N = '([+\\-−~]?\\d+(?:[,.]\\d+)?(?: (?:K|M|B|T|Qa|Qi))?)';
@@ -23,6 +23,8 @@ export const EXACT_1014 = {
   ...FEST_CURRENCIES_EN,
   'Grande fête': 'Grand festival', 'Petite fête': 'Mini festival', 'Fête': 'Fest',
   'Brèche': 'Breach', 'Sentier': 'Trail', 'Échange': 'Exchange', 'échange': 'trade',
+  // ---- v10.23 (B) : mois configurés (data/seasons/AAAA-MM.js) : titres, phrases, modes secondaires
+  'La Nuit du Grand Gel': 'The Night of the Great Frost', 'Le grand froid s\'abat sur le royaume.': 'The great cold falls upon the kingdom.', 'Le Règne des Cendres': 'The Reign of Ashes', 'Les cendres retombent sur le royaume.': 'Ashes rain down on the kingdom.', 'La Forêt corrompue': 'The Corrupted Forest', 'Des racines pourries envahissent les bois.': 'Rotten roots overrun the woods.', 'L\'Éclipse du Néant': 'The Void Eclipse', 'Le ciel s\'assombrit, le Néant s\'ouvre.': 'The sky darkens: the Void opens.', 'Faille dimensionnelle': 'Dimensional Rift', 'La Brèche s\'ouvre pour la quinzaine.': 'The Breach opens for the fortnight.', 'Tour des Épreuves': 'Tower of Trials', '20 étages, une règle par étage.': '20 floors, one rule per floor.', 'Escouade des Compagnons': 'Companion Squad', '3 compagnons contre 5 boss enchaînés.': '3 companions against 5 bosses in a row.', 'Chasse aux reliques': 'Relic Hunt', 'Une grille de 5×5 cases, 5 pioches par jour.': 'A 5×5 grid, 5 digs per day.',
   // ---- FEST_MONTHS : titres, phrases, régions
   'Fête des Cœurs ardents': 'Festival of Burning Hearts',
   'La Reine démone ouvre son bal de braises.': 'The Demon Queen opens her ball of embers.',

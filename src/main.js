@@ -110,6 +110,7 @@ import { festEarn } from './core/fest.js';
 import { FEST_RULES } from './data/fest.js';
 import { grandBoss } from './data/grand-bosses.js'; // v10.22 : Festival des Aurores
 import { buyFest, claimFestAll, claimFestMission, claimFestStep, claimFestSteps, festBossStatus, festFight, finishFestBoss, settleFests, startFestBoss } from './core/fest.js'; // v10.14 : Fêtes du mois
+import { legacyMessage, settleLegacyEvents } from './core/migrations-v1023.js'; // v10.23 (B3) : fin de l'ancien calendrier 9.2.9
 import { bossHpForDay } from './core/world-boss.js'; // v9.2.9 : World Boss en vrai combat
 import { bossesForStage, enemyStats, isBossStage, stageInZone } from './core/combat.js';
 import { BUILT_IN_TOKEN } from './core/update-token.js';
@@ -1643,6 +1644,10 @@ const cloudView = { busy: false, message: '', error: false, enabled: BUILD.cloud
 const livePoll = navigator.webdriver ? Number(new URLSearchParams(location.search).get('livepoll')) * 1000 : 0;
 // v10.14 : fin de l'échange d'une Fête → monnaie restante convertie en éclats (une fois par fête).
 const settleFestsNow = () => { const s = settleFests(state); if (s > 0) done(true, `Fin de la fête : monnaie restante convertie en ${formatNumber(s)} éclats`, '#7fd4ff'); };
+// v10.23 (B3) : écus et Lueurs de l'ancien calendrier changés en éclats, une seule fois (le message ne sort que s'il restait quelque chose).
+const settleLegacyNow = () => { const r = settleLegacyEvents(state); if (r.shards > 0) done(true, legacyMessage(r), '#7fd4ff'); };
+setInterval(settleLegacyNow, 60000);
+setTimeout(settleLegacyNow, 3000);
 setInterval(settleFestsNow, 60000);
 setTimeout(settleFestsNow, 3000);
 startLive({ base: CLOUD_BASE, storage: store, enabled: BUILD.cloud && (!navigator.webdriver || CLOUD_BASE === ''), onChange: () => ui.invalidate(), ...(livePoll >= 1000 ? { every: livePoll } : {}) });

@@ -13,6 +13,11 @@ import { attemptCoins, attemptSeed } from './world-boss.js'; // v9.2.9
 import { liveEvent, liveFlag, liveKnown, liveNow } from './live.js'; // v9.3.0 : live-ops
 import { eventParams } from '../data/live-catalog.js';
 import { festStartMs } from '../data/fest.js'; // v10.14 : Fêtes du mois
+import { auroraOpen } from '../data/aurora-fest.js'; // v10.23 (B) : l'ancien calendrier se tait pendant le Festival des Aurores
+
+// v10.23 (B) : fin de l'ancien calendrier 9.2.9 (EVENTS.end = le 28/12/2026 à 0 h, heure locale).
+export const legacyEndMs = () => new Date(`${EVENTS.end}T00:00:00`).getTime();
+export const legacyOver = (now) => now >= legacyEndMs() || auroraOpen(now);
 
 const DAY = 86400000;
 const anchorMs = () => new Date(`${EVENTS.anchor}T00:00:00`).getTime();
@@ -25,6 +30,7 @@ export function currentEvent(now = liveNow()) {
   if (liveKnown()) {
     const e = liveEvent(now);
     if (!e) return null;
+    if ((e.type === EVENTS.grand.id || e.type === EVENTS.small.id) && legacyOver(now)) return null; // v10.23 (B)
     const kind = e.kind;
     const end = e.end ?? e.start + 14 * DAY;
     // e.cycle : élément repris du calendrier 9.2.9 → même identifiant que la 9.2.9 (progression conservée).
@@ -41,6 +47,7 @@ export function calendarEvent(now) {
   const t = now - anchorMs();
   if (t < 0) return null;
   if (now >= festStartMs()) return null; // v10.14 : les Fêtes du mois (core/fest.js) prennent le relais
+  if (legacyOver(now)) return null; // v10.23 (B) : fini le 27/12/2026 à minuit, et muet pendant le Festival des Aurores
   const cycle = Math.floor(t / (EVENTS.cycleDays * DAY));
   const inCycle = t - cycle * EVENTS.cycleDays * DAY;
   const grand = inCycle < EVENTS.grandDays * DAY;
