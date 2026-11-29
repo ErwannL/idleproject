@@ -1,6 +1,37 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.22.0 — Festival des Aurores
+## Ascendrya v10.23.0 — Les événements du mois
+
+**Un nouveau rythme chaque mois (à partir de janvier 2027)**
+- **Du 1 au 14 : le grand événement.** Du 15 au 28 : un événement secondaire. Du 29 à la fin du mois : la boutique et l'annonce du mois suivant.
+- **Nouvel écran Événements** (menu ☰, icône d'événement, Combat › Événement) : ce qui est en cours, ce qui arrive, et le calendrier.
+- **L'ancien calendrier** (Expédition des Anciens, Marché des Lueurs) se termine le 27/12/2026. Tes écus et Lueurs restants sont changés en éclats, et un message te le dit.
+
+**Le grand événement**
+- **Expédition** : 3 régions de 10 étapes, jusqu'à 3 étoiles par étape selon ta vitesse, et 3 coffres d'étoiles.
+- **World Boss du mois** : sa barre de vie dure 14 jours, chaque essai l'entame. 3 essais par jour et des paliers de récompenses. Janvier : Colosse de Givre, février : Roi des Cendres, mars : Abomination sylvestre, avril : Archonte du Néant.
+- **Survie des Compagnons** : un compagnon contre des vagues de plus en plus fortes, une amélioration à choisir entre deux vagues.
+- **Défis** : un nouveau tous les 3 jours, avec une condition (« Mages seulement », « 60 s »…).
+- **Reliques** : 6 par mois, 3 équipées à la fois, actives seulement pendant l'événement.
+- **Deux personnages par mois** : un Épique offert par l'Expédition (étapes 10, 20, 30 et boutique) et un Légendaire en bannière limitée. Janvier : Bram et Hivria, février : Kael et Séraphine, mars : Moussette et Lysandre, avril : Orin et Nyx. La révélation d'un Légendaire est plus belle.
+- **Missions en 5 onglets** (Jour, Événement, Boss, Défis, Semaine 2) avec « Tout récupérer ». Le fragment Légendaire reste limité à 1 par mois.
+
+**L'événement secondaire**
+- **Faille dimensionnelle** (la Brèche) en janvier, **Tour des Épreuves** (20 étages, une règle par étage) en février, avec ses missions « Semaine 2 ».
+
+**À savoir** : les dessins des nouveaux boss, personnages et reliques sont en cours. En attendant, tu vois une silhouette ou une case « Dessin à faire ».
+
+**Corrections**
+- **Invocation** (PC et téléphone) : les boutons tickets restent sous les boutons gemmes.
+
+**Sur PC**
+- Le Festival ne se cache plus derrière le panneau.
+- Compagnons et Compétences tiennent sur la page sans barre de défilement.
+
+**Sur téléphone**
+- Le libellé « Invocation » de la barre du bas n'est plus coupé.
+
+<details><summary>Ascendrya v10.22.0 — Festival des Aurores</summary>
 
 **Le Festival des Aurores (du 14 au 27 décembre)**
 - **Une page à part**, ouverte depuis l'icône de l'événement : Ysolde, Aurorax, l'invocation vedette, 7 tuiles (Carte, World boss, Brèche, Pêche, Histoire, Missions, Boutique), un passe de 30 paliers (gratuit et premium), ton compteur d'Aurores et le minuteur de la semaine.
@@ -18,6 +49,8 @@
 
 **Sur téléphone**
 - Contre les boss du Festival, le boss reste à droite et ne cache jamais ton héros.
+
+</details>
 
 <details><summary>Ascendrya v10.20.0 — Le PC retrouve ses grandes pages</summary>
 
