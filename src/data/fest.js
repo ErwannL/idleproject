@@ -18,6 +18,7 @@ import { AURORA_ID, AURORA_FEST, auroraOpen, auroraSheet } from './aurora-fest.j
 import { SECONDARY_MODES, SECONDARY_ORDER, seasonIdReady, seasonOf } from './seasons/index.js'; // v10.23 (B) : configuration des mois
 import { sanitizeSurvival } from './event-survival.js'; // v10.23 lot C-3
 
+import { sanitizeExp } from './event-relics.js'; // v10.23 lot C-1 : rec.fest.exp
 
 const DAY = 86400000;
 
@@ -396,6 +397,7 @@ export function sanitizeFestRecord(raw) {
     ...(raw.survival && typeof raw.survival === 'object' ? { survival: sanitizeSurvival(raw.survival) } : {}),
     // fin v10.23 lot C-3
     ...(raw.boss14 && typeof raw.boss14 === 'object' ? { boss14: sanitizeBoss14(raw.boss14) } : {}), // v10.23 lot C-2
+    ...(raw.exp && typeof raw.exp === 'object' ? { exp: sanitizeExp(raw.exp) } : {}), // v10.23 lot C-1
   };
 }
 

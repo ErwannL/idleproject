@@ -121,7 +121,8 @@ test('grande fête : Carte du héros (bonus du héros du mois), World Boss dès 
   assert.equal(r2.reward.coins, Math.round(FEST_RULES.map.stageCoins * (1 + FEST_RULES.map.featuredBonus)));
   for (let n = 3; n <= 30; n += 1) assert.ok(festFight(s, n, strong, t).won);
   assert.equal(s.economy.wallet.ssrFragment, 1, 'fragment à l\'étape 30');
-  assert.equal(festFight(s, 1, { dps: 0, hpOf: () => 1 }, t).error, 'locked');
+  assert.equal(festFight(s, 1, { dps: 0, hpOf: () => 1 }, t).won, false); // v10.23 lot C-1 : une étape franchie se rejoue (étoiles), sans monnaie
+  assert.equal(festFight(s, 31, strong, t).error, 'locked');
   const st = festBossStatus(s, t);
   assert.ok(st.open);
   assert.equal(st.boss, 'ash_king'); // v10.23 lot C-2 : World Boss du mois (février : Roi des Cendres)

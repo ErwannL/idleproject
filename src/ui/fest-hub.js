@@ -26,6 +26,7 @@ import { pickArt, preloadFestArt } from './fest-art.js';
 import { AURORA_TABS, auroraHubHtml } from './aurora-hub.js'; // v10.22 : Festival des Aurores
 import { walletIcon } from './panels/shop.js';
 import { reduceMotion } from './prefs.js';
+import { expNodeMarks, expeditionBar } from './event-expedition.js'; // v10.23 lot C-1 : étoiles, coffres, boutons latéraux
 
 const A106 = 'assets/ui/art106/';
 const A98 = 'assets/ui/art98/';
@@ -223,7 +224,7 @@ function adventure(state, f, hub = {}) {
       const tip = n === M.fragmentStage ? `Étape ${n} : fragment Légendaire universel`
         : n === M.bossUnlockStage ? `Étape ${n} : débloque le World Boss · +${M.stageCoins + M.regionCoins} ${f.currency}`
           : n % per === 0 ? `Étape ${n} : coffre de région · +${M.stageCoins + M.regionCoins} ${f.currency}` : `Étape ${n} : +${M.stageCoins} ${f.currency}`;
-      return `<span class="fh-node ${st}${special ? ` sp-${special}` : ''}" style="left:${x}%;top:${y}%" title="${escapeHtml(tip)}">${mark}${n === next && open ? `<span class="fh-hero">${sprite(f.featured)}</span>` : ''}</span>`;
+      return `<span class="fh-node ${st}${special ? ` sp-${special}` : ''}" style="left:${x}%;top:${y}%" title="${escapeHtml(tip)}">${mark}${expNodeMarks(state, n) /* v10.23 lot C-1 */}${n === next && open ? `<span class="fh-hero">${sprite(f.featured)}</span>` : ''}</span>`;
     }).join('');
     const art = f.art?.regions?.[ri];
     const bg = art ? `linear-gradient(180deg,rgba(11,17,36,0),rgba(11,17,36,.3)),url(${art})` : `linear-gradient(${tints[ri]},${tints[ri]}),url(${bgOf(f.zone)})`;
@@ -249,7 +250,7 @@ function adventure(state, f, hub = {}) {
       : `<span class="fh-bonus"><b>${pct}</b><small>avec le héros dans l'équipe</small></span>`;
   return `<div class="fh-adv">
     <section class="fh-mapcol"><b class="fh-h">${img('icon_map')} Carte de ${escapeHtml(unitName(f.featured))} · ${rec.cleared}/${total}</b>
-      <div class="fh-map">${regions}</div>${fight}
+      <div class="fh-map">${regions}</div>${fight}${expeditionBar(state) /* v10.23 lot C-1 */}
       <small class="fh-help">Étape ${M.bossUnlockStage} : World Boss · étape ${M.fragmentStage} : fragment Légendaire universel ${festGive({ ssrFragment: 1 })}</small></section>
     <section class="fh-herocol">
       <div class="fh-hero-card">${unitArt(f.featured, 'big')}<small>Héros du mois</small><b>${escapeHtml(unitName(f.featured))}</b>${badge}</div>

@@ -19,6 +19,9 @@ import { AURORA_FEST, AURORA_ID, auroraWeek, bossWindowOpen, dayEnd, dayStart } 
 import { killGoldAt } from './economy.js';
 import { auroraMissions, auroraRiftStatus } from './aurora-modes.js'; // v10.22 (intégration)
 import { eventBossStatus, finishEventBoss, isEventBoss, startEventBoss } from './event-boss.js'; // v10.23 lot C-2
+// v10.23 lot C-1 : Expédition (étoiles, coffres « ? », héros gratuit) et reliques temporaires
+import { expeditionStageWon, expeditionStars } from './event-expedition.js';
+import { relicBonus } from './event-relics.js';
 
 const DAY = FEST_DAY;
 const R = FEST_RULES;
@@ -187,19 +190,25 @@ export function festFight(state, n, power, now = liveNow()) {
   if (!f || f.kind !== 'grand') return { error: 'closed' };
   if (!playing(f)) return { error: 'pause' };
   const rec = ensure(state, f);
-  if (n !== rec.cleared + 1 || n > festTotalStages()) return { error: 'locked' };
+  // v10.23 lot C-1 : une étape déjà franchie se rejoue pour les étoiles (sans monnaie).
+  const replay = n >= 1 && n <= rec.cleared;
+  if ((!replay && n !== rec.cleared + 1) || n > festTotalStages()) return { error: 'locked' };
   const hp = power.hpOf(festStageLevel(state, n));
-  const dealt = power.dps * R.map.fightSeconds;
+  const dealt = power.dps * R.map.fightSeconds * (1 + relicBonus(state, 'expeditionDamage', now)); // v10.23 lot C-1 : relique
   if (dealt < hp) return { won: false, dealt, hp };
+  const stars = expeditionStars(state, f, n, dealt, hp); // v10.23 lot C-1
+  if (replay) return { won: true, dealt, hp, replay: true, stars, reward: { coins: 0 } };
   rec.cleared = n;
   let coins = R.map.stageCoins + (n % R.map.stagesPerRegion === 0 ? R.map.regionCoins : 0);
   coins *= mult(f, 'coinMult') * (featuredInTeam(state, f) ? 1 + R.map.featuredBonus : 1);
+  coins *= 1 + relicBonus(state, 'coinGain', now); // v10.23 lot C-1 : relique
   const reward = { coins: earn(rec, coins) };
   if (n === R.map.fragmentStage && !rec.fragment) {
     rec.fragment = true;
     reward.given = grantReward(state, { ssrFragment: 1 });
   }
-  return { won: true, dealt, hp, reward };
+  const exp = expeditionStageWon(state, f, n); // v10.23 lot C-1 : relique du coffre « ? », héros gratuit (C-4)
+  return { won: true, dealt, hp, reward, stars, ...exp };
 }
 
 // Jalons d'invocation : atteint, récupéré.
