@@ -14,7 +14,7 @@ import json, os, shutil, sys
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from pl939_api import b64, call, pixflux, to_img, wait, with_style
+from pl939_api import b64, call, images_of, pixflux, to_img, wait, with_style
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 RAW = os.path.join(HERE, 'pixellab1024', 'heroes')
@@ -26,17 +26,29 @@ HEROES = {
           'big two-handed hammer made of blue ice crystal, sturdy guardian stance',
   'hivria': 'blizzard sorceress woman, long flowing white hair, crown of ice stalactites, midnight blue and silver robe, '
             'tall crystal staff with glowing cyan crystal, snowflakes swirling around her',
+  # v10.24.1 : avril (Nyxapode)
+  'orin': 'serene young monk man, shaved head with a small glowing golden star mark on the forehead, white and gold monk robes '
+          'embroidered with stars, long prayer-bead rosary of glowing star beads in hand, sandals, calm kind support healer',
+  'nyx': 'void reaper assassin woman, short black hair, glowing violet eyes, dark purple hooded cloak, sleek black leather armor, '
+         'two curved void daggers with violet glow, wisps of shadow',
 }
-COLORS = {'bram': 'colors: steel blue, white, brown fur', 'hivria': 'colors: midnight blue, silver, icy white, cyan accents'}
+COLORS = {'bram': 'colors: steel blue, white, brown fur', 'hivria': 'colors: midnight blue, silver, icy white, cyan accents',
+          'orin': 'colors: white, gold, warm starlight yellow', 'nyx': 'colors: black, deep purple, violet glow'}
 P = ('pixel art fantasy RPG character, full body, about 4 heads tall, detailed armor and clothing, 1px dark outline, soft light '
      'from top-left, three-quarter view facing right, transparent background, same style as reference, ')
-HEIGHT = {'ally_bram': 46, 'ally_hivria': 50}  # Épique ≈ 44 (Bram est grand), Légendaire 50 (Impératrice des glaces)
-GAIT = {'ally_bram': 'walk', 'ally_hivria': 'glide'}
+HEIGHT = {'ally_bram': 46, 'ally_hivria': 50, 'ally_orin': 44, 'ally_nyx': 50}  # Épique ≈ 44 (Bram est grand), Légendaire 50 (Impératrice des glaces)
+GAIT = {'ally_bram': 'walk', 'ally_hivria': 'glide', 'ally_orin': 'walk', 'ally_nyx': 'walk'}
 ATTACK = {'ally_bram': 'big overhead swing: lifting the ice hammer high above his head then smashing it down hard in front of him, impact',
-          'ally_hivria': 'big spell attack: swinging the crystal staff from behind her head down to the front, releasing a large burst of ice shards forward'}
+          'ally_hivria': 'big spell attack: swinging the crystal staff from behind her head down to the front, releasing a large burst of ice shards forward',
+          'ally_orin': 'palm strike: stepping forward and thrusting an open palm, a burst of golden starlight hits in front of him',
+          'ally_nyx': 'fast double slash: dashing forward and slashing both void daggers across in front of her, violet trails'}
 CAST = {'ally_bram': 'planting the ice hammer in the ground, a shield of ice rising in front of him, bracing',
-        'ally_hivria': 'raising the crystal staff high and summoning a swirling blizzard of snowflakes'}
-WALK = {'ally_bram': 'walking forward, natural walk cycle', 'ally_hivria': 'gliding forward, robe and hair floating'}
+        'ally_hivria': 'raising the crystal staff high and summoning a swirling blizzard of snowflakes',
+        'ally_orin': 'praying with the star rosary raised, golden stars and light swirling up around him',
+        'ally_nyx': 'crouching and vanishing into violet shadow smoke, then reappearing with daggers ready'}
+WALK = {'ally_bram': 'walking forward, natural walk cycle', 'ally_hivria': 'gliding forward, robe and hair floating',
+        'ally_orin': 'walking forward calmly, robe swaying', 'ally_nyx': 'sneaking forward quickly, cloak flowing'}
+AURA = {'orin': 'golden starlight aura with tiny stars', 'nyx': 'violet void shadow aura with dark wisps'}  # éveil (défaut : eau / givre)
 IDLE = 'standing idle in place, calm breathing, cape and hair moving slightly, weapon held, feet planted'
 # Variantes retenues (numéro dans pixellab1024/heroes/<id>/<mode>_vN.png).
 PICKS = json.load(open(os.path.join(RAW, 'picks.json'))) if os.path.exists(os.path.join(RAW, 'picks.json')) else {}
@@ -73,13 +85,81 @@ def gen_hd(cid, mode):
         refs = [native('ice_empress', 6), native('demon_queen', 3)]
     else:
         desc = (f'{HEROES[cid]}, {COLORS[cid]}, AWAKENED FORM: more ornate upgraded armor, surrounded by a big swirling glowing '
-                f'blue water and frost aura with sparkles, heroic stance. {BASE}, same character and colors as reference')
+                f'{AURA.get(cid, "blue water and frost aura")} with sparkles, heroic stance. {BASE}, same character and colors as reference')
         p = Image.open(os.path.join(d, f"hd_v{PICKS.get(cid, {}).get('hd', 0)}.png")).convert('RGBA'); refs = [p.crop(p.getbbox())]
     ims = []
     for seed in (5, 17):
         ims += with_style(desc, refs, seed=seed)
     for n, im in enumerate(ims): im.save(os.path.join(d, f'{mode}_v{n}.png'))
     return f'{cid} {mode} {len(ims)} variantes'
+
+
+# ---------------------------------------------------------------- v10.24.1 : bannière et révélation AVEC référence
+# En 10.24, generate-with-style-v2 répondait 422 dès qu'on imposait une taille large (sa sortie est toujours carrée,
+# déduite des images de style). Deux contournements, tous deux 100 % PixelLab, comparés à l'œil :
+#   A « wide »   : generate-image-v2, qui accepte une taille non carrée (≤ 688×384 en 16:9), avec image de style
+#                  (éveil de la Reine démone) + image de référence (portrait choisi du héros).
+#   B « outpaint »: personnage carré en style Reine démone (generate-with-style-v2, réf. Reine démone + portrait),
+#                  posé dans une toile au format final, puis le reste de la toile peint par inpaint-v3 (masque blanc =
+#                  à peindre). Pillow ne fait que poser, masquer et recadrer.
+# Sorties : pixellab1024/heroes/<id>/<kind>ref_<A|B>_vN.png ; choix dans pl1024_install.PICK (clé 'bannerref' / 'revealref').
+WIDE_REF = {
+    'hivria': ('the blizzard sorceress with long flowing white hair, crown of ice stalactites, midnight blue and silver robe, '
+               'crystal staff with glowing cyan crystal', 'frozen night sky with pale aurora, snowy mountains, falling snowflakes, ice crystals'),
+    'nyx': ('the void reaper assassin woman with short black hair and glowing violet eyes, dark purple hooded cloak, black leather armor, '
+            'two curved violet void daggers', 'dark violet void sky with a giant shadowy centipede silhouette, purple mist, floating void shards'),
+}
+REF_SIZE = {'banner': (320, 128), 'reveal': (192, 256)}
+
+
+def dq_style():
+    im = Image.open(os.path.join(PX, 'awake', 'ally_demon_queen.webp')).convert('RGBA')
+    return im.resize((im.width // 3, im.height // 3), Image.NEAREST)
+
+
+def hero_ref(cid):
+    p = Image.open(os.path.join(RAW, cid, f"hd_v{PICKS.get(cid, {}).get('hd', 0)}.png")).convert('RGBA')
+    return p.crop(p.getbbox())
+
+
+def ref_prompt(cid, kind):
+    who, bg = WIDE_REF[cid]
+    where = 'standing on the right side, left side open scenery' if kind == 'banner' else 'centered, dramatic heroic pose, light rays'
+    return (f'pixel art gacha {"summon banner" if kind == "banner" else "legendary hero reveal splash art"}, {who}, {where}, {bg}, '
+            'vivid saturated colors, crisp pixel art with dark outlines, no text, same pixel style as the demon queen style image')
+
+
+def gen_wide_ref(cid, kind):
+    d = os.path.join(RAW, cid); os.makedirs(d, exist_ok=True)
+    if os.path.exists(os.path.join(d, f'{kind}ref_A_v0.png')): return f'{cid} {kind} (réf.) déjà là'
+    W, H = REF_SIZE[kind]; dq = dq_style(); hr = hero_ref(cid); n = 0
+    # A : generate-image-v2 à la taille finale, style + référence.
+    for seed in (7, 21):
+        body = {'description': ref_prompt(cid, kind), 'image_size': {'width': W, 'height': H}, 'no_background': False, 'seed': seed,
+                'style_image': {'image': b64(dq), 'size': {'width': dq.width, 'height': dq.height}},
+                'reference_images': [{'image': b64(hr), 'size': {'width': hr.width, 'height': hr.height},
+                                      'usage_description': 'this exact character: same face, hair, costume and colors'}]}
+        for im in images_of(wait(call('POST', '/generate-image-v2', body))):
+            im.save(os.path.join(d, f'{kind}ref_A_v{n}.png')); n += 1
+    # B : personnage carré (style Reine démone), puis extension de la toile par inpaint-v3.
+    S = H if kind == 'banner' else W  # carré : hauteur de la bannière, largeur de la révélation
+    m = 0
+    for seed in (5, 17):
+        sq = Image.new('RGBA', (S, S)); style = [dq, hr]
+        chars = with_style(f'{WIDE_REF[cid][0]}, full body, heroic pose, crisp pixel art, same style as the demon queen reference', style, seed=seed)
+        for ch in chars[:1]:
+            ch = ch.crop(ch.getbbox()); k = min((S - 4) / ch.width, (S - 4) / ch.height)
+            ch = ch.resize((max(1, int(ch.width * k)), max(1, int(ch.height * k))), Image.NEAREST)
+            canvas = Image.new('RGBA', (W, H), (0, 0, 0, 255)); mask = Image.new('RGB', (W, H), 'white')
+            x = W - ch.width - 8 if kind == 'banner' else (W - ch.width) // 2; y = H - ch.height
+            canvas.alpha_composite(ch, (x, y))
+            mask.paste((0, 0, 0), (x, y), ch.getchannel('A').point(lambda a: 255 if a >= 128 else 0))
+            body = {'description': ref_prompt(cid, kind), 'seed': seed, 'no_background': False, 'crop_to_mask': False,
+                    'inpainting_image': {'image': b64(canvas), 'size': {'width': W, 'height': H}},
+                    'mask_image': {'image': b64(mask), 'size': {'width': W, 'height': H}}}
+            for im in images_of(wait(call('POST', '/inpaint-v3', body)))[:2]:
+                im.save(os.path.join(d, f'{kind}ref_B_v{m}.png')); m += 1
+    return f'{cid} {kind} (réf.) A:{n} B:{m}'
 
 
 def gen_wide(kind):
@@ -141,6 +221,8 @@ if __name__ == '__main__':
         with ThreadPoolExecutor(2) as ex: print(*ex.map(lambda c: gen_hd(c, mode), ids), sep='\n')
     elif mode in ('banner', 'reveal'):
         print(gen_wide(mode))
+    elif mode in ('bannerref', 'revealref'):  # v10.24.1 : avec référence (Hivria, Nyx)
+        with ThreadPoolExecutor(2) as ex: print(*ex.map(lambda c: gen_wide_ref(c, mode[:-3]), ids), sep='\n')
     elif mode == 'anims':
         for c in ids: print(*run_anims(c), sep='\n')
     elif mode == 'install':

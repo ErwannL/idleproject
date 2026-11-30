@@ -79,13 +79,14 @@ export const EVENT_UNITS = [
   // ---- Avril : Nyxapode ----
   {
     id: 'orin', name: 'Orin', title: 'Moine des étoiles', rarity: 'epic', sprite: 'ally_orin', kind: 'ally', fx: '#ffe9a0',
-    bannerOnly: true, month: '2027-04', free: true, portrait: null,
+    bannerOnly: true, month: '2027-04', free: true, portrait: 'assets/hd/px/ally_orin.webp', // v10.24.1 : dessin PixelLab
     passive: { critChance: 8, regenPct: 0.4 }, // image : +15 % critique d'équipe (voir IMAGE_07_GAPS : 8 de base, ×1,5 et plus avec les copies)
     skill: { name: 'Chapelet lumineux', type: 'rally', every: 18, value: 12, duration: 6, fixed: true, text: '+12 % de dégâts pour toute l\'équipe pendant 6 s' },
   },
   {
     id: 'nyx', name: 'Nyx', title: 'Faucheuse du Néant', rarity: 'legendary', sprite: 'ally_nyx', kind: 'ally', fx: '#b06bff',
-    bannerOnly: true, month: '2027-04', portrait: null,
+    bannerOnly: true, month: '2027-04', portrait: 'assets/hd/px/ally_nyx.webp', // v10.24.1 : dessin PixelLab
+    bannerArt: 'assets/hd/px/banner/ally_nyx.webp', revealArt: 'assets/hd/px/reveal/ally_nyx.webp', // bannière d'invocation, révélation
     passive: { damagePct: 14, damageVsBossPct: 8 }, // la marque (+20 % de dégâts sur la cible) devient +8 % contre les boss
     skill: { name: 'Frappe dans le dos', type: 'hit', every: 7, value: 2.5, text: 'Frappe à 250 % des dégâts du héros' }, // ×2,5 (image 07)
     ultimate: { name: 'Disparition', type: 'hit', every: 30, value: 3.5, text: 'Disparaît puis exécute : frappe à 350 % des dégâts du héros' },
@@ -120,8 +121,7 @@ export const EVENT_RECOLOR = {
   ally_seraphine: { from: 'ally_barbarian', hue: 0, sat: 0.7, light: -0.1, range: [0, 40] }, // noir et rouge
   ally_moussette: { from: 'ally_priestess', hue: 80, sat: 0.8, light: 0, range: [30, 70] }, // robe de mousse
   ally_lysandre: { from: 'ally_elf_archer', hue: -110, sat: 0.9, light: -0.05, range: [65, 180] }, // cape de feuilles rouges
-  ally_orin: { from: 'ally_high_priest', hue: 0, sat: 1.1, light: 0.05, range: [40, 60] }, // or lumineux
-  ally_nyx: { from: 'ally_shadow_lord', hue: -15, sat: 0.9, light: 0, range: [250, 300] }, // violet
+  // v10.24.1 : Orin et Nyx dessinés (PixelLab, tools/art/pl1024_heroes.py) : plus de recoloration.
 };
 
 // Copies du héros gratuit : étapes 10, 20, 30 de l'Expédition et 1 en boutique (core/event-heroes.js).
