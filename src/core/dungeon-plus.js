@@ -11,7 +11,7 @@ export const DUNGEON_GAIN = {
   crypt: { key: 'grimoire', label: 'Grimoires', amount: 6 },
   sanctuary: { key: 'ascension', label: 'Pierres d\'éveil', amount: 3 },
   furnace: { key: 'shards', label: 'Éclats', amount: 60 },
-  glacier: { key: 'mastery', label: 'Essences', amount: 4 },
+  glacier: { key: 'mastery', label: 'Essences de maîtrise', amount: 4 }, // v10.25 (C7) : pas les « Essences » de forge supprimées en 9.1.3
   citadel: { key: 'fragments', label: 'Fragments', amount: 20 },
 };
 export const NIGHTMARE_STEP = 0.6; // +60 % de PV ennemis et de butin par palier
