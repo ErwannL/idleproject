@@ -118,8 +118,8 @@ MONTHS = {
     ], tiles={
         'adventure': 'an old parchment map tangled with thorny vines, drawn forests and a green path to an X, close up',
         'boss': 'a colossal green praying mantis queen with scythe front legs made of thorny brambles, upright thorax, triangular head with amber eyes, leaf wings, in a bramble forest',
-        'survival': 'a small brave fox companion facing three thorny vine wolves made of brambles in a forest clearing',
-        'challenges': 'a sword planted in a mossy stump wrapped in thorny brambles, glowing green',
+        'survival': 'a small orange fox companion on the left facing three wolf-shaped creatures on the right, each wolf body entirely woven from dark green thorny bramble vines with sharp thorns, plant monsters, no fur, glowing amber eyes, forest clearing',
+        'challenges': 'a steel sword planted point down in a thick tangle of dark green thorny bramble vines with sharp thorns and small red rose hips covering the whole ground, no crystal, no gem',
         'missions': 'a rolled parchment scroll tied with a thorny vine and a green wax seal with a leaf, on moss',
         'shop': 'a small merchant stall made of wood and leaves in a forest, flower pots, potions and lanterns',
     }, relics={
