@@ -13,6 +13,12 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- v10.24.4 : l'appli ne passe plus sous la barre d'état (capacitor.config.json, adjustMarginsForEdgeToEdge) ;
+             la bande de la barre d'état prend le fond sombre du jeu, avec des icônes claires. -->
+        <item name="android:windowBackground">@color/ascendryaBackground</item>
+        <item name="android:statusBarColor">@color/ascendryaBackground</item>
+        <item name="android:navigationBarColor">@color/ascendryaBackground</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 
 

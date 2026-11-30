@@ -20,7 +20,7 @@
 #app .fh-aurora .au-aurorax { border-color: var(--au); }
 #app .fh-aurora .au-art-img { max-width: 92%; max-height: calc(100% - 34px); object-fit: contain; image-rendering: pixelated; }
 #app .fh-aurora .au-art-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 10px; font-weight: 700; font-size: 14px; text-align: center; color: #fff3c8; background: linear-gradient(0deg, rgba(5,8,18,.9), rgba(5,8,18,0)); }
-#app .fh-aurora .au-aurorax .au-art-name { color: var(--au); }
+#app .fh-aurora .au-aurorax .au-art-name { color: #b8fff0; text-shadow: 0 1px 0 #000, 0 0 6px #000; }
 #app .fh-aurora .au-sil { display: block; width: 60%; height: 72%; background: #04060e; opacity: .9; filter: drop-shadow(0 0 18px rgba(127,240,200,.25)); }
 #app .fh-aurora .au-sil.hero { clip-path: polygon(46% 2%, 56% 2%, 60% 14%, 56% 22%, 72% 30%, 92% 12%, 96% 16%, 74% 42%, 66% 60%, 70% 98%, 58% 98%, 52% 70%, 46% 98%, 34% 98%, 38% 60%, 30% 40%, 24% 58%, 16% 56%, 26% 30%, 44% 22%, 40% 14%); }
 #app .fh-aurora .au-sil.dragon { width: 86%; clip-path: polygon(2% 70%, 18% 50%, 30% 54%, 36% 30%, 22% 8%, 44% 24%, 52% 10%, 58% 28%, 80% 4%, 70% 34%, 86% 38%, 98% 30%, 92% 50%, 74% 56%, 78% 92%, 66% 92%, 60% 70%, 46% 72%, 40% 92%, 28% 92%, 30% 70%, 14% 74%); }
