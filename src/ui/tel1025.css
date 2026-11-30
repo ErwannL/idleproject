@@ -23,3 +23,5 @@
 #app.m-phone .rp-rewards li { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 8px; align-items: center; padding: 6px 8px; border-radius: 10px; background: rgba(255, 255, 255, .05); }
 #app.m-phone .rp-rewards li img { grid-row: 1 / 3; width: 28px; height: 28px; }
 #app.m-phone .rp-rewards li b { font-size: 14px; } #app.m-phone .rp-rewards li span { font-size: 13px; color: #c9cfe8; }
+/* … et une marge sous la carte du Bastion : le bas de la page ne colle pas à la barre du menu. */
+#app.m-phone .mt-bs { padding-bottom: 40px; }

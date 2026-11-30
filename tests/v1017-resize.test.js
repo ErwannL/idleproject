@@ -73,13 +73,14 @@ test('skill-fx.js : add() retient g0, drawSkillFx décale ; v10.16 gardé (thrus
 
 // v10.20 (1) : la v10.17 avait supprimé les pages PC (PC_SIDE_ONLY = true) ; elles reviennent. Héros et Équipe s'ouvrent en grande
 // page avec la vignette du combat, à toutes les largeurs PC ; Invocation et Boutique gardent la colonne de combat à gauche.
-test('PC : Héros, Équipe, Aventure et Objectifs en grande page avec vignette ; Invocation, Boutique à droite de la colonne de combat', async () => {
+test('PC : Héros, Équipe, Aventure et Objectifs en grande page avec vignette ; Invocation à droite de la colonne de combat (v10.25 : Boutique en page)', async () => {
   const { pageActive, PC_SIDE_ONLY } = await import('../src/ui/page.js');
   assert.equal(PC_SIDE_ONLY, false);
   for (const w of [1116, 1366, 1920]) {
     // v10.20 (8) : Aventure et Objectifs aussi en grande page sur PC
     for (const tab of ['inventory', 'companions', 'forge', 'camp', 'upgrades', 'skills', 'tree', 'expeditions', 'campaign', 'dungeons', 'arena', 'tower', 'event', 'daybook']) assert.equal(pageActive({ tab, layout: 'tall', root: { clientWidth: w }, view: {} }), true, `${tab} ${w}`);
-    for (const tab of ['summon', 'shop']) assert.equal(pageActive({ tab, layout: 'tall', root: { clientWidth: w }, view: {} }), false, `${tab} ${w}`);
+    for (const tab of ['summon']) assert.equal(pageActive({ tab, layout: 'tall', root: { clientWidth: w }, view: {} }), false, `${tab} ${w}`);
+    assert.equal(pageActive({ tab: 'shop', layout: 'tall', root: { clientWidth: w }, view: {} }), true, `shop ${w} (v10.25, C5)`);
   }
   for (const tab of ['inventory', 'companions', 'forge', 'camp', 'upgrades', 'skills', 'campaign', 'summon', 'shop']) {
     assert.equal(pageActive({ tab, layout: 'tall', root: { clientWidth: 412 }, view: {} }), true, `${tab} (téléphone)`);

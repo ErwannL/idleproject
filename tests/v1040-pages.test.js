@@ -61,7 +61,8 @@ test('socle : PAGE_TABS, PAGE_WHEN et pageActive suivent le contrat', () => {
   assert.equal(page.PC_SIDE_ONLY, false);
   for (const t of ['inventory', 'forge', 'upgrades']) assert.equal(page.pageActive(ui(t)), true, `PC : ${t} en grande page`);
   assert.equal(page.pageActive(ui('contracts')), true, 'PC : Missions (dans Objectifs) en grande page (v10.20, 8)');
-  assert.equal(page.pageActive(ui('shop')), false, 'PC : Boutique dans la fenêtre de droite');
+  assert.equal(page.pageActive(ui('shop')), true, 'PC : Boutique en grande page (v10.25, C5)');
+  assert.equal(page.pageActive(ui('summon')), false, 'PC : Invocation dans la fenêtre de droite');
   const phone = (tab, layout = 'tall') => ({ tab, layout, view: {}, root: { clientWidth: 412 } });
   assert.equal(page.pageActive(phone('inventory')), true);
   assert.equal(page.pageActive(phone('inventory', 'mini')), false, 'petite fenêtre : pas de page');
