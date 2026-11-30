@@ -19,7 +19,7 @@ globalThis.window ??= globalThis;
 globalThis.Image ??= class { constructor() { this.complete = false; this.naturalWidth = 0; } addEventListener() {} };
 
 const { createNewState, sanitizeState } = await import('../src/core/state.js');
-const DRAWN = ['bram', 'hivria']; // v10.24 lot 3
+const DRAWN = ['bram', 'hivria', 'orin', 'nyx']; // v10.24 lot 3, v10.24.1 (Orin, Nyx)
 const { EVENT_UNITS, EVENT_UNIT_IDS, EVENT_UNIT_ELEMENT, EVENT_UNIT_ROLES, EVENT_RECOLOR, IMAGE_07_GAPS, sanitizeEventHero } = await import('../src/data/event-units.js');
 const { UNITS } = await import('../src/data/banners.js');
 const { COMPANIONS } = await import('../src/data/companions.js');

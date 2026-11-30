@@ -12,7 +12,11 @@ from pl939_import import entries, patch
 from pl1024_heroes import AA, GAIT, HEIGHT, PICKS, PX, RAW, HERE
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
-PICK = {'bram': {'awake': 0}, 'hivria': {'awake': 3, 'banner': 0, 'reveal': 0}}
+PICK = {'bram': {'awake': 0}, 'hivria': {'awake': 3, 'banner': 0, 'reveal': 0},
+        'orin': {'awake': 1}, 'nyx': {'awake': 5}}  # v10.24.1 : Orin et Nyx (avril)
+# v10.24.1 : bannière et révélation refaites AVEC référence (pl1024_heroes.gen_wide_ref) : fichier brut retenu.
+WIDE_PICK = {'hivria': {'banner': 'bannerref_B_v1', 'reveal': 'revealref_A_v0'},
+             'nyx': {'banner': 'bannerref_A_v1', 'reveal': 'revealref_B_v1'}}
 
 
 def raw(cid, mode):
@@ -62,13 +66,25 @@ def hd(cid):
 
 def wide(cid):
     for kind in ('banner', 'reveal'):
-        im = raw(cid, kind)
+        f = WIDE_PICK.get(cid, {}).get(kind)
+        im = Image.open(os.path.join(RAW, cid, f + '.png')).convert('RGBA') if f else raw(cid, kind)
         os.makedirs(os.path.join(PX, kind), exist_ok=True)
         im.resize((im.width * 3, im.height * 3), Image.NEAREST).save(os.path.join(PX, kind, f'ally_{cid}.webp'), lossless=True)
 
 
+def strips(cid):
+    """v10.24.1 : planches assets/sprites/ally_<id>_<anim>.png (images PixelLab de anim_allies côte à côte, 64 px),
+    comme celles de Bram et Hivria."""
+    key = f'ally_{cid}'
+    for a in ('idle', 'walk', 'attack', 'cast'):
+        d = os.path.join(AA, f'{key}_{a}'); n = len([f for f in os.listdir(d) if f.endswith('.png')])
+        sheet = Image.new('RGBA', (64 * n, 64))
+        for i in range(n): sheet.alpha_composite(Image.open(os.path.join(d, f'f{i}.png')).convert('RGBA'), (64 * i, 0))
+        sheet.save(os.path.join(ROOT, 'assets', 'sprites', f'{key}_{a}.png'))
+
+
 def main(ids):
     for cid in ids:
-        sprite(cid); hd(cid)
-        if cid == 'hivria': wide(cid)
+        sprite(cid); hd(cid); strips(cid)
+        if cid in ('hivria', 'nyx'): wide(cid)
         print(cid, 'posé')
