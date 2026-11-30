@@ -23,7 +23,9 @@ import { pageNarrow } from '../page.js'; // v10.20 (6.3)
 const isPhoneUi = () => true; // v10.13 : le PC emploie le même kit (cadre, cartouche, tuiles) que le téléphone ; desk-activities.css lui donne ses tailles
 
 const dateText = (ms) => { const d = new Date(ms); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`; };
-const give = (g) => Object.entries(g).map(([k, v]) => `<span class="shop-give">${walletIcon(k)}<b class="num">${v}</b></span>`).join('');
+// v10.24.3 : grimoires, ascension et maîtrise ne sont pas des monnaies du portefeuille : sans ce repli, l'article n'avait
+// aucune icône (seulement un chiffre) dans la Boutique des écus.
+const give = (g) => festGive(g);
 
 // v9.2.9 : World Boss en vrai combat animé (ui/world-boss.js) : tentatives, record, dégâts du jour, paliers.
 function bossCard(state, wb) {
