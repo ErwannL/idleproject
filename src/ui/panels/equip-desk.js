@@ -227,7 +227,7 @@ function itemDetail(ui, state, ctx) {
   const setBlock = set ? `<div class="m-card em-set" style="--sc:${e(set.color)}"><div class="em-set-head">${img(`set_${set.id}`)}<div><b>Set ${e(set.name)} (${sw}/${SET_PIECES.at(-1)})</b></div></div>
       <ul>${SET_PIECES.map((n) => `<li class="${sw >= n ? 'on' : ''}"><i>${sw >= n ? '✓' : '○'}</i><span>${n} pièces : ${e(effectText(set.bonuses[n]))}</span></li>`).join('')}</ul></div>` : '';
   const museum = base.signature ? '<p class="de-museum">Exposé au Musée : bonus gardé même sans être porté</p>' : '';
-  const stats = `<div class="de-stats">${statRows}${affixes}${unitGives}${majorLine(state, item)}${mStat('icon_upgrade', 'Niveau d\'objet', String(item.level))}${museum}</div>${setBlock}${verdictLine(state, ctx, item, flags)}${heroWorn || wearer ? '' : wornCompare(state, item, hslot)}`;
+  const stats = `<div class="de-stats">${statRows}${affixes}${unitGives}${majorLine(state, item)}${mStat('icon_upgrade', 'Niveau d\'objet', String(item.level))}${museum}</div>${setBlock}${heroWorn || wearer ? '' : wornCompare(state, item, hslot)}${verdictLine(state, ctx, item, flags)}`;
   const modes = mModes([{ id: 'up', label: 'Améliorer', icon: 'icon_upgrade', action: 'item-tab', value: 'up' }, { id: 'reforge', label: 'Reforger', icon: 'icon_anvil', action: 'item-tab', value: 'reforge' },
     { id: 'equip', label: 'Équiper', icon: 'icon_bag', action: 'item-tab', value: 'equip' }], mode, { arrow: true });
   let panel;

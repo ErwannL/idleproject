@@ -11,11 +11,13 @@
 #app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-strike { contain: size; overflow: hidden; } /* sans taille propre : n'agrandit pas la rangée « Tenir » */
 #app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-strike > .upg-list { flex: 1 1 auto; display: flex; flex-direction: column; }
 #app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-strike > .upg-list > .upg-card { flex: 1 1 0; }
-#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn > .upg-list { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; }
-#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn > .upg-list > :not(.upg-card) { grid-column: 1 / -1; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn > .upg-list { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 8px; align-content: start; align-items: stretch; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn > .upg-list > .upg-card { grid-column: 1; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn > .upg-list > .upg-rebirth { grid-column: 2; grid-row: 1 / span 2; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn > .upg-list > :not(.upg-card, .upg-rebirth) { grid-column: 1 / -1; }
 
-#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 10px 14px !important; margin: 0; }
-#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth > .btn { width: auto; min-height: 40px; margin: 0; white-space: nowrap; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth { display: flex !important; flex-direction: column; justify-content: space-between; gap: 6px; padding: 8px 10px !important; margin: 0; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth > .btn { width: 100%; min-height: 36px; margin: 0; white-space: nowrap; font-size: 13px; }
 #app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-strike > .upg-list > .upg-card { max-height: 80px; }
 
 #app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > :is(.g-endure, .g-earn) .upg-card { padding-top: 4px !important; padding-bottom: 4px !important; min-height: 0 !important; }
@@ -69,3 +71,15 @@
 #app#app:not(.m-phone) .m-offer > .m-offer-act > .why-auto { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; text-align: center; font-size: 12px; }
 #app#app#app:not(.m-phone) #panel .de-who .de-pcrow .m-btn img { display: none !important; } /* C4 : les 3 boutons tiennent sur une ligne, même à 1366 */
 #app#app#app:not(.m-phone) #panel .de-who .de-pcrow .m-btn > span { overflow: visible; text-overflow: clip; max-width: none; }
+/* C3 : « Créer mon compte » reste en bas (épinglé) sur Classement et Guilde, même quand pc1025-layout.css remonte le pied doré des autres pages Plus à 1366×768. */
+#app#app#app:not(.m-phone) #panel .mp-frame:has(.rp-card) > .gold-dock { position: sticky !important; bottom: 0; order: 0; margin-top: auto !important; margin-bottom: 0; }
+#app#app#app:not(.m-phone) #panel .mp-frame:has(.rp-card) > .m-title { order: 0; }
+/* C1 : à 1920 et plus, « Tenir » et « Gagner plus » tiennent sous la colonne « Frapper fort » (lignes plus basses). */
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth .upg-rb-head { font-size: 13px; line-height: 1.2; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth .upg-rb-head > img { width: 28px !important; height: 28px !important; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth .upg-rb-head { display: flex; gap: 8px; align-items: flex-start; }
+/* C4 : lignes de bonus plus basses dans la fiche : tous les bonus de l'objet tiennent au lieu d'un vide (fitDeskStats masquait les lignes en trop). */
+#app#app#app:not(.m-phone) #panel .de-det .de-scroll .de-stats { gap: 3px !important; }
+#app#app#app:not(.m-phone) #panel .de-det .de-scroll .de-stats > :is(.m-stat:not(.big), .de-fx) { min-height: 0 !important; padding-top: 3px !important; padding-bottom: 3px !important; font-size: 14px !important; }
+#app#app#app:not(.m-phone) #panel .de-det .de-scroll .de-stats > .m-stat.big { padding-top: 6px !important; padding-bottom: 6px !important; }
+#app#app#app:not(.m-phone) #panel .de-det .de-scroll .em-verdict { margin: 4px 0 0 !important; padding: 0 !important; }
