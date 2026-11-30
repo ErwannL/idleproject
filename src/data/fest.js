@@ -36,6 +36,9 @@ export const FEST_RULES = {
   map: {
     regions: 3, stagesPerRegion: 10, fightSeconds: 30,
     stageScale: { from: 0.55, per: 0.022 }, // étape n : record × (0,55 + 0,022 n) → de 0,57 à 1,21 × le record
+    // v10.25 : PV du gardien = dégâts de l'équipe en 30 s au 1er combat de la fête × (0,4 + 0,05 n) : étape 1 à 45 %, étape 10 à 90 %,
+    // étape 30 à 1,9 × la force de départ. Avant, le niveau suivait le record : l'étape 1 était souvent impossible.
+    guardian: { from: 0.4, per: 0.05 },
     stageCoins: 14, regionCoins: 60, fragmentStage: 30, bossUnlockStage: 10,
     featuredBonus: 0.25, // +25 % de monnaie aux étapes quand le héros du mois est dans l'équipe
   },

@@ -9,3 +9,6 @@
 #app#app#app#app:not(.m-phone) .de-bag .m-grid { row-gap: 26px; margin-top: 4px; }
 #app#app#app:not(.m-phone) .de-bag .m-tile .m-gain { top: auto; bottom: -19px; left: 0; right: 0; transform: none; max-width: none; text-align: center; padding: 0 2px; border-radius: 6px; font-size: 11px; line-height: 15px; }
 #app#app#app:not(.m-phone) .de-bag .m-tile:has(.m-gain) .m-up { display: none; }
+/* Invocation : la bannière vedette (960×384) était posée en « cover » dans un bandeau de 135 px : on n'en voyait qu'une
+   tranche (le visage coupé). Le bandeau grandit et l'image est montrée entière en hauteur, calée à droite. */
+#app#app#app:not(.m-phone) .eco-feature.has-banner { min-height: 230px; background-size: auto 100%, auto 100%; background-position: 0 0, right center; background-color: #0d1630; }

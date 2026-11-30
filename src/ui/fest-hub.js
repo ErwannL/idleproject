@@ -11,7 +11,7 @@ import { UNITS } from '../data/banners.js'; // v10.22 : avec Ysolde et Nouki
 import { ZONES } from '../data/zones.js';
 import { grandBoss } from '../data/grand-bosses.js';
 import {
-  currentFest, featuredInTeam, festBossStatus, festMissionList, festMissions, festPath, festReady, festRecord, festShop, festStageLevel, festSummonSteps, festTotalStages,
+  currentFest, featuredInTeam, festBossStatus, festMissionList, festMissions, festPath, festReady, festRecord, festShop, festStageLevel, festGuardianPreview, festSummonSteps, festTotalStages,
   riftCoins, riftDamageMult, riftFloorLevel, riftSeconds, riftStatus,
 } from '../core/fest.js';
 import { liveNow } from '../core/live.js';
@@ -256,7 +256,7 @@ function adventure(state, f, hub = {}) {
   const lost = hub.lost?.n === next;
   const shake = lost && since < 450 && !reduceMotion() ? ` shake" style="animation-delay:-${Math.round(since)}ms` : '';
   const fight = next <= total
-    ? `<div class="fh-card fh-fight${lost ? ' lost' : ''}${shake}"><span class="fh-fight-info"><b>Étape ${next}</b><span class="fh-power">Gardien niv. ${stageLabel(festStageLevel(state, next))}</span><small>combat de ${M.fightSeconds} s</small></span>
+    ? `<div class="fh-card fh-fight${lost ? ' lost' : ''}${shake}"><span class="fh-fight-info"><b>Étape ${next}</b><span class="fh-power">${(() => { const hp = festGuardianPreview(state, next); return hp ? `Gardien : ${formatNumber(hp)} PV max` : 'Gardien à ta mesure'; })()}</span><small>combat de ${M.fightSeconds} s</small></span>
         ${lost ? '<button type="button" class="m-btn fh-upgrade" data-action="fest-hub-go" data-value="forge">Améliorer ›</button>' : ''}
         ${pcScreen() /* v10.25.0 (B1) : PC, pas de « Enchaîner » ; Combattre est le bouton doré */
           ? `<button type="button" class="m-btn-gold" data-action="fest-fight" data-value="${next}" ${open ? '' : 'disabled'}>${img('icon_map')}<span>Combattre</span></button></div>`

@@ -347,6 +347,21 @@ export function festStageLevel(state, n) {
   const best = Math.max(1, state.records?.bestStage ?? 1, state.maxStage ?? 1);
   return Math.max(1, Math.round(best * (R.map.stageScale.from + R.map.stageScale.per * n)));
 }
+// v10.25 : gardien de l'Expédition à la mesure du joueur (force mesurée à son 1er combat de la fête, puis figée).
+export function festGuardianHp(state, n, dps, now = liveNow()) {
+  const f = currentFest(now);
+  if (!f) return Infinity;
+  const rec = ensure(state, f);
+  if (!(rec.powerRef > 0) && dps > 0) rec.powerRef = dps;
+  const g = R.map.guardian;
+  return Math.max(1, (rec.powerRef || dps || 1) * R.map.fightSeconds * (g.from + g.per * n));
+}
+export function festGuardianPreview(state, n, now = liveNow()) {
+  const f = currentFest(now);
+  const ref = f ? ensure(state, f).powerRef : 0;
+  const g = R.map.guardian;
+  return ref > 0 ? ref * R.map.fightSeconds * (g.from + g.per * n) : null;
+}
 export const featuredInTeam = (state, f) => Boolean(f?.featured && state.companions?.equipped?.includes(f.featured));
 
 // `power` = { dps, hpOf(stage) } (main.js : stats réelles du héros, PV réels du gardien).
@@ -358,7 +373,7 @@ export function festFight(state, n, power, now = liveNow()) {
   // v10.23 lot C-1 : une étape déjà franchie se rejoue pour les étoiles (sans monnaie).
   const replay = n >= 1 && n <= rec.cleared;
   if ((!replay && n !== rec.cleared + 1) || n > festTotalStages()) return { error: 'locked' };
-  const hp = power.hpOf(festStageLevel(state, n));
+  const hp = Math.min(power.hpOf(festStageLevel(state, n)), festGuardianHp(state, n, power.dps, now)); // v10.25 : jamais plus dur qu'avant
   const dealt = power.dps * R.map.fightSeconds * (1 + relicBonus(state, 'expeditionDamage', now)); // v10.23 lot C-1 : relique
   if (dealt < hp) return { won: false, dealt, hp };
   const stars = expeditionStars(state, f, n, dealt, hp); // v10.23 lot C-1

@@ -33,16 +33,17 @@ test('C-1 : 1 à 3 étoiles selon le temps restant au combat', () => {
 test('C-1 : festFight note les étoiles, on garde le meilleur en rejouant (sans monnaie)', () => {
   const s = fresh();
   assert.equal(currentFest(D1).kind, 'grand');
+  // v10.25 : le gardien est calé sur la force du 1er combat (40 × 30 s × 0,45 = 540 PV < 1000) → 1200 / 540 : 2 étoiles.
   const r1 = festFight(s, 1, weak, D1);
-  assert.equal(r1.stars.stars, 1);
+  assert.equal(r1.stars.stars, 2);
   const coins = festRecord(s, D1).coins;
   const r2 = festFight(s, 1, mid, D1);
   assert.equal(r2.replay, true);
   assert.equal(r2.stars.gained, 1);
   assert.equal(festRecord(s, D1).coins, coins, 'rejouer ne donne pas de monnaie');
-  assert.equal(festFight(s, 1, weak, D1).stars.stars, 2, 'un moins bon combat ne fait pas perdre d\'étoile');
+  assert.equal(festFight(s, 1, weak, D1).stars.stars, 3, 'un moins bon combat ne fait pas perdre d\'étoile');
   assert.equal(festFight(s, 3, strong, D1).error, 'locked');
-  assert.equal(expeditionStatus(s, D1).stars, 2);
+  assert.equal(expeditionStatus(s, D1).stars, 3);
   assert.equal(expeditionStatus(s, D1).total, 90);
 });
 
@@ -183,4 +184,13 @@ test('C-1 : CSS PC et téléphone séparés, blocs marqués dans les fichiers pa
   const ui = readFileSync('src/ui/event-expedition.js', 'utf8');
   assert.match(ui, /Dessin à faire/);
   assert.doesNotMatch(ui, /relic_[a-z_]+\.png/, 'aucune image de relique inventée');
+});
+
+// v10.25 : l'Expédition reste accessible même quand le record est très au-dessus de la force du moment (après une Renaissance).
+test('v10.25 : gardien de l\'Expédition à la mesure du joueur', () => {
+  const s = fresh(); s.records = { ...(s.records ?? {}), bestStage: 480 }; s.maxStage = 5;
+  const tough = { dps: 10, hpOf: () => 1e30 }; // l'ancien gardien (niveau du record) est imbattable
+  for (let n = 1; n <= 12; n++) assert.equal(festFight(s, n, tough, D1).won, true, `étape ${n}`);
+  assert.equal(festFight(s, 13, tough, D1).won, false, 'au-delà, il faut progresser');
+  assert.equal(festFight(s, 13, { dps: 20, hpOf: tough.hpOf }, D1).won, true);
 });

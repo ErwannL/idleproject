@@ -4,7 +4,7 @@
 import { EVENT_CHALLENGES } from '../data/event-relics.js';
 import { COMPANION_ROLES, ROLES } from '../data/synergies.js';
 import { modifierById } from './challenge.js';
-import { currentFest, festEarn, festEnsure, festStageLevel } from './fest.js';
+import { currentFest, festEarn, festEnsure, festGuardianPreview, festStageLevel } from './fest.js';
 import { grantReward } from './rewards.js';
 import { liveNow } from './live.js';
 import { trackMissions } from './missions.js';
@@ -60,7 +60,7 @@ export function startEventChallenge(state, id, power, now = liveNow()) {
   const e = expRecord(state, f);
   const seconds = c.seconds + relicBonus(state, 'challengeSeconds', now);
   const dmg = (challengeMod(c, 'heroDamage') ?? 1) * (1 + relicBonus(state, 'challengeDamage', now));
-  const hp = power.hpOf(festStageLevel(state, c.stage)) * (challengeMod(c, 'enemyHp') ?? 1) * (challengeMod(c, 'instantRage') ? 1.2 : 1);
+  const hp = Math.min(power.hpOf(festStageLevel(state, c.stage)), festGuardianPreview(state, c.stage, now) ?? Infinity) /* v10.25 : force de référence prise à l'Expédition */ * (challengeMod(c, 'enemyHp') ?? 1) * (challengeMod(c, 'instantRage') ? 1.2 : 1);
   const dealt = power.dps * dmg * seconds;
   const pct = Math.min(1000, Math.round((dealt / Math.max(1, hp)) * 100));
   e.challenges.best[c.id] = Math.max(e.challenges.best[c.id] ?? 0, pct);
