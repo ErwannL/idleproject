@@ -13,7 +13,9 @@ from pl1024_heroes import AA, GAIT, HEIGHT, PICKS, PX, RAW, HERE
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 PICK = {'bram': {'awake': 0}, 'hivria': {'awake': 3, 'banner': 0, 'reveal': 0},
-        'orin': {'awake': 1}, 'nyx': {'awake': 5}}  # v10.24.1 : Orin et Nyx (avril)
+        'orin': {'awake': 1}, 'nyx': {'awake': 5},  # v10.24.1 : Orin et Nyx (avril)
+        'kael': {'awake': 0}, 'seraphine': {'awake': 1, 'banner': 1, 'reveal': 0},  # v10.24.1 février
+        'moussette': {'awake': 4}, 'lysandre': {'awake': 3, 'banner': 1, 'reveal': 0}}  # v10.24.1 mars
 # v10.24.1 : bannière et révélation refaites AVEC référence (pl1024_heroes.gen_wide_ref) : fichier brut retenu.
 WIDE_PICK = {'hivria': {'banner': 'bannerref_B_v1', 'reveal': 'revealref_A_v0'},
              'nyx': {'banner': 'bannerref_A_v1', 'reveal': 'revealref_B_v1'}}
@@ -86,5 +88,5 @@ def strips(cid):
 def main(ids):
     for cid in ids:
         sprite(cid); hd(cid); strips(cid)
-        if cid in ('hivria', 'nyx'): wide(cid)
+        if cid in ('hivria', 'nyx', 'seraphine', 'lysandre'): wide(cid)
         print(cid, 'posé')

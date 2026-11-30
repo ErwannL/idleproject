@@ -47,14 +47,15 @@ export const EVENT_UNITS = [
   // ---- Février : Ignarok ----
   {
     id: 'kael', name: 'Kael', title: 'Chevalier des Braises', rarity: 'epic', sprite: 'ally_kael', kind: 'ally', fx: '#ffb04a',
-    bannerOnly: true, month: '2027-02', free: true, portrait: null,
+    bannerOnly: true, month: '2027-02', free: true, portrait: 'assets/hd/px/ally_kael.webp', // v10.24.1 : dessin PixelLab
     passive: { damagePct: 10, lifesteal: 2 },
     // Combo de 3 coups (image 07) à 50 % chacun.
     skill: { name: 'Combo des braises', type: 'hit', every: 6, value: 0.5, hits: 3, text: 'Frappe 3 fois à 50 % des dégâts du héros' },
   },
   {
     id: 'seraphine', name: 'Séraphine', title: 'Flamme écarlate', rarity: 'legendary', sprite: 'ally_seraphine', kind: 'ally', fx: '#ff4a3a',
-    bannerOnly: true, month: '2027-02', portrait: null,
+    bannerOnly: true, month: '2027-02', portrait: 'assets/hd/px/ally_seraphine.webp', // v10.24.1 : dessin PixelLab
+    bannerArt: 'assets/hd/px/banner/ally_seraphine.webp', revealArt: 'assets/hd/px/reveal/ally_seraphine.webp', // bannière d'invocation, révélation
     passive: { damagePct: 16, lifesteal: 3 },
     skill: { name: 'Lame écarlate', type: 'hit', every: 5, value: 1.5, text: 'Frappe à 150 % des dégâts du héros' },
     // Ultime : 5 lames de feu (image 07), 70 % chacune.
@@ -63,13 +64,14 @@ export const EVENT_UNITS = [
   // ---- Mars : Sylvamante ----
   {
     id: 'moussette', name: 'Moussette', title: 'Druidesse', rarity: 'epic', sprite: 'ally_moussette', kind: 'ally', fx: '#8fe07a',
-    bannerOnly: true, month: '2027-03', free: true, portrait: null,
+    bannerOnly: true, month: '2027-03', free: true, portrait: 'assets/hd/px/ally_moussette.webp', // v10.24.1 : dessin PixelLab
     passive: { maxHpPct: 10, regenPct: 0.5 }, // +10 % de vie d'équipe (image 07)
     skill: { name: 'Bourgeon de soin', type: 'heal', every: 6, value: 8, text: 'Soigne 8 % des PV' }, // 8 % toutes les 6 s (image 07)
   },
   {
     id: 'lysandre', name: 'Lysandre', title: 'Archère des Ronces', rarity: 'legendary', sprite: 'ally_lysandre', kind: 'ally', fx: '#5fd06a',
-    bannerOnly: true, month: '2027-03', portrait: null,
+    bannerOnly: true, month: '2027-03', portrait: 'assets/hd/px/ally_lysandre.webp', // v10.24.1 : dessin PixelLab
+    bannerArt: 'assets/hd/px/banner/ally_lysandre.webp', revealArt: 'assets/hd/px/reveal/ally_lysandre.webp', // bannière d'invocation, révélation
     passive: { damagePct: 12, critChance: 5, attackSpeedPct: 4 },
     // Flèches de ronces : 3 flèches à 45 % (image : la 3e perce, voir IMAGE_07_GAPS).
     skill: { name: 'Flèches de ronces', type: 'hit', every: 5, value: 0.45, hits: 3, text: 'Tire 3 flèches à 45 % des dégâts du héros' },
@@ -122,6 +124,10 @@ export const EVENT_RECOLOR = {
   ally_moussette: { from: 'ally_priestess', hue: 80, sat: 0.8, light: 0, range: [30, 70] }, // robe de mousse
   ally_lysandre: { from: 'ally_elf_archer', hue: -110, sat: 0.9, light: -0.05, range: [65, 180] }, // cape de feuilles rouges
   // v10.24.1 : Orin et Nyx dessinés (PixelLab, tools/art/pl1024_heroes.py) : plus de recoloration.
+  // v10.24.1 : Kael et Séraphine (février) dessinés par PixelLab : plus de recoloration.
+  // v10.24.1 : Moussette et Lysandre (mars) dessinés par PixelLab : plus de recoloration.
+  ally_orin: { from: 'ally_high_priest', hue: 0, sat: 1.1, light: 0.05, range: [40, 60] }, // or lumineux
+  ally_nyx: { from: 'ally_shadow_lord', hue: -15, sat: 0.9, light: 0, range: [250, 300] }, // violet
 };
 
 // Copies du héros gratuit : étapes 10, 20, 30 de l'Expédition et 1 en boutique (core/event-heroes.js).
