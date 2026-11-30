@@ -35,8 +35,9 @@ const short = (n) => (n >= 1000 ? `${fmt(n / 1000)}K` : fmt(n));
 
 async function setLang(code, push = false) {
   lang = code;
-  [EN, T] = await Promise.all([loadLang('en'), code === 'en' ? null : loadLang(code)]);
-  T ??= EN;
+  const [en, tr] = await Promise.all([loadLang('en'), code === 'en' ? null : loadLang(code)]);
+  if (!en && !tr) return; // textes introuvables (réseau) : la page garde ceux du HTML
+  EN = en ?? (Object.keys(EN).length ? EN : tr); T = tr ?? EN;
   store.set('ascendrya-lang', code);
   if (push) { const u = new URL(location.href); u.searchParams.set('lang', code); history.replaceState(null, '', u); }
   document.documentElement.lang = code;

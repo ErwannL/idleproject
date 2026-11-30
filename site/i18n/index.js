@@ -8,4 +8,10 @@ export const LANGS = [
   // { code: 'zh', label: 'ZH', name: '简体中文', hreflang: 'zh-Hans' },
 ];
 export const DEFAULT_LANG = 'en';
-export const loadLang = async (code) => (await import(`./${code}.js`)).default;
+// Un import dynamique peut échouer (réseau coupé, page restée ouverte pendant une mise en ligne, cache périmé) :
+// on réessaie une fois avec une adresse neuve, sinon on renvoie null et la page garde ses textes d'origine.
+export const loadLang = async (code) => {
+  try { return (await import(`./${code}.js`)).default; } catch { /* nouvel essai */ }
+  await new Promise((r) => setTimeout(r, 800));
+  try { return (await import(`./${code}.js?r=${Date.now()}`)).default; } catch { return null; }
+};

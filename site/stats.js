@@ -179,14 +179,16 @@
 
   // ---------- Erreurs JavaScript du site ----------
   let errors = 0;
+  // Erreurs venues d'une extension du navigateur (ex. « menus.update() », API des extensions Firefox) : pas les nôtres.
+  const foreign = (txt) => /(?:moz|chrome|safari(?:-web)?)-extension:\/\/|menus\.update\(\)/.test(String(txt || ''));
   addEventListener('error', (ev) => {
-    if (!ev.message || errors >= 5) return;
+    if (!ev.message || errors >= 5 || foreign(ev.filename) || foreign(ev.message) || foreign(ev.error?.stack)) return;
     errors += 1;
     const file = String(ev.filename || '').split('/').pop().split('?')[0];
     push('err', ev.message, file ? `${file}:${ev.lineno || 0}` : '');
   });
   addEventListener('unhandledrejection', (ev) => {
-    if (errors >= 5) return;
+    if (errors >= 5 || foreign(ev.reason?.stack) || foreign(ev.reason?.message || ev.reason)) return;
     errors += 1;
     push('err', `promesse rejetée : ${ev.reason?.message || ev.reason || '?'}`);
   });
