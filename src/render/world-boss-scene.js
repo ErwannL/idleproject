@@ -482,7 +482,8 @@ export class WorldBossScene {
     world.events.length = 0;
     // v9.11 (2) : l'équipe frappe à tour de rôle (un pas en avant, coup, retour) au lieu de rester figée.
     this.allyBeat -= dt;
-    if (boss && this.allyBeat <= 0 && !r.focus) {
+    const stunned = world.time < (world.stunUntil ?? -1); // v10.24.1 : Rugissement d'Ignarok (l'équipe ne bouge plus)
+    if (boss && this.allyBeat <= 0 && !r.focus && !stunned) {
       const team = (fight.state.companions?.equipped ?? []).map((id) => COMPANIONS.find((c) => c.id === id)).filter((c) => c?.kind === 'ally');
       if (team.length) {
         const c = team[(this.allyTurn = ((this.allyTurn ?? -1) + 1) % team.length)];
@@ -491,6 +492,7 @@ export class WorldBossScene {
       this.allyBeat = 0.55 + Math.random() * 0.3;
     }
     while (this.seen < fight.out.length) this.special(fight.out[this.seen++]);
+    this.diveFrame(dt);
     this.aura(dt);
     // Barre du boss dans la scène : PV virtuels de la barre en cours (le moteur, lui, le garde immortel).
     const keep = boss ? [boss.hp, boss.maxHp] : null;
@@ -502,6 +504,36 @@ export class WorldBossScene {
   // Quelques images sans combat (fin de tentative, image fixe) : les effets retombent, le boss respire.
   settle(n = 30) {
     for (let i = 0; i < n; i++) this.frame(1 / 60);
+  }
+
+  // v10.24.1 : Plongée de Narvalorn : il s'efface sous la glace tant qu'elle dure (remous au sol), puis réapparaît.
+  diveFrame(dt) {
+    const fight = this.fight;
+    if (!fight.dive && this.diveAlpha === undefined) return;
+    const to = fight.dive ? 0 : 1;
+    this.diveAlpha = (this.diveAlpha ?? 1) + (to - (this.diveAlpha ?? 1)) * Math.min(1, dt * 10);
+    this.titanAlpha = this.diveAlpha;
+    if (!fight.dive && this.diveAlpha > 0.98) { this.titanAlpha = 1; this.diveAlpha = undefined; return; }
+    if (fight.dive && !this.r.focus) {
+      this.rippleAt = (this.rippleAt ?? 0) - dt;
+      if (this.rippleAt <= 0) {
+        this.rippleAt = 0.18;
+        const box = this.bossBox();
+        const x = (box?.x ?? this.r.width * 0.7) - (box?.w ?? 120) * (0.4 - Math.random() * 0.8);
+        this.r.burst(x, this.r.groundY - 2, this.art.beamColors?.beam?.[1] ?? '#d8f2ff', 4, 40);
+      }
+    }
+  }
+
+  // v10.24.1 : équipe étourdie (Rugissement d'Ignarok) : étoiles au-dessus du héros et de chaque compagnon.
+  stunTeam(seconds) {
+    const r = this.r;
+    const heroX = this.heroX();
+    const xs = [heroX, ...[...(r.layout?.slots.values() ?? [])].map((sl) => sl.cx)];
+    // (vfx() espace un même effet de 0,25 s contre un grand boss : une étoile par personnage, toutes en même temps)
+    for (const x of xs) { if (r.vfxLast) delete r.vfxLast.stun_stars; vfx(r, 'stun_stars', x, r.groundY - 44, { life: seconds, loop: true, top: true, size: r.tall ? 1.5 : 2 }); }
+    r.addText('Étourdis !', heroX - 30, r.groundY - 74, '#ffe14a', '#fff6c8', true);
+    r.teamHurt = r.time + 0.3;
   }
 
   aura(dt) {
@@ -531,6 +563,20 @@ export class WorldBossScene {
     // v10.16 : compétence propre d'un Titan (render/titan-skills.js) ; « Réduire les animations » : seulement le coup reçu.
     // v10.24 : Prière de Sylvamante (charge) : coup déjà joué par la planche `beam` ; interrompue, le boss recule.
     if (ev.type === 'chargeHit') return;
+    // v10.24.1 : Narvalorn jaillit de sous la glace : gerbe d'eau et de glace, coup de la Plongée sur le héros.
+    if (ev.type === 'diveHit') {
+      const heroX = BALANCE.world.heroX * WORLD_SCALE;
+      if (!r.focus) {
+        this.play('attack3');
+        vfx(r, 'hit_ice', heroX + 30, r.groundY - 10, { size: 1.8 });
+        r.burst(box.x, r.groundY - 6, '#d8f2ff', 30, 110);
+        r.burst(heroX + 20, r.groundY - 6, '#7ec8ff', 20, 90);
+        r.effects.push({ kind: 'flash', life: 0.12, max: 0.12, color: '#d8f2ff' });
+        r.addText('Il jaillit !', box.x, box.top + 20, '#7ec8ff', '#e8f6ff', true);
+      }
+      this.heroHurt(ev, 0.1, 8);
+      return;
+    }
     if (ev.type === 'interrupted') {
       if (!r.focus) this.play(this.fight.phase >= (this.art.phase3At ?? 3) ? 'hurt3' : 'hurt');
       r.addText('Interrompu !', box.x, box.top + 20, '#9be36d', '#eaffd8', true);
@@ -546,6 +592,7 @@ export class WorldBossScene {
       r.shake = Math.max(r.shake, 5);
     });
     const color = PHASE_COLORS[ev.phase ?? 3];
+    if (ev.type === 'ability' && ev.stun) this.stunTeam(ev.stun);
     if (ev.type === 'ability') {
       // v9.3.0 : jet de pierre / rayon des yeux. Animations réduites : seulement le coup reçu.
       if (r.focus) { this.heroHurt(ev, 0.3, 0); return; }
@@ -569,7 +616,11 @@ export class WorldBossScene {
     vfx(r, 'boss_rage', box.x, box.foot, { size: 2.4, tint: color });
     r.burst(box.x, box.top + 10, color, 24, 70);
     const phaseAnim = this.art.phaseAnim?.[ev.id]; // v10.24 : 66 % = transform, 33 % = forme de colère (*3)
-    if (phaseAnim) {
+    if (ev.dive) {
+      // v10.24.1 : Plongée : il s'enfonce sous la glace (le coup viendra quand il jaillit : diveHit).
+      if (!r.focus) { vfx(r, 'boss_appear', box.x, box.foot + 2, { size: 2, tint: '#7ec8ff' }); r.burst(box.x, r.groundY - 4, '#d8f2ff', 26, 90); }
+      r.addText('Sous la glace !', box.x, box.top + 20, '#7ec8ff', '#e8f6ff', true);
+    } else if (phaseAnim) {
       this.play(phaseAnim);
       r.later(0.4, () => r.effects.push({ kind: 'beam', x: heroX, color, life: 0.9, max: 0.9, wide: true }));
       hurt(1.0);
