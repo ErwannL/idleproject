@@ -437,6 +437,7 @@ const eventBoss = ({ id, element, elementName, name, title, lore, color, scale, 
       eyes: drawn ? { beam: Array(13).fill([...art.mouth, ...art.mouth]), beam3: Array(13).fill([...(art.mouth3 ?? art.mouth), ...(art.mouth3 ?? art.mouth)]) } : { beam: [] },
       hands: drawn ? { throw: art.hand, throw3: art.hand3 ?? art.hand } : { throw: [20, 60] },
       head: drawn ? art.head : [sil.box[0] + 10, sil.box[1] + 10],
+      ...(drawn && art.crest ? { crest: art.crest } : {}), // v10.24.2 : point haut (px de l'image) à garder sous le bandeau du haut
       abilityAnim: { [kit[0][0]]: 'attack', [kit[1][0]]: 'throw', [kit[2][0]]: 'beam' },
       phaseAnim: { [phase66[0]]: 'transform', [phase33[0]]: 'attack3' },
       phase3At: 2, // 2 phases (66 % puis 33 %) : forme de colère (*3) dès la 2e
@@ -459,7 +460,7 @@ export const EVENT_BOSSES = [
     phase33: ['narv_dive', 'Plongée', 'Il disparaît sous la glace, puis jaillit sous l\'équipe.'] }),
   eventBoss({ id: 'ash_king', element: 'red', elementName: 'Feu', name: 'Ignarok', title: 'la Manticore des Cendres', color: '#ff6a3d', scale: 2.3, colossal: true, drawn: DRAWN.ash_king,
     lore: 'Lion ailé géant à crinière de flammes, ailes de chauve-souris brûlées, queue de scorpion segmentée en obsidienne dressée au-dessus du dos et terminée par un grand dard recourbé, visage presque humain.',
-    beam: ['#ff6a3d', '#ffc890'], art: { box: [10, 20, 240, 232], head: [34, 110], mouth: [22, 124], hand: [30, 188] }, kit: [
+    beam: ['#ff6a3d', '#ffc890'], art: { box: [10, 20, 240, 232], head: [34, 110], mouth: [22, 124], hand: [30, 188], crest: [144, 27] }, kit: [
       ['igna_claws', 'Griffes de braise', 'Ses griffes brûlantes lacèrent le héros.'],
       ['igna_sting', 'Dard d\'obsidienne', 'Son dard d\'obsidienne empoisonne le héros d\'un feu lent.'],
       ['igna_roar', 'Rugissement', 'Un rugissement assourdissant étourdit l\'équipe 1 s.']],

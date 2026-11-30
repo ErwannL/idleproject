@@ -106,12 +106,16 @@ export function fitFestival({ k, box, sceneRight, heroRight, screen = 1, margin 
 // du corps ne passe jamais devant le héros (`heroRight`). Téléphone : le corps commence au tiers gauche de la scène au plus
 // tôt (le boss occupe les deux tiers droits, derrière la ligne du héros). Le boss n'est réduit que si la tête sortirait par
 // le haut ou si le corps ne tiendrait pas entre le héros et le bord droit (au moins 45 % de son corps visible).
-export function fitColossal({ k, box, head, sceneRight, sceneLeft = 0, heroRight, groundY, foot, phone = false, top = 20 }) {
+// v10.24.2 : `crest` (px de l'image, ex. le dard d'Ignarok au sommet de la queue) reste à `crestTop` px sous le haut :
+// en 1366×768 la scène est basse, le dard passait sous la barre de vie.
+export const CREST_TOP = 48;
+export function fitColossal({ k, box, head, sceneRight, sceneLeft = 0, heroRight, groundY, foot, phone = false, top = 20, crest = null, crestTop = CREST_TOP }) {
   const [bx, , bw] = box;
   const [hx, hy] = head;
   let kk = k;
   // la tête dans l'écran : groundY - (foot - hy) * k >= top
   if (foot - hy > 0) kk = Math.min(kk, Math.max(0.1, (groundY - top) / (foot - hy)));
+  if (crest && foot - crest[1] > 0) kk = Math.min(kk, Math.max(0.1, (groundY - crestTop) / (foot - crest[1])));
   const left = Math.max(heroRight, phone ? sceneLeft + (sceneRight - sceneLeft) / 3 : heroRight);
   // assez de corps visible : au moins 45 % de la largeur du corps avant le bord droit
   kk = Math.min(kk, Math.max(0.1, (sceneRight - left) / (bw * 0.45)));
@@ -230,7 +234,7 @@ export class WorldBossScene {
       ({ x, k } = fitGiant({ x, k, box: this.look.box, sceneRight: r.width - shift, minLeft, screen }));
       // v10.22 (3.3) : boss du Festival des Aurores sur téléphone : ancré au bord droit, jamais sur le héros (il est
       // réduit autant qu'il le faut, sans plancher : le héros reste toujours visible).
-      if (this.art.colossal && this.art.head) ({ x, k } = fitColossal({ k, box: this.look.box, head: this.art.head, sceneRight: r.width - shift, sceneLeft: -shift, heroRight: this.heroX() + PHONE_HERO_CLEAR, groundY: r.groundY, foot: this.art.foot, phone: this.phone, top: this.phone ? 6 : 26 }));
+      if (this.art.colossal && this.art.head) ({ x, k } = fitColossal({ k, box: this.look.box, head: this.art.head, sceneRight: r.width - shift, sceneLeft: -shift, heroRight: this.heroX() + PHONE_HERO_CLEAR, groundY: r.groundY, foot: this.art.foot, phone: this.phone, top: this.phone ? 6 : 26, crest: this.art.crest }));
       else if (this.art.festival && this.phone) ({ x, k } = fitFestival({ k, box: this.look.box, sceneRight: r.width - shift, heroRight: this.heroX() + PHONE_HERO_CLEAR, screen }));
     }
     const w = this.art.frame * k;
