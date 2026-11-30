@@ -62,7 +62,9 @@
 /* 6.3 Compagnons et Événement : la grille défile dans son cadre ; en-tête (équipe, filtres / affiche) et pied doré fixes. */
 #app#app.m-phone #panel-body > .m-frame:is(.mt-comp:has(> .mt-scroll), .cb-frame:has(> .ev-scroll)) { display: flex; flex-direction: column; max-height: calc(100% - 4px); box-sizing: border-box; overflow: clip; }
 #app#app.m-phone #panel-body > .m-frame:is(.mt-comp:has(> .mt-scroll), .cb-frame:has(> .ev-scroll)) > * { flex: none; min-width: 0; }
-#app#app.m-phone #panel-body > .m-frame > :is(.mt-scroll, .ev-scroll) { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding: 6px 0 4px; }
+/* v10.24.3 : `.m-frame:is(.mt-comp, .cb-frame)` donne à cette règle la même force que « > * { flex: none } » juste au-dessus ;
+   sans ça, la zone ne rétrécissait jamais et le bas (World Boss, Boutique des écus) restait coupé, sans défilement. */
+#app#app.m-phone #panel-body > .m-frame:is(.mt-comp, .cb-frame) > :is(.mt-scroll, .ev-scroll) { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding: 6px 0 4px; }
 #app#app.m-phone #panel-body > .m-frame > :is(.mt-scroll, .ev-scroll) > * { flex: none; min-width: 0; margin-top: 0; margin-bottom: 0; }
 /* la hauteur minimale posée par fillDock (gold-dock.js) peut dépasser la fenêtre de quelques pixels : ces cadres-là ont la hauteur de la fenêtre */
 #app#app.m-phone #panel-body > .m-frame:is(.mt-comp:has(> .mt-scroll), .cb-frame:has(> .ev-scroll)),
