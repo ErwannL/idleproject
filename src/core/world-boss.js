@@ -112,6 +112,7 @@ export class WorldBossFight {
     this.time += DT;
     const before = this.run.damage;
     step(this.state, this.world, DT, this.rng);
+    if (this.dive) this.run.damage = before; // v10.24.1 : Plongée : rien ne l'atteint sous la glace (brûlures comprises)
     // v10.22 : point faible d'une phase (Glacéris : l'œil s'ouvre, ×2 dégâts pendant 3 s).
     if (this.weak && this.time < this.weak.until) this.run.damage += (this.run.damage - before) * (this.weak.mul - 1);
     this.mechanics(before);
@@ -143,10 +144,12 @@ export class WorldBossFight {
       const stats = this.world.heroStats;
       const hit = stats.maxHp * ph.hit * (this.cfg.awaken ** this.layer);
       const hero = this.world.hero;
-      if (!hero.dead) hero.hp = Math.max(1, hero.hp - hit);
+      // v10.24.1 : Plongée (`dive`) : il disparaît `seconds` (non ciblable), le coup tombe quand il jaillit (mechanics).
+      if (ph.dive) { this.dive = { until: this.time + ph.dive.seconds, hit, id: ph.id, name: ph.name }; boss.hidden = true; }
+      else if (!hero.dead) hero.hp = Math.max(1, hero.hp - hit);
       if (ph.weak) this.weak = { mul: ph.weak.mul, until: this.time + ph.weak.seconds };
       if (ph.head) this.headWindow = { until: this.time + ph.head.seconds, next: this.time }; // v10.24 : Éclipse
-      this.out.push({ type: 'phase', phase: this.phase, id: ph.id, name: ph.name, damage: hit, time: this.time, enemyId: boss.id });
+      this.out.push({ type: 'phase', phase: this.phase, id: ph.id, name: ph.name, damage: hit, time: this.time, enemyId: boss.id, ...(ph.dive ? { dive: ph.dive.seconds } : {}) });
       this.lastSpecial = this.time;
     }
     this.ability(boss);
@@ -154,7 +157,7 @@ export class WorldBossFight {
 
   // v9.3.0 : attaque propre du Colosse (jet de pierre, rayon des yeux) quand son heure est venue.
   ability(boss) {
-    if (this.time < this.nextAbility) return;
+    if (this.time < this.nextAbility || this.dive) return;
     if (this.time - this.lastSpecial < this.cfg.abilityGap) { this.nextAbility = this.lastSpecial + this.cfg.abilityGap; return; }
     const ab = pickAbility(this.phase, this.abilityCount, this.cfg);
     this.abilityCount += 1;
@@ -165,7 +168,9 @@ export class WorldBossFight {
     // v10.24 : attaque à interrompre (Prière de Sylvamante) : le coup tombe à la fin de la charge (mechanics).
     if (ab.interrupt) { this.charge = { ab, hit, until: this.time + ab.interrupt.seconds, from: this.run.damage, start: this.time }; this.out.push({ type: 'ability', id: ab.id, name: ab.name, phase: this.phase, damage: hit, time: this.time, enemyId: boss.id, charge: ab.interrupt.seconds }); return; }
     if (!hero.dead) hero.hp = Math.max(1, hero.hp - hit);
-    this.out.push({ type: 'ability', id: ab.id, name: ab.name, phase: this.phase, damage: hit, time: this.time, enemyId: boss.id });
+    // v10.24.1 : Rugissement d'Ignarok (`stun`) : l'équipe ne frappe plus pendant `stun` s (core/combat.js, stunUntil).
+    if (ab.stun) this.world.stunUntil = this.world.time + ab.stun;
+    this.out.push({ type: 'ability', id: ab.id, name: ab.name, phase: this.phase, damage: hit, time: this.time, enemyId: boss.id, ...(ab.stun ? { stun: ab.stun } : {}) });
   }
 
   // v10.24 (§ 1) : mécaniques des World Boss du mois, comptées pour les missions (core/event-boss.js trackBossMechanics).
@@ -184,6 +189,14 @@ export class WorldBossFight {
       const hit = c.hit * (broken ? c.ab.interrupt.left : 1);
       if (!hero.dead) hero.hp = Math.max(1, hero.hp - hit);
       this.out.push({ type: broken ? 'interrupted' : 'chargeHit', id: c.ab.id, name: c.ab.name, damage: hit, time: this.time, enemyId: this.boss?.id });
+    }
+    const d = this.dive;
+    if (d && this.time >= d.until) {
+      this.dive = null;
+      if (this.boss) this.boss.hidden = false;
+      const hero = this.world.hero;
+      if (!hero.dead) hero.hp = Math.max(1, hero.hp - d.hit);
+      this.out.push({ type: 'diveHit', id: d.id, name: d.name, damage: d.hit, time: this.time, enemyId: this.boss?.id });
     }
     const h = this.headWindow;
     if (h && this.time < h.until && this.run.damage > before && this.time >= h.next) { this.headHits += 1; h.next = this.time + 0.25; }

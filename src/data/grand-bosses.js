@@ -484,6 +484,10 @@ export const EVENT_BOSSES = [
 ];
 // Crinière embrasée (66 %) : +50 % de vitesse.
 EVENT_BOSSES[1].fight.phases[0].speed = 1.5;
+// v10.24.1 : Rugissement d'Ignarok : l'équipe est étourdie 1 s (aucune attaque). Plongée de Narvalorn (33 %) : 2 s sous
+// la glace (non ciblable, aucun dégât reçu), puis il jaillit : le coup de la phase tombe à ce moment-là.
+EVENT_BOSSES[1].fight.abilities[2].stun = 1;
+EVENT_BOSSES[0].fight.phases[1].dive = { seconds: 2 };
 // Prière de Sylvamante : 1,5 s de charge, interrompue si l'équipe garde 80 % de son rythme (coup réduit à 30 %).
 EVENT_BOSSES[2].fight.abilities[2].interrupt = { seconds: 1.5, share: 0.8, left: 0.3 };
 // Éclipse de Nyxapode : 6 s pour viser la tête (core/world-boss.js, headHits).

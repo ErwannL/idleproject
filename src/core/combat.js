@@ -791,6 +791,7 @@ export function canHit(enemy, balance = BALANCE) {
   // v9.3.8 (vagues) : personne ne touche un monstre avant qu'il ait atteint la ligne de combat (héros, compagnons,
   // compétences de zone, toucher) — plus de monstres tués au loin pendant que le héros marche.
   if (enemy.arrived === false) return false;
+  if (enemy.hidden) return false; // v10.24.1 : Plongée de Narvalorn (sous la glace : ni ciblé ni touché)
   if (!enemy.rush) return true;
   const W = balance.world;
   return enemy.x <= W.heroX + W.meleeOffset + enemy.range + (balance.rush?.reach ?? 0);
@@ -1104,7 +1105,9 @@ export function step(state, world, dt, rng, balance = BALANCE) {
   // v9.3.8 : une vague apparue charge jusqu'à la ligne pendant que le héros, arrêté, se met en garde (il ne marche
   // qu'entre deux vagues) ; elle avance à la même vitesse qu'avant (décor compris).
   const charging = Boolean(front) && front.arrived === false && waveMode(currentEncounter(state, balance));
-  hero.walking = !front || (!charging && (front.x - W.heroX > range || !canHit(front, balance)));
+  hero.walking = !front || (!charging && !front.hidden && (front.x - W.heroX > range || !canHit(front, balance)));
+  // v10.24.1 : équipe étourdie (Rugissement d'Ignarok) : ni attaque, ni compétence, ni compagnon tant que dure l'étourdissement.
+  const stunned = world.time < (world.stunUntil ?? -1);
   const scroll = hero.walking ? W.scrollSpeed : 0;
   world.scroll += scroll * dt;
   world.enemies.forEach((enemy, i) => {
@@ -1121,7 +1124,7 @@ export function step(state, world, dt, rng, balance = BALANCE) {
     enemy.queued = Boolean(prev) && enemy.x <= stopX + 0.01 && Boolean(prev.engaged || prev.queued);
   });
 
-  const inRange = front && front.x - W.heroX <= range && canHit(front, balance);
+  const inRange = !stunned && front && front.x - W.heroX <= range && canHit(front, balance);
 
   // Attaque automatique du héros sur l'ennemi le plus proche.
   if (inRange) {
@@ -1177,7 +1180,7 @@ export function step(state, world, dt, rng, balance = BALANCE) {
   // v9.7.1 (lot 2) : compétences à l'appui. Prête, une compétence attend le joueur (Mixte : 4 s de grâce) ; lancée à la
   // main elle fait 100 % de son effet, en automatique 60 %. Mode « Manuel » : jamais seule ; « Complet » : tout de suite.
   const assist = combatAssist(state);
-  for (const skill of activeSkills(state)) {
+  for (const skill of stunned ? [] : activeSkills(state)) {
     world.skillTimers[skill.id] = (world.skillTimers[skill.id] ?? 1) - dt;
     if (world.skillTimers[skill.id] > 0) continue;
     const target = world.enemies[0];
@@ -1203,7 +1206,7 @@ export function step(state, world, dt, rng, balance = BALANCE) {
   tickInteraction(state, world, dt);
 
   // Compétences des compagnons (v8.9 : jusqu'à 4 chacun, chacune avec sa recharge).
-  for (const companion of equippedCompanions(state)) {
+  for (const companion of stunned ? [] : equippedCompanions(state)) {
     const skills = companionSkills(state, companion.id);
     // v9.7.1 (lot A) : attaque de base entre deux compétences (corps à corps, tir ou sort), une action toutes les 1,2 à
     // 1,8 s ; ses dégâts sont pris sur les compétences « coup » (BASIC_SHARE) : même total qu'avant.
@@ -1270,7 +1273,7 @@ export function step(state, world, dt, rng, balance = BALANCE) {
     if (count > 0) emit(world, 'bossSummon', { enemyId: boss.id, kind: t.minion, master: boss.type });
   }
   const traitAtk = attacker?.trait ? traitAttack(attacker, stats.armor) : { damage: 1, speed: 1 };
-  if (attacker?.engaged) {
+  if (attacker?.engaged && !attacker.hidden) { // v10.24.1 : sous la glace (Plongée), il ne frappe pas
     const before = attacker.attackTimer;
     if (attacker.slowT > 0) attacker.slowT -= dt; // v10.22 : Flèche de givre (Nouki) : −15 % de cadence pendant 4 s
     attacker.attackTimer -= dt * traitAtk.speed * (state.tower ? towerRule(state)?.speed ?? 1 : 1) * (attacker.slowT > 0 ? 1 - (attacker.slowPct ?? 0) / 100 : 1); // v9.6.2 : Frénésie

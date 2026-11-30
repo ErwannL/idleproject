@@ -58,3 +58,49 @@ test('mécaniques : Prière interrompue (Sylvamante) et coups à la tête pendan
   if (r2.phase >= 2) assert.ok(r2.headHits > 0, 'Éclipse franchie : la tête a été visée');
   assert.equal(r2.interrupts, undefined);
 });
+
+// v10.24.1 : Rugissement d'Ignarok (équipe étourdie 1 s) et Plongée de Narvalorn (2 s hors d'atteinte, puis un coup).
+test('Rugissement d\'Ignarok : l\'équipe n\'attaque plus pendant 1 s, puis reprend', () => {
+  const roar = EVENT_BOSSES.find((b) => b.id === 'ash_king').fight.abilities.find((a) => a.id === 'igna_roar');
+  assert.equal(roar.stun, 1);
+  const f = new WorldBossFight(createNewState(Date.UTC(2027, 1, 3)), { seed: 5, maxHp: 1e300, bossId: 'ash_king' });
+  f.phase = 2; // le Rugissement (3e attaque) arrive à partir de la phase 33 %
+  let ev = null;
+  while (!f.done && !ev) { f.tick(); ev = f.out.find((e) => e.id === 'igna_roar'); }
+  assert.ok(ev, 'Rugissement lancé');
+  assert.equal(ev.stun, 1);
+  assert.ok(Math.abs(f.world.stunUntil - f.world.time - 1) < 1e-6, 'étourdie 1 s');
+  f.world.events.length = 0;
+  const d0 = f.damage;
+  for (let i = 0; i < 57; i++) f.tick(); // 0,95 s
+  assert.equal(f.damage, d0, 'aucun dégât pendant l\'étourdissement');
+  assert.ok(!f.world.events.some((e) => e.type === 'heroAttack'), 'le héros ne frappe pas');
+  for (let i = 0; i < 180 && f.damage === d0; i++) f.tick();
+  assert.ok(f.damage > d0, 'l\'équipe frappe de nouveau');
+  const other = EVENT_BOSSES.flatMap((b) => b.fight.abilities).filter((a) => a.stun);
+  assert.deepEqual(other.map((a) => a.id), ['igna_roar']);
+});
+
+test('Plongée de Narvalorn (33 %) : 2 s non ciblable, aucun dégât reçu, puis il jaillit avec le coup de la phase', () => {
+  const ph = EVENT_BOSSES.find((b) => b.id === 'frost_colossus').fight.phases[1];
+  assert.equal(ph.id, 'narv_dive');
+  assert.deepEqual(ph.dive, { seconds: 2 });
+  const f = new WorldBossFight(createNewState(Date.UTC(2027, 0, 3)), { seed: 5, maxHp: 1e12, bossId: 'frost_colossus' });
+  while (!f.boss) f.tick();
+  for (let i = 0; i < 60; i++) f.tick();
+  f.phase = 1;
+  f.run.damage = f.maxHp * 0.7; // barre sous 33 %
+  f.tick();
+  const start = f.out.find((e) => e.type === 'phase' && e.id === 'narv_dive');
+  assert.ok(start && start.dive === 2, 'Plongée lancée');
+  assert.equal(f.boss.hidden, true);
+  const d0 = f.damage;
+  let n = 0;
+  while (f.dive) { f.tick(); n += 1; assert.equal(f.damage, d0, 'aucun dégât reçu sous la glace'); }
+  assert.ok(Math.abs(n / 60 - 2) < 0.05, `≈ 2 s (${n / 60})`);
+  assert.equal(f.boss.hidden, false);
+  const hit = f.out.find((e) => e.type === 'diveHit');
+  assert.ok(hit && Math.abs(hit.damage - start.damage) < 1e-9, 'il jaillit avec le coup de la phase');
+  for (let i = 0; i < 240 && f.damage === d0; i++) f.tick();
+  assert.ok(f.damage > d0, 'de nouveau ciblable');
+});
