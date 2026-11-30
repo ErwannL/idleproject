@@ -3,8 +3,8 @@
 ## Ascendrya v10.24.4 — Événement plus fluide
 
 - **Fluidité** : les écrans d'événement ne figent plus le jeu et utilisent beaucoup moins de mémoire. Le combat ne se dessine plus en arrière-plan quand un écran plein écran le cache.
-- **Brèche et Survie** : on voit maintenant le combat (tes héros contre les ennemis, la barre de vie qui descend), puis le résultat. Le bouton « Passer » permet d'aller directement au résultat.
-- **World Boss** : la vignette et la grande image de la Nuit du Grand Gel montrent maintenant la même baleine que le combat (Narvalorn).
+- **Brèche et Survie** : on voit maintenant le combat (tes héros à gauche, les ennemis à droite, la barre de vie qui descend), puis le résultat. Les ennemis vaincus s'effacent. Le message du résultat attend la fin du combat. « Passer », Échap ou Entrée vont directement au résultat.
+- **World Boss** : la vignette, la bannière et la grande image de la Nuit du Grand Gel montrent la même baleine que le combat (Narvalorn), avec Bram et Hivria sur la grande image.
 - **Hivria** : sur la bannière d'invocation, elle a la même couleur de peau que dans la liste des héros.
 - **Lisibilité** :
   - sur téléphone, chaque tuile de l'événement affiche son état (essais du World Boss, record de Survie, étape à atteindre) ;

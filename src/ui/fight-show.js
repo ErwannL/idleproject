@@ -20,20 +20,23 @@ const CSS = `
 #app .fs-allies { left: 10px; }
 #app .fs-foes { right: 10px; flex-direction: row-reverse; }
 #app .fs-side img { width: 64px; height: 64px; object-fit: contain; image-rendering: pixelated; }
-#app .fs-allies { max-width: 50%; } #app .fs-foes { max-width: 46%; }
+#app .fs-allies { max-width: 44%; } #app .fs-foes { max-width: 44%; }
+/* v10.24.4 (contrôle) : les deux camps séparés par un vide et une lueur au milieu */
+#app .fs-stage::before { content: ''; position: absolute; left: 50%; top: 18%; bottom: 30px; width: 2px; transform: translateX(-50%); background: linear-gradient(180deg, transparent, rgba(255,255,255,.22), transparent); }
 #app .fs-allies img + img { margin-left: -14px; }
-#app .fs-allies img:first-child { width: 76px; height: 76px; }
-#app .fs-allies img:only-child { width: 96px; height: 96px; }
-#app .fs-foes img { transform: scaleX(-1); width: 80px; height: 80px; }
+#app .fs-allies img:first-child { width: 80px; height: 80px; }
+#app .fs-allies img:only-child { width: 88px; height: 88px; }
+#app .fs-foes img { transform: scaleX(-1); width: 80px; height: 80px; transition: opacity .5s, filter .5s; }
+#app .fs-stage.won .fs-foes img { opacity: .15; filter: grayscale(1) brightness(.6); }
 #app .fs-foes img + img { margin-right: -16px; }
-#app .fs-foes img.fs-boss { width: 124px; height: 124px; }
+#app .fs-foes img.fs-boss { width: 132px; height: 132px; }
 #app .fs-allies img { animation: fs-bob 0.9s ease-in-out infinite; }
 #app .fs-allies img:nth-child(2) { animation-delay: .2s; } #app .fs-allies img:nth-child(3) { animation-delay: .4s; } #app .fs-allies img:nth-child(4) { animation-delay: .6s; }
 #app .fs-stage.hit .fs-allies img { animation: fs-lunge .28s ease-out; }
 #app .fs-stage.hit .fs-foes img { filter: brightness(2.2) saturate(.4); }
 #app .fs-stage.ouch .fs-allies img { filter: brightness(1.8) hue-rotate(-40deg); }
-#app .fs-pop { position: absolute; z-index: 2; font: 900 22px/1 system-ui, sans-serif; color: #fff3b0; text-shadow: 0 2px 0 #000, 0 0 6px #000; pointer-events: none; animation: fs-pop .8s ease-out forwards; }
-#app .fs-pop.crit { font-size: 28px; color: #ffb347; }
+#app .fs-pop { position: absolute; z-index: 2; font: 900 22px/1 system-ui, sans-serif; color: #fff3b0; white-space: nowrap; text-shadow: 0 2px 0 #000, 0 0 6px #000; pointer-events: none; animation: fs-pop .8s ease-out forwards; }
+#app .fs-pop.crit { font-size: 26px; color: #ffb347; }
 #app .fs-bar { margin: 10px 16px 0; }
 #app .fs-bar-top { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 4px; }
 #app .fs-bar-track { height: 16px; border-radius: 8px; background: #2a1420; overflow: hidden; border: 1px solid rgba(255,255,255,.25); }
@@ -47,6 +50,8 @@ const CSS = `
 @keyframes fs-bob { 50% { transform: translateY(-4px); } }
 @keyframes fs-lunge { 40% { transform: translateX(14px); } }
 @keyframes fs-pop { from { transform: translate(-50%, 0) scale(.7); opacity: 1; } to { transform: translate(-50%, -46px) scale(1); opacity: 0; } }
+@media (max-width: 520px) { #app .fs-side img { width: 52px; height: 52px; } #app .fs-allies img:first-child { width: 58px; height: 58px; } #app .fs-allies img:only-child { width: 80px; height: 80px; }
+  #app .fs-allies img + img { margin-left: -12px; } #app .fs-foes img { width: 62px; height: 62px; } #app .fs-foes img.fs-boss { width: 112px; height: 112px; } #app .fs-pop { font-size: 19px; } #app .fs-pop.crit { font-size: 22px; } }
 @media (prefers-reduced-motion: reduce) { #app .fs-side img, #app .fs-stage.hit .fs-allies img { animation: none; } }
 `;
 let styled = false;
@@ -133,7 +138,7 @@ export function showFight(ui, opts, done = () => {}) {
     timers.length = 0;
     setBar(hits.at(-1)?.left ?? (opts.won ? 0 : 1));
     stage.classList.remove('hit');
-    if (!opts.won) stage.classList.add('ouch');
+    stage.classList.add(opts.won ? 'won' : 'ouch');
     result.className = `fs-result on ${opts.won ? 'win' : 'lose'}`;
     result.innerHTML = opts.won ? 'Victoire !' : `Défaite<small>${escapeHtml(opts.loseText ?? '')}</small>`;
     skip.textContent = 'Continuer';
@@ -161,8 +166,8 @@ export function showFight(ui, opts, done = () => {}) {
       const pop = document.createElement('span');
       pop.className = `fs-pop${h.crit ? ' crit' : ''}`;
       pop.textContent = formatNumber(Math.max(1, Math.round(h.damage)));
-      pop.style.left = `${66 + ((i * 11) % 4) * 7}%`;
-      pop.style.top = `${14 + (i % 3) * 14}%`;
+      pop.style.left = `${70 + (i % 2) * 8}%`; // à droite, sur les gardiens ; une hauteur par coup pour ne pas se chevaucher
+      pop.style.top = `${30 + (i % 4) * 11}%`;
       stage.appendChild(pop);
       timers.push(setTimeout(() => pop.remove(), 800));
     }, 350 + i * step));

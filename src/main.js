@@ -2252,7 +2252,8 @@ function frame(ts) {
   if (!covered && (sceneDt >= 1 / 35 || !ui.root.classList.contains('page-ui'))) { renderer.render(state, world, sceneDt); sceneDt = 0; }
   // v10.24.4 : sous un écran plein cadre, le HUD caché n'est remis à jour que 5 fois par seconde (avant : 60, une dizaine
   // d'éléments réécrits à chaque image) ; l'écran de la fête, lui, garde sa propre cadence (ui.update).
-  if (!covered || ts - coveredAt >= 200) {
+  // v10.24.4 (contrôle) : 1 fois par seconde au repos, 150 ms après un changement (ui.dirty) pour que l'écran réponde vite.
+  if (!covered || ts - coveredAt >= (ui.dirty ? 150 : 1000)) {
     coveredAt = ts;
     if (!covered) placeWeakSpot(); // v9.7.1 (lot 2)
     ui.update(state, world);

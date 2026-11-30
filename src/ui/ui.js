@@ -1383,7 +1383,7 @@ export class UI {
           const r = a.survivalFight(true);
           if (!r || r.error) break;
           showFight(this, { title: `Survie · vague ${r.wave}`, sub: unit ? unit.name : '', allies: [unit?.sprite ?? 'hero_idle'], foes: survivalFoes(r.wave),
-            foeName: `Vague ${r.wave}`, dealt: r.dealt, hp: r.hp, won: r.won, loseText: `−1 vie (${Math.max(0, r.lives ?? 0)} restante${(r.lives ?? 0) > 1 ? 's' : ''})`, accent: currentFest()?.accent },
+            foeName: `${r.wave % 10 === 0 ? 'Alpha des loups-garous' : 'Loups-garous'} · vague ${r.wave}`, dealt: r.dealt, hp: r.hp, won: r.won, loseText: `−1 vie (${Math.max(0, r.lives ?? 0)} restante${(r.lives ?? 0) > 1 ? 's' : ''})`, accent: currentFest()?.accent },
           () => { if (r.toast) this.toast(...r.toast); if (r.end) survivalEnd(this, r.end); this.invalidate(); });
         }
         else if (op === 'pick') a.survivalPick(arg);
