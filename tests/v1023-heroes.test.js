@@ -19,7 +19,7 @@ globalThis.window ??= globalThis;
 globalThis.Image ??= class { constructor() { this.complete = false; this.naturalWidth = 0; } addEventListener() {} };
 
 const { createNewState, sanitizeState } = await import('../src/core/state.js');
-const DRAWN = ['bram', 'hivria', 'kael', 'seraphine']; // v10.24 lot 3, v10.24.1 février
+const DRAWN = ['bram', 'hivria', 'kael', 'seraphine', 'moussette', 'lysandre']; // v10.24 lot 3, v10.24.1 février et mars
 const { EVENT_UNITS, EVENT_UNIT_IDS, EVENT_UNIT_ELEMENT, EVENT_UNIT_ROLES, EVENT_RECOLOR, IMAGE_07_GAPS, sanitizeEventHero } = await import('../src/data/event-units.js');
 const { UNITS } = await import('../src/data/banners.js');
 const { COMPANIONS } = await import('../src/data/companions.js');
@@ -176,6 +176,7 @@ test('sprites provisoires recolorés (pas le dessin final), révélation : nom, 
   assert.ok(existsSync(h.reveal), 'révélation dessinée');
   assert.equal(revealInfo('kael').portraitTodo, false);
   assert.ok(existsSync(revealInfo('seraphine').reveal), 'révélation de Séraphine dessinée');
+  assert.ok(existsSync(revealInfo('lysandre').reveal), 'révélation de Lysandre dessinée');
   assert.equal(revealInfo('nyx').role.label, 'Assassin');
   assert.equal(revealInfo('archangel').portraitTodo, false, 'un SSR dessiné n\'affiche pas « à faire »');
   assert.equal(revealInfo('nope'), null);
