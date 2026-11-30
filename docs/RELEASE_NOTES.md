@@ -1,6 +1,17 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.24.1 — Tout est dessiné
+## Ascendrya v10.24.2 — Petites retouches
+
+- **Mars** :
+  - la tuile Défis montre une épée plantée dans les ronces ;
+  - la tuile Survie montre des loups faits de lianes épineuses.
+- **Ignarok** : sa queue et son dard ne passent plus sous la barre de vie.
+- **Kael** : il n'a plus de cape qui apparaît quand il attend.
+
+**Sur PC**
+- **Ignarok** est un peu plus petit en 1366×768, et dans sa dernière phase en 1920×1080.
+
+<details><summary>Ascendrya v10.24.1 — Tout est dessiné</summary>
 
 **Les 8 personnages du mois ont leurs vrais dessins**
 - **Kael et Séraphine** (février), **Moussette et Lysandre** (mars), **Orin et Nyx** (avril) ont maintenant un sprite de combat animé, un portrait et une illustration éveillée.
@@ -23,6 +34,7 @@
 **Dessins revus**
 - La corne de cristal de Narvalorn se voit clairement sur la bannière de janvier, et la tuile World Boss montre la baleine entière.
 - Sylvamante ressemble enfin à une mante religieuse sur la bannière de mars.
+</details>
 
 <details><summary>Ascendrya v10.24.0 — Les événements illustrés</summary>
 
