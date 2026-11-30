@@ -20,6 +20,7 @@ import { UNITS } from '../../data/banners.js'; // v10.22 : avec Ysolde et Nouki
 import { ZONES } from '../../data/zones.js';
 import { grandBoss } from '../../data/grand-bosses.js';
 import { pageNarrow } from '../page.js'; // v10.20 (6.3)
+import { openEventPage } from '../events-screen.js'; // v10.25.0 (B1) : sur PC, l'ancienne page renvoie à la nouvelle
 const isPhoneUi = () => true; // v10.13 : le PC emploie le même kit (cadre, cartouche, tuiles) que le téléphone ; desk-activities.css lui donne ses tailles
 
 const dateText = (ms) => { const d = new Date(ms); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`; };
@@ -154,6 +155,12 @@ export default {
       const nx = liveNextEvent();
       return `<div class="m-frame cb-frame">${mTitle('icon_map', 'Événement', true)}${news}${mEmpty(nx ? `Prochain événement : ${LIVE_EVENT_TYPES[nx.type].label} · ${dateText(nx.start)}` : 'Aucun événement en cours.', { icon: 'icon_map' })}</div>`;
     }
+    // v10.25.0 (B1) : sur PC, l'ancienne page `grand()` n'est jamais affichée : pendant un grand événement on ouvre la
+    // nouvelle page (event-page.js). Sans fête en cours, la carte n'a plus que « Combattre » (doré, voir phoneGrand).
+    if (ev?.kind === 'grand' && pcUi(ui) && currentFest()?.kind === 'grand' && typeof queueMicrotask === 'function') {
+      queueMicrotask(() => { try { if (ui.tab === 'event') ui.closePanel?.(); openEventPage(ui, { direct: true }); } catch { /* écran absent */ } });
+      return '<div class="m-frame cb-frame"></div>';
+    }
     if (phone) return phoneEvent(ui, state, ev, news);
     if (!ev) {
       const nx = liveNextEvent();
@@ -178,6 +185,8 @@ function phoneBoss(state, wb) {
   return `<div class="m-card ev-boss"><b class="ev-h">${img('icon_boss')} World Boss · ${escapeHtml(WORLD_BOSS.name)}</b>${body}</div>`;
 }
 
+const pcUi = (ui) => Boolean(ui?.root?.classList) && !ui.root.classList.contains('m-phone');
+
 function phoneGrand(ui, state, ev) {
   const G = EVENTS.grand;
   const rec = eventRecord(state);
@@ -196,9 +205,10 @@ function phoneGrand(ui, state, ev) {
   const head = poster('ev-grand', 'background-image:linear-gradient(90deg,rgba(11,17,36,.92),rgba(11,17,36,.45)),url(assets/ui/art98/expedition_map.png)',
     `<b class="ev-t">${escapeHtml(G.name)}</b><span class="ev-sub">Jour ${ev.day}/${ev.days ?? 14} · jusqu'au ${dateText(ev.end - 86400000)}</span>
      <span class="ev-wallet">${walletIcon('eventCoins')}<b class="num">${formatNumber(rec.coins)}</b> écus</span>${mBar(rec.cleared / totalStages())}<span class="ev-sub">Étapes ${rec.cleared}/${totalStages()}</span>`);
+  const pc = pcUi(ui); // v10.25.0 : PC, plus de « Enchaîner » ; « Combattre » devient le bouton doré
   const fight = next <= totalStages()
     ? `<div class="m-card ev-fight"><span class="ev-fight-t"><b>Étape ${next}</b><span class="cb-sub">Gardien niv. ${stageLabel(eventStageLevel(state, next))}</span></span>
-        ${mBtn('Combattre', { action: 'event-fight', value: next })}</div>${mBtnGold('Enchaîner', { action: 'event-chain', value: next, icon: 'icon_map' })}`
+        ${pc ? '' : mBtn('Combattre', { action: 'event-fight', value: next })}</div>${pc ? mBtnGold('Combattre', { action: 'event-fight', value: next, icon: 'icon_map' }) : mBtnGold('Enchaîner', { action: 'event-chain', value: next, icon: 'icon_map' })}`
     : '<div class="m-card good">Carte terminée.</div>';
   const items = shop.map((i) => `<div class="m-card ev-item"><span class="ev-give">${give(i.give)}</span><span class="cb-sub num">${(rec.bought[i.id] ?? 0)}/${i.stock}</span>
       <button type="button" class="m-btn" data-action="event-buy" data-value="${i.id}" ${rec.coins >= i.price && (rec.bought[i.id] ?? 0) < i.stock ? '' : 'disabled'}>${walletIcon('eventCoins')}<span>${i.price}</span></button></div>`).join('');

@@ -13,6 +13,8 @@ import { eventBossStatus } from '../core/event-boss.js';
 import { survivalStatus } from '../core/event-survival.js';
 import { challengeStatus } from '../core/event-challenges.js';
 import { liveNow } from '../core/live.js';
+import { festCycleAt } from '../data/fest.js';
+import { SECONDARY_MODES } from '../data/seasons/index.js';
 import { escapeHtml, formatNumber, img } from './common.js';
 import { festCoin, festGive, festLeft, unitArt, unitName } from './panels/event.js';
 import { bossArt } from './fest-hub.js';
@@ -52,7 +54,37 @@ function freeBar(p) {
     <div class="ev-fb" role="progressbar" aria-valuenow="${p.got}" aria-valuemin="0" aria-valuemax="${p.total}"><i class="ev-fb-fill" style="width:${fill}%"></i>${dots}</div></section>`;
 }
 
-export function eventPageHtml(state, f) {
+// v10.25.0 (B3) : calendrier des 4 semaines du mois (PC). Données réelles : dates du grand événement et du secondaire
+// (eventsMonth → data/fest.js), World Boss du mois (f.boss) pendant les semaines du grand événement.
+const DAY = 86400000;
+const dd = (ms) => { const d = new Date(ms); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`; };
+// Semaine après le grand événement : ce que dit vraiment le calendrier (festCycleAt) à mi-semaine.
+function otherWeek(s, light) {
+  const c = safe(() => festCycleAt(s + 3 * DAY));
+  const l = c?.sheet?.kind === 'light' ? c.sheet : light;
+  const [kind, name] = c?.phase === 'aurora' ? ['Festival', c.sheet?.title ?? 'Festival des Aurores']
+    : c?.phase === 'secondary' ? ['Événement secondaire', l?.secondaryReady ? SECONDARY_MODES[l.secondaryMode]?.name ?? l.title : 'Mode du mois']
+    : c?.phase === 'exchange' ? ['Échange', 'Boutique seule'] : ['À venir', 'Annoncé plus tard'];
+  return `<span class="ev-wk-art ev-wk-none"><img class="px" src="assets/ui/art106/hud_event_rift.png" alt=""></span><span class="ev-wk-txt"><small>${kind}</small><b>${escapeHtml(name)}</b></span>`;
+}
+export function weeksHtml(f, light, now = liveNow()) {
+  if (!f?.start) return '';
+  const gb = safe(() => grandBoss(f.boss));
+  const monthEnd = light?.end ?? f.start + 28 * DAY;
+  const weeks = [0, 1, 2, 3].map((i) => {
+    const s = f.start + i * 7 * DAY;
+    const e = i === 3 ? Math.max(monthEnd, s + 7 * DAY) : s + 7 * DAY;
+    const grand = s < f.end;
+    const st = now >= e ? 'done' : now >= s ? 'on' : 'off';
+    const what = grand
+      ? `<span class="ev-wk-art">${bossArt(f.boss, 'ev-sil')}</span><span class="ev-wk-txt"><small>World Boss</small><b>${escapeHtml(gb?.name ?? '')}</b></span>`
+      : otherWeek(s, light);
+    return `<div class="ev-wk ${st}${grand ? ' grand' : ''}"${st === 'on' ? ' aria-current="true"' : ''}><span class="ev-wk-h"><b>Semaine ${i + 1}</b><small class="num">${dd(s)} → ${dd(e - 1)}</small>${st === 'on' ? '<i class="ev-wk-now">Cette semaine</i>' : st === 'done' ? '<i>Finie</i>' : ''}</span>${what}</div>`;
+  }).join('');
+  return `<section class="ev-box ev-weeks"><b class="ev-h2">Calendrier du mois</b><div class="ev-wk-row">${weeks}</div></section>`;
+}
+
+export function eventPageHtml(state, f, { pc = false, light = null } = {}) {
   const now = liveNow();
   const c = pageClaimables(state, now);
   const gb = safe(() => grandBoss(f.boss));
@@ -81,9 +113,10 @@ export function eventPageHtml(state, f) {
   ].join('');
   const feat = f.featured;
   const featInfo = revealInfo(feat);
-  return `<header class="ev-top"><span class="ev-head"><i class="ev-chip red">Grand événement (14 jours)</i>${drawn ? '' : `<b class="ev-h1">${escapeHtml(f.title)}</b>`}</span>
+  const back = pc ? '<button type="button" class="ev-back" data-action="events-open" data-value="now">‹ Événements</button>' : '';
+  return `<header class="ev-top">${back}<span class="ev-head"><i class="ev-chip red">Grand événement (14 jours)</i>${drawn ? '' : `<b class="ev-h1">${escapeHtml(f.title)}</b>`}</span>
       <span class="ev-wallet">${festCoin(f)}<b class="num">${formatNumber(rec.coins)}</b><small>${escapeHtml(f.currency)}</small></span>
-      <button type="button" class="ev-close" data-action="events-close" aria-label="Retour aux événements">✕</button></header>
+      <button type="button" class="ev-close" data-action="events-close" aria-label="${pc ? 'Fermer' : 'Retour aux événements'}">✕</button></header>
     <main class="ev-main ev-pg">
       <section class="ev-hero-band${drawn ? ' drawn' : ''}" style="background-image:${bg}">
         <span class="ev-band-txt">${drawn ? `<b class="ev-band-title">${escapeHtml(f.title)}</b>` : ''}<span class="ev-timer">${timer}</span></span>
@@ -99,6 +132,7 @@ export function eventPageHtml(state, f) {
           <button type="button" class="m-btn ev-btn ev-rw-btn" data-action="event-page-rewards">${img('icon_chest')}<b>Récompenses</b>${badge(c.rewards)}</button>
           <button type="button" class="m-btn-gold ev-gold" data-action="open-tab" data-value="summon">${img('icon_summon')}<span>Invoquer ›</span></button></section>
       </section>
+      ${pc ? weeksHtml(f, light, now) : ''}
     </main>`;
 }
 

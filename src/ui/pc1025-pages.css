@@ -1,1 +1,71 @@
-/* v10.25.0 : pc1025-pages (voir prompts/PROMPT-v10.25.0.md) */
+/* v10.25.0 : pc1025-pages (voir prompts/PROMPT-v10.25.0.md, partie C 1-4, 5 (prix), 7). PC seulement : toute règle commence par #app:not(.m-phone). */
+
+/* C1 · Améliorations : 2 colonnes (Frapper fort | Tenir + Gagner plus) qui remplissent la hauteur du cadre ; les lignes s'étirent. */
+#app#app:not(.m-phone) .d-upg { display: flex; flex-direction: column; }
+#app#app:not(.m-phone) .d-upg > .d-up { flex: 1 1 auto; min-height: 0; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 { flex: 1 1 auto; min-height: 0; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "strike endure" "strike earn" !important; align-items: stretch; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-strike { grid-area: strike !important; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-endure { grid-area: endure !important; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn { grid-area: earn !important; grid-column: auto; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > section { display: flex; flex-direction: column; min-height: 0; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-strike { contain: size; overflow: hidden; } /* sans taille propre : n'agrandit pas la rangée « Tenir » */
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-strike > .upg-list { flex: 1 1 auto; display: flex; flex-direction: column; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-strike > .upg-list > .upg-card { flex: 1 1 0; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn > .upg-list { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn > .upg-list > :not(.upg-card) { grid-column: 1 / -1; }
+
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 10px 14px !important; margin: 0; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth > .btn { width: auto; min-height: 40px; margin: 0; white-space: nowrap; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-strike > .upg-list > .upg-card { max-height: 80px; }
+
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > :is(.g-endure, .g-earn) .upg-card { padding-top: 4px !important; padding-bottom: 4px !important; min-height: 0 !important; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > :is(.g-endure, .g-earn) .upg-list { gap: 5px !important; }
+#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 { row-gap: 8px !important; }
+
+/* C2 · Forge, atelier Recycler : la grille des objets à recycler prend la hauteur (cases plus grandes, jusqu'à 60 objets). */
+#app#app#app:not(.m-phone) #panel .fg-body:has(> .fg-tiles) { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+#app#app#app:not(.m-phone) #panel .fg-body > .fg-tiles { flex: 1 1 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); grid-auto-rows: 72px; gap: 10px; align-content: start; overflow: auto; min-height: 0; padding: 4px 2px; }
+#app#app#app:not(.m-phone) #panel .fg-body > .fg-tiles .eq-tile { width: 72px; height: 72px; }
+#app#app#app:not(.m-phone) #panel .fg-body > .fg-tiles .eq-tile > img.px:first-child { width: 48px; height: 48px; }
+#app#app#app:not(.m-phone) #panel .fg-body > .fg-tiles > .muted { align-self: center; font-size: 16px; }
+
+/* C3 · Classement et Guilde sans compte : podium d'exemple (silhouettes « Dessin à faire ») et récompenses de rang, « Créer mon compte » en bas. */
+#app#app:not(.m-phone) .mp-frame:has(.rp-card) { display: flex; flex-direction: column; }
+#app#app:not(.m-phone) .mp-frame:has(.rp-card) > .ag-card { margin-top: auto; }
+#app#app:not(.m-phone) .mp-frame:has(.rp-card) .ag-lines { margin: 4px 0; }
+#app#app:not(.m-phone) .mp-frame:has(.rp-card) { padding-bottom: 84px; } /* « Créer mon compte » est épinglé en bas : la fin du texte reste au-dessus */
+#app#app:not(.m-phone) .rp-card { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; padding: 12px 16px; margin: 10px 0; }
+@container mframe (max-width: 760px) { #app#app:not(.m-phone) .rp-card { grid-template-columns: minmax(0, 1fr); } }
+#app#app:not(.m-phone) .rp-k { font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--m-gold-hi, #ffd76a); margin-bottom: 10px; }
+#app#app:not(.m-phone) .rp-podium { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; }
+#app#app:not(.m-phone) .rp-place { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; min-width: 0; }
+#app#app:not(.m-phone) .rp-sil { position: relative; width: 66px; height: 82px; border: 2px dashed rgba(255, 255, 255, .28); border-radius: 12px; background: rgba(0, 0, 0, .25); display: block; }
+#app#app:not(.m-phone) .rp-p1 .rp-sil { width: 78px; height: 96px; }
+#app#app:not(.m-phone) .rp-head { position: absolute; left: 50%; top: 10%; width: 30%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: #3a4266; }
+#app#app:not(.m-phone) .rp-body { position: absolute; left: 50%; top: 40%; width: 56%; height: 30%; transform: translateX(-50%); border-radius: 40% 40% 8px 8px; background: #3a4266; }
+#app#app:not(.m-phone) .rp-todo { position: absolute; left: 0; right: 0; bottom: 4px; font-size: 12px; color: #c9cfe8; line-height: 1.1; }
+#app#app:not(.m-phone) .rp-name { font-size: 15px; } #app#app:not(.m-phone) .rp-val { font-size: 13px; color: #c9cfe8; }
+#app#app:not(.m-phone) .rp-step { width: 100%; display: grid; place-items: center; border-radius: 8px 8px 0 0; background: linear-gradient(#5a4a1c, #2c2410); border: 1px solid var(--m-gold, #e0b040); }
+#app#app:not(.m-phone) .rp-step b { font-size: 18px; color: var(--m-gold-hi, #ffd76a); }
+#app#app:not(.m-phone) .rp-p1 .rp-step { height: 44px; } #app#app:not(.m-phone) .rp-p2 .rp-step { height: 32px; } #app#app:not(.m-phone) .rp-p3 .rp-step { height: 24px; }
+#app#app:not(.m-phone) .rp-rewards ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+#app#app:not(.m-phone) .rp-rewards li { display: grid; grid-template-columns: 32px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 5px 10px; border-radius: 10px; background: rgba(255, 255, 255, .05); }
+#app#app:not(.m-phone) .rp-rewards li img { grid-row: 1 / 3; width: 32px; height: 32px; }
+#app#app:not(.m-phone) .rp-rewards li b { font-size: 15px; } #app#app:not(.m-phone) .rp-rewards li span { font-size: 13px; color: #c9cfe8; }
+
+/* C4 · Équipement : comparaison avec l'objet porté dans la colonne Détails ; les 3 boutons du bas sur une ligne. */
+#app#app:not(.m-phone) .de-vs { margin-top: 6px; padding: 6px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; border-radius: 10px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08); }
+#app#app:not(.m-phone) .de-vs-t { font-size: 13px; line-height: 1.2; }
+#app#app:not(.m-phone) .de-vs-c { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .06); color: #c9cfe8; white-space: nowrap; }
+#app#app:not(.m-phone) .de-vs-c.up b { color: #6be38a; } #app#app:not(.m-phone) .de-vs-c.down b { color: #ff7a7a; } #app#app:not(.m-phone) .de-vs-c.eq b { color: #aab2d6; }
+#app#app:not(.m-phone) .de-vs-fx { margin: 4px 0 0; padding: 0 10px; font-size: 12px; color: #aab2d6; line-height: 1.25; }
+#app#app#app:not(.m-phone) #panel .de-who .de-pcrow { flex-wrap: nowrap; gap: 6px; }
+#app#app#app:not(.m-phone) #panel .de-who .de-pcrow .m-btn { flex: 0 1 auto !important; width: auto !important; max-width: none !important; min-width: 0 !important; white-space: nowrap !important; font-size: 12px !important; padding: 2px 4px !important; letter-spacing: -.2px; min-height: 40px; }
+#app#app#app:not(.m-phone) #panel .de-who .de-pcrow { justify-content: space-between; gap: 4px !important; }
+
+/* C5 (prix) · Boutique : chaque carte en colonne, le prix collé en bas ; la note « Achats pas encore ouverts » a sa place réservée sur toutes. */
+#app#app:not(.m-phone) .m-offer { display: flex; flex-direction: column; }
+#app#app:not(.m-phone) .m-offer > .m-offer-act { margin-top: auto; position: relative; padding-bottom: 22px; }
+#app#app:not(.m-phone) .m-offer > .m-offer-act > .why-auto { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; text-align: center; font-size: 12px; }
+#app#app#app:not(.m-phone) #panel .de-who .de-pcrow .m-btn img { display: none !important; } /* C4 : les 3 boutons tiennent sur une ligne, même à 1366 */
+#app#app#app:not(.m-phone) #panel .de-who .de-pcrow .m-btn > span { overflow: visible; text-overflow: clip; max-width: none; }

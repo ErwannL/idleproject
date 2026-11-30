@@ -1,1 +1,25 @@
 /* v10.25.0 : tel1025 (voir prompts/PROMPT-v10.25.0.md) */
+
+/* v10.25 (E) Bastion : le bloc « Âge IV · La Couronne » en pleine largeur sous le message du Bastion (avant : grille à 2
+   colonnes, la 2e (âge suivant) écrasait la 1re, un mot par ligne). */
+#app.m-phone .bs-age { display: flex !important; flex-direction: column; align-items: stretch; width: auto; max-width: none; grid-column: 1 / -1; }
+#app.m-phone .bs-age > b, #app.m-phone .bs-age > span, #app.m-phone .bs-age > small { width: 100%; margin-left: 0 !important; white-space: normal; }
+
+/* v10.25 (E) Classement et Guilde sans compte : même aperçu que sur PC (src/ui/panels/rank-preview.js), en colonne. */
+#app.m-phone .rp-card { display: flex; flex-direction: column; gap: 12px; padding: 12px; margin: 8px 0; }
+#app.m-phone .rp-k { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--m-gold-hi, #ffd76a); margin-bottom: 8px; }
+#app.m-phone .rp-podium { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-items: end; }
+#app.m-phone .rp-place { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; min-width: 0; }
+#app.m-phone .rp-sil { position: relative; display: block; width: 64px; height: 80px; border: 2px dashed rgba(255, 255, 255, .28); border-radius: 10px; background: rgba(0, 0, 0, .25); }
+#app.m-phone .rp-p1 .rp-sil { width: 74px; height: 92px; }
+#app.m-phone .rp-head { position: absolute; left: 50%; top: 10%; width: 30%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: #3a4266; }
+#app.m-phone .rp-body { position: absolute; left: 50%; top: 40%; width: 56%; height: 28%; transform: translateX(-50%); border-radius: 40% 40% 6px 6px; background: #3a4266; }
+#app.m-phone .rp-todo { position: absolute; left: 0; right: 0; bottom: 3px; font-size: 11px; line-height: 1.1; color: #c9cfe8; }
+#app.m-phone .rp-name { font-size: 14px; } #app.m-phone .rp-val { font-size: 12px; color: #c9cfe8; }
+#app.m-phone .rp-step { width: 100%; display: grid; place-items: center; border-radius: 8px 8px 0 0; background: linear-gradient(#5a4a1c, #2c2410); border: 1px solid var(--m-gold, #e0b040); }
+#app.m-phone .rp-step b { font-size: 16px; color: var(--m-gold-hi, #ffd76a); }
+#app.m-phone .rp-p1 .rp-step { height: 38px; } #app.m-phone .rp-p2 .rp-step { height: 28px; } #app.m-phone .rp-p3 .rp-step { height: 20px; }
+#app.m-phone .rp-rewards ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+#app.m-phone .rp-rewards li { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 8px; align-items: center; padding: 6px 8px; border-radius: 10px; background: rgba(255, 255, 255, .05); }
+#app.m-phone .rp-rewards li img { grid-row: 1 / 3; width: 28px; height: 28px; }
+#app.m-phone .rp-rewards li b { font-size: 14px; } #app.m-phone .rp-rewards li span { font-size: 13px; color: #c9cfe8; }

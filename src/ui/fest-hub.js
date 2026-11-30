@@ -64,6 +64,7 @@ export function bossArt(id, cls = '') {
   const run = n > 1 ? `--fh-n:${n};background-size:${n * 100}% 100%;animation-name:fh-idle-n;animation-timing-function:steps(${n});` : '';
   return `<span class="fh-boss-art ${cls}" style="background-image:url(${url});${run}${a.filter && !a.dir.includes(id) ? `filter:${a.filter};` : ''}" role="img" aria-label="${escapeHtml(gb.name)}"></span>`;
 }
+const pcScreen = () => typeof document !== 'undefined' && Boolean(document.getElementById('app')) && !document.getElementById('app').classList.contains('m-phone'); // v10.25.0 (B1)
 const bossZone = (id) => grandBoss(id).zone ?? 'volcano';
 
 export function openFestHub(ui, tab = null) {
@@ -257,8 +258,10 @@ function adventure(state, f, hub = {}) {
   const fight = next <= total
     ? `<div class="fh-card fh-fight${lost ? ' lost' : ''}${shake}"><span class="fh-fight-info"><b>Étape ${next}</b><span class="fh-power">Gardien niv. ${stageLabel(festStageLevel(state, next))}</span><small>combat de ${M.fightSeconds} s</small></span>
         ${lost ? '<button type="button" class="m-btn fh-upgrade" data-action="fest-hub-go" data-value="forge">Améliorer ›</button>' : ''}
-        <button type="button" class="m-btn" data-action="fest-fight" data-value="${next}" ${open ? '' : 'disabled'}>Combattre</button>
-        <button type="button" class="m-btn-gold" data-action="fest-chain" data-value="${next}" ${open ? '' : 'disabled'}>${img('icon_map')}<span>Enchaîner</span></button></div>`
+        ${pcScreen() /* v10.25.0 (B1) : PC, pas de « Enchaîner » ; Combattre est le bouton doré */
+          ? `<button type="button" class="m-btn-gold" data-action="fest-fight" data-value="${next}" ${open ? '' : 'disabled'}>${img('icon_map')}<span>Combattre</span></button></div>`
+          : `<button type="button" class="m-btn" data-action="fest-fight" data-value="${next}" ${open ? '' : 'disabled'}>Combattre</button>
+        <button type="button" class="m-btn-gold" data-action="fest-chain" data-value="${next}" ${open ? '' : 'disabled'}>${img('icon_map')}<span>Enchaîner</span></button></div>`}`
     : '<div class="fh-card good">Carte terminée : bravo !</div>';
   // Bonus du héros du mois : badge vert dans l'équipe, sinon il propose de le mettre dans l'équipe ou de l'invoquer.
   const bonus = featuredInTeam(state, f);

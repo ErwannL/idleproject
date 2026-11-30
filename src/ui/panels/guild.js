@@ -5,6 +5,7 @@ import { escapeHtml, formatNumber, img } from '../common.js';
 
 import { mBar, mBtn, mBtnGold, mChip, mEmpty, mModes } from '../mobile-kit.js'; // v10.12
 import { isMPhone, mpFrame } from './profile-m.js';
+import { rankPreview } from './rank-preview.js'; // v10.25.0 (C3, E)
 const EMBLEMS = ['weapon_sword', 'icon_shield', 'icon_crown', 'icon_star', 'icon_skull', 'icon_heart', 'icon_paw', 'icon_tower', 'icon_gem', 'icon_boss'];
 const ROLE = { leader: 'Chef', officer: 'Officier', member: 'Membre' };
 const ago = (t) => { if (!t) return '—'; const h = Math.floor((Date.now() - t) / 3600000); return h < 1 ? 'en ligne récemment' : h < 24 ? `il y a ${h} h` : `il y a ${Math.floor(h / 24)} j`; };
@@ -111,7 +112,7 @@ function guildPhone(ui, phone = true) {
   const g = ui.guild ?? {};
   let body;
   // v10.16 (B6) : sans compte, l'explication tout de suite (ce qu'on y gagne, 3 lignes) puis « Créer mon compte ».
-  if (g.needAccount || (ui.cloud && !isMember(ui.cloud))) body = `${guildBanner(phone)}${accountGate('guild', ui.cloud)}`;
+  if (g.needAccount || (ui.cloud && !isMember(ui.cloud))) body = `${guildBanner(phone)}${rankPreview('guild')}${accountGate('guild', ui.cloud)}`; // v10.25.0 : aperçu puis « Créer mon compte » en bas
   else {
     const msg = g.error ? `<div class="state-error mp-reset">${escapeHtml(g.error)}</div>` : g.message ? `<div class="good mp-reset">${escapeHtml(g.message)}</div>` : '';
     if (!g.data && !g.error && loadState({ since: ui.loadSince?.guild ?? Date.now() }) === 'failed') body = `${msg}${guildBanner(phone)}${loadFailed('guild')}`; // v10.16 (B6) : 5 s au plus

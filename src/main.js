@@ -206,7 +206,9 @@ function resizeScene() {
   const app = document.getElementById('app');
   const open = Boolean(app?.classList.contains('panel-open'));
   // Téléphone : une page couvre le combat (la mini-scène du haut a sa propre toile) : la scène cachée ne bouge pas du tout.
-  if (open && app.classList.contains('page-narrow') && renderer.frameKey === key) return;
+  // v10.25 (A1) : PC aussi — une page couvre le combat (la vignette recopie la scène) : la largeur logique de la scène ne
+  // change ni à l'ouverture ni à la fermeture de la page, donc plus de glissade d'environ 1 s du héros à la fermeture.
+  if (open && (app.classList.contains('page-narrow') || app.classList.contains('page-ui')) && renderer.frameKey === key) return;
   renderer.holdFrame = open && renderer.frameKey === key;
   renderer.resize(stageArea.clientWidth, stageArea.clientHeight);
   if (!renderer.holdFrame) renderer.frameKey = key;

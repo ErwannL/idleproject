@@ -49,7 +49,12 @@ PAGE_WHEN.dungeons = (ui) => !pageNarrow(ui); // v10.20 (8) : toujours en grande
 // v10.20 (8) : PC seulement — Aventure (Carte, Défis, Arène, Événement) et Objectifs (avec Missions) s'ouvrent aussi en grande page,
 // comme Héros et Équipe : même vignette, même cadrage du combat d'un onglet à l'autre. Le téléphone ne change pas (pageNarrow).
 for (const id of ['campaign', 'arena', 'tower', 'event', 'daybook', 'contracts']) PAGE_WHEN[id] = (ui) => !pageNarrow(ui);
+// v10.25 (C5, C6) : PC — la Boutique (comme Héros) et les pages du menu « Plus » (comme Objectifs) s'ouvrent en grande page.
+export const PC_PAGES_1025 = ['shop', 'encyclopedia', 'boss', 'looks', 'ranking', 'guild', 'stats'];
+for (const id of PC_PAGES_1025) PAGE_WHEN[id] = (ui) => !pageNarrow(ui);
 
+// v10.25 (A1) : hauteur du gros plan de la vignette, en pixels du jeu.
+export const MINI_GAME_PX = 120;
 let raf = 0;
 let mini = null;
 let ctx2d = null;
@@ -77,7 +82,10 @@ function copyFrame() {
     // Gros plan sur le bas de la scène (le sol, le héros et les monstres), un peu à gauche du centre.
     const W = src.width, H = src.height;
     const band = w / h > 2.4; // bande du téléphone : assez de hauteur pour l'équipe entière
-    const sh = Math.min(H, band ? H * 0.3 : H * 0.62), sw = Math.min(W, sh * (w / h));
+    // v10.25 (A1) : la scène garde sa taille derrière une page PC (main.js) : le gros plan se mesure en pixels du jeu (≈ 120 de haut,
+    // le cadrage d'avant), plus en part de la toile (sinon, toile plein écran → équipe minuscule).
+    const kk = r?.width ? W / r.width : 0;
+    const sh = Math.min(H, band ? H * 0.3 : kk ? kk * MINI_GAME_PX : H * 0.62), sw = Math.min(W, sh * (w / h));
     // v10.25 : la vignette suit le héros (avant : cadrage fixe à 40 % de la scène, le héros et les monstres sortaient du cadre).
     const hf = r?.heroScreenX && r?.width && r?.scale ? r.heroScreenX / (r.width * r.scale) : 0.4;
     const sx = Math.max(0, Math.min(W - sw, W * hf - sw * 0.45));

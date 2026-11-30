@@ -76,10 +76,10 @@ export function forgeNow(state) {
   };
 }
 
-// Atelier 1 : ce qui part, ce que ça rapporte.
+// Atelier 1 : ce qui part, ce que ça rapporte. v10.25.0 (C2) : jusqu'à 60 objets, la grille prend la hauteur (pc1025-pages.css).
 function recycleBody(state, p) {
   return `<div class="card fg-body">${p.list.length
-    ? `<h4>Ces objets ne te servent plus</h4><div class="fg-tiles">${p.list.slice(0, 14).map((i) => itemTile(i)).join('')}${p.list.length > 14 ? `<span class="muted">+${p.list.length - 14}</span>` : ''}</div>`
+    ? `<h4>Ces objets ne te servent plus</h4><div class="fg-tiles">${p.list.slice(0, 60).map((i) => itemTile(i)).join('')}${p.list.length > 60 ? `<span class="muted">+${p.list.length - 60}</span>` : ''}</div>`
     : ''}
     ${recycleButton(state)}<p class="muted">Jamais recyclé : objet porté, protégé, Légendaire, ancestral, ou meilleur que ce que tu portes.</p></div>`;
 }

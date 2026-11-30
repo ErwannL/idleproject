@@ -227,7 +227,7 @@ function itemDetail(ui, state, ctx) {
   const setBlock = set ? `<div class="m-card em-set" style="--sc:${e(set.color)}"><div class="em-set-head">${img(`set_${set.id}`)}<div><b>Set ${e(set.name)} (${sw}/${SET_PIECES.at(-1)})</b></div></div>
       <ul>${SET_PIECES.map((n) => `<li class="${sw >= n ? 'on' : ''}"><i>${sw >= n ? '✓' : '○'}</i><span>${n} pièces : ${e(effectText(set.bonuses[n]))}</span></li>`).join('')}</ul></div>` : '';
   const museum = base.signature ? '<p class="de-museum">Exposé au Musée : bonus gardé même sans être porté</p>' : '';
-  const stats = `<div class="de-stats">${statRows}${affixes}${unitGives}${majorLine(state, item)}${mStat('icon_upgrade', 'Niveau d\'objet', String(item.level))}${museum}</div>${setBlock}${verdictLine(state, ctx, item, flags)}`;
+  const stats = `<div class="de-stats">${statRows}${affixes}${unitGives}${majorLine(state, item)}${mStat('icon_upgrade', 'Niveau d\'objet', String(item.level))}${museum}</div>${setBlock}${verdictLine(state, ctx, item, flags)}${heroWorn || wearer ? '' : wornCompare(state, item, hslot)}`;
   const modes = mModes([{ id: 'up', label: 'Améliorer', icon: 'icon_upgrade', action: 'item-tab', value: 'up' }, { id: 'reforge', label: 'Reforger', icon: 'icon_anvil', action: 'item-tab', value: 'reforge' },
     { id: 'equip', label: 'Équiper', icon: 'icon_bag', action: 'item-tab', value: 'equip' }], mode, { arrow: true });
   let panel;
@@ -238,6 +238,23 @@ function itemDetail(ui, state, ctx) {
   // v10.20 (2.2) : les 3 modes passent juste sous le nom de l'objet ; les lignes « avant » / « après » forment un tableau court (.de-cmp, 2 colonnes).
   panel = panel.replace(/(?:<div class="em-ba">[\s\S]*?<\/div>)+/, (rows) => `<div class="m-card de-cmp">${rows}</div>`);
   return `<div class="de-fixtop">${detTitle('Détails de l\'équipement', `${lock}${more}`, menu)}${head}</div><div class="de-modes-top">${modes}</div><div class="de-scroll">${stats}</div><div class="de-dock"><div class="de-panel de-panel-${mode}" role="tabpanel">${panel}</div></div>`;
+}
+
+// v10.25.0 (C4) : comparaison avec l'objet porté à la même place (statistiques une à une, écart en couleur) et ses effets.
+export function wornCompare(state, item, hslot) {
+  const cur = state.equipment?.[hslot];
+  if (!cur || cur.id === item.id) return '';
+  const keys = [...new Set([...Object.keys(item.stats ?? {}), ...Object.keys(cur.stats ?? {})])];
+  const chips = keys.map((k) => {
+    const a = item.stats?.[k] ?? 0; const b = cur.stats?.[k] ?? 0;
+    const cls = a > b ? 'up' : a < b ? 'down' : 'eq';
+    const pct = b ? Math.round(((a - b) / Math.abs(b)) * 100) : null;
+    const diff = a === b ? '=' : pct === null ? 'nouveau' : `${pct > 0 ? '+' : ''}${pct} %`;
+    return `<span class="de-vs-c ${cls}" title="${e(`${STAT_LABELS[k] ?? k} : ${formatStat(k, a, true)} contre ${formatStat(k, b, true)}`)}">${e(STAT_LABELS[k] ?? k)} <b>${e(diff)}</b></span>`;
+  }).join('');
+  // Deux blocs séparés : fitDeskStats masque le second (effets du porté) seul s'il ne tient pas.
+  const fx = (cur.affixes ?? []).length ? `<p class="de-vs-fx">Effets du porté : ${(cur.affixes ?? []).map((x) => e(affixText(x))).join(' · ')}</p>` : '';
+  return `<div class="de-vs" data-c4><b class="de-vs-t">Porté : <span class="r-${cur.rarity}">${e(cur.name)}</span> · Niv. ${e(cur.level)}</b>${chips}</div>${fx}`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

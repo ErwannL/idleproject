@@ -4,7 +4,7 @@
 //
 // Mode test : `Idle RPG.exe (nom de l'exécutable gardé) --smoke=<fichier.json> [--smoke-fresh]` lance le jeu,
 // le laisse tourner quelques secondes, écrit un rapport JSON puis quitte.
-const { app, BrowserWindow, Menu, ipcMain, net, protocol, screen, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, net, protocol, screen, shell } = require('electron');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -239,7 +239,8 @@ function createWindow() {
   // télécharge l'installateur officiel puis le lance en silencieux et ferme le jeu (sauvegarde comprise).
   ipcMain.handle('desktop:checkUpdate', (_event, token) => latestRelease(token));
   ipcMain.handle('desktop:openReleases', () => shell.openExternal(RELEASES_PAGE));
-  ipcMain.handle('desktop:installUpdate', async (_event, token) => {
+  ipcMain.handle('desktop:installUpdate', (_event, token) => installLatest(token));
+  async function installLatest(token) {
     try {
       const release = await latestRelease(token);
       if (release.error) return { ok: false, error: release.error };
@@ -277,7 +278,7 @@ function createWindow() {
     } catch (error) {
       return { ok: false, error: String(error?.message ?? error) };
     }
-  });
+  }
   let sideExtra = 0; // largeur ajoutée pour le menu sur le côté (retirée des dimensions mémorisées)
   let sideExtraH = 0; // hauteur ajoutée (menu ouvert depuis le mode barre)
   // v8.9 : élargir / rétrécir la fenêtre (menu ouvert sur le côté en petite fenêtre), sans sortir de l'écran.
@@ -364,6 +365,36 @@ function createWindow() {
       runInstaller(settings.pendingUpdate.file);
       setTimeout(() => win.close(), 300);
     }, 6000));
+  }
+
+  // v10.25.0 (B2) : au démarrage, message clair quand une version plus récente existe (« Mise à jour disponible : X »),
+  // avec « Installer ». Hors ligne, API bloquée, réponse invalide : rien (aucune erreur ne sort de ce bloc).
+  if (!smokeFile && !testUpdate) {
+    win.webContents.once('did-finish-load', () => setTimeout(() => { startupUpdateCheck().catch(() => {}); }, 3000));
+  }
+  async function startupUpdateCheck() {
+    let release = null;
+    try { release = await latestRelease(); } catch { return; }
+    const version = String(release?.tag_name ?? '').replace(/^v/i, '');
+    if (!release || release.error || !/^\d+\.\d+\.\d+$/.test(version) || !newerThan(version, app.getVersion())) return;
+    if (settings.updateSkipped === version || win.isDestroyed()) return;
+    const { response } = await dialog.showMessageBox(win, {
+      type: 'info',
+      title: 'Mise à jour disponible',
+      message: `Mise à jour disponible : ${version}`,
+      detail: `Tu joues à la version ${app.getVersion()}. Installe la ${version} pour avoir les dernières corrections.`,
+      buttons: ['Installer', 'Plus tard', 'Ignorer cette version'],
+      defaultId: 0,
+      cancelId: 1,
+      noLink: true,
+    });
+    if (response === 2) { settings.updateSkipped = version; saveSettings(settings); return; }
+    if (response !== 0) return;
+    const r = await installLatest();
+    if (!r?.ok && !win.isDestroyed()) {
+      const { response: open } = await dialog.showMessageBox(win, { type: 'warning', title: 'Mise à jour', message: 'La mise à jour n\'a pas pu s\'installer.', detail: String(r?.error ?? ''), buttons: ['Ouvrir la page de téléchargement', 'Fermer'], defaultId: 0, cancelId: 1, noLink: true });
+      if (open === 0) shell.openExternal(RELEASES_PAGE);
+    }
   }
 
   win.loadURL(`${ORIGIN}/index.html`);

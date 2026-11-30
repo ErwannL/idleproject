@@ -170,7 +170,7 @@ function mapScreen(state, f, hub, extra = {}) {
   const wb = festBossStatus(state, now);
   return `<div class="au-map">${regions}</div>
     <div class="au-mapfoot"><span class="au-mapline">Étape ${map.cleared} / ${map.total} · prochain : ${next ? kindText : 'rien'}${blocked ? ' (semaine 2)' : ''} · ${nouki}</span>
-      <span class="au-mapbtns"><button type="button" class="m-btn-gold au-chain" data-action="aurora-chain" ${next && !blocked ? '' : 'disabled'}>Enchaîner ›</button>
+      <span class="au-mapbtns"><button type="button" class="m-btn-gold au-chain" data-action="aurora-chain" ${next && !blocked ? '' : 'disabled'}>${pcScreen() ? 'Combattre ›' /* v10.25.0 (B1) : PC, plus de « Enchaîner » */ : 'Enchaîner ›'}</button>
       <button type="button" class="m-btn au-wb" data-action="aurora-tab" data-value="boss">World boss : ${wb?.open ? `${wb.left} essai${wb.left > 1 ? 's' : ''}` : 'fermé'}</button></span></div>`;
 }
 
@@ -178,6 +178,7 @@ function mapScreen(state, f, hub, extra = {}) {
 // Sélecteur des 4 boss (fenêtre du calendrier, région franchie), puis le boss choisi : grimgel, brasko, glaceris sur les
 // essais du World Boss de la fête (core/fest.js) ; Aurorax sur son classement (core/aurora-boss.js : 3 essais par jour,
 // meilleur score, tranches 1 / 10 / 50 %, ligue de guilde ; route /api/worldboss/aurora).
+const pcScreen = () => typeof document !== 'undefined' && Boolean(document.getElementById('app')) && !document.getElementById('app').classList.contains('m-phone'); // v10.25.0
 const ELEM = { blue: 'Eau', red: 'Feu', light: 'Lumière', green: 'Nature', dark: 'Ombre' };
 function bossScreen(state, f, hub, extra) {
   const now = liveNow();

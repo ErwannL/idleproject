@@ -7,6 +7,7 @@ import { escapeHtml, formatNumber } from '../common.js';
 import { mBtn, mBtnGold, mChip, mEmpty, mModes, mSheet } from '../mobile-kit.js'; // v10.12
 import { isMPhone, mpChips, mpFrame } from './profile-m.js';
 import { formatDuration } from './stats.js';
+import { rankPreview as rankTeaser } from './rank-preview.js'; // v10.25.0 (C3, E)
 
 export const RANKING_SORTS = {
   stage: { label: 'Étape', head: 'Étape' },
@@ -94,7 +95,7 @@ function rankingPhone(ui, phone = true) {
   const c = ui.cloud ?? {};
   const member = c.loggedIn && !c.guest;
   // v10.16 (B6) : sans compte, l'explication tout de suite (3 lignes) puis « Créer mon compte » ; rien ne « se charge ».
-  if (!member) return mpFrame('icon_trophy', 'Classement', accountGate('ranking', c));
+  if (!member) return mpFrame('icon_trophy', 'Classement', `${rankTeaser('ranking')}${accountGate('ranking', c)}`); // v10.25.0 : aperçu (podium, récompenses) puis « Créer mon compte » en bas
   const modes = mModes([{ id: 'all', label: 'Tout le monde', icon: 'icon_crown', action: 'ranking-scope', value: 'all' },
     { id: 'friends', label: 'Mes amis', icon: 'icon_heart', action: 'ranking-scope', value: 'friends', attrs: member ? '' : 'disabled' }], scope);
   const world = r.world ?? 2;

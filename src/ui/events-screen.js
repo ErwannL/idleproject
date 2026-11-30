@@ -43,8 +43,11 @@ export function openEventPage(ui, { direct = false } = {}) {
   if (ok && ui.events) ui.events.direct = direct; // v10.24.3 : ouverte depuis l'onglet Événement → la croix ramène au jeu
   return ok;
 }
+// v10.25.0 (B4) : sur PC, la croix ferme toujours l'écran (retour au jeu) ; « ‹ Événements » ramène à la liste.
+// Téléphone inchangé : depuis la liste, la croix de la page revient à la liste.
 export function closeEventsScreen(ui) {
-  if (ui.events?.view === 'page' && !ui.events.direct) { ui.events.view = 'list'; renderEventsScreen(ui); return; }
+  const phone = ui.root?.classList?.contains('m-phone');
+  if (phone && ui.events?.view === 'page' && !ui.events.direct) { ui.events.view = 'list'; renderEventsScreen(ui); return; }
   ui.events = null;
   ui.root?.querySelector('.ev1023')?.remove();
 }
@@ -68,7 +71,7 @@ export function renderEventsScreen(ui) {
   el.style.setProperty('--ev-accent', /^#[0-9a-f]{6}$/i.test(f?.accent ?? '') ? f.accent : '#c9a14a');
   // v10.24.4 : redessiné chaque seconde, mais le contenu n'est remplacé que s'il a changé. Avant, toute la page (images
   // comprises) était reconstruite chaque seconde : le téléphone ramait et un toc pouvait tomber entre deux versions du bouton.
-  const html = page ? eventPageHtml(ui.state, f) : listHtml(ui.state, ui.events.tab);
+  const html = page ? eventPageHtml(ui.state, f, { pc: !root.classList?.contains('m-phone'), light: eventsMonth()?.light }) : listHtml(ui.state, ui.events.tab);
   if (el.__html === html) return;
   el.__html = html;
   el.innerHTML = html;
