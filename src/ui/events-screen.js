@@ -36,13 +36,15 @@ export function openEventsScreen(ui, tab = 'now', view = 'list') {
   renderEventsScreen(ui);
   return true;
 }
-export function openEventPage(ui) {
+export function openEventPage(ui, { direct = false } = {}) {
   const f = currentFest();
   if (!f || f.kind !== 'grand') return openEventsScreen(ui, 'now');
-  return openEventsScreen(ui, ui.events?.tab ?? 'now', 'page');
+  const ok = openEventsScreen(ui, ui.events?.tab ?? 'now', 'page');
+  if (ok && ui.events) ui.events.direct = direct; // v10.24.3 : ouverte depuis l'onglet Événement → la croix ramène au jeu
+  return ok;
 }
 export function closeEventsScreen(ui) {
-  if (ui.events?.view === 'page') { ui.events.view = 'list'; renderEventsScreen(ui); return; }
+  if (ui.events?.view === 'page' && !ui.events.direct) { ui.events.view = 'list'; renderEventsScreen(ui); return; }
   ui.events = null;
   ui.root?.querySelector('.ev1023')?.remove();
 }

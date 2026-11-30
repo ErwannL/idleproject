@@ -14,7 +14,7 @@
 // automatique (festMonth) prend le relais à partir des listes FEST_POOLS.
 
 import { GIANTS, GIANT_ORDER, READY_GIANTS, eventBossAt, sanitizeBoss14 } from './grand-bosses.js'; // v10.15 : géants dans les rotations
-import { AURORA_ID, AURORA_FEST, auroraOpen, auroraSheet } from './aurora-fest.js'; // v10.22 : Festival des Aurores (fête hors série)
+import { AURORA_ID, AURORA_FEST, auroraOpen, auroraSheet, auroraStart } from './aurora-fest.js'; // v10.22 : Festival des Aurores (fête hors série)
 import { SECONDARY_MODES, SECONDARY_ORDER, seasonIdReady, seasonOf } from './seasons/index.js'; // v10.23 (B) : configuration des mois
 import { sanitizeSurvival } from './event-survival.js'; // v10.23 lot C-3
 
@@ -342,6 +342,21 @@ export function festMonth(index) {
   };
 }
 
+// v10.24.3 : AVANT-PREMIÈRE de décembre 2026. Du 30/11 au début du Festival des Aurores (14/12), le grand événement de
+// janvier (même page, mêmes modes : Expédition, World Boss, Survie, Défis, Missions, Boutique, Bram gratuit, Hivria en vedette)
+// remplace l'ancienne Expédition des Anciens. Feuille à part (« 2026-12-p ») : sa progression et sa monnaie sont les siennes
+// (soldées en éclats à la fin), et janvier repart de zéro à ses propres dates.
+export const PREVIEW_ID = '2026-12-p';
+export const PREVIEW = { from: '2026-11-30' };
+export const previewStart = () => { const [y, m, d] = PREVIEW.from.split('-').map(Number); return localMs(y, m, d); };
+export const previewOpen = (t) => previewStart() <= t && t < auroraStart();
+export function previewSheet() {
+  const g = festMonth(0).grand;
+  const start = previewStart();
+  const end = auroraStart();
+  return { ...g, id: `fest-${PREVIEW_ID}`, sheet: PREVIEW_ID, preview: true, start, playEnd: end, end, pauseDays: 0 };
+}
+
 // v10.23 : où en est le cycle à l'instant t (sans serveur). { phase, month, day, sheet, next } ou null avant le Festival.
 //   phase : 'aurora' (Festival des Aurores, 14 → 27/12/2026), 'grand' (jours 1 à 14), 'secondary' (15 à 28), 'exchange'
 //   (29 à la fin du mois, et du 28 au 31/12/2026 après le Festival) ; `next` : le mois suivant à annoncer.
@@ -351,6 +366,7 @@ export function festCycleAt(t) {
   const i = monthIndexOf(key);
   const nextOf = (k) => { const mo = festMonth(k); return { month: mo.month, start: mo.grand.start, title: mo.grand.title, boss: mo.grand.boss, featured: mo.grand.featured, freeHero: mo.grand.freeHero, banner: mo.grand.art?.banner ?? null }; };
   if (auroraOpen(t)) return { phase: 'aurora', month: key, day: d.getDate(), sheet: auroraSheet(), next: nextOf(0) };
+  if (previewOpen(t)) return { phase: 'grand', month: key, day: d.getDate(), sheet: previewSheet(), next: null, preview: true }; // v10.24.3
   if (i === -1 && t >= auroraSheet().end) return { phase: 'exchange', month: key, day: d.getDate(), sheet: null, next: nextOf(0) };
   if (i < 0 || i >= FEST_RULES.monthsAhead) return null;
   const mo = festMonth(i);
@@ -363,6 +379,7 @@ export function festCycleAt(t) {
 // Feuille par identifiant (« 2027-02-g », « 2027-02-l ») ou null.
 export function festSheet(sheet) {
   if (sheet === AURORA_ID) return auroraSheet(); // v10.22
+  if (sheet === PREVIEW_ID) return previewSheet(); // v10.24.3 : avant-première de décembre
   const m = /^(\d{4}-\d{2})-([gl])$/.exec(String(sheet ?? ''));
   if (!m) return null;
   const i = monthIndexOf(m[1]);
@@ -373,11 +390,12 @@ export function festSheet(sheet) {
 
 // Identifiants connus (paramètre `sheet` du type live « fest »).
 // v10.22 : plus le Festival des Aurores (décembre 2026), avant la rotation.
-export const FEST_SHEET_IDS = [AURORA_ID, ...Array.from({ length: FEST_RULES.monthsAhead }, (_, i) => [festMonth(i).grand.sheet, festMonth(i).light.sheet]).flat()];
+export const FEST_SHEET_IDS = [AURORA_ID, PREVIEW_ID, ...Array.from({ length: FEST_RULES.monthsAhead }, (_, i) => [festMonth(i).grand.sheet, festMonth(i).light.sheet]).flat()];
 
 // Fête du calendrier à l'instant t (sans serveur), ou null.
 export function festAt(t) {
   if (auroraOpen(t)) return auroraSheet(); // v10.22 : Festival des Aurores (14 → 27/12/2026)
+  if (previewOpen(t)) return previewSheet(); // v10.24.3 : avant-première (30/11 → 13/12/2026)
   const d = new Date(t);
   const i = monthIndexOf(monthKey(d.getFullYear(), d.getMonth() + 1));
   if (i < 0 || i >= FEST_RULES.monthsAhead) return null;
@@ -394,6 +412,11 @@ export function festLiveItems(t, months = 6) {
   const events = [];
   const banners = [];
   // v10.22 : le Festival des Aurores et sa bannière (Ysolde) tant qu'ils ne sont pas finis.
+  const pv = previewSheet(); // v10.24.3 : avant-première de décembre et sa vedette (Hivria)
+  if (pv.end > t && first === 0) {
+    events.push({ ref: 'fest', sheet: pv.sheet, title: pv.title, start: Math.max(pv.start, t), end: pv.end });
+    banners.push({ ref: pv.featured, start: Math.max(pv.start, t), end: pv.end });
+  }
   const au = auroraSheet();
   if (au.end > t && first === 0) {
     events.push({ ref: 'fest', sheet: au.sheet, title: au.title, start: au.start, end: au.end });

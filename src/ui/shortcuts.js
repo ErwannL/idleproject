@@ -199,6 +199,7 @@ export function installShortcuts(ui) {
       else if (ui.root.querySelector('.unit-pop-backdrop')) ui.root.querySelector('.unit-pop-backdrop').click();
       else if (ui.root.querySelector('#loot-sheet:not(.hidden)')) ui.lootBag?.toggle(false);
       else if (ui.festHub) ui.root.querySelector('.fest-hub .fh-close')?.click(); // v10.14 : écran de la fête
+      else if (ui.events) ui.root.querySelector('.ev1023 [data-action="events-close"]')?.click(); // v10.24.3 : écran Événements / page du grand événement
       else if (ui.tab) ui.closePanel();
       return;
     }

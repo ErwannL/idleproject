@@ -64,7 +64,13 @@ test('F : dates du cycle (31/12 → 01/03) et fin de l\'ancien moteur', () => {
 test('B2/B5 : ancien calendrier jusqu\'au 13/12, muet pendant le Festival (14 → 27/12) et fini le 28/12 ; le Festival ne change pas', () => {
   resetLive();
   assert.equal(legacyEndMs(), at(2026, 12, 28, 0));
-  assert.equal(calendarEvent(at(2026, 12, 13)).kind, 'grand', 'Expédition des Anciens jusqu\'au 13/12');
+  // v10.24.3 : l'avant-première de décembre (30/11 → 13/12) remplace l'Expédition des Anciens ; l'ancien cycle s'arrête le 29/11.
+  assert.ok(calendarEvent(at(2026, 11, 29)), 'ancien cycle jusqu\'au 29/11');
+  for (const d of [[11, 30], [12, 1], [12, 13]]) {
+    assert.equal(calendarEvent(at(2026, ...d)), null, `${d[1]}/${d[0]} : avant-première`);
+    assert.equal(festAt(at(2026, ...d)).sheet, '2026-12-p');
+    assert.equal(festCycleAt(at(2026, ...d)).phase, 'grand');
+  }
   for (const d of [14, 20, 27]) {
     assert.equal(calendarEvent(at(2026, 12, d)), null, `${d}/12 : Festival`);
     assert.equal(festCycleAt(at(2026, 12, d)).phase, 'aurora');
@@ -75,7 +81,7 @@ test('B2/B5 : ancien calendrier jusqu\'au 13/12, muet pendant le Festival (14 �
     assert.equal(festAt(at(2026, 12, d)), null, `${d}/12 : pas de fête (échange)`);
     assert.equal(festCycleAt(at(2026, 12, d)).phase, 'exchange');
   }
-  assert.equal(festCycleAt(at(2026, 12, 13)), null, 'avant le Festival : les Fêtes ne disent rien');
+  assert.equal(festCycleAt(at(2026, 11, 29)), null, 'avant l\'avant-première : les Fêtes ne disent rien');
   assert.equal(EVENTS.end, '2026-12-28');
 });
 
@@ -92,10 +98,10 @@ function oldSave(now) {
 }
 
 test('B3/B4 : migration — écus et Lueurs restants changés en éclats, une seule fois, sauvegarde conservée', () => {
-  const s = oldSave(at(2026, 12, 1));
+  const s = oldSave(at(2026, 11, 20));
   const left = legacyLeftovers(s);
   assert.deepEqual(left, { coins: 55, lueurs: 5 + 20 + 10 - 12, shards: (55 + 23) * FEST_RULES.leftoverShards });
-  assert.equal(settleLegacyEvents(s, at(2026, 12, 10)).shards, 0, 'avant le Festival : l\'ancien moteur tourne encore, rien ne bouge');
+  assert.equal(settleLegacyEvents(s, at(2026, 11, 29)).shards, 0, 'avant l\'avant-première du 30/11 : l\'ancien moteur tourne encore, rien ne bouge');
   assert.equal(s.economy.events['ancients-1'].coins, 40);
   // Rechargement d'une sauvegarde d'avant la 10.23 : tout est gardé.
   const back = sanitizeState(JSON.parse(JSON.stringify(s)), undefined, at(2026, 12, 28));
@@ -115,8 +121,11 @@ test('B3/B4 : migration — écus et Lueurs restants changés en éclats, une se
   assert.equal(settleLegacyEvents(again, at(2027, 1, 2)).shards, 0, 'rien après rechargement : le message ne ressort pas');
   assert.equal(again.materials.shards, shards0 + left.shards);
   // Pendant le Festival, l'ancien moteur est déjà muet : la conversion a lieu dès le 14/12.
-  const s2 = oldSave(at(2026, 12, 1));
+  const s2 = oldSave(at(2026, 11, 20));
   assert.equal(settleLegacyEvents(s2, at(2026, 12, 15)).shards, left.shards);
+  // v10.24.3 : et dès l'avant-première du 30/11.
+  const s3 = oldSave(at(2026, 11, 20));
+  assert.equal(settleLegacyEvents(s3, at(2026, 11, 30)).shards, left.shards);
   // Partie neuve : rien à faire.
   resetLive();
   assert.equal(settleLegacyEvents(createNewState(at(2027, 1, 3)), at(2027, 1, 3)).shards, 0);

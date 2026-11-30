@@ -89,7 +89,7 @@ import { setLang, startAutoTranslate } from './i18n/i18n.js';
 import { initMarquee } from './ui/marquee.js'; // v10.17 (C)
 import { CloudError, createCloudClient, syncOnce } from './core/cloud-save.js';
 import { CLOUD_BASE } from './core/cloud-config.js';
-import { startLive } from './core/live.js'; // v9.3.0 : live-ops
+import { setTestShift, startLive } from './core/live.js'; // v9.3.0 : live-ops ; v10.24.3 : calendrier de test
 import { BUILD } from './core/build-info.js';
 import { startDemoBanner } from './data/banners.js';
 import { claimReleaseGift, endWorldRun, startWorldRun } from './core/banner.js';
@@ -1683,7 +1683,7 @@ const ui = new UI(document.getElementById('app'), actions);
 ui.resizeScene = resizeScene; // v10.0 (1) : la colonne du bas peut demander une scène plus courte
 ui.renderer = renderer;
 window.__layoutColumn = () => ui.layoutColumn();
-if (BUILD.cheats) import('./core/cheat-codes.js').then((m) => { cheatCodes = m; ui.cheatCodes = m; ui.invalidate(); });
+if (BUILD.cheats) import('./core/cheat-codes.js').then((m) => { cheatCodes = m; ui.cheatCodes = m; setTestShift(state.cheats?.dayShift ?? 0); ui.invalidate(); }); // v10.24.3 : calendrier de test repris
 
 // Compte et sauvegarde cloud (optionnels) : le jeu fonctionne sans, via localStorage.
 const platform = window.desktop ? 'windows' : window.Capacitor?.isNativePlatform?.() ? 'android' : 'web';

@@ -45,12 +45,13 @@ test('données : 14 → 27/12, semaines 14-20 et 21-27, monnaie « Aurores », v
   assert.deepEqual(AURORA_FEST.regions.map((r) => r.boss), ['grimgel', 'brasko', 'glaceris', 'aurorax']);
   assert.ok(FEST_SHEET_IDS.includes('aurora_fest'));
   assert.equal(festSheet('aurora_fest').kind, 'aurora');
-  assert.equal(festAt(at(2026, 12, 13, 23)), null);
+  assert.equal(festAt(at(2026, 12, 13, 23)).sheet, '2026-12-p', 'v10.24.3 : avant-première jusqu\'au 13/12');
   assert.equal(festAt(D14).id, 'aurora_fest');
   assert.equal(festAt(D28), null);
   const { events, banners } = festLiveItems(at(2026, 12, 1));
-  assert.equal(events[0].sheet, 'aurora_fest');
-  assert.deepEqual(banners[0], { ref: 'aurora_blade', start: auroraStart(), end: auroraEnd() });
+  assert.equal(events[0].sheet, '2026-12-p', 'v10.24.3 : avant-première de décembre');
+  assert.equal(events[1].sheet, 'aurora_fest');
+  assert.deepEqual(banners[1], { ref: 'aurora_blade', start: auroraStart(), end: auroraEnd() });
   assert.equal(festLiveItems(D28).events.some((e) => e.sheet === 'aurora_fest'), false, 'plus programmé une fois fini');
 });
 

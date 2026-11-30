@@ -6,7 +6,7 @@
 //   - config live connue (core/live.js) : un élément d'événement de type « fest » et sa feuille (params.sheet) ;
 //   - serveur jamais joint : le calendrier de data/fest.js (festAt), à l'heure locale.
 // Progression : state.economy.events[<id de la fête>] (même enregistrement que les autres événements) + son champ `fest`.
-import { FEST_DAY, FEST_MISSIONS, FEST_MISSION_TYPES, FEST_RULES, FEST_SHOPS, LIGHT_PATH, RIFT_BLESSINGS, festAt, festSheet } from '../data/fest.js';
+import { FEST_DAY, FEST_MISSIONS, FEST_MISSION_TYPES, FEST_RULES, FEST_SHOPS, LIGHT_PATH, RIFT_BLESSINGS, festAt, festSheet, previewOpen, previewSheet } from '../data/fest.js';
 import { UNITS } from '../data/banners.js'; // v10.22 : permanents + Ysolde et Nouki (data/festival-units.js)
 import { TIER_OF } from '../data/economy.js';
 import { eventParams } from '../data/live-catalog.js';
@@ -50,13 +50,20 @@ export function currentFest(now = liveNow()) {
   let live = false;
   if (liveKnown()) {
     const e = liveEvent(now);
-    if (!e || e.type !== 'fest') return null;
-    params = eventParams('fest', e.params);
-    sheet = festSheet(params.sheet);
-    if (!sheet) return null;
-    start = e.start;
-    end = e.end ?? sheet.end;
-    live = true;
+    // v10.24.3 : avant-première de décembre. Le serveur peut encore avoir l'Expédition des Anciens programmée : le jeu la
+    // remplace par l'avant-première (calendrier du jeu), sauf si le serveur programme lui-même une fête à ce moment.
+    if ((!e || e.type !== 'fest') && previewOpen(now)) {
+      sheet = previewSheet();
+      ({ start, end } = sheet);
+    } else {
+      if (!e || e.type !== 'fest') return null;
+      params = eventParams('fest', e.params);
+      sheet = festSheet(params.sheet);
+      if (!sheet) return null;
+      start = e.start;
+      end = e.end ?? sheet.end;
+      live = true;
+    }
   } else {
     sheet = festAt(now);
     if (!sheet) return null;

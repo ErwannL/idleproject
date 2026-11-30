@@ -184,7 +184,7 @@ test('lot 1 : un doublon passe de 5 à 6 exemplaires (puis 20 gemmes) ; un skin 
   const s = createNewState(NOW);
   for (const u of COMPANIONS) s.companions.owned[u.id] = { stars: 5, level: 1 };
   s.gems = 1e6;
-  const res = summon(s, new Rng(5), 10, 'gems', undefined, 'ally');
+  const res = summon(s, new Rng(5), 10, 'gems', undefined, 'ally', NOW); // v10.24.3 : date fixe (la vedette du moment ne change pas le test)
   const OVER = { rare: 10, epic: 30, legendary: 100 }; // v9.2.8 : conversion par rareté (data/economy.js)
   for (const r of res) {
     if (r.refund) assert.equal(r.refund, OVER[r.rarity]);
@@ -193,7 +193,7 @@ test('lot 1 : un doublon passe de 5 à 6 exemplaires (puis 20 gemmes) ; un skin 
   assert.ok(Object.values(s.companions.owned).every((o) => o.stars <= 6));
   const g0 = s.gems;
   for (const u of COMPANIONS) s.companions.owned[u.id].stars = 6;
-  const res2 = summon(s, new Rng(6), 10, 'gems', undefined, 'ally');
+  const res2 = summon(s, new Rng(6), 10, 'gems', undefined, 'ally', NOW); // v10.24.3 : date fixe (la vedette du moment ne change pas le test)
   assert.equal(s.gems, g0 - BALANCE.summon.tenPullGemCost + res2.reduce((a, r) => a + OVER[r.rarity], 0));
   assert.ok(res2.every((r) => r.refund === OVER[r.rarity] && r.stars === 6));
   // Affichage : 1 exemplaire = 0★, 6 = 5★.
