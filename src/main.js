@@ -1250,9 +1250,9 @@ const actions = {
   festWeek2(id) { const r = claimWeek2(state, id); done(Boolean(r), r ? `Mission réussie : +${r.coins}` : null); return r; },
   // fin v10.23 lot D-1
   // v10.22 : Festival des Aurores (core/aurora-fest.js) — Carte des Terres boréales, passe, cadeaux du calendrier.
-  auroraChain() {
+  auroraChain(max) {
     const hpOf = (stage) => enemyStats(stage, bossesForStage(stage)[0], true).hp;
-    const r = auroraChain(state, { dps: computeHeroStats(state).dps, hpOf }, undefined, { stopAtBoss: true });
+    const r = auroraChain(state, { dps: computeHeroStats(state).dps, hpOf }, undefined, { stopAtBoss: true, max });
     if (!r) return null;
     if (r.stop === 'boss' && !r.won) return r; // v10.22 : le boss de fin de région se joue dans le vrai combat (ui.js)
     const why = r.stop === 'week' ? 'les régions 3 et 4 ouvrent le 21/12' : r.stop === 'lost' ? 'gardien trop solide : renforce le héros' : null;

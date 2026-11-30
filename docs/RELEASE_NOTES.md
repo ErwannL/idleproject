@@ -1,6 +1,23 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.24.4 — Événement plus fluide
+## Ascendrya v10.25.0 — Cadrages, lisibilité et ergonomie
+
+- **Petite vignette du combat** : le héros et les monstres restent dans le cadre quand un menu s'ouvre, sans glissade à la fermeture.
+- **Événement (PC)** : toutes les entrées ouvrent la page du grand événement. « Enchaîner » a disparu, « Combattre » joue une seule étape. Les tuiles remplissent la page, avec le calendrier des 4 semaines en bas. Le ✕ ferme, « ‹ Événements » revient à la liste.
+- **Appli PC** : un message « Mise à jour disponible » propose d'installer la nouvelle version au démarrage.
+- **Pages pleines (PC)** : Boutique, Collections, Boss, Apparences, Classement, Guilde et Statistiques s'ouvrent en vraie page.
+- **Écrans remplis (PC)** :
+  - Améliorations sur 2 colonnes ;
+  - Forge : la grille à recycler prend toute la hauteur ;
+  - Équipement : tous les bonus de l'objet et la comparaison avec l'objet porté (grand écran) ; les 3 boutons du bas tiennent sur une ligne ;
+  - Boutique : les prix sont alignés.
+- **Classement et Guilde** (PC et téléphone) : un podium d'exemple et des exemples de récompenses de rang.
+- **Bastion** : onglets Constructions / Recherches / Ouvriers partout ; le message « Ton Bastion se met au travail » ne cache plus rien. Sur téléphone, le bloc de l'Âge est en pleine largeur.
+- **Compagnons** : la 3e rangée n'est plus écrasée. **Sac** : les badges ne débordent plus.
+- **PC 1366×768** : Défis, Carte, Arène, Objectifs, Expéditions et Talents tiennent dans l'écran.
+- **Donjons** : « Glacier éternel » affiche sa vraie récompense (essences de maîtrise).
+
+<details><summary>Ascendrya v10.24.4 — Événement plus fluide</summary>
 
 - **Fluidité** : les écrans d'événement ne figent plus le jeu et utilisent beaucoup moins de mémoire. Le combat ne se dessine plus en arrière-plan quand un écran plein écran le cache.
 - **Brèche et Survie** : on voit maintenant le combat (tes héros à gauche, les ennemis à droite, la barre de vie qui descend), puis le résultat. Les ennemis vaincus s'effacent. Le message du résultat attend la fin du combat. « Passer », Échap ou Entrée vont directement au résultat.
@@ -11,6 +28,8 @@
   - les étiquettes des héros de la bannière sont plus grandes ;
   - le nom d'Aurorax ressort mieux sur son dessin.
 - **Android** : le jeu ne passe plus sous la barre d'état du téléphone (heure, batterie).
+
+</details>
 
 <details><summary>Ascendrya v10.24.3 — Les événements dès maintenant</summary>
 

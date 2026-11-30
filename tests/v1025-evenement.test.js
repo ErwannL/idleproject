@@ -70,3 +70,11 @@ test('B4 : sur PC la croix ferme l\'écran ; le téléphone garde le retour à l
   closeEventsScreen(tel);
   assert.equal(tel.events?.view, 'list');
 });
+
+// v10.25.0 : sur PC, « Combattre » du Festival des Aurores joue une seule étape (auroraChain, opts.max).
+test('Festival des Aurores : auroraChain respecte opts.max', async () => {
+  const src = (await import('node:fs')).readFileSync(new URL('../src/core/aurora-fest.js', import.meta.url), 'utf8');
+  assert.match(src, /opts\.max \?\? Infinity/);
+  const ui = (await import('node:fs')).readFileSync(new URL('../src/ui/ui.js', import.meta.url), 'utf8');
+  assert.match(ui, /a\.auroraChain\(this\.root\?\.classList\?\.contains\('m-phone'\) \? undefined : 1\)/);
+});

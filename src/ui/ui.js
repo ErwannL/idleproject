@@ -1344,7 +1344,7 @@ export class UI {
         break;
       }
       case 'aurora-region-boss': this.auroraRegionBoss(); break;
-      case 'aurora-chain': { const r = a.auroraChain(); if (r?.stop === 'boss' && !r.won) { this.auroraRegionBoss(); break; } if (r && (r.units.length || Object.keys(r.given).length)) this.chestReveal(r.given, 'Terres boréales', r.units.map((u) => `${u.name}${u.isNew ? ' rejoint la troupe !' : ` : ${u.stars}★`}`).join(' · ') || null); this.invalidate(); break; }
+      case 'aurora-chain': { const r = a.auroraChain(this.root?.classList?.contains('m-phone') ? undefined : 1); /* v10.25.0 : PC, une étape par « Combattre » */ if (r?.stop === 'boss' && !r.won) { this.auroraRegionBoss(); break; } if (r && (r.units.length || Object.keys(r.given).length)) this.chestReveal(r.given, 'Terres boréales', r.units.map((u) => `${u.name}${u.isNew ? ' rejoint la troupe !' : ` : ${u.stars}★`}`).join(' · ') || null); this.invalidate(); break; }
       case 'aurora-pass-claim': { const r = a.auroraPassClaim(); if (r) this.chestReveal(r.given, 'Passe du Festival'); break; }
       case 'aurora-premium': a.auroraPremium(); break;
       case 'aurora-gift': { const r = a.auroraGift(); if (r) this.chestReveal(r.given, 'Cadeau de Noël'); break; }

@@ -170,7 +170,7 @@ function mapScreen(state, f, hub, extra = {}) {
   const wb = festBossStatus(state, now);
   return `<div class="au-map">${regions}</div>
     <div class="au-mapfoot"><span class="au-mapline">Étape ${map.cleared} / ${map.total} · prochain : ${next ? kindText : 'rien'}${blocked ? ' (semaine 2)' : ''} · ${nouki}</span>
-      <span class="au-mapbtns"><button type="button" class="m-btn-gold au-chain" data-action="aurora-chain" ${next && !blocked ? '' : 'disabled'}>${pcScreen() ? 'Combattre ›' /* v10.25.0 (B1) : PC, plus de « Enchaîner » */ : 'Enchaîner ›'}</button>
+      <span class="au-mapbtns"><button type="button" class="m-btn-gold au-chain" data-action="aurora-chain" ${next && !blocked ? '' : 'disabled'}>${pcScreen() ? 'Combattre ›' /* v10.25.0 (B1) : PC, une seule étape par combat (ui.js, aurora-chain) */ : 'Enchaîner ›'}</button>
       <button type="button" class="m-btn au-wb" data-action="aurora-tab" data-value="boss">World boss : ${wb?.open ? `${wb.left} essai${wb.left > 1 ? 's' : ''}` : 'fermé'}</button></span></div>`;
 }
 

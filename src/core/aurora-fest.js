@@ -92,7 +92,8 @@ export function auroraChain(state, power, now = liveNow(), opts = {}) {
   const rec = auroraRec(state, now);
   if (!rec) return null;
   const out = { won: 0, coins: 0, given: {}, units: [], stop: null };
-  for (let i = 0; i < auroraTotalStages(); i += 1) {
+  // v10.25.0 : opts.max limite le nombre d'étapes (PC : « Combattre » joue une seule étape, plus d'enchaînement).
+  for (let i = 0; i < Math.min(auroraTotalStages(), opts.max ?? Infinity); i += 1) {
     const nx = rec.cleared + 1;
     if (opts.stopAtBoss && nx <= auroraTotalStages() && auroraStageKind(nx) === 'boss' && regionOpen(regionOf(nx), now)) { out.stop = 'boss'; out.boss = { n: nx, id: AURORA_FEST.regions[regionOf(nx)].boss }; break; }
     const r = auroraFight(state, nx, power, now);
