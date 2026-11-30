@@ -19,7 +19,7 @@ export default {
   regions: ['Avant-poste gelé', 'Forêt de sapins', 'Sanctuaire de glace'],
   // Dessins : null = « Dessin à faire » (silhouette ou case vide à l'écran, jamais un faux dessin).
   art: {
-    key: 'assets/ui/art1024/2027-01/key.png', // Narvalorn jaillit de la banquise, Bram à gauche, Hivria à droite (1100×300)
+    key: 'assets/ui/art1024/2027-01/key.png', // Narvalorn jaillit de la banquise (1100×300) ; v10.26.0 : sans héros dessinés, le jeu pose les portraits HD par-dessus
     banner: 'assets/ui/art1024/2027-01/banner.png', // même scène recadrée (960×240)
     currency: 'assets/ui/art1024/2027-01/currency.png', // Flocon (64×64)
     regions: ['assets/ui/art1024/2027-01/region1.png', 'assets/ui/art1024/2027-01/region2.png', 'assets/ui/art1024/2027-01/region3.png'],

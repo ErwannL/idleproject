@@ -97,6 +97,14 @@ function bannerBg(g) {
   return `linear-gradient(90deg,rgba(11,17,36,.92),rgba(11,17,36,.35)),url(assets/bg/${grandBoss(g.boss)?.zone ?? 'mountains'}_far.png)`;
 }
 
+// v10.26.0 (F4) : la bannière du mois n'a plus de héros dessinés ; les vrais portraits HD (data/event-units.js `portrait`) sont posés
+// par-dessus, Bram (gratuit) à gauche du boss, Hivria (bannière) à droite. Décoratifs : la rangée « Personnages du mois » garde les liens ;
+// sur PC elle perd alors ses vignettes (chaque héros montré une fois), sur téléphone la carte est trop étroite : vignettes dans la rangée.
+function bannerHeroes(g) {
+  const one = (id, kind) => (id ? `<span class="ev-ch ${kind}">${unitArt(id, 'ev-ch-img')}</span>` : '');
+  return `<span class="ev-card-heroes" aria-hidden="true">${one(g.freeHero, 'free')}${one(g.featured, 'banner')}</span>`;
+}
+
 function grandCard(state, g, now, claim, cycle) {
   const live = currentFest(now);
   const on = cycle.phase === 'grand' && live?.kind === 'grand';
@@ -107,6 +115,7 @@ function grandCard(state, g, now, claim, cycle) {
     <span class="ev-card-bg" style="background-image:${bannerBg(g)}"></span>
     <span class="ev-card-txt"><i class="ev-chip red">Grand événement · J1 → J14</i><b class="ev-title">${escapeHtml(g.title)}</b>
       <small>${drawn ? `World Boss : ${escapeHtml(bossName(g.boss))}` : 'World Boss · Expédition · Survie · Défis · Reliques'}</small><span class="ev-timer">${when}</span></span>
+    ${drawn ? bannerHeroes(g) : ''}
     ${drawn ? '' : `<span class="ev-boss-box">${bossArt(g.boss, 'ev-sil')}<small>${escapeHtml(bossName(g.boss))}</small><em>Dessin à faire</em></span>`}
     ${claim ? `<i class="ev-badge num">${claim}</i>` : ''}</button>`;
 }

@@ -25,3 +25,25 @@
 #app.m-phone .rp-rewards li b { font-size: 14px; } #app.m-phone .rp-rewards li span { font-size: 13px; color: #c9cfe8; }
 /* … et une marge sous la carte du Bastion : le bas de la page ne colle pas à la barre du menu. */
 #app.m-phone .mt-bs { padding-bottom: 40px; }
+
+/* v10.26.0 (F4) Liste des événements : la carte est trop étroite pour le titre, le boss et deux portraits : les portraits HD
+   restent dans la rangée « Personnages du mois » (une seule fois chacun). */
+#app#app.m-phone .ev1023 .ev-grand.drawn > .ev-card-heroes { display: none; }
+/* Page de l'événement : portraits un peu plus grands dans les cartes de la bannière. */
+#app.m-phone .ev1023 .ev-hero-band.drawn .ev-pc-img { max-height: 76px; }
+/* v10.26.0 (G) Expédition : force demandée / force actuelle. */
+#app.m-phone .fest-hub .fh-gauge { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin-top: 4px; }
+#app.m-phone .fest-hub .fh-gauge-row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #c9d3ee; }
+#app.m-phone .fest-hub .fh-gauge-row b { color: #fff; font-size: 13px; }
+#app.m-phone .fest-hub .fh-gauge-bar { position: relative; height: 10px; border-radius: 5px; background: #0a0f22; border: 1px solid #3b4a7a; overflow: hidden; }
+#app.m-phone .fest-hub .fh-gauge-bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; }
+#app.m-phone .fest-hub .fh-gauge.win .fh-gauge-bar > i { background: linear-gradient(90deg, #2f9d55, #6fe08a); }
+#app.m-phone .fest-hub .fh-gauge.lose .fh-gauge-bar > i { background: linear-gradient(90deg, #a8282f, #ef5a5a); }
+#app.m-phone .fest-hub .fh-gauge > em { font-style: normal; font-size: 12px; font-weight: 700; }
+#app.m-phone .fest-hub .fh-gauge.win > em { color: #7be08a; }
+#app.m-phone .fest-hub .fh-gauge.lose > em { color: #ff8a8a; }
+/* v10.26.0 (F6) Invocation : le bloc « Hivria / Légendaire · Mage » reste dans la moitié gauche de la bannière, le visage
+   (à ~77 % de la largeur de l'image) reste libre ; l'image est calée à droite et le texte passe à la ligne au lieu de déborder. */
+#app.m-phone .eco-feature.has-banner { background-position: 0 0, right center; }
+#app.m-phone .eco-feature.has-banner .eco-feature-info { flex: 0 1 auto; max-width: 54%; overflow-wrap: anywhere; }
+#app.m-phone .eco-feature.has-banner .eco-feature-art { flex: 1 1 40%; }

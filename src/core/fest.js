@@ -362,7 +362,19 @@ export function festGuardianPreview(state, n, now = liveNow()) {
   const g = R.map.guardian;
   return ref > 0 ? ref * R.map.fightSeconds * (g.from + g.per * n) : null;
 }
-export const featuredInTeam = (state, f) => Boolean(f?.featured && state.companions?.equipped?.includes(f.featured));
+// v10.26.0 (G) : avant le combat, mêmes calculs que festFight (PV du gardien et dégâts en `fightSeconds`), sans rien modifier.
+// `power` = { dps, hpOf(stage) } comme festFight. → { need, have, ratio, win } ou null si la fête n'est pas une grande fête.
+export function festFightPreview(state, n, power, now = liveNow()) {
+  const f = currentFest(now);
+  if (!f || f.kind !== 'grand' || !(power?.dps >= 0)) return null;
+  const ref = ensure(state, f).powerRef;
+  const g = R.map.guardian;
+  const newHp = Math.max(1, (ref > 0 ? ref : power.dps || 1) * R.map.fightSeconds * (g.from + g.per * n));
+  const need = Math.min(power.hpOf(festStageLevel(state, n)), newHp);
+  const have = power.dps * R.map.fightSeconds * (1 + relicBonus(state, 'expeditionDamage', now));
+  return { need, have, ratio: need > 0 ? have / need : 1, win: have >= need };
+}
+export const featuredInTeam =(state, f) => Boolean(f?.featured && state.companions?.equipped?.includes(f.featured));
 
 // `power` = { dps, hpOf(stage) } (main.js : stats réelles du héros, PV réels du gardien).
 export function festFight(state, n, power, now = liveNow()) {

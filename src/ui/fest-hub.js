@@ -11,11 +11,12 @@ import { UNITS } from '../data/banners.js'; // v10.22 : avec Ysolde et Nouki
 import { ZONES } from '../data/zones.js';
 import { grandBoss } from '../data/grand-bosses.js';
 import {
-  currentFest, featuredInTeam, festBossStatus, festMissionList, festMissions, festPath, festReady, festRecord, festShop, festStageLevel, festGuardianPreview, festSummonSteps, festTotalStages,
+  currentFest, featuredInTeam, festBossStatus, festMissionList, festMissions, festPath, festReady, festRecord, festShop, festStageLevel, festFightPreview, festGuardianPreview, festSummonSteps, festTotalStages,
   riftCoins, riftDamageMult, riftFloorLevel, riftSeconds, riftStatus,
 } from '../core/fest.js';
 import { liveNow } from '../core/live.js';
-import { stageLabel } from '../core/combat.js';
+import { bossesForStage, enemyStats, stageLabel } from '../core/combat.js';
+import { computeHeroStats } from '../core/stats.js';
 import { WORLD_BOSS } from '../core/world-boss.js';
 import { escapeHtml, formatNumber, img } from './common.js';
 import { festCoin, festGive, festLeft, festSteps, unitArt, unitName } from './panels/event.js';
@@ -55,6 +56,20 @@ const bgOf = (zoneIndex) => `assets/bg/${ZONES[zoneIndex]?.id ?? 'plains'}_far.p
 const sprite = (id) => { const c = UNITS.find((x) => x.id === id); return c ? img(c.sprite, 'fh-sprite') : ''; };
 
 // Le Titan / Colosse en grand, animé image par image (planche « idle » de sa fiche).
+// v10.26.0 (G) : force demandée (PV du gardien) et force actuelle (dégâts en `fightSeconds`), calculées comme festFight.
+const festPower = (state) => ({ dps: computeHeroStats(state).dps, hpOf: (stage) => enemyStats(stage, bossesForStage(stage)[0], true).hp });
+function powerGauge(state, n, secs) {
+  let p = null;
+  try { p = festFightPreview(state, n, festPower(state)); } catch { p = null; }
+  if (!p) return '';
+  const pct = Math.max(4, Math.min(100, Math.round(p.ratio * 100)));
+  return `<span class="fh-power">Combat de ${secs} s contre le gardien</span><span class="fh-gauge ${p.win ? 'win' : 'lose'}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100, Math.round(p.ratio * 100))}" aria-label="Ta force face au gardien">
+    <span class="fh-gauge-row"><small>Force demandée</small><b class="num">${formatNumber(p.need)}</b></span>
+    <span class="fh-gauge-bar"><i style="width:${pct}%"></i></span>
+    <span class="fh-gauge-row"><small>Ta force (${secs} s)</small><b class="num">${formatNumber(p.have)}</b></span>
+    <em>${p.win ? '✓ Victoire assurée' : `✗ Il manque ${formatNumber(p.need - p.have)} : améliore ton héros`}</em></span>`;
+}
+
 export function bossArt(id, cls = '') {
   const gb = grandBoss(id);
   const a = gb.art ?? {};
@@ -256,7 +271,7 @@ function adventure(state, f, hub = {}) {
   const lost = hub.lost?.n === next;
   const shake = lost && since < 450 && !reduceMotion() ? ` shake" style="animation-delay:-${Math.round(since)}ms` : '';
   const fight = next <= total
-    ? `<div class="fh-card fh-fight${lost ? ' lost' : ''}${shake}"><span class="fh-fight-info"><b>Étape ${next}</b><span class="fh-power">${(() => { const hp = festGuardianPreview(state, next); return hp ? `Gardien : ${formatNumber(hp)} PV max` : 'Gardien à ta mesure'; })()}</span><small>combat de ${M.fightSeconds} s</small></span>
+    ? `<div class="fh-card fh-fight${lost ? ' lost' : ''}${shake}"><span class="fh-fight-info"><b>Étape ${next}</b>${powerGauge(state, next, M.fightSeconds) || `<span class="fh-power">${(() => { const hp = festGuardianPreview(state, next); return hp ? `Gardien : ${formatNumber(hp)} PV max` : 'Gardien à ta mesure'; })()}</span><small>combat de ${M.fightSeconds} s</small>`}</span>
         ${lost ? '<button type="button" class="m-btn fh-upgrade" data-action="fest-hub-go" data-value="forge">Améliorer ›</button>' : ''}
         ${pcScreen() /* v10.25.0 (B1) : PC, pas de « Enchaîner » ; Combattre est le bouton doré */
           ? `<button type="button" class="m-btn-gold" data-action="fest-fight" data-value="${next}" ${open ? '' : 'disabled'}>${img('icon_map')}<span>Combattre</span></button></div>`

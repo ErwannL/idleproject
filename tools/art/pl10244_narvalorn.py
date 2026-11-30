@@ -6,7 +6,7 @@
   python3 -I tools/art/pl10244_narvalorn.py preview              avant/après → tools/art/preview_narvalorn10244.png
 
 Méthode retenue : fond /create-image-pixflux SANS boss ni héros, puis collage des vrais sprites
-(frost_colossus_idle image 0, ally_bram, ally_hivria) agrandis au plus proche voisin — fidélité garantie au sprite de combat.
+(frost_colossus_idle image 0) agrandi au plus proche voisin — fidélité garantie au sprite de combat.
 Clé : PIXELLAB_API_KEY, jamais affichée ni écrite.
 """
 import os, sys, shutil
@@ -112,10 +112,8 @@ def compose_key():
     k = 1
     bx, by = (W - b.width) // 2 + 30, H - b.height - 6
     c.alpha_composite(up(b, k), (bx, by))
-    bram, hiv = up(sprite('ally_bram'), 2), up(sprite('ally_hivria'), 2)
-    gy = H - 14
-    shadow(c, 250, gy, bram.width); c.alpha_composite(bram, (250, gy - bram.height))
-    shadow(c, 760, gy, hiv.width); c.alpha_composite(hiv, (760, gy - hiv.height))
+    # v10.26.0 (F4) : plus de Bram ni de Hivria dessinés dans le décor (3e style) : le jeu pose par-dessus les vrais portraits HD
+    # (assets/hd/px/ally_bram.webp, ally_hivria.webp ; src/ui/event-page.js et events-screen.js).
     return c
 
 
