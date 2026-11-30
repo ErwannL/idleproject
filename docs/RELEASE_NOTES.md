@@ -1,6 +1,30 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.24.0 — Les événements illustrés
+## Ascendrya v10.24.1 — Tout est dessiné
+
+**Les 8 personnages du mois ont leurs vrais dessins**
+- **Kael et Séraphine** (février), **Moussette et Lysandre** (mars), **Orin et Nyx** (avril) ont maintenant un sprite de combat animé, un portrait et une illustration éveillée.
+- Séraphine, Lysandre et Nyx ont aussi leur bannière d'invocation et leur grande révélation.
+- Plus aucun « Portrait à faire ».
+- **Hivria** : sa bannière et sa révélation sont refaites dans le style de la Reine démone.
+
+**Février, mars et avril illustrés comme janvier**
+- Chaque mois a 3 décors de Carte à son thème, qui servent aussi de fond au World Boss :
+  - février : « Les plaines des Cendres » ;
+  - mars : « Les bois des Ronces » ;
+  - avril : « Les confins du Néant ».
+- Chaque mois a aussi 6 tuiles illustrées et 6 reliques dessinées : plus aucune case « Dessin à faire ».
+
+**World Boss**
+- **Ignarok** a enfin une vraie queue de scorpion en obsidienne avec un grand dard, en plus de ses ailes.
+- **Rugissement d'Ignarok** : il étourdit ton équipe 1 seconde.
+- **Plongée de Narvalorn** (à 33 % de vie) : il disparaît 2 secondes sous la glace, sans pouvoir être touché, puis jaillit et frappe.
+
+**Dessins revus**
+- La corne de cristal de Narvalorn se voit clairement sur la bannière de janvier, et la tuile World Boss montre la baleine entière.
+- Sylvamante ressemble enfin à une mante religieuse sur la bannière de mars.
+
+<details><summary>Ascendrya v10.24.0 — Les événements illustrés</summary>
 
 **4 nouveaux World Boss, enfin dessinés**
 - **Narvalorn, la Baleine-Banquise** (janvier), **Ignarok, la Manticore des Cendres** (février), **Sylvamante, la Mante Reine des Ronces** (mars) et **Nyxapode, le Mille-Pattes du Néant** (avril) remplacent les anciennes silhouettes.
@@ -39,6 +63,8 @@
 
 **Sur téléphone**
 - Le World Boss occupe les deux tiers droits de la scène. Sa barre de vie est en haut, et ton héros reste toujours visible.
+
+</details>
 
 <details><summary>Ascendrya v10.23.0 — Les événements du mois</summary>
 
