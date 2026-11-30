@@ -14,7 +14,15 @@ export default {
     secondaryTagline: '20 étages, une règle par étage.',
   },
   currency: { name: 'Cœurs de braise' },
-  art: { key: 'assets/ui/art1024/2027-02/key.png', banner: 'assets/ui/art1024/2027-02/banner.png', currency: 'assets/ui/art1024/2027-02/currency.png' }, // v10.24 lot 5 (PixelLab)
+  // v10.24.1 : titre de la Carte, noms des 3 régions (décors aussi en fond du World Boss) et dessins PixelLab (tools/art/pl1024_menus.py).
+  mapTitle: 'Les plaines des Cendres',
+  regions: ['Plaine de cendres', 'Gorges de lave', 'Antre de la Manticore'],
+  art: {
+    key: 'assets/ui/art1024/2027-02/key.png', banner: 'assets/ui/art1024/2027-02/banner.png', currency: 'assets/ui/art1024/2027-02/currency.png',
+    regions: ['assets/ui/art1024/2027-02/region1.png', 'assets/ui/art1024/2027-02/region2.png', 'assets/ui/art1024/2027-02/region3.png'],
+    tiles: Object.fromEntries(['adventure', 'boss', 'survival', 'challenges', 'missions', 'shop'].map((n) => [n, `assets/ui/art1024/2027-02/tile_${n}.png`])),
+    relics: Object.fromEntries(['storm_horn', 'gilded_purse', 'scout_boots', 'twin_lantern', 'duel_banner', 'still_moon'].map((id) => [id, `assets/ui/art1024/2027-02/relic_${id}.png`])),
+  },
   todo: [
     'Portraits et sprites : Kael, Séraphine',
   ],
