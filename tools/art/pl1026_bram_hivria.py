@@ -124,6 +124,34 @@ def install(cid):
     return f'{cid} posé (sprite_v{n})'
 
 
+def js(keys=('ally_bram', 'ally_hivria')):
+    """Comme tools/art/pixellab_allies.py, mais limité à ces deux personnages (le script complet reconstruit tous les
+    alliés et prend > 10 min) : leurs lignes, palettes et animations sont remplacées dans art-anim-allies(-extra).js,
+    le reste des fichiers ne bouge pas."""
+    import glob as G, tempfile
+    import pixellab_allies as PA
+    real = G.glob
+    PA.glob.glob = lambda pat, *a, **k: [p for p in real(pat, *a, **k) if not pat.endswith('*_*') or os.path.basename(p).startswith(tuple(k_ + '_' for k_ in keys))]
+    parts = PA.split(*PA.build()); PA.glob.glob = real
+    for (s, i), fn in zip(parts, ('art-anim-allies.js', 'art-anim-allies-extra.js')):
+        tmp = os.path.join(tempfile.mkdtemp(), fn); os.environ['OUT'] = tmp; PA.write(s, i)
+        new = open(tmp, encoding='utf-8').read().split('\n'); dst = os.path.join(ROOT, 'src', 'render', fn)
+        old = open(dst, encoding='utf-8').read().split('\n')
+        mine = lambda ln: ln.startswith('  "') and ln[3:].split('"')[0].rstrip('0123456789').startswith(tuple(k_ + '_' for k_ in keys))
+        add = [ln for ln in new if mine(ln)]
+        at = next((n for n, ln in enumerate(old) if mine(ln)), None)
+        kept = [ln for ln in old if not mine(ln)]
+        if at is None: at = next(n for n, ln in enumerate(kept) if ln == '};')
+        out = kept[:at] + add + kept[at:]
+        for pre in ('export const ALLY_ANIM_PALS = ', 'export const ALLY_ANIMS = '):
+            n_ = next(n for n, ln in enumerate(out) if ln.startswith(pre)); o = json.loads(out[n_][len(pre):-1])
+            nw = json.loads(next(ln for ln in new if ln.startswith(pre))[len(pre):-1])
+            o = {k: v for k, v in o.items() if not (k in keys or k.startswith(tuple(k_ + '_' for k_ in keys)))}
+            o.update(nw); out[n_] = pre + json.dumps(o, separators=(',', ':')) + ';'
+        open(dst, 'w', encoding='utf-8').write('\n'.join(out))
+        print(fn, len(add), 'images')
+
+
 def preview():
     rows = []
     def sheet_row(label, ims, h=128):
@@ -157,5 +185,7 @@ if __name__ == '__main__':
         print(*run_anims(sys.argv[2], sys.argv[3], names, seed), sep='\n')
     elif mode == 'install':
         for c in sys.argv[2:] or ['hivria', 'bram']: print(install(c))
+    elif mode == 'js':
+        js()
     elif mode == 'preview':
         preview()
