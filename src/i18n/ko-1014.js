@@ -60,6 +60,7 @@ export const EXACT_1014 = {
   'Un héros et un familier gratuits à gagner.': '무료 영웅과 펫을 얻을 수 있어요.',
   'Avant-poste': '전초기지', 'Terres du héros': '영웅의 땅', 'Sanctuaire': '성소',
   'Avant-poste gelé': '얼어붙은 전초기지', 'Forêt de sapins': '전나무 숲', 'Sanctuaire de glace': '얼음 성소', 'Les terres du Grand Gel': '대혹한의 땅', // v10.24 lot 4
+  'Les plaines des Cendres': '잿더미 평원', 'Plaine de cendres': '잿빛 평원', 'Gorges de lave': '용암 협곡', 'Antre de la Manticore': '만티코어의 굴', 'Les bois des Ronces': '가시덤불 숲', 'Lisière des ronces': '가시덤불 숲 가장자리', 'Bois des cocons': '고치의 숲', 'Trône de ronces': '가시덤불 왕좌', 'Les confins du Néant': '공허의 끝', 'Rivage du vide': '공허의 해안', 'Champ d\'astéroïdes': '소행성 지대', 'Nid du Mille-Pattes': '지네의 둥지', // v10.24.1
   'viens voir les nouveautés !': '새로운 소식을 보러 오세요!',
   // ---- 틈새의 축복
   '+35 % de dégâts, −5 s de combat': '피해 +35%, 전투 시간 −5초',
@@ -150,6 +151,9 @@ export const patterns1014 = (lookup = () => null) => { LK = lookup; return [
   [/^(\d+) faites? (▸|▾)$/, (m) => `${m[1]}개 완료 ${m[2]}`],
   // ---- 모험
   [/^Les terres du Grand Gel · (\d+)\/(\d+)$/, (m) => `대혹한의 땅 · ${m[1]}/${m[2]}`], // v10.24 lot 4
+  [/^Les plaines des Cendres · (\d+)\/(\d+)$/, (m) => `잿더미 평원 · ${m[1]}/${m[2]}`], // v10.24.1
+  [/^Les bois des Ronces · (\d+)\/(\d+)$/, (m) => `가시덤불 숲 · ${m[1]}/${m[2]}`], // v10.24.1
+  [/^Les confins du Néant · (\d+)\/(\d+)$/, (m) => `공허의 끝 · ${m[1]}/${m[2]}`], // v10.24.1
   [/^Carte de (.+) · (\d+)\/(\d+)$/,(m) => { const x = LK(m[1]); return x === null ? null : `${x}의 지도 · ${m[2]}/${m[3]}`; }],
   [/^Étape (\d+)$/, (m) => `스테이지 ${m[1]}`],
   [new RegExp(`^Étape (\\d+) : \\+(\\d+) ${CUR}$`), (m) => `스테이지 ${m[1]}: ${cur(m[3])} +${m[2]}`],

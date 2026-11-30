@@ -61,6 +61,7 @@ export const EXACT_1014 = {
   'Un héros et un familier gratuits à gagner.': 'A free hero and a free pet to win.',
   'Avant-poste': 'Outpost', 'Terres du héros': "Hero's Lands", 'Sanctuaire': 'Sanctuary',
   'Avant-poste gelé': 'Frozen outpost', 'Forêt de sapins': 'Fir forest', 'Sanctuaire de glace': 'Ice sanctuary', 'Les terres du Grand Gel': 'Lands of the Great Frost', // v10.24 lot 4
+  'Les plaines des Cendres': 'Plains of Ashes', 'Plaine de cendres': 'Ash plain', 'Gorges de lave': 'Lava gorges', 'Antre de la Manticore': 'Manticore\'s lair', 'Les bois des Ronces': 'Bramble Woods', 'Lisière des ronces': 'Bramble edge', 'Bois des cocons': 'Cocoon wood', 'Trône de ronces': 'Bramble throne', 'Les confins du Néant': 'Edge of the Void', 'Rivage du vide': 'Void shore', 'Champ d\'astéroïdes': 'Asteroid field', 'Nid du Mille-Pattes': 'Centipede\'s nest', // v10.24.1
   'viens voir les nouveautés !': "come and see what's new!",
   // ---- missions de la fête
   'Se connecter': 'Log in',
@@ -155,6 +156,9 @@ export const patterns1014 = (lookup = () => null) => { LK = lookup; return [
   [/^(\d+) faites? (▸|▾)$/, (m) => `${m[1]} done ${m[2]}`],
   // ---- Aventure
   [/^Les terres du Grand Gel · (\d+)\/(\d+)$/, (m) => `Lands of the Great Frost · ${m[1]}/${m[2]}`], // v10.24 lot 4
+  [/^Les plaines des Cendres · (\d+)\/(\d+)$/, (m) => `Plains of Ashes · ${m[1]}/${m[2]}`], // v10.24.1
+  [/^Les bois des Ronces · (\d+)\/(\d+)$/, (m) => `Bramble Woods · ${m[1]}/${m[2]}`], // v10.24.1
+  [/^Les confins du Néant · (\d+)\/(\d+)$/, (m) => `Edge of the Void · ${m[1]}/${m[2]}`], // v10.24.1
   [/^Carte de (.+) · (\d+)\/(\d+)$/,(m) => { const x = LK(m[1]); return x === null ? null : `${x}'s Map · ${m[2]}/${m[3]}`; }],
   [/^Étape (\d+)$/, (m) => `Stage ${m[1]}`],
   [new RegExp(`^Étape (\\d+) : \\+(\\d+) ${CUR}$`), (m) => `Stage ${m[1]}: +${m[2]} ${cur(m[3])}`],

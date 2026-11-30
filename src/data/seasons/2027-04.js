@@ -13,7 +13,15 @@ export default {
     secondaryTagline: 'Une grille de 5×5 cases, 5 pioches par jour.',
   },
   currency: { name: 'Étoiles noires' },
-  art: { key: 'assets/ui/art1024/2027-04/key.png', banner: 'assets/ui/art1024/2027-04/banner.png', currency: 'assets/ui/art1024/2027-04/currency.png' }, // v10.24 lot 5 (PixelLab)
+  // v10.24.1 : titre de la Carte, noms des 3 régions (décors aussi en fond du World Boss) et dessins PixelLab (tools/art/pl1024_menus.py).
+  mapTitle: 'Les confins du Néant',
+  regions: ['Rivage du vide', 'Champ d\'astéroïdes', 'Nid du Mille-Pattes'],
+  art: {
+    key: 'assets/ui/art1024/2027-04/key.png', banner: 'assets/ui/art1024/2027-04/banner.png', currency: 'assets/ui/art1024/2027-04/currency.png',
+    regions: ['assets/ui/art1024/2027-04/region1.png', 'assets/ui/art1024/2027-04/region2.png', 'assets/ui/art1024/2027-04/region3.png'],
+    tiles: Object.fromEntries(['adventure', 'boss', 'survival', 'challenges', 'missions', 'shop'].map((n) => [n, `assets/ui/art1024/2027-04/tile_${n}.png`])),
+    relics: Object.fromEntries(['storm_horn', 'gilded_purse', 'scout_boots', 'twin_lantern', 'duel_banner', 'still_moon'].map((id) => [id, `assets/ui/art1024/2027-04/relic_${id}.png`])),
+  },
   todo: [
     'Portraits et sprites : Orin, Nyx',
   ],

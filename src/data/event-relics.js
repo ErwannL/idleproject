@@ -1,7 +1,7 @@
 // v10.23 lot C-1 : données de l'Expédition (étoiles, coffres d'étoiles), des Défis et des Reliques temporaires du grand
 // événement (jours 1 à 14). Les règles vivent ici ; le moteur est dans core/event-expedition.js, core/event-relics.js et
 // core/event-challenges.js. Enregistrement : rec.fest.exp (nettoyé par sanitizeExp, appelé depuis data/fest.js).
-// Dessins : aucune relique n'a encore d'image ; l'écran affiche une case « Dessin à faire » avec l'icône de son effet.
+// Dessins : chaque mois déclare l'icône de ses 6 reliques (art.relics, data/seasons ; PixelLab, v10.24 et 10.24.1).
 
 // ---- Expédition --------------------------------------------------------------------------------------------------
 export const EXPEDITION = {

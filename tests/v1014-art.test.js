@@ -39,7 +39,7 @@ test('v10.14.1 : les mois de la rotation automatique gardent le repli (pas d\'ar
   assert.equal(auto.handWritten, false);
   assert.equal(auto.grand.art, undefined);
   assert.equal(auto.light.art, undefined);
-  // v10.24 lot 5 : février a sa bannière Ignarok (art1024) ; ses 3 régions de la 10.14 restent.
+  // v10.24 lot 5 : février a sa bannière Ignarok (art1024) ; v10.24.1 : ses 3 régions aussi (fin de l'ancien thème 10.14).
   assert.ok(festMonth(1).grand.art.key.endsWith('art1024/2027-02/key.png'));
-  assert.ok(festMonth(1).grand.art.regions[0].endsWith('2027-02-g_r1.png'));
+  assert.ok(festMonth(1).grand.art.regions[0].endsWith('art1024/2027-02/region1.png'));
 });

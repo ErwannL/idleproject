@@ -40,6 +40,22 @@ test('v10.24 : février à avril ont une nouvelle bannière (pas l\'ancien thèm
   }
 });
 
+// v10.24.1 : février, mars et avril ont aussi leurs 3 décors, leurs 6 tuiles, leurs 6 reliques et leur titre de Carte.
+test('v10.24.1 : février à avril ont décors, tuiles, reliques et noms de régions', () => {
+  for (const [i, mo] of [[1, '2027-02'], [2, '2027-03'], [3, '2027-04']]) {
+    const a = SEASONS[mo].art;
+    assert.equal(new Set(a.regions).size, 3, mo);
+    for (const r of a.regions) { assert.ok(r.startsWith(`assets/ui/art1024/${mo}/`), r); assert.deepEqual(size(r), [960, 200], r); }
+    assert.deepEqual(Object.keys(a.tiles).sort(), ['adventure', 'boss', 'challenges', 'missions', 'shop', 'survival']);
+    for (const t of Object.values(a.tiles)) { assert.ok(t.includes(`art1024/${mo}/`)); assert.deepEqual(size(t), [320, 160], t); }
+    for (const r of relicsOfMonth(mo)) { assert.ok(a.relics[r.id], `${mo} ${r.id}`); assert.deepEqual(size(a.relics[r.id]), [64, 64]); }
+    const g = festMonth(i).grand;
+    assert.ok(g.mapTitle && g.regions.length === 3, mo);
+    assert.equal(g.art.regions[2], a.regions[2], `${mo} : décor du World Boss`);
+    assert.ok(!g.art.regions.some((r) => r.includes('art1014')), mo);
+  }
+});
+
 // v10.24 lot 6 (§ 5) : aucun fichier de dessin manquant, saisons, World Boss du mois et personnages de l'événement compris.
 test('v10.24 lot 6 : chaque chemin de dessin (saisons, EVENT_BOSSES, personnages dessinés) existe', async () => {
   const { EVENT_BOSSES, EVENT_BOSS_SHEETS } = await import('../src/data/grand-bosses.js');

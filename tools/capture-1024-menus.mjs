@@ -2,13 +2,17 @@
 // World Boss, Boutique, Reliques), PC 1920×1080 et 1366×768, téléphone 390×844, au 05/01, 20/01, 05/02, 05/03, 05/04/2027.
 // Contrôles : rien ne sort de l'écran, pas de chevauchement, un seul bouton doré, PC 1920×1080 sans défilement,
 // 1366×768 : une seule zone qui défile au plus.
-//   node tools/capture-1024-menus.mjs [--out docs/screenshots/v10.24] [--sizes 1920x1080,1366x768,390x844]
+//   node tools/capture-1024-menus.mjs [--out docs/screenshots/v10.24] [--sizes 1920x1080,1366x768,390x844] [--dates 0105,0205,0305,0405]
+// v10.24.1 : chaque date de grand événement (05 du mois) prend tous les écrans (Carte, World Boss, Reliques, Boutique compris).
 import { mkdir } from 'node:fs/promises';
 import { makeOpt, parseSizes, startApp, closeAll, isPhoneSize } from './lib-1013.mjs';
 
 const opt = makeOpt(process.argv.slice(2));
 const out = opt('out', 'docs/screenshots/v10.24');
 const sizes = parseSizes(opt('sizes', '1920x1080,1366x768,390x844'));
+const DATES = [['0105', new Date(2027, 0, 5, 12)], ['0120', new Date(2027, 0, 20, 12)], ['0205', new Date(2027, 1, 5, 12)], ['0305', new Date(2027, 2, 5, 12)], ['0405', new Date(2027, 3, 5, 12)]];
+const want = opt('dates', '');
+const dates = want ? DATES.filter(([l]) => want.split(',').includes(l)) : DATES;
 await mkdir(out, { recursive: true });
 const app = await startApp();
 const rows = [];
@@ -48,7 +52,7 @@ try {
   for (const [w, h] of sizes) {
     const phone = isPhoneSize(w);
     const big = h >= 1000;
-    for (const [label, date] of [['0105', new Date(2027, 0, 5, 12)], ['0120', new Date(2027, 0, 20, 12)], ['0205', new Date(2027, 1, 5, 12)], ['0305', new Date(2027, 2, 5, 12)], ['0405', new Date(2027, 3, 5, 12)]]) {
+    for (const [label, date] of dates) {
       const ctx = await app.browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, ...(phone ? { isMobile: true, hasTouch: true } : {}) });
       const page = await ctx.newPage();
       await page.clock.install({ time: date.getTime() });
@@ -61,12 +65,11 @@ try {
       await page.addStyleTag({ content: '[class*="tuto"], .tour { display: none !important; }' });
       await closeAll(page);
       // [nom, action, valeur, contrôle de .ev1023 ?]
-      const shots = label === '0105'
+      const shots = label.endsWith('05')
         ? [['events-en-cours', 'events-open', 'now', 1], ['events-a-venir', 'events-open', 'next', 1], ['events-calendrier', 'events-open', 'calendar', 1], ['page-grand-evenement', 'event-page-open', '', 1],
           ['page-recompenses', 'event-page-rewards', '', 0], // v10.24 lot 6 : pour AVANT-APRES.md (écrans 10.23)
           ['carte', 'fest-hub-open', 'adventure', 0], ['world-boss', 'fest-boss14', '', 0], ['reliques', 'fest-exp-side', 'relics', 0], ['boutique', 'fest-hub-open', 'shop', 0]]
-        : label === '0120' ? [['events-secondaire', 'events-open', 'now', 1]]
-          : [['events-en-cours', 'events-open', 'now', 1], ['page-grand-evenement', 'event-page-open', '', 1]];
+        : [['events-secondaire', 'events-open', 'now', 1]];
       for (const [name, a, v, ev] of shots) {
         await act(page, a, v);
         await page.waitForTimeout(1200);
