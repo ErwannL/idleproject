@@ -4,6 +4,7 @@
 // coups, des chiffres de dégâts, puis « Victoire » ou « Défaite ». Un toucher passe le combat. Rien n'est recalculé :
 // la barre finit exactement où le calcul l'a laissée (0 si victoire, sinon 1 − dégâts / PV).
 import { escapeHtml, formatNumber, img } from './common.js';
+import { reduceMotion } from './prefs.js'; // v10.24.4 : réglage « mouvement réduit » du jeu
 
 const CSS = `
 #app .fs-overlay { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(5,8,20,.82); padding: 12px; }
@@ -84,17 +85,20 @@ export function fightHits(dealt, hp, count = 8) {
  * Montre un combat déjà résolu. opts : { title, sub, allies: [sprite], foes: [{ sprite, boss }], foeName, dealt, hp, won,
  * loseText, accent }. `done` est appelé à la fin (ou au toucher « Passer »), une seule fois.
  */
+let activeClose = null;
 export function showFight(ui, opts, done = () => {}) {
   const root = ui?.root ?? (typeof document !== 'undefined' ? document.getElementById('app') : null);
   if (!root) { done(); return null; }
   style();
-  root.querySelector('.fs-overlay')?.remove();
-  const calm = Boolean(ui?.calm) || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // v10.24.4 (relecture) : un combat encore à l'écran se termine proprement (son `done` est appelé) avant le suivant.
+  activeClose?.();
+  const calm = reduceMotion() || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const hits = fightHits(opts.dealt, opts.hp, calm ? 3 : 8);
   const el = document.createElement('div');
   el.className = 'fs-overlay';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-label', opts.title);
+  el.setAttribute('aria-modal', 'true');
   if (/^#[0-9a-f]{6}$/i.test(opts.accent ?? '')) el.style.setProperty('--fs-accent', opts.accent);
   el.innerHTML = `<div class="fs-card"><div class="fs-head"><b>${escapeHtml(opts.title)}</b><small>${escapeHtml(opts.sub ?? '')}</small></div>
     <div class="fs-stage"><div class="fs-side fs-allies">${(opts.allies ?? []).slice(0, 4).map((s) => img(s)).join('')}</div>
@@ -116,7 +120,10 @@ export function showFight(ui, opts, done = () => {}) {
     if (closed) return;
     closed = true;
     timers.forEach(clearTimeout);
+    document.removeEventListener('keydown', onKey, true);
+    if (activeClose === close) activeClose = null;
     el.remove();
+    try { back?.focus?.({ preventScroll: true }); } catch { /* nœud disparu */ }
     done();
   };
   const finish = () => {
@@ -132,6 +139,16 @@ export function showFight(ui, opts, done = () => {}) {
     skip.textContent = 'Continuer';
     timers.push(setTimeout(close, calm ? 900 : 1600));
   };
+  // Clavier : Échap, Entrée ou Espace passent le combat puis le ferment ; le focus revient ensuite où il était.
+  const back = document.activeElement;
+  const onKey = (e) => {
+    if (!['Escape', 'Enter', ' '].includes(e.key)) return;
+    e.preventDefault(); e.stopPropagation();
+    if (!e.repeat) { if (ended) close(); else finish(); }
+  };
+  document.addEventListener('keydown', onKey, true);
+  activeClose = close;
+  skip.focus({ preventScroll: true });
   skip.addEventListener('click', (e) => { e.stopPropagation(); if (ended) close(); else finish(); });
   el.addEventListener('click', (e) => { if (e.target === el) { if (ended) close(); else finish(); } });
   const step = calm ? 260 : 300;

@@ -1358,9 +1358,10 @@ export class UI {
       case 'rift-start': if (el.closest('#modal')) this.closeModal(); a.riftStart(); break;
       case 'rift-fight': { // v10.14.1 : fin de course → fenêtre « Brèche terminée » (palier, record, « Encore une fois »)
         if (this.root?.querySelector('.fs-overlay')) break; // v10.24.4 : un combat est déjà à l'écran
-        const r = a.riftFight();
+        const r = a.riftFight(true);
         if (!r || r.error) break;
         const after = () => {
+          if (r.toast) this.toast(...r.toast);
           if (r.end) riftEnd(this, r.end, r.given);
           else if (r.given && Object.keys(r.given).length) this.chestReveal(r.given, `Brèche · palier ${r.floor} pour la première fois`);
           this.invalidate();
@@ -1379,11 +1380,11 @@ export class UI {
         else if (op === 'fight') { // v10.24.4 : le combat de la vague se voit (ui/fight-show.js)
           if (this.root?.querySelector('.fs-overlay')) break;
           const unit = UNITS.find((u) => u.id === survivalStatus(this.state)?.run?.unit);
-          const r = a.survivalFight();
+          const r = a.survivalFight(true);
           if (!r || r.error) break;
           showFight(this, { title: `Survie · vague ${r.wave}`, sub: unit ? unit.name : '', allies: [unit?.sprite ?? 'hero_idle'], foes: survivalFoes(r.wave),
             foeName: `Vague ${r.wave}`, dealt: r.dealt, hp: r.hp, won: r.won, loseText: `−1 vie (${Math.max(0, r.lives ?? 0)} restante${(r.lives ?? 0) > 1 ? 's' : ''})`, accent: currentFest()?.accent },
-          () => { if (r.end) survivalEnd(this, r.end); this.invalidate(); });
+          () => { if (r.toast) this.toast(...r.toast); if (r.end) survivalEnd(this, r.end); this.invalidate(); });
         }
         else if (op === 'pick') a.survivalPick(arg);
         else if (op === 'quit') { const r = a.survivalQuit(); if (r) survivalEnd(this, r); }

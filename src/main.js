@@ -1207,24 +1207,26 @@ const actions = {
   eventRewardsAll() { const r = claimEventRewardsAll(state); done(Boolean(r), null); return r; },
   festStepsAll() { const r = claimFestSteps(state); done(Boolean(r), null); return r; },
   riftStart() { const r = startRift(state); done(Boolean(r), r ? 'Brèche ouverte : palier 1' : null, '#c9a8ff'); return r; },
-  riftFight() {
+  riftFight(quiet = false) {
     const hpOf = (stage) => enemyStats(stage, bossesForStage(stage)[0], true).hp;
     const r = riftFight(state, { dps: computeHeroStats(state).dps, hpOf });
     if (r.error) return r;
     const msg = r.won ? `Palier ${r.floor} franchi : +${r.coins}` : r.end ? `Brèche refermée au palier ${r.floor}` : `Palier ${r.floor} : gardien trop solide (${r.hearts} cœur${r.hearts > 1 ? 's' : ''})`;
-    done(true, msg, r.won ? '#7fe0a0' : '#ff8a6a');
+    // v10.24.4 : quand le combat est montré (ui/fight-show.js), le message attend la fin du combat (r.toast).
+    if (quiet) { r.toast = [msg, r.won ? '#7fe0a0' : '#ff8a6a']; done(true, null); } else done(true, msg, r.won ? '#7fe0a0' : '#ff8a6a');
     return r;
   },
   riftPick(id) { const r = riftPick(state, id); done(Boolean(r), null); return r; },
   riftQuit() { const r = riftQuit(state); done(Boolean(r), r ? `Brèche quittée : ${r.cleared} palier${r.cleared > 1 ? 's' : ''}, +${r.coins}` : null); return r; },
   // v10.23 lot C-3 : Survie des Compagnons (core/event-survival.js)
   survivalStart(unitId) { const r = startSurvival(state, unitId); done(Boolean(r), r ? 'Survie : vague 1' : null, '#c9a8ff'); return r; },
-  survivalFight() {
+  survivalFight(quiet = false) {
     const hpOf = (stage) => enemyStats(stage, bossesForStage(stage)[0], true).hp;
     const r = survivalFight(state, { dps: computeHeroStats(state).dps, hpOf });
     if (r.error) return r;
     const msg = r.won ? `Vague ${r.wave} repoussée${r.record ? ' · nouveau record' : ''}` : r.end ? `Survie terminée à la vague ${r.wave}` : `Vague ${r.wave} trop forte (${r.lives} vie${r.lives > 1 ? 's' : ''})`;
-    done(true, msg, r.won ? '#7fe0a0' : '#ff8a6a');
+    // v10.24.4 : quand le combat est montré (ui/fight-show.js), le message attend la fin du combat (r.toast).
+    if (quiet) { r.toast = [msg, r.won ? '#7fe0a0' : '#ff8a6a']; done(true, null); } else done(true, msg, r.won ? '#7fe0a0' : '#ff8a6a');
     return r;
   },
   survivalPick(id) { const r = survivalPick(state, id); done(Boolean(r), null); return r; },
