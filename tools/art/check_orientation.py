@@ -59,7 +59,7 @@ def score(frame, base_grid, mirror_grid):
 def check(show_all=False):
     bad = []
     for key, anims in sorted(ANIMS.items()):
-        _view, base, _o, _s = _base(key)
+        base = _base(key)[1]  # v10.26.0 : _base renvoie 5 valeurs depuis l'ajout de « base »
         base = base.convert('RGBA')
         bg, mg = _grid(base), _grid(base.transpose(Image.FLIP_LEFT_RIGHT))
         for anim in anims:

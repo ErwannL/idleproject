@@ -1,12 +1,19 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.26.0 — Bram et Hivria identiques partout, Expédition pour tous
+## Ascendrya v10.26.1 — Retouches de Bram
+
+- **Bram** : les quelques pixels parasites au bord gauche de ses animations de repos et de marche ont disparu.
+- **Outils** : le contrôle du sens des sprites fonctionne de nouveau, et Bram et Hivria ont leur propre contrôle (tous tournés du bon côté).
+
+<details><summary>Ascendrya v10.26.0 — Bram et Hivria identiques partout, Expédition pour tous</summary>
 
 - **Bram et Hivria** : un seul dessin de référence, leur portrait. Leur personnage en combat et ses 4 animations (repos, marche, attaque, compétence) sont refaits à partir de ce portrait : Bram a son casque à cornes et son armure, Hivria sa couronne de glace et sa robe bleu nuit.
 - **Hivria** : la bannière d'invocation et l'image de révélation sont refaites. Sur PC, la bannière s'affiche entière (son visage n'est plus coupé). Sur téléphone, son nom ne passe plus sur son visage.
 - **Bannière de l'événement** : Bram et Hivria n'y sont plus dessinés dans un autre style ; leurs vrais portraits sont posés dessus.
 - **Expédition accessible à tous** : le gardien se règle sur ta force au 1er combat de la fête. Même en début de partie ou après une Renaissance, les premières étapes se passent tout de suite. Ce n'est jamais plus dur qu'avant.
 - **Expédition** : une barre verte ou rouge compare la force demandée et ta force, pour savoir si tu gagnes avant de combattre.
+
+</details>
 
 <details><summary>Ascendrya v10.25.0 — Cadrages, lisibilité et ergonomie</summary>
 

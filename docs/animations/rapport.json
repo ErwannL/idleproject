@@ -1,0 +1,1833 @@
+{
+ "ally_archangel": {
+  "attack": {
+   "mean": 0.646,
+   "spread": 0.938,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.054
+  },
+  "hover": {
+   "mean": 0.432,
+   "spread": 0.555,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.035
+  },
+  "swim": {
+   "mean": 0.868,
+   "spread": 0.945,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.072
+  },
+  "walk": {
+   "mean": 0.714,
+   "spread": 0.895,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.05
+  },
+  "cast": {
+   "mean": 0.33,
+   "spread": 0.756,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.029
+  },
+  "hurt": {
+   "mean": 0.69,
+   "spread": 0.892,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.0
+  },
+  "idle": {
+   "mean": 0.103,
+   "spread": 0.262,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.001
+  },
+  "ultimate": {
+   "mean": 0.494,
+   "spread": 0.96,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.124
+  },
+  "victory": {
+   "mean": 0.176,
+   "spread": 0.376,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.03
+  }
+ },
+ "ally_azure_paladin": {
+  "attack": {
+   "mean": 0.685,
+   "spread": 0.961,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.0
+  },
+  "walk": {
+   "mean": 0.644,
+   "spread": 0.932,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.009
+  },
+  "cast": {
+   "mean": 0.544,
+   "spread": 0.924,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.034
+  },
+  "hurt": {
+   "mean": 0.861,
+   "spread": 0.966,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.0
+  },
+  "idle": {
+   "mean": 0.228,
+   "spread": 0.508,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.0
+  },
+  "ultimate": {
+   "mean": 0.431,
+   "spread": 0.965,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.0
+  },
+  "victory": {
+   "mean": 0.275,
+   "spread": 0.623,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.026
+  }
+ },
+ "ally_barbarian": {
+  "attack": {
+   "mean": 0.583,
+   "spread": 0.919,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.11
+  },
+  "walk": {
+   "mean": 0.723,
+   "spread": 0.933,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.059
+  },
+  "cast": {
+   "mean": 0.41,
+   "spread": 0.887,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.002
+  },
+  "hurt": {
+   "mean": 0.644,
+   "spread": 0.891,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.0
+  },
+  "idle": {
+   "mean": 0.158,
+   "spread": 0.514,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.003
+  },
+  "ultimate": {
+   "mean": 0.633,
+   "spread": 0.971,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.236
+  },
+  "victory": {
+   "mean": 0.032,
+   "spread": 0.189,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.0
+  }
+ },
+ "ally_bram": {
+  "attack": {
+   "mean": 0.801,
+   "spread": 0.975,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.066
+  },
+  "walk": {
+   "mean": 0.857,
+   "spread": 0.967,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.062
+  },
+  "cast": {
+   "mean": 0.436,
+   "spread": 0.979,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": -0.008
+  },
+  "idle": {
+   "mean": 0.114,
+   "spread": 0.238,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.003
+  }
+ },
+ "ally_demon_queen": {
+  "attack": {
+   "mean": 0.481,
+   "spread": 0.903,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.004
+  },
+  "hover": {
+   "mean": 0.436,
+   "spread": 0.778,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.008
+  },
+  "swim": {
+   "mean": 0.82,
+   "spread": 0.926,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.152
+  },
+  "walk": {
+   "mean": 0.663,
+   "spread": 0.949,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.104
+  },
+  "cast": {
+   "mean": 0.339,
+   "spread": 0.662,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.0
+  },
+  "hurt": {
+   "mean": 0.827,
+   "spread": 0.916,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.001
+  },
+  "idle": {
+   "mean": 0.188,
+   "spread": 0.397,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.021
+  },
+  "ultimate": {
+   "mean": 0.447,
+   "spread": 0.939,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.003
+  },
+  "victory": {
+   "mean": 0.353,
+   "spread": 0.716,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.0
+  }
+ },
+ "ally_dwarf": {
+  "attack": {
+   "mean": 0.422,
+   "spread": 0.67,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.081
+  },
+  "walk": {
+   "mean": 0.743,
+   "spread": 0.941,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.035
+  },
+  "cast": {
+   "mean": 0.84,
+   "spread": 0.999,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.063
+  },
+  "hurt": {
+   "mean": 0.871,
+   "spread": 0.942,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.0
+  },
+  "idle": {
+   "mean": 0.119,
+   "spread": 0.342,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.0
+  },
+  "ultimate": {
+   "mean": 0.563,
+   "spread": 0.968,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.013
+  },
+  "victory": {
+   "mean": 0.375,
+   "spread": 0.893,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.152
+  }
+ },
+ "ally_elf_archer": {
+  "attack": {
+   "mean": 0.781,
+   "spread": 0.952,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.005
+  },
+  "walk": {
+   "mean": 0.813,
+   "spread": 0.918,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.12
+  },
+  "cast": {
+   "mean": 0.343,
+   "spread": 0.769,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.007
+  },
+  "hurt": {
+   "mean": 0.802,
+   "spread": 0.926,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.004
+  },
+  "idle": {
+   "mean": 0.099,
+   "spread": 0.279,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.034
+  },
+  "ultimate": {
+   "mean": 0.496,
+   "spread": 0.987,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.13
+  },
+  "victory": {
+   "mean": 0.128,
+   "spread": 0.353,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.0
+  }
+ },
+ "ally_high_priest": {
+  "attack": {
+   "mean": 0.202,
+   "spread": 0.455,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.011
+  },
+  "walk": {
+   "mean": 0.73,
+   "spread": 0.921,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.063
+  },
+  "cast": {
+   "mean": 0.425,
+   "spread": 0.863,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.005
+  },
+  "hurt": {
+   "mean": 0.855,
+   "spread": 0.965,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.001
+  },
+  "idle": {
+   "mean": 0.14,
+   "spread": 0.322,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.01
+  },
+  "ultimate": {
+   "mean": 0.451,
+   "spread": 0.975,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.045
+  },
+  "victory": {
+   "mean": 0.039,
+   "spread": 0.21,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.003
+  }
+ },
+ "ally_hivria": {
+  "attack": {
+   "mean": 0.713,
+   "spread": 0.905,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.008
+  },
+  "walk": {
+   "mean": 0.597,
+   "spread": 0.932,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.023
+  },
+  "cast": {
+   "mean": 0.178,
+   "spread": 0.527,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.0
+  },
+  "idle": {
+   "mean": 0.244,
+   "spread": 0.375,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.018
+  }
+ },
+ "ally_ice_empress": {
+  "attack": {
+   "mean": 0.573,
+   "spread": 0.878,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.016
+  },
+  "swim": {
+   "mean": 0.784,
+   "spread": 0.905,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.118
+  },
+  "walk": {
+   "mean": 0.621,
+   "spread": 0.867,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.095
+  },
+  "cast": {
+   "mean": 0.335,
+   "spread": 0.887,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.0
+  },
+  "hurt": {
+   "mean": 0.762,
+   "spread": 0.889,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.017
+  },
+  "idle": {
+   "mean": 0.14,
+   "spread": 0.192,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.018
+  },
+  "ultimate": {
+   "mean": 0.508,
+   "spread": 0.955,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.144
+  },
+  "victory": {
+   "mean": 0.012,
+   "spread": 0.053,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.0
+  }
+ },
+ "ally_kael": {
+  "attack": {
+   "mean": 0.848,
+   "spread": 0.924,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.009
+  },
+  "walk": {
+   "mean": 0.786,
+   "spread": 0.919,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.124
+  },
+  "cast": {
+   "mean": 0.34,
+   "spread": 0.64,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.006
+  },
+  "idle": {
+   "mean": 0.09,
+   "spread": 0.338,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.002
+  }
+ },
+ "ally_lancer": {
+  "attack": {
+   "mean": 0.59,
+   "spread": 0.947,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.13
+  },
+  "walk": {
+   "mean": 0.764,
+   "spread": 0.978,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.137
+  },
+  "cast": {
+   "mean": 0.514,
+   "spread": 0.941,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.002
+  },
+  "hurt": {
+   "mean": 0.803,
+   "spread": 0.974,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.0
+  },
+  "idle": {
+   "mean": 0.135,
+   "spread": 0.314,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.005
+  },
+  "ultimate": {
+   "mean": 0.629,
+   "spread": 0.982,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.124
+  },
+  "victory": {
+   "mean": 0.041,
+   "spread": 0.199,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.002
+  }
+ },
+ "ally_lysandre": {
+  "attack": {
+   "mean": 0.58,
+   "spread": 0.939,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.0
+  },
+  "walk": {
+   "mean": 0.808,
+   "spread": 0.943,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.055
+  },
+  "cast": {
+   "mean": 0.343,
+   "spread": 0.78,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.004
+  },
+  "idle": {
+   "mean": 0.124,
+   "spread": 0.34,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.001
+  }
+ },
+ "ally_mercenary": {
+  "attack": {
+   "mean": 0.435,
+   "spread": 0.901,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.169
+  },
+  "walk": {
+   "mean": 0.805,
+   "spread": 0.92,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.045
+  },
+  "cast": {
+   "mean": 0.689,
+   "spread": 0.981,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.272
+  },
+  "hurt": {
+   "mean": 0.724,
+   "spread": 0.895,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.001
+  },
+  "idle": {
+   "mean": 0.177,
+   "spread": 0.554,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.0
+  },
+  "ultimate": {
+   "mean": 0.765,
+   "spread": 0.976,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.262
+  },
+  "victory": {
+   "mean": 0.362,
+   "spread": 0.897,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.113
+  }
+ },
+ "ally_moussette": {
+  "attack": {
+   "mean": 0.263,
+   "spread": 0.358,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.062
+  },
+  "walk": {
+   "mean": 0.732,
+   "spread": 0.894,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.049
+  },
+  "cast": {
+   "mean": 0.167,
+   "spread": 0.453,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.004
+  },
+  "idle": {
+   "mean": 0.094,
+   "spread": 0.288,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.006
+  }
+ },
+ "ally_ninja": {
+  "attack": {
+   "mean": 0.648,
+   "spread": 0.93,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.141
+  },
+  "walk": {
+   "mean": 0.711,
+   "spread": 0.871,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.118
+  },
+  "cast": {
+   "mean": 0.653,
+   "spread": 0.974,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.076
+  },
+  "hurt": {
+   "mean": 0.83,
+   "spread": 0.937,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.03
+  },
+  "idle": {
+   "mean": 0.09,
+   "spread": 0.285,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.009
+  },
+  "ultimate": {
+   "mean": 0.792,
+   "spread": 0.934,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.091
+  },
+  "victory": {
+   "mean": 0.049,
+   "spread": 0.251,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.0
+  }
+ },
+ "ally_priestess": {
+  "attack": {
+   "mean": 0.19,
+   "spread": 0.509,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.001
+  },
+  "walk": {
+   "mean": 0.746,
+   "spread": 0.947,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.08
+  },
+  "cast": {
+   "mean": 0.234,
+   "spread": 0.792,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.004
+  },
+  "hurt": {
+   "mean": 0.819,
+   "spread": 0.966,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.001
+  },
+  "idle": {
+   "mean": 0.121,
+   "spread": 0.343,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.005
+  },
+  "ultimate": {
+   "mean": 0.494,
+   "spread": 0.979,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.123
+  },
+  "victory": {
+   "mean": 0.071,
+   "spread": 0.289,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.002
+  }
+ },
+ "ally_pyromancer": {
+  "attack": {
+   "mean": 0.287,
+   "spread": 0.794,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.003
+  },
+  "walk": {
+   "mean": 0.12,
+   "spread": 0.319,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.015
+  },
+  "cast": {
+   "mean": 0.399,
+   "spread": 0.91,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.032
+  },
+  "hurt": {
+   "mean": 0.825,
+   "spread": 0.929,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.021
+  },
+  "idle": {
+   "mean": 0.171,
+   "spread": 0.378,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.019
+  },
+  "ultimate": {
+   "mean": 0.457,
+   "spread": 0.921,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.0
+  },
+  "victory": {
+   "mean": 0.069,
+   "spread": 0.209,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.004
+  }
+ },
+ "ally_ranger": {
+  "attack": {
+   "mean": 0.576,
+   "spread": 0.933,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.001
+  },
+  "walk": {
+   "mean": 0.812,
+   "spread": 0.948,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.069
+  },
+  "cast": {
+   "mean": 0.539,
+   "spread": 0.922,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.0
+  },
+  "hurt": {
+   "mean": 0.827,
+   "spread": 0.946,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.0
+  },
+  "idle": {
+   "mean": 0.168,
+   "spread": 0.507,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.009
+  },
+  "ultimate": {
+   "mean": 0.623,
+   "spread": 0.967,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.006
+  },
+  "victory": {
+   "mean": 0.32,
+   "spread": 0.832,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.0
+  }
+ },
+ "ally_rose_blade": {
+  "attack": {
+   "mean": 0.616,
+   "spread": 0.973,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.024
+  },
+  "walk": {
+   "mean": 0.735,
+   "spread": 0.932,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.02
+  },
+  "cast": {
+   "mean": 0.531,
+   "spread": 0.983,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.002
+  },
+  "hurt": {
+   "mean": 0.877,
+   "spread": 0.956,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.002
+  },
+  "idle": {
+   "mean": 0.358,
+   "spread": 0.648,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.031
+  },
+  "ultimate": {
+   "mean": 0.629,
+   "spread": 0.976,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.215
+  },
+  "victory": {
+   "mean": 0.048,
+   "spread": 0.266,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.002
+  }
+ },
+ "ally_seraphine": {
+  "attack": {
+   "mean": 0.711,
+   "spread": 0.954,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.154
+  },
+  "walk": {
+   "mean": 0.848,
+   "spread": 0.946,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.055
+  },
+  "cast": {
+   "mean": 0.314,
+   "spread": 0.834,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.001
+  },
+  "idle": {
+   "mean": 0.139,
+   "spread": 0.33,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.012
+  }
+ },
+ "ally_shadow": {
+  "attack": {
+   "mean": 0.613,
+   "spread": 0.936,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.058
+  },
+  "walk": {
+   "mean": 0.822,
+   "spread": 0.936,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.186
+  },
+  "cast": {
+   "mean": 0.743,
+   "spread": 0.996,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.082
+  },
+  "hurt": {
+   "mean": 0.782,
+   "spread": 0.915,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.0
+  },
+  "idle": {
+   "mean": 0.092,
+   "spread": 0.319,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.004
+  },
+  "ultimate": {
+   "mean": 0.407,
+   "spread": 0.956,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.132
+  },
+  "victory": {
+   "mean": 0.072,
+   "spread": 0.414,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.0
+  }
+ },
+ "ally_shadow_lord": {
+  "attack": {
+   "mean": 0.695,
+   "spread": 0.942,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.073
+  },
+  "swim": {
+   "mean": 0.837,
+   "spread": 0.93,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.166
+  },
+  "walk": {
+   "mean": 0.695,
+   "spread": 0.887,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.018
+  },
+  "cast": {
+   "mean": 0.539,
+   "spread": 0.946,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.001
+  },
+  "hurt": {
+   "mean": 0.661,
+   "spread": 0.868,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.0
+  },
+  "idle": {
+   "mean": 0.117,
+   "spread": 0.278,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.007
+  },
+  "ultimate": {
+   "mean": 0.56,
+   "spread": 0.967,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.025
+  },
+  "victory": {
+   "mean": 0.505,
+   "spread": 0.897,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.018
+  }
+ },
+ "ally_squire": {
+  "attack": {
+   "mean": 0.528,
+   "spread": 0.886,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.055
+  },
+  "walk": {
+   "mean": 0.375,
+   "spread": 0.783,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.035
+  },
+  "cast": {
+   "mean": 0.379,
+   "spread": 0.934,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.06
+  },
+  "hurt": {
+   "mean": 0.799,
+   "spread": 0.917,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.014
+  },
+  "idle": {
+   "mean": 0.228,
+   "spread": 0.492,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.03
+  },
+  "ultimate": {
+   "mean": 0.547,
+   "spread": 0.91,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.226
+  },
+  "victory": {
+   "mean": 0.381,
+   "spread": 0.776,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.001
+  }
+ },
+ "ally_sylvan_guardian": {
+  "attack": {
+   "mean": 0.659,
+   "spread": 0.851,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.117
+  },
+  "swim": {
+   "mean": 0.638,
+   "spread": 0.802,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.073
+  },
+  "walk": {
+   "mean": 0.688,
+   "spread": 0.806,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.06
+  },
+  "cast": {
+   "mean": 0.583,
+   "spread": 0.938,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.019
+  },
+  "hurt": {
+   "mean": 0.672,
+   "spread": 0.767,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.037
+  },
+  "idle": {
+   "mean": 0.146,
+   "spread": 0.399,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.003
+  },
+  "ultimate": {
+   "mean": 0.442,
+   "spread": 0.932,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.099
+  },
+  "victory": {
+   "mean": 0.169,
+   "spread": 0.695,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.002
+  }
+ },
+ "ally_witch": {
+  "attack": {
+   "mean": 0.484,
+   "spread": 0.949,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.06
+  },
+  "walk": {
+   "mean": 0.484,
+   "spread": 0.769,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.063
+  },
+  "cast": {
+   "mean": 0.175,
+   "spread": 0.478,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.034
+  },
+  "hurt": {
+   "mean": 0.891,
+   "spread": 0.966,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.0
+  },
+  "idle": {
+   "mean": 0.122,
+   "spread": 0.314,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.033
+  },
+  "ultimate": {
+   "mean": 0.547,
+   "spread": 0.993,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.24
+  },
+  "victory": {
+   "mean": 0.083,
+   "spread": 0.235,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.009
+  }
+ },
+ "pet_cat": {
+  "attack": {
+   "mean": 0.813,
+   "spread": 0.969,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.016
+  },
+  "walk": {
+   "mean": 0.745,
+   "spread": 0.937,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.032
+  },
+  "cast": {
+   "mean": 0.255,
+   "spread": 0.981,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.003
+  },
+  "hurt": {
+   "mean": 0.794,
+   "spread": 0.922,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.003
+  },
+  "idle": {
+   "mean": 0.222,
+   "spread": 0.45,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.025
+  },
+  "ultimate": {
+   "mean": 0.38,
+   "spread": 0.997,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.003
+  },
+  "victory": {
+   "mean": 0.747,
+   "spread": 0.986,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.003
+  }
+ },
+ "pet_crystal_hedgehog": {
+  "attack": {
+   "mean": 0.556,
+   "spread": 0.882,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.031
+  },
+  "swim": {
+   "mean": 0.564,
+   "spread": 0.789,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.035
+  },
+  "walk": {
+   "mean": 0.45,
+   "spread": 0.706,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.02
+  },
+  "cast": {
+   "mean": 0.549,
+   "spread": 0.996,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.004
+  },
+  "hurt": {
+   "mean": 0.629,
+   "spread": 0.875,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.004
+  },
+  "idle": {
+   "mean": 0.142,
+   "spread": 0.349,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.004
+  },
+  "ultimate": {
+   "mean": 0.508,
+   "spread": 1.0,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.035
+  },
+  "victory": {
+   "mean": 0.4,
+   "spread": 0.912,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.0
+  }
+ },
+ "pet_dragonling": {
+  "attack": {
+   "mean": 0.65,
+   "spread": 0.941,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.134
+  },
+  "walk": {
+   "mean": 0.543,
+   "spread": 0.93,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.105
+  },
+  "cast": {
+   "mean": 0.429,
+   "spread": 0.947,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.0
+  },
+  "hurt": {
+   "mean": 0.726,
+   "spread": 0.875,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.0
+  },
+  "idle": {
+   "mean": 0.284,
+   "spread": 0.486,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.026
+  },
+  "ultimate": {
+   "mean": 0.657,
+   "spread": 1.0,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.0
+  },
+  "victory": {
+   "mean": 0.675,
+   "spread": 0.942,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.114
+  }
+ },
+ "pet_fairy": {
+  "attack": {
+   "mean": 0.897,
+   "spread": 0.946,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.27
+  },
+  "walk": {
+   "mean": 0.596,
+   "spread": 0.86,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.069
+  },
+  "cast": {
+   "mean": 0.252,
+   "spread": 0.797,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.013
+  },
+  "hurt": {
+   "mean": 0.667,
+   "spread": 0.941,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.008
+  },
+  "idle": {
+   "mean": 0.324,
+   "spread": 0.857,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.015
+  },
+  "ultimate": {
+   "mean": 0.561,
+   "spread": 0.978,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.01
+  },
+  "victory": {
+   "mean": 0.335,
+   "spread": 0.832,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.01
+  }
+ },
+ "pet_golem": {
+  "attack": {
+   "mean": 0.204,
+   "spread": 0.672,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.02
+  },
+  "walk": {
+   "mean": 0.289,
+   "spread": 0.46,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.136
+  },
+  "cast": {
+   "mean": 0.278,
+   "spread": 0.894,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.0
+  },
+  "hurt": {
+   "mean": 0.719,
+   "spread": 0.871,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.007
+  },
+  "idle": {
+   "mean": 0.173,
+   "spread": 0.298,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.0
+  },
+  "ultimate": {
+   "mean": 0.615,
+   "spread": 1.0,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.0
+  },
+  "victory": {
+   "mean": 0.399,
+   "spread": 0.803,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.002
+  }
+ },
+ "pet_jade_turtle": {
+  "attack": {
+   "mean": 0.495,
+   "spread": 0.937,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.026
+  },
+  "swim": {
+   "mean": 0.432,
+   "spread": 0.736,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.046
+  },
+  "walk": {
+   "mean": 0.611,
+   "spread": 0.901,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.026
+  },
+  "cast": {
+   "mean": 0.415,
+   "spread": 0.999,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.0
+  },
+  "hurt": {
+   "mean": 0.577,
+   "spread": 0.83,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.006
+  },
+  "idle": {
+   "mean": 0.188,
+   "spread": 0.475,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.051
+  },
+  "ultimate": {
+   "mean": 0.615,
+   "spread": 0.999,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.0
+  },
+  "victory": {
+   "mean": 0.408,
+   "spread": 0.915,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.0
+  }
+ },
+ "pet_kitsune": {
+  "attack": {
+   "mean": 0.479,
+   "spread": 0.939,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.082
+  },
+  "swim": {
+   "mean": 0.624,
+   "spread": 0.846,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.038
+  },
+  "walk": {
+   "mean": 0.506,
+   "spread": 0.864,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.044
+  },
+  "cast": {
+   "mean": 0.423,
+   "spread": 0.981,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.0
+  },
+  "hurt": {
+   "mean": 0.75,
+   "spread": 0.916,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.047
+  },
+  "idle": {
+   "mean": 0.109,
+   "spread": 0.298,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.013
+  },
+  "ultimate": {
+   "mean": 0.572,
+   "spread": 0.925,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.0
+  },
+  "victory": {
+   "mean": 0.723,
+   "spread": 0.932,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.072
+  }
+ },
+ "pet_owl": {
+  "attack": {
+   "mean": 0.265,
+   "spread": 0.462,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.0
+  },
+  "walk": {
+   "mean": 0.509,
+   "spread": 0.868,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.0
+  },
+  "cast": {
+   "mean": 0.302,
+   "spread": 0.901,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.0
+  },
+  "hurt": {
+   "mean": 0.809,
+   "spread": 0.921,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.0
+  },
+  "idle": {
+   "mean": 0.322,
+   "spread": 0.733,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.0
+  },
+  "ultimate": {
+   "mean": 0.8,
+   "spread": 1.0,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.0
+  },
+  "victory": {
+   "mean": 0.607,
+   "spread": 0.929,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.0
+  }
+ },
+ "pet_phoenix": {
+  "attack": {
+   "mean": 0.695,
+   "spread": 0.944,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.217
+  },
+  "walk": {
+   "mean": 0.573,
+   "spread": 0.77,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.103
+  },
+  "cast": {
+   "mean": 0.52,
+   "spread": 1.0,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.0
+  },
+  "hurt": {
+   "mean": 0.738,
+   "spread": 0.887,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.072
+  },
+  "idle": {
+   "mean": 0.544,
+   "spread": 0.832,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.11
+  },
+  "ultimate": {
+   "mean": 0.633,
+   "spread": 1.0,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.0
+  },
+  "victory": {
+   "mean": 0.419,
+   "spread": 0.737,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.121
+  }
+ },
+ "pet_slime": {
+  "attack": {
+   "mean": 0.626,
+   "spread": 0.891,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.034
+  },
+  "walk": {
+   "mean": 0.471,
+   "spread": 0.808,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.054
+  },
+  "cast": {
+   "mean": 0.288,
+   "spread": 0.931,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.032
+  },
+  "hurt": {
+   "mean": 0.76,
+   "spread": 0.872,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.0
+  },
+  "idle": {
+   "mean": 0.175,
+   "spread": 0.544,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.007
+  },
+  "ultimate": {
+   "mean": 0.681,
+   "spread": 0.966,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.213
+  },
+  "victory": {
+   "mean": 0.22,
+   "spread": 0.626,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.027
+  }
+ },
+ "pet_wisp": {
+  "attack": {
+   "mean": 0.749,
+   "spread": 0.996,
+   "sameIdle": 1,
+   "n": 9,
+   "loss": 0.056
+  },
+  "walk": {
+   "mean": 0.357,
+   "spread": 0.76,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.011
+  },
+  "cast": {
+   "mean": 0.481,
+   "spread": 0.954,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.011
+  },
+  "hurt": {
+   "mean": 0.915,
+   "spread": 0.974,
+   "sameIdle": 1,
+   "n": 5,
+   "loss": 0.003
+  },
+  "idle": {
+   "mean": 0.395,
+   "spread": 0.754,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.056
+  },
+  "ultimate": {
+   "mean": 0.314,
+   "spread": 0.839,
+   "sameIdle": 1,
+   "n": 13,
+   "loss": 0.045
+  },
+  "victory": {
+   "mean": 0.576,
+   "spread": 0.871,
+   "sameIdle": 1,
+   "n": 8,
+   "loss": 0.019
+  }
+ }
+}
