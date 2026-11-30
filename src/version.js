@@ -1,3 +1,3 @@
 // Version du jeu (identique à package.json, vérifiée par tests/v78.test.js).
-export const GAME_VERSION = '10.24.4';
+export const GAME_VERSION = '10.25.0';
 export const REPO = 'ErwannL/idleproject';

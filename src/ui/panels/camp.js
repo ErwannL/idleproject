@@ -588,6 +588,15 @@ function rsDetail(state, now, def) {
       <p class="rs-keep">✓ Gardées après chaque Renaissance</p>${rsWorkers(state, now)}</aside>`;
 }
 
+// v10.25 : mêmes onglets sur Constructions, Recherches et Ouvriers (avant, la page Recherches les perdait : pas de retour clair).
+function deskModes(view, canFill) {
+  return mModes([
+    { id: 'map', label: 'Constructions', icon: `file:${ART('scene_tower')}`, action: 'bastion-view', value: 'map' },
+    { id: 'research', label: 'Recherches', icon: `file:${ART('research_node_book')}`, action: 'bastion-view', value: 'research' },
+    { id: 'workers', label: 'Ouvriers', icon: `file:${tradeArt('smith')}`, action: 'bastion-view', value: 'workers', badge: canFill },
+  ], view, { size: 64 });
+}
+
 function researchDesk(ui, state, now) {
   const v = ui.view;
   const age = Math.max(1, bastionAge(state));
@@ -606,8 +615,10 @@ function researchDesk(ui, state, now) {
     return `<button type="button" class="rs-tier${on ? ' on' : ''}${open ? '' : ' off'}" role="tab" aria-selected="${on}" data-action="bastion-page" data-value="${t}"${open ? '' : ` title="S'ouvre à l'Âge ${AGES[t - 1].roman} : ${escapeHtml(AGES[t - 1].name)}"`}>${open ? '' : img('icon_lock')}<span>Palier ${AGES[t - 1].roman}</span>${on && open ? `<small class="num">${rsCount(state, list)}</small>` : ''}</button>`;
   }).join('');
   const res = `<span class="rs-res"><span class="rs-pill" data-gloss="gold">${coin()}<b class="num">${formatNumber(Math.floor(state.gold))}</b></span><span class="rs-pill" data-gloss="shards">${shard()}<b class="num">${formatNumber(state.materials.shards)}</b></span></span>`;
-  return `<div class="m-frame m-hero rs-frame">${mTitle(`file:${ART('research_node_book')}`, 'Recherches', true)}
-    <div class="rs-top">${mBtn('‹ Carte du Bastion', { action: 'bastion-view', value: 'map', cls: 'auto' })}${res}</div>
+  const firstIdle = BUILDINGS.find((d) => !d.existing && buildingAccess(state, d.id).available && !workerOf(state, d.id));
+  const canFill = Boolean(firstIdle && workersPlaced(state) < workerSlots(state) && availableWorkers(state).some((c) => !workerBuilding(state, c.id)));
+  return `<div class="m-frame m-hero rs-frame">${mTitle('tab_expeditions', 'Bastion', true)}${deskModes('research', canFill)}
+    <div class="rs-top">${res}</div>
     <div class="d-cols2 rs-cols"><div class="rs-main"><div class="rs-branches" role="tablist">${branches}</div><div class="rs-tiers" role="tablist">${tiers}</div>${rsBook(ui, state, now, list, page, age, def.id)}</div>${rsDetail(state, now, def)}</div></div>`;
 }
 
@@ -973,11 +984,7 @@ function renderBastionDesk(ui, state, now, view) {
   if (!v.bastionSel || !buildingDef(v.bastionSel) || !buildingAccess(state, v.bastionSel).available) {
     v.bastionSel = view === 'workers' && firstIdle ? firstIdle.id : BUILDINGS.find((d) => bastionOf(state).buildings[d.id]?.build)?.id ?? 'forge'; // la fiche est toujours là
   }
-  const modes = mModes([
-    { id: 'map', label: 'Carte', icon: `file:${ART('scene_tower')}`, action: 'bastion-view', value: 'map' },
-    { id: 'research', label: 'Recherches', icon: `file:${ART('research_node_book')}`, action: 'bastion-view', value: 'research' },
-    { id: 'workers', label: 'Ouvriers', icon: `file:${tradeArt('smith')}`, action: 'bastion-view', value: 'workers', badge: canFill },
-  ], view, { size: 64 });
+  const modes = deskModes(view, canFill);
   const side = buildingSheet(ui, state, now);
   const left = view === 'workers'
     ? `${deskFree(state, false)}<div class="d-bs-rows">${deskWorkerRows(ui, state)}</div>`

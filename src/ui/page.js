@@ -78,7 +78,9 @@ function copyFrame() {
     const W = src.width, H = src.height;
     const band = w / h > 2.4; // bande du téléphone : assez de hauteur pour l'équipe entière
     const sh = Math.min(H, band ? H * 0.3 : H * 0.62), sw = Math.min(W, sh * (w / h));
-    const sx = Math.max(0, Math.min(W - sw, W * 0.4 - sw / 2));
+    // v10.25 : la vignette suit le héros (avant : cadrage fixe à 40 % de la scène, le héros et les monstres sortaient du cadre).
+    const hf = r?.heroScreenX && r?.width && r?.scale ? r.heroScreenX / (r.width * r.scale) : 0.4;
+    const sx = Math.max(0, Math.min(W - sw, W * hf - sw * 0.45));
     // Le sol (pieds de l'équipe) vers le bas de la vignette : on suit la ligne du sol de la scène.
     const gf = r?.height ? Math.min(0.97, (r.groundY + 6) / r.height) : 0.96;
     const sy = Math.max(0, Math.min(H - sh, H * gf - sh * 0.92));

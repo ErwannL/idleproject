@@ -1,0 +1,11 @@
+/* v10.25 : correctifs PC (aucun sélecteur téléphone). */
+/* Compagnons : au-delà de 14 cartes, la 3e rangée était écrasée à 46 px (gabarit prévu pour 2 rangées + la ligne des cadenas).
+   Les rangées prennent maintenant la hauteur d'une carte et la grille défile. */
+#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:has(> :nth-child(15 of .dc-card)) { grid-template-rows: none; grid-auto-rows: auto; align-content: start; }
+#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:has(> :nth-child(15 of .dc-card)) > .dc-card { height: 150px; }
+#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:has(> :nth-child(15 of .dc-card)) > .dc-locks { min-height: 46px; }
+/* Sac d'équipement : le badge « +4,3 % » chevauchait le bord haut de la case et la flèche verte. Il passe sous la case,
+   en pastille pleine largeur, avec plus d'espace entre les rangées ; la flèche (doublon du badge) est masquée quand il y a un badge. */
+#app#app#app#app:not(.m-phone) .de-bag .m-grid { row-gap: 26px; margin-top: 4px; }
+#app#app#app:not(.m-phone) .de-bag .m-tile .m-gain { top: auto; bottom: -19px; left: 0; right: 0; transform: none; max-width: none; text-align: center; padding: 0 2px; border-radius: 6px; font-size: 11px; line-height: 15px; }
+#app#app#app:not(.m-phone) .de-bag .m-tile:has(.m-gain) .m-up { display: none; }

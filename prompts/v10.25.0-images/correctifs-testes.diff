@@ -1,0 +1,104 @@
+diff --git a/index.html b/index.html
+index 07c8bf28..5d054eb2 100644
+--- a/index.html
++++ b/index.html
+@@ -70,6 +70,7 @@
+   <link rel="stylesheet" href="src/ui/events1023.css"> <!-- v10.23 lot E : écran Événements et page du grand événement -->
+   <link rel="stylesheet" href="src/ui/telephone1023.css"> <!-- v10.23 (A4) : téléphone — libellé « Invocation » de la barre du bas entier -->
+   <link rel="stylesheet" href="src/ui/expedition1023.css"> <!-- v10.23 lot C-1 : Expédition, reliques, défis (PC et téléphone séparés) -->
++  <link rel="stylesheet" href="src/ui/pc1025.css"> <!-- v10.25 : PC — Compagnons 3e rangée, badges du sac -->
+ </head>
+ <body>
+   <!-- v9.2.6 : écran de chargement (cercle de runes PixelLab), effacé par src/ui/ui-vfx.js bootDone() -->
+diff --git a/src/ui/page.js b/src/ui/page.js
+index 81d4947a..e00b1895 100644
+--- a/src/ui/page.js
++++ b/src/ui/page.js
+@@ -78,7 +78,9 @@ function copyFrame() {
+     const W = src.width, H = src.height;
+     const band = w / h > 2.4; // bande du téléphone : assez de hauteur pour l'équipe entière
+     const sh = Math.min(H, band ? H * 0.3 : H * 0.62), sw = Math.min(W, sh * (w / h));
+-    const sx = Math.max(0, Math.min(W - sw, W * 0.4 - sw / 2));
++    // v10.25 : la vignette suit le héros (avant : cadrage fixe à 40 % de la scène, le héros et les monstres sortaient du cadre).
++    const hf = r?.heroScreenX && r?.width && r?.scale ? r.heroScreenX / (r.width * r.scale) : 0.4;
++    const sx = Math.max(0, Math.min(W - sw, W * hf - sw * 0.45));
+     // Le sol (pieds de l'équipe) vers le bas de la vignette : on suit la ligne du sol de la scène.
+     const gf = r?.height ? Math.min(0.97, (r.groundY + 6) / r.height) : 0.96;
+     const sy = Math.max(0, Math.min(H - sh, H * gf - sh * 0.92));
+diff --git a/src/ui/panels/camp.js b/src/ui/panels/camp.js
+index 73a6e85a..9ad466e3 100644
+--- a/src/ui/panels/camp.js
++++ b/src/ui/panels/camp.js
+@@ -588,6 +588,15 @@ function rsDetail(state, now, def) {
+       <p class="rs-keep">✓ Gardées après chaque Renaissance</p>${rsWorkers(state, now)}</aside>`;
+ }
+ 
++// v10.25 : mêmes onglets sur Constructions, Recherches et Ouvriers (avant, la page Recherches les perdait : pas de retour clair).
++function deskModes(view, canFill) {
++  return mModes([
++    { id: 'map', label: 'Constructions', icon: `file:${ART('scene_tower')}`, action: 'bastion-view', value: 'map' },
++    { id: 'research', label: 'Recherches', icon: `file:${ART('research_node_book')}`, action: 'bastion-view', value: 'research' },
++    { id: 'workers', label: 'Ouvriers', icon: `file:${tradeArt('smith')}`, action: 'bastion-view', value: 'workers', badge: canFill },
++  ], view, { size: 64 });
++}
++
+ function researchDesk(ui, state, now) {
+   const v = ui.view;
+   const age = Math.max(1, bastionAge(state));
+@@ -606,8 +615,10 @@ function researchDesk(ui, state, now) {
+     return `<button type="button" class="rs-tier${on ? ' on' : ''}${open ? '' : ' off'}" role="tab" aria-selected="${on}" data-action="bastion-page" data-value="${t}"${open ? '' : ` title="S'ouvre à l'Âge ${AGES[t - 1].roman} : ${escapeHtml(AGES[t - 1].name)}"`}>${open ? '' : img('icon_lock')}<span>Palier ${AGES[t - 1].roman}</span>${on && open ? `<small class="num">${rsCount(state, list)}</small>` : ''}</button>`;
+   }).join('');
+   const res = `<span class="rs-res"><span class="rs-pill" data-gloss="gold">${coin()}<b class="num">${formatNumber(Math.floor(state.gold))}</b></span><span class="rs-pill" data-gloss="shards">${shard()}<b class="num">${formatNumber(state.materials.shards)}</b></span></span>`;
+-  return `<div class="m-frame m-hero rs-frame">${mTitle(`file:${ART('research_node_book')}`, 'Recherches', true)}
+-    <div class="rs-top">${mBtn('‹ Carte du Bastion', { action: 'bastion-view', value: 'map', cls: 'auto' })}${res}</div>
++  const firstIdle = BUILDINGS.find((d) => !d.existing && buildingAccess(state, d.id).available && !workerOf(state, d.id));
++  const canFill = Boolean(firstIdle && workersPlaced(state) < workerSlots(state) && availableWorkers(state).some((c) => !workerBuilding(state, c.id)));
++  return `<div class="m-frame m-hero rs-frame">${mTitle('tab_expeditions', 'Bastion', true)}${deskModes('research', canFill)}
++    <div class="rs-top">${res}</div>
+     <div class="d-cols2 rs-cols"><div class="rs-main"><div class="rs-branches" role="tablist">${branches}</div><div class="rs-tiers" role="tablist">${tiers}</div>${rsBook(ui, state, now, list, page, age, def.id)}</div>${rsDetail(state, now, def)}</div></div>`;
+ }
+ 
+@@ -973,11 +984,7 @@ function renderBastionDesk(ui, state, now, view) {
+   if (!v.bastionSel || !buildingDef(v.bastionSel) || !buildingAccess(state, v.bastionSel).available) {
+     v.bastionSel = view === 'workers' && firstIdle ? firstIdle.id : BUILDINGS.find((d) => bastionOf(state).buildings[d.id]?.build)?.id ?? 'forge'; // la fiche est toujours là
+   }
+-  const modes = mModes([
+-    { id: 'map', label: 'Carte', icon: `file:${ART('scene_tower')}`, action: 'bastion-view', value: 'map' },
+-    { id: 'research', label: 'Recherches', icon: `file:${ART('research_node_book')}`, action: 'bastion-view', value: 'research' },
+-    { id: 'workers', label: 'Ouvriers', icon: `file:${tradeArt('smith')}`, action: 'bastion-view', value: 'workers', badge: canFill },
+-  ], view, { size: 64 });
++  const modes = deskModes(view, canFill);
+   const side = buildingSheet(ui, state, now);
+   const left = view === 'workers'
+     ? `${deskFree(state, false)}<div class="d-bs-rows">${deskWorkerRows(ui, state)}</div>`
+diff --git a/src/ui/panels/event.js b/src/ui/panels/event.js
+index d67ce292..2f01e0f0 100644
+--- a/src/ui/panels/event.js
++++ b/src/ui/panels/event.js
+@@ -65,8 +65,7 @@ function grand(ui, state, ev) {
+       <div class="ev-coins">${walletIcon('eventCoins')}<b class="num">${formatNumber(rec.coins)}</b> <span>écus</span> · <span>Étapes</span> <b class="num">${rec.cleared}/${totalStages()}</b></div></div>
+     <div class="card"><div class="ev-map">${regions}</div>
+       ${next <= totalStages() ? `<div class="ev-fight"><span>Étape</span> <b class="num">${next}</b> · <span>Gardien d'étape</span> <b class="num">${stageLabel(eventStageLevel(state, next))}</b>
+-        <button class="btn btn-primary small" data-action="event-fight" data-value="${next}">Combattre</button>
+-        <button class="btn btn-gold small" data-action="event-chain" data-value="${next}" title="Combat les étapes suivantes tant qu'elles sont gagnées">Enchaîner</button></div>` : '<div class="good">Carte terminée.</div>'}
++        <button class="btn btn-gold small" data-action="event-fight" data-value="${next}">Combattre</button></div>` : '<div class="good">Carte terminée.</div>'}
+       ${last ? `<div class="muted">${last}</div>` : ''}
+       <div class="muted">Combat automatique : dégâts du héros pendant ${G.fightSeconds} s contre les PV du gardien. Étape ${G.fragmentStage} : fragment Légendaire universel.</div></div>
+     ${wb ? bossCard(state, wb) : ''}
+diff --git a/src/ui/pc1025.css b/src/ui/pc1025.css
+new file mode 100644
+index 00000000..617c2e6c
+--- /dev/null
++++ b/src/ui/pc1025.css
+@@ -0,0 +1,11 @@
++/* v10.25 : correctifs PC (aucun sélecteur téléphone). */
++/* Compagnons : au-delà de 14 cartes, la 3e rangée était écrasée à 46 px (gabarit prévu pour 2 rangées + la ligne des cadenas).
++   Les rangées prennent maintenant la hauteur d'une carte et la grille défile. */
++#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:has(> :nth-child(15 of .dc-card)) { grid-template-rows: none; grid-auto-rows: auto; align-content: start; }
++#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:has(> :nth-child(15 of .dc-card)) > .dc-card { height: 150px; }
++#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:has(> :nth-child(15 of .dc-card)) > .dc-locks { min-height: 46px; }
++/* Sac d'équipement : le badge « +4,3 % » chevauchait le bord haut de la case et la flèche verte. Il passe sous la case,
++   en pastille pleine largeur, avec plus d'espace entre les rangées ; la flèche (doublon du badge) est masquée quand il y a un badge. */
++#app#app#app#app:not(.m-phone) .de-bag .m-grid { row-gap: 26px; margin-top: 4px; }
++#app#app#app:not(.m-phone) .de-bag .m-tile .m-gain { top: auto; bottom: -19px; left: 0; right: 0; transform: none; max-width: none; text-align: center; padding: 0 2px; border-radius: 6px; font-size: 11px; line-height: 15px; }
++#app#app#app:not(.m-phone) .de-bag .m-tile:has(.m-gain) .m-up { display: none; }
