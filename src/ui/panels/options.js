@@ -22,6 +22,7 @@ function activeCodes(state, ui) {
       <span class="muted grow">${escapeHtml(cheatLabel(e.code))} · ×${formatNumber(e.count)} saisie${e.count > 1 ? 's' : ''}</span>
       <button class="btn small" data-action="cheat-remove" data-value="${escapeHtml(e.code)}" title="Retire le nombre de saisies indiqué dans « × fois »">Retirer</button>
       <button class="btn small btn-danger" data-action="cheat-remove" data-value="${escapeHtml(e.code)}" data-times="all">Tout ce code</button></div>`);
+  if (state.cheats?.dayShift) rows.unshift(`<div class="cheat-row"><b>CALENDRIER</b><span class="muted grow">Date de test : ${new Date(Date.now() + state.cheats.dayShift).toLocaleDateString('fr-FR')} (AUJOURDHUI pour revenir)</span></div>`); // v10.24.3
   if (state.cheats?.skipBattle) rows.unshift('<div class="cheat-row"><b>SKIPBATTLE</b><span class="muted grow">Combats passés (retaper le code pour arrêter)</span></div>');
   if (!rows.length) return '';
   return `<div class="cheat-list"><div class="section-title">Codes actifs (sans limite de durée)</div>${rows.join('')}

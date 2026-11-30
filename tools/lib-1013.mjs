@@ -57,7 +57,8 @@ export const closeAll = (page) => page.evaluate(() => {
 
 // Ouvre un onglet ; renvoie true s'il est bien ouvert (sinon : pas encore débloqué).
 export async function openTab(page, tab) {
-  await page.evaluate((t) => { try { __idle.ui.openTab(t); } catch { /* onglet inconnu */ } }, tab);
+  // v10.24.3 : pendant un grand événement, l'onglet Événement ouvre la page de l'événement ; `eventDoors` garde le panneau à contrôler.
+  await page.evaluate((t) => { try { __idle.ui.openTab(t, t === 'event' ? { eventDoors: true } : null); } catch { /* onglet inconnu */ } }, tab);
   await page.waitForTimeout(1300);
   await closeAll(page);
   return page.evaluate((t) => __idle.ui.tab === t && !document.querySelector('#panel')?.classList.contains('hidden'), tab);

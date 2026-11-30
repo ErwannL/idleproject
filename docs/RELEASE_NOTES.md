@@ -1,6 +1,18 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.24.2 — Petites retouches
+## Ascendrya v10.24.3 — Les événements dès maintenant
+
+- **Avant-première de décembre** : du 30/11 au 13/12, « La Nuit du Grand Gel » remplace l'Expédition des Anciens. On y retrouve Bram gratuit, Hivria en vedette, la Baleine-Banquise en World Boss, l'Expédition, la Survie, les Défis, les Missions et la Boutique. Sa progression est à part : en janvier, l'événement repart de zéro. Le Festival des Aurores reste du 14 au 27/12.
+- **Onglet Événement** : pendant un grand événement, il ouvre directement la page complète de l'événement. La croix ou Échap ramène au jeu.
+- **Téléphone** : l'Expédition des Anciens et la liste des Compagnons défilent de nouveau. Le World Boss, la Boutique des écus et le bas de la liste n'étaient plus atteignables.
+- **Boutique des écus** : les grimoires, les pierres et les essences ont leur icône.
+
+**Version dev : calendrier de test** (codes secrets)
+- Sauts directs : `AVANTPREMIERE`, `FESTIVAL`, `FESTIVAL2`, `JANVIER`, `QUINZAINE`, `ECHANGE`, `FEVRIER`, `MARS`, `AVRIL`.
+- `JOUR` avance d'un jour et `SEMAINE` d'une semaine (on peut les répéter). `AUJOURDHUI` revient à la vraie date.
+- Seule l'heure des événements change. La version publique n'a pas ces codes.
+
+<details><summary>Ascendrya v10.24.2 — Petites retouches</summary>
 
 - **Mars** :
   - la tuile Défis montre une épée plantée dans les ronces ;
@@ -10,6 +22,8 @@
 
 **Sur PC**
 - **Ignarok** est un peu plus petit en 1366×768, et dans sa dernière phase en 1920×1080.
+
+</details>
 
 <details><summary>Ascendrya v10.24.1 — Tout est dessiné</summary>
 

@@ -12,12 +12,13 @@ import { dayKey } from './income.js';
 import { attemptCoins, attemptSeed } from './world-boss.js'; // v9.2.9
 import { liveEvent, liveFlag, liveKnown, liveNow } from './live.js'; // v9.3.0 : live-ops
 import { eventParams } from '../data/live-catalog.js';
-import { festStartMs } from '../data/fest.js'; // v10.14 : Fêtes du mois
+import { festStartMs, previewOpen } from '../data/fest.js'; // v10.14 : Fêtes du mois
 import { auroraOpen } from '../data/aurora-fest.js'; // v10.23 (B) : l'ancien calendrier se tait pendant le Festival des Aurores
 
 // v10.23 (B) : fin de l'ancien calendrier 9.2.9 (EVENTS.end = le 28/12/2026 à 0 h, heure locale).
 export const legacyEndMs = () => new Date(`${EVENTS.end}T00:00:00`).getTime();
-export const legacyOver = (now) => now >= legacyEndMs() || auroraOpen(now);
+// v10.24.3 : et muet pendant l'avant-première de décembre (30/11 → 13/12), qui prend sa place.
+export const legacyOver = (now) => now >= legacyEndMs() || auroraOpen(now) || previewOpen(now);
 
 const DAY = 86400000;
 const anchorMs = () => new Date(`${EVENTS.anchor}T00:00:00`).getTime();

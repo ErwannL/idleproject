@@ -18,7 +18,7 @@ import { addCopy, emptyPity, rollOne, ssrDistribution, wishlistShares } from './
 import { addWallet, ensureEconomy, walletAmount } from './wallet.js';
 import { grantReward } from './rewards.js';
 import { liveFeatured, liveFlag, liveKnown, liveNow } from './live.js'; // v9.3.0 : live-ops
-import { festAt, festMonth } from '../data/fest.js'; // v10.14 : héros du mois
+import { festAt, festMonth, previewOpen, previewSheet } from '../data/fest.js'; // v10.14 : héros du mois
 import { festSummons } from './fest.js';
 
 export const FEATURED_SHARE = BANNERS.limited.fiftyFifty;
@@ -44,6 +44,8 @@ export function permanentSsr() {
 // de 14 jours ne sert que si le serveur n'a jamais répondu (docs/live-ops.md).
 export function featuredUnit(pool = 'limited', now = liveNow()) {
   if (normalizePool(pool) !== 'limited') return null;
+  const pv = previewFeatured(now); // v10.24.3 : Hivria en vedette pendant l'avant-première de décembre
+  if (pv) return asUnit(pv);
   if (liveKnown()) {
     const lb = liveFlag('featuredBanner') ? liveFeatured(now) : null;
     return lb ? asUnit(UNITS.find((c) => c.id === lb.unit) ?? null) : null;
@@ -61,6 +63,7 @@ export function featuredUnit(pool = 'limited', now = liveNow()) {
 
 // Fin de la période de la vedette (ms).
 export function featuredEnds(now = liveNow()) {
+  if (previewFeatured(now)) return previewSheet().end; // v10.24.3
   if (liveKnown()) return liveFeatured(now)?.end ?? 0; // v9.3.0
   const b = BANNER_RULES.enabled ? currentBanner(now) : null;
   if (b) return b.end;
@@ -69,6 +72,14 @@ export function featuredEnds(now = liveNow()) {
   const start = new Date(`${EVENTS.anchor}T00:00:00`).getTime();
   const period = BANNERS.limited.rotationDays * DAY;
   return start + (Math.floor((now - start) / period) + 1) * period;
+}
+
+// v10.24.3 : vedette de l'avant-première (seulement si le serveur ne programme pas lui-même une vedette de la fête).
+function previewFeatured(now) {
+  if (!previewOpen(now)) return null;
+  const id = previewSheet().featured;
+  if (liveKnown() && liveFlag('featuredBanner') && liveFeatured(now)?.unit === id) return null; // le serveur la donne déjà
+  return UNITS.find((c) => c.id === id) ?? null;
 }
 
 // v10.14 : héros du mois du calendrier des Fêtes (1er au dernier jour du mois) : { unit, end } ou null.

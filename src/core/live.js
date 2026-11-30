@@ -22,7 +22,12 @@ const listeners = new Set();
 
 // Tests : remplace la version du client.
 export function setLiveClientVersion(v) { version = v; }
-export function resetLive() { cfg = null; offset = 0; version = GAME_VERSION; }
+export function resetLive() { cfg = null; offset = 0; version = GAME_VERSION; testShift = 0; }
+// v10.24.3 : calendrier de test (version dev seulement, codes JOUR, SEMAINE, FESTIVAL, JANVIER… de core/cheat-codes.js) :
+// décale l'heure des événements pour essayer chaque phase sans attendre. 0 dans la version publique.
+let testShift = 0;
+export function setTestShift(ms) { testShift = Number.isFinite(ms) ? ms : 0; }
+export const testShiftMs = () => testShift;
 export function onLiveChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
 // Config pilotante : le serveur a répondu ET a déjà programmé quelque chose (programmed). Une config vide d'un serveur
@@ -31,8 +36,8 @@ export const liveKnown = () => cfg !== null && cfg.content.programmed !== false;
 export const liveReached = () => cfg !== null; // le serveur a répondu au moins une fois
 export const liveConfig = () => cfg?.content ?? null;
 export function liveNow(local = Date.now()) {
-  const t = local + offset;
-  return cfg ? Math.max(t, cfg.serverTime) : t;
+  const t = local + offset + testShift;
+  return cfg ? Math.max(t, cfg.serverTime + testShift) : t;
 }
 
 function valid(content) {

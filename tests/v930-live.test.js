@@ -28,7 +28,7 @@ import { allOffers } from '../src/core/store.js';
 
 const DAY = 86400000;
 const HOUR = 3600000;
-const T0 = Date.UTC(2026, 11, 1, 12);
+const T0 = Date.UTC(2026, 10, 15, 12); // v10.24.3 : avant l'avant-première de décembre (30/11), qui fait taire l'ancien calendrier
 
 async function setup({ keepSeed = false, at = T0, db = openDatabase(':memory:') } = {}) {
   let clock = at;
@@ -409,9 +409,10 @@ test('déploiement : vedettes du catalogue dans le même ordre que la rotation 9
   assert.deepEqual(Object.keys(LIVE_FEATURED_UNITS).filter((id) => ![...FESTIVAL_UNITS, ...EVENT_UNITS].some((u) => u.id === id)) /* v10.23 lot C-4 */, permanentSsr().map((u) => u.id)); // v10.22 : Ysolde en plus, hors rotation
   const cal = legacyCalendar(Date.UTC(2026, 10, 3));
   assert.equal(cal.events[0].cycle, 1);
-  assert.ok(cal.banners.length >= 3);
-  // v10.23 (B) : rien de l'ancien calendrier après le début du Festival des Aurores (14/12/2026).
-  const stop = new Date(2026, 11, 14).getTime();
+  assert.ok(cal.banners.length >= 2); // v10.24.3 : 2 (fin le 30/11) au lieu de 3
+  // v10.23 (B) : rien de l'ancien calendrier après le début du Festival des Aurores (14/12/2026) ;
+  // v10.24.3 : ni après le début de l'avant-première de décembre (30/11/2026).
+  const stop = new Date(2026, 10, 30).getTime();
   assert.ok([...cal.events, ...cal.banners].every((x) => x.end <= stop));
 });
 

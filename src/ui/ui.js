@@ -166,6 +166,7 @@ import { openWorldBoss } from './world-boss.js'; // v9.2.9 : World Boss
 import { openEventBoss } from './event-boss.js'; // v10.23 lot C-2 : World Boss du mois
 // v10.23 lot E : écran Événements et page du grand événement
 import { closeEventsScreen, openEventPage, openEventsScreen, renderEventsScreen } from './events-screen.js';
+import { currentFest } from '../core/fest.js'; // v10.24.3 : onglet Événement → page du grand événement
 import { rewardsHtml as eventRewardsHtml } from './event-page.js';
 // fin v10.23 lot E
 import eventPanel from './panels/event.js'; // v9.2.8
@@ -921,6 +922,13 @@ export class UI {
     // v10.16 (B1) : Missions, Chroniques et hauts faits sont la partie « Plus tard » de l'écran Objectifs.
     if (tab === 'contracts') { view = { ...(view ?? {}), objFocus: view?.missionTab === 'today' ? 'today' : 'later' }; tab = 'daybook'; }
     if (!PANELS[tab] || this.tabVisible[tab] === false) return;
+    // v10.24.3 : pendant un grand événement, l'onglet Événement ouvre directement sa page complète (Expédition, World Boss,
+    // Survie, Défis, Missions, Boutique) ; la croix de la page ramène au jeu. `view.eventDoors` garde l'ancienne page d'entrée.
+    if (tab === 'event' && !view?.eventDoors && typeof document !== 'undefined' && currentFest()?.kind === 'grand') {
+      if (this.tab) this.closePanel();
+      openEventPage(this, { direct: true });
+      return;
+    }
     if (this.view.themePreview && tab !== 'shop') this.actions.previewTheme(null); // v9.2.8 : fin de l'aperçu du thème
     this.sidePanel(true);
     if (tab === 'inventory') this.seenItemsUntil = this.state?.nextItemId ?? this.seenItemsUntil;

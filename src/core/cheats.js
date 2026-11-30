@@ -56,6 +56,7 @@ export function sanitizeCheats(raw) {
   // Version publique : tout état de triche venant d'une sauvegarde est ignoré.
   if (!BUILD.cheats || !raw || typeof raw !== 'object') return out;
   if (Array.isArray(raw.speeds)) out.speeds = raw.speeds.filter((v) => SPEEDS.includes(v));
+  if (Number.isFinite(raw.dayShift) && Math.abs(raw.dayShift) <= 400 * 86400000) out.dayShift = raw.dayShift; // v10.24.3 : calendrier de test
   // ≤ v8.6 : une entrée par saisie (avec une durée) → regroupées par code, sans durée.
   if (Array.isArray(raw.effects)) {
     for (const e of raw.effects) {
