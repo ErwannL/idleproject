@@ -13,7 +13,15 @@ export default {
     secondaryTagline: '3 compagnons contre 5 boss enchaînés.',
   },
   currency: { name: 'Bourgeons' },
-  art: { key: 'assets/ui/art1024/2027-03/key.png', banner: 'assets/ui/art1024/2027-03/banner.png', currency: 'assets/ui/art1024/2027-03/currency.png' }, // v10.24 lot 5 (PixelLab)
+  // v10.24.1 : titre de la Carte, noms des 3 régions (décors aussi en fond du World Boss) et dessins PixelLab (tools/art/pl1024_menus.py).
+  mapTitle: 'Les bois des Ronces',
+  regions: ['Lisière des ronces', 'Bois des cocons', 'Trône de ronces'],
+  art: {
+    key: 'assets/ui/art1024/2027-03/key.png', banner: 'assets/ui/art1024/2027-03/banner.png', currency: 'assets/ui/art1024/2027-03/currency.png',
+    regions: ['assets/ui/art1024/2027-03/region1.png', 'assets/ui/art1024/2027-03/region2.png', 'assets/ui/art1024/2027-03/region3.png'],
+    tiles: Object.fromEntries(['adventure', 'boss', 'survival', 'challenges', 'missions', 'shop'].map((n) => [n, `assets/ui/art1024/2027-03/tile_${n}.png`])),
+    relics: Object.fromEntries(['frost_shard', 'ember_charm', 'trail_compass', 'spare_heart', 'trial_seal', 'sand_glass'].map((id) => [id, `assets/ui/art1024/2027-03/relic_${id}.png`])),
+  },
   todo: [
     'Portraits et sprites : Moussette, Lysandre',
   ],
