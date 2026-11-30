@@ -52,7 +52,7 @@ test('F4 : bannière du mois sans héros dessinés, vrais portraits HD posés pa
   // sur téléphone les portraits de la carte sont masqués.
   const pc = css('src/ui/pc1025.css');
   assert.ok(/\.ev-main:has\(\.ev-card-heroes\) \.ev-heroes \.ev-hero-art \{ display: none; \}/.test(pc));
-  assert.ok(/\.ev-grand\.drawn > \.ev-card-heroes \{ display: none; \}/.test(css('src/ui/tel1025.css')));
+  assert.ok(/\.ev-grand\.drawn > \.ev-card-heroes\.ev-card-heroes \{ display: none; \}/.test(css('src/ui/tel1025.css')));
 });
 
 test('F4/F6/G : règles PC et téléphone bien préfixées', () => {

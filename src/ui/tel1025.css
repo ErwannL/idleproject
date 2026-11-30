@@ -28,7 +28,7 @@
 
 /* v10.26.0 (F4) Liste des événements : la carte est trop étroite pour le titre, le boss et deux portraits : les portraits HD
    restent dans la rangée « Personnages du mois » (une seule fois chacun). */
-#app#app.m-phone .ev1023 .ev-grand.drawn > .ev-card-heroes { display: none; }
+#app.m-phone .ev1023 .ev-main .ev-grand.drawn > .ev-card-heroes.ev-card-heroes { display: none; }
 /* Page de l'événement : portraits un peu plus grands dans les cartes de la bannière. */
 #app.m-phone .ev1023 .ev-hero-band.drawn .ev-pc-img { max-height: 76px; }
 /* v10.26.0 (G) Expédition : force demandée / force actuelle. */
