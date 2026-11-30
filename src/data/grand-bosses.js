@@ -458,7 +458,7 @@ export const EVENT_BOSSES = [
     phase66: ['narv_breakice', 'La banquise se brise', 'La banquise éclate sous l\'équipe.'],
     phase33: ['narv_dive', 'Plongée', 'Il disparaît sous la glace, puis jaillit sous l\'équipe.'] }),
   eventBoss({ id: 'ash_king', element: 'red', elementName: 'Feu', name: 'Ignarok', title: 'la Manticore des Cendres', color: '#ff6a3d', scale: 2.3, colossal: true, drawn: DRAWN.ash_king,
-    lore: 'Lion géant à crinière de flammes, queue de scorpion segmentée en obsidienne terminée par un grand dard recourbé, visage presque humain.',
+    lore: 'Lion ailé géant à crinière de flammes, ailes de chauve-souris brûlées, queue de scorpion segmentée en obsidienne dressée au-dessus du dos et terminée par un grand dard recourbé, visage presque humain.',
     beam: ['#ff6a3d', '#ffc890'], art: { box: [10, 20, 240, 232], head: [34, 110], mouth: [22, 124], hand: [30, 188] }, kit: [
       ['igna_claws', 'Griffes de braise', 'Ses griffes brûlantes lacèrent le héros.'],
       ['igna_sting', 'Dard d\'obsidienne', 'Son dard d\'obsidienne empoisonne le héros d\'un feu lent.'],

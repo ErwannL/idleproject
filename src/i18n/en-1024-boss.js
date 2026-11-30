@@ -15,7 +15,7 @@ export const EXACT_1024_BOSS = {
   'Il disparaît sous la glace, puis jaillit sous l\'équipe.': 'It vanishes under the ice, then bursts up beneath the team.',
   'Ignarok': 'Ignarok',
   'la Manticore des Cendres': 'the Ash Manticore',
-  'Lion géant à crinière de flammes, queue de scorpion segmentée en obsidienne terminée par un grand dard recourbé, visage presque humain.': 'A giant lion with a mane of flames, a segmented obsidian scorpion tail ending in a large curved stinger, and an almost human face.',
+  'Lion ailé géant à crinière de flammes, ailes de chauve-souris brûlées, queue de scorpion segmentée en obsidienne dressée au-dessus du dos et terminée par un grand dard recourbé, visage presque humain.': 'A giant winged lion with a mane of flames, burnt bat wings, a segmented obsidian scorpion tail arching over its back and ending in a large curved stinger, and an almost human face.',
   'Griffes de braise': 'Ember Claws',
   'Ses griffes brûlantes lacèrent le héros.': 'Its burning claws rake the hero.',
   'Dard d\'obsidienne': 'Obsidian Sting',

@@ -42,12 +42,13 @@ BOSSES = {
                        'narwhal horn made of glowing blue crystal pointing to the left, a jagged iceberg on its back with a tiny '
                        'frozen village of snowy wooden houses on it, pale blue-white skin with frost, small fierce eye, '
                        'water and ice shards splashing at the base'),
-    'ash_king': (2.3, 'a giant wingless manticore lion with a flaming mane and a segmented black obsidian scorpion tail ending in a large curved stinger',
-                 'giant manticore standing on four lion legs, with a segmented black obsidian scorpion tail with a large curved '
-                 'stinger: the tail is made of thick shiny black armored segments like a scorpion, it rises from the rump and '
-                 'curls high up and forward over its back, ending in a big sharp hooked obsidian stinger pointing forward to the '
-                 'left, NOT a lion tail, no flame on the tail tip; almost human bearded face with glowing ember eyes, huge mane '
-                 'of roaring orange flames, no wings, charcoal and ember-red fur'),
+    'ash_king': (2.3, 'a giant manticore lion with a flaming mane, small burnt bat wings folded up on its back, and a segmented black obsidian scorpion tail arching over the wings ending in a large curved stinger',
+                 'small giant manticore in the lower part of the image, wide framing with empty space above, standing on four lion '
+                 'legs; two small burnt tattered black bat wings folded and pointing straight UP from the middle of its back; '
+                 'behind them a segmented black obsidian scorpion tail made of thick shiny armored segments rises from the rump, '
+                 'arches high ABOVE the wings and curves forward, ending in a big sharp hooked obsidian stinger hanging in front of '
+                 'the wings above the head, stinger clearly separated from the wings, NOT a lion tail, no flame on the tail; almost '
+                 'human face with glowing ember eyes, huge mane of orange flames, charcoal fur'),
     'sylvan_abomination': (2.4, 'a colossal praying mantis queen with bramble scythe arms, dead-leaf wings and amber eyes',
                            'colossal praying mantis queen standing upright, long green-brown body, raised front scythe arms '
                            'made of thorny brambles, wings made of dead autumn leaves folded on its back, large glowing amber '
@@ -62,7 +63,7 @@ SEEDS = {k: [1024 + i * 11 + d for d in (0, 3, 7)] for i, k in enumerate(ORDER)}
 
 ANGRY = {
     'frost_colossus': 'enraged: the same whale breaking out of shattered ice, the crystal horn glowing bright cyan, cracks of blue light on its skin, the iceberg on its back broken and crumbling, fiercer',
-    'ash_king': 'enraged: the same manticore with its mane blazing white-hot, burning cracks of lava on its body, the same segmented black obsidian scorpion tail curled high with its large curved stinger glowing yellow at the tip, no wings, fiercer',
+    'ash_king': 'enraged: the same manticore with its mane blazing white-hot, burning cracks of lava on its body, the same segmented black obsidian scorpion tail curled high with its large curved stinger glowing yellow at the tip, the same burnt bat wings with glowing ember edges, fiercer',
     'sylvan_abomination': 'enraged: the same mantis queen, the cocons under the belly split open, glowing amber veins, thorns longer and sharper, scythes raised high, fiercer',
     'void_archon': 'enraged: the same cosmic centipede coiled tighter, its star rings blazing bright white and violet, eyes burning, mandibles open wide, fiercer',
 }
@@ -87,13 +88,13 @@ DESC = {
         'transform': 'the pack ice shatters: the whale thrashes and heaves up violently, cracks spread through the ice and the iceberg, horn glowing, then settles',
     },
     'ash_king': {
-        'idle': 'idle loop: the manticore breathes heavily, the flaming mane flickers, the segmented scorpion tail sways above with its curved stinger',
+        'idle': 'idle loop: the manticore breathes heavily, the flaming mane flickers, burnt bat wings slowly flex, the segmented scorpion tail sways above with its curved stinger',
         'attack': 'ember claws: the manticore rears up then swipes its front claws down and forward to the left in a fast strike, then settles',
-        'hurt': 'hit from the left: the manticore flinches backwards to the right, face grimacing, scorpion tail jerking, then recovers',
+        'hurt': 'hit from the left: the manticore flinches backwards to the right, face grimacing, wings and scorpion tail jerking, then recovers',
         'throw': 'obsidian sting: the segmented scorpion tail arches far back over the body, then whips forward over the head to stab towards the left, then pulls back' + NO_FX,
         'beam': 'roar: the manticore lowers its head then opens its human-like mouth very wide and roars forward to the left, mane flaring, head sweeping down, then closes' + NO_FX,
-        'death': 'collapsing: the legs buckle, the manticore falls heavily onto its side, the scorpion tail drops limp, flames die out, then still',
-        'transform': 'the mane ignites: the manticore rears up on its hind legs, scorpion tail raised high, mane bursting into huge flames, then lands',
+        'death': 'collapsing: the legs buckle, the manticore falls heavily onto its side, wings fold limp, the scorpion tail drops, flames die out, then still',
+        'transform': 'the mane ignites: the manticore rears up on its hind legs, wings spread wide, scorpion tail raised high, mane bursting into huge flames, then lands',
     },
     'sylvan_abomination': {
         'idle': 'idle loop: the mantis sways slowly from side to side, scythes twitching, antennae moving, leaf wings trembling',

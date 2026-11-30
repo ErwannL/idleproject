@@ -15,7 +15,7 @@ export const EXACT_1024_BOSS = {
   'Il disparaît sous la glace, puis jaillit sous l\'équipe.': '얼음 아래로 사라졌다가 팀 아래에서 솟구친다.',
   'Ignarok': '이그나록',
   'la Manticore des Cendres': '잿불 만티코어',
-  'Lion géant à crinière de flammes, queue de scorpion segmentée en obsidienne terminée par un grand dard recourbé, visage presque humain.': '불꽃 갈기의 거대한 사자. 크게 휜 독침으로 끝나는 마디진 흑요석 전갈 꼬리, 사람 같은 얼굴.',
+  'Lion ailé géant à crinière de flammes, ailes de chauve-souris brûlées, queue de scorpion segmentée en obsidienne dressée au-dessus du dos et terminée par un grand dard recourbé, visage presque humain.': '불꽃 갈기의 거대한 날개 사자. 그을린 박쥐 날개, 등 위로 솟아 크게 휜 독침으로 끝나는 마디진 흑요석 전갈 꼬리, 사람 같은 얼굴.',
   'Griffes de braise': '잿불 발톱',
   'Ses griffes brûlantes lacèrent le héros.': '불타는 발톱이 영웅을 할퀸다.',
   'Dard d\'obsidienne': '흑요석 독침',
