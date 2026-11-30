@@ -1,6 +1,46 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.23.0 — Les événements du mois
+## Ascendrya v10.24.0 — Les événements illustrés
+
+**4 nouveaux World Boss, enfin dessinés**
+- **Narvalorn, la Baleine-Banquise** (janvier), **Ignarok, la Manticore des Cendres** (février), **Sylvamante, la Mante Reine des Ronces** (mars) et **Nyxapode, le Mille-Pattes du Néant** (avril) remplacent les anciennes silhouettes.
+- Ce sont les plus grands monstres du jeu. Ils peuvent dépasser de l'écran, mais leur tête reste visible et ils ne cachent jamais ton héros.
+- Chacun a 3 nouvelles attaques et 2 phases. Pendant la Prière de Sylvamante, garde ton rythme pour l'interrompre. Pendant l'Éclipse de Nyxapode, chaque coup vise la tête.
+
+**Bram et Hivria, les personnages de janvier**
+- Ils ont leurs vrais dessins : sprite de combat animé, portrait et illustration éveillée.
+- Hivria a aussi sa bannière d'invocation et une grande révélation.
+
+**Des menus illustrés**
+- **Janvier, « La Nuit du Grand Gel »** :
+  - une grande bannière ;
+  - la Carte « Les terres du Grand Gel », avec 3 décors (avant-poste gelé, forêt de sapins, sanctuaire de glace) ;
+  - 6 tuiles illustrées et la monnaie Flocon ;
+  - 6 reliques dessinées.
+- **Février à avril** : leur bannière et leur icône de monnaie.
+
+**Quêtes et récompenses**
+- **Quêtes d'histoire** : 7 en janvier, une de plus chaque jour, avec Bram et Hivria. Bram cherche son village emporté par Narvalorn. On peut les rattraper jusqu'au jour 14, et la dernière quête donne une copie de Bram.
+- **De nouvelles missions** suivent les attaques des boss : briser la banquise, interrompre la Prière, viser la tête pendant l'Éclipse…
+- **L'écran Récompenses** regroupe tout sur une page, avec « Tout récupérer » :
+  - les coffres d'étoiles ;
+  - les paliers du boss et de la Survie ;
+  - le classement ;
+  - les jalons d'invocation ;
+  - la progression de Bram.
+
+**Ce qui reste à dessiner** (en attendant : « Portrait à faire », « Dessin à faire » ou une icône)
+- Kael, Séraphine, Moussette, Lysandre, Orin et Nyx : ils arriveront un mois à la fois.
+- Pour février à avril : les décors de la Carte (ceux de l'ancien thème restent), les tuiles des modes et les icônes des reliques.
+- Les attaques Rugissement (Ignarok) et Plongée (Narvalorn) ont leur animation, mais pas encore leur effet en combat.
+
+**Sur PC**
+- La page de l'événement tient sans barre de défilement, en 1920×1080 comme en 1366×768.
+
+**Sur téléphone**
+- Le World Boss occupe les deux tiers droits de la scène. Sa barre de vie est en haut, et ton héros reste toujours visible.
+
+<details><summary>Ascendrya v10.23.0 — Les événements du mois</summary>
 
 **Un nouveau rythme chaque mois (à partir de janvier 2027)**
 - **Du 1 au 14 : le grand événement.** Du 15 au 28 : un événement secondaire. Du 29 à la fin du mois : la boutique et l'annonce du mois suivant.
@@ -30,6 +70,8 @@
 
 **Sur téléphone**
 - Le libellé « Invocation » de la barre du bas n'est plus coupé.
+
+</details>
 
 <details><summary>Ascendrya v10.22.0 — Festival des Aurores</summary>
 
