@@ -133,11 +133,14 @@
 
 /* Téléphone : bannière recadrée, personnages en bas de la bannière, tuiles 3 × 2 */
 #app.m-phone .ev1023 .ev-hero-band.drawn { min-height: 210px; padding: 8px; }
-#app.m-phone .ev1023 .ev-hero-band.drawn .ev-pc { width: 92px; padding: 4px 2px; }
+#app.m-phone .ev1023 .ev-hero-band.drawn .ev-pc { width: 112px; padding: 4px 3px; }
 #app.m-phone .ev1023 .ev-hero-band.drawn .ev-pc-img { max-height: 64px; }
-#app.m-phone .ev1023 .ev-hero-band.drawn .ev-tag { font-size: 10px; }
+#app.m-phone .ev1023 .ev-hero-band.drawn .ev-tag { font-size: 11px; line-height: 1.25; }
 #app.m-phone .ev1023 .ev-band-title { font-size: 22px; }
 #app.m-phone .ev1023 .ev-tile.drawn b { font-size: 13px; }
+/* v10.24.4 : l'état de chaque mode (essais, record, étape requise) reste lisible sur téléphone */
+#app.m-phone .ev1023 .ev-tile.drawn small { display: block; font-size: 11px; line-height: 1.2; color: #dfe6f7; }
+#app.m-phone .ev1023 .ev-tile.drawn .ev-tile-txt { padding: 3px 4px 5px; background: linear-gradient(180deg, rgba(8,12,28,.7), rgba(8,12,28,.95)); }
 #app.m-phone .ev1023 .ev-summon .ev-rw-btn { flex: 0 0 auto; }
 
 /* PC : une page, rien ne défile à 1920×1080 ; à 1366×768 seule la zone principale défile */

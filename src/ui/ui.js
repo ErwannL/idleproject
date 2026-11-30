@@ -97,7 +97,7 @@ import { loginPending } from '../core/missions.js';
 import { morph } from './morph.js'; // v9.3.9
 import { suggestedTalent } from '../core/rebirth.js'; // v9.3.9
 import { ADV, elementBadge, elementWheel, strongAgainst } from '../core/elements.js'; // v9.5.1
-import { companionById } from '../core/companions.js'; // v9.5.1
+import { companionById, equippedCompanions } from '../core/companions.js'; // v9.5.1 ; v10.24.4 : équipe du combat de la Brèche
 import { COMPANION_ROLES, ROLES } from '../data/synergies.js'; // v10.1
 import { dormantResources } from '../core/daybook.js';
 import { openArenaMap, survivalAsCards } from './arena-map.js'; // v10.2 (P6)
@@ -146,7 +146,7 @@ import { recycleRules } from '../core/inventory.js';
 import { invFeatureOpen as forgeOpen } from '../core/unlocks.js';
 import { arenaUnlocked, survivalTriesLeft } from '../core/arena.js';
 import worldPanel from './panels/world.js';
-import { BANNER_RULES } from '../data/banners.js';
+import { BANNER_RULES, UNITS } from '../data/banners.js';
 import { TOWER, towerTimeLeft } from '../core/tower.js';
 import { cheatTimes, simSpeed, unlockedSpeeds } from '../core/cheats.js';
 import { PRESTIGE } from '../data/prestige.js';
@@ -167,6 +167,8 @@ import { openEventBoss } from './event-boss.js'; // v10.23 lot C-2 : World Boss 
 // v10.23 lot E : écran Événements et page du grand événement
 import { closeEventsScreen, openEventPage, openEventsScreen, renderEventsScreen } from './events-screen.js';
 import { currentFest } from '../core/fest.js'; // v10.24.3 : onglet Événement → page du grand événement
+import { riftFoes, showFight, survivalFoes } from './fight-show.js'; // v10.24.4 : combats visibles (Brèche, Survie)
+import { survivalStatus } from '../core/event-survival.js'; // v10.24.4
 import { rewardsHtml as eventRewardsHtml } from './event-page.js';
 // fin v10.23 lot E
 import eventPanel from './panels/event.js'; // v9.2.8
@@ -1355,9 +1357,18 @@ export class UI {
       case 'fest-hub-close': closeFestHub(this); this.invalidate(); break;
       case 'rift-start': if (el.closest('#modal')) this.closeModal(); a.riftStart(); break;
       case 'rift-fight': { // v10.14.1 : fin de course → fenêtre « Brèche terminée » (palier, record, « Encore une fois »)
+        if (this.root?.querySelector('.fs-overlay')) break; // v10.24.4 : un combat est déjà à l'écran
         const r = a.riftFight();
-        if (r?.end) riftEnd(this, r.end, r.given);
-        else if (r?.given && Object.keys(r.given).length) this.chestReveal(r.given, `Brèche · palier ${r.floor} pour la première fois`);
+        if (!r || r.error) break;
+        const after = () => {
+          if (r.end) riftEnd(this, r.end, r.given);
+          else if (r.given && Object.keys(r.given).length) this.chestReveal(r.given, `Brèche · palier ${r.floor} pour la première fois`);
+          this.invalidate();
+        };
+        // v10.24.4 : le combat se voit (ui/fight-show.js), puis la suite habituelle (bénédiction, fin de course).
+        showFight(this, { title: `Brèche · palier ${r.floor}`, sub: r.won ? '' : `${Math.max(0, r.hearts ?? 0)} cœur${(r.hearts ?? 0) > 1 ? 's' : ''} restant${(r.hearts ?? 0) > 1 ? 's' : ''}`,
+          allies: ['hero_idle', ...equippedCompanions(this.state).map((c) => c.sprite)], foes: riftFoes(r.floor), foeName: `Gardien du palier ${r.floor}`,
+          dealt: r.dealt, hp: r.hp, won: r.won, loseText: '−1 cœur', accent: currentFest()?.accent }, after);
         break;
       }
       case 'rift-pick': a.riftPick(value); break;
@@ -1365,7 +1376,15 @@ export class UI {
       case 'fest-survival': {
         const [op, arg] = String(value ?? '').split('|');
         if (op === 'start') a.survivalStart(arg);
-        else if (op === 'fight') { const r = a.survivalFight(); if (r?.end) survivalEnd(this, r.end); }
+        else if (op === 'fight') { // v10.24.4 : le combat de la vague se voit (ui/fight-show.js)
+          if (this.root?.querySelector('.fs-overlay')) break;
+          const unit = UNITS.find((u) => u.id === survivalStatus(this.state)?.run?.unit);
+          const r = a.survivalFight();
+          if (!r || r.error) break;
+          showFight(this, { title: `Survie · vague ${r.wave}`, sub: unit ? unit.name : '', allies: [unit?.sprite ?? 'hero_idle'], foes: survivalFoes(r.wave),
+            foeName: `Vague ${r.wave}`, dealt: r.dealt, hp: r.hp, won: r.won, loseText: `−1 vie (${Math.max(0, r.lives ?? 0)} restante${(r.lives ?? 0) > 1 ? 's' : ''})`, accent: currentFest()?.accent },
+          () => { if (r.end) survivalEnd(this, r.end); this.invalidate(); });
+        }
         else if (op === 'pick') a.survivalPick(arg);
         else if (op === 'quit') { const r = a.survivalQuit(); if (r) survivalEnd(this, r); }
         else if (op === 'claim') { const r = a.survivalClaim(Number(arg)); if (r) this.chestReveal(r.given, `Survie · vague ${r.wave}`); }

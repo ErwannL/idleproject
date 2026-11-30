@@ -66,7 +66,12 @@ export function renderEventsScreen(ui) {
   el.className = `ev1023 ${page ? 'ev-page' : 'ev-list'}`;
   el.setAttribute('aria-label', page ? f.title : 'Événements');
   el.style.setProperty('--ev-accent', /^#[0-9a-f]{6}$/i.test(f?.accent ?? '') ? f.accent : '#c9a14a');
-  el.innerHTML = page ? eventPageHtml(ui.state, f) : listHtml(ui.state, ui.events.tab);
+  // v10.24.4 : redessiné chaque seconde, mais le contenu n'est remplacé que s'il a changé. Avant, toute la page (images
+  // comprises) était reconstruite chaque seconde : le téléphone ramait et un toc pouvait tomber entre deux versions du bouton.
+  const html = page ? eventPageHtml(ui.state, f) : listHtml(ui.state, ui.events.tab);
+  if (el.__html === html) return;
+  el.__html = html;
+  el.innerHTML = html;
   const main = el.querySelector('.ev-main');
   if (main) main.scrollTop = keep;
 }

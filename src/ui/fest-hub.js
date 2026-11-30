@@ -111,7 +111,12 @@ export function renderFestHub(ui) {
   const coins = festRecord(state).coins;
   if (typeof ui.festHub.coins === 'number' && coins > ui.festHub.coins) ui.festHub.bumpAt = Date.now();
   ui.festHub.coins = coins;
-  el.innerHTML = f.kind === 'aurora' ? auroraHubHtml(state, f, ui.festHub.tab, ui.festHub, { bossTab, bossArt, rank: ui.auroraRank }) : hubHtml(state, f, ui.festHub.tab, ui.festHub);
+  const html = f.kind === 'aurora' ? auroraHubHtml(state, f, ui.festHub.tab, ui.festHub, { bossTab, bossArt, rank: ui.auroraRank }) : hubHtml(state, f, ui.festHub.tab, ui.festHub);
+  // v10.24.4 : le contenu n'est remplacé que s'il a changé (avant : reconstruit jusqu'à 6 fois par seconde, images comprises,
+  // ce qui faisait ramer le téléphone et perdait parfois un toc).
+  if (el.__html === html) return;
+  el.__html = html;
+  el.innerHTML = html;
   const m2 = el.querySelector('.fh-main');
   if (m2) m2.scrollTop = scroll;
 }

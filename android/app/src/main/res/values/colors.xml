@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- v10.24.4 : fond sombre du jeu (#0b1124), derrière la barre d'état et la barre de navigation. -->
+    <color name="ascendryaBackground">#0B1124</color>
+</resources>

@@ -1,6 +1,18 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.24.3 — Les événements dès maintenant
+## Ascendrya v10.24.4 — Événement plus fluide
+
+- **Fluidité** : les écrans d'événement ne figent plus le jeu et utilisent beaucoup moins de mémoire. Le combat ne se dessine plus en arrière-plan quand un écran plein écran le cache.
+- **Brèche et Survie** : on voit maintenant le combat (tes héros contre les ennemis, la barre de vie qui descend), puis le résultat. Le bouton « Passer » permet d'aller directement au résultat.
+- **World Boss** : la vignette et la grande image de la Nuit du Grand Gel montrent maintenant la même baleine que le combat (Narvalorn).
+- **Hivria** : sur la bannière d'invocation, elle a la même couleur de peau que dans la liste des héros.
+- **Lisibilité** :
+  - sur téléphone, chaque tuile de l'événement affiche son état (essais du World Boss, record de Survie, étape à atteindre) ;
+  - les étiquettes des héros de la bannière sont plus grandes ;
+  - le nom d'Aurorax ressort mieux sur son dessin.
+- **Android** : le jeu ne passe plus sous la barre d'état du téléphone (heure, batterie).
+
+<details><summary>Ascendrya v10.24.3 — Les événements dès maintenant</summary>
 
 - **Avant-première de décembre** : du 30/11 au 13/12, « La Nuit du Grand Gel » remplace l'Expédition des Anciens. On y retrouve Bram gratuit, Hivria en vedette, la Baleine-Banquise en World Boss, l'Expédition, la Survie, les Défis, les Missions et la Boutique. Sa progression est à part : en janvier, l'événement repart de zéro. Le Festival des Aurores reste du 14 au 27/12.
 - **Onglet Événement** : pendant un grand événement, il ouvre directement la page complète de l'événement. La croix ou Échap ramène au jeu.
@@ -13,6 +25,8 @@
 - Sauts directs : `AVANTPREMIERE`, `FESTIVAL`, `FESTIVAL2`, `JANVIER`, `QUINZAINE`, `ECHANGE`, `FEVRIER`, `MARS`, `AVRIL`.
 - `JOUR` avance d'un jour et `SEMAINE` d'une semaine (on peut les répéter). `AUJOURDHUI` revient à la vraie date.
 - Seule l'heure des événements change. La version publique n'a pas ces codes.
+
+</details>
 
 <details><summary>Ascendrya v10.24.2 — Petites retouches</summary>
 

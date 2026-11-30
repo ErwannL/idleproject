@@ -2199,6 +2199,7 @@ function tick() {
 setInterval(tick, SIM_INTERVAL_MS);
 
 let lastFrame = performance.now();
+let coveredAt = 0; // v10.24.4 : dernière mise à jour du HUD sous un écran plein cadre
 let sceneDt = 0; // v10.4 : temps à rattraper par le dessin de la scène (une image sur deux pendant une page)
 function frame(ts) {
   const gap = ts - lastFrame;
@@ -2242,11 +2243,19 @@ function frame(ts) {
   if (ui.sleeping) { ui.updateVigil?.(); requestAnimationFrame(frame); return; }
   // v10.2 (P6) : pendant l'Arène sur la carte (plein écran), la scène de campagne n'est pas dessinée (la simulation tourne).
   // v10.4 (partie 1) : page plein écran ouverte → la scène, voilée et recopiée en petit, est dessinée à ≈ 30 i/s.
-  sceneDt = ui.arenaOpen ? 0 : sceneDt + dt;
-  if (!ui.arenaOpen && (sceneDt >= 1 / 35 || !ui.root.classList.contains('page-ui'))) { renderer.render(state, world, sceneDt); sceneDt = 0; }
-  placeWeakSpot(); // v9.7.1 (lot 2)
-  ui.update(state, world);
-  animateMenus(document.body, state, ts);
+  // v10.24.4 : idem sous un écran plein cadre opaque (écran de la fête, écran Événements, combat de World Boss) : la scène
+  // n'y est pas visible, et la dessiner à 60 i/s derrière faisait chauffer et ramer le téléphone.
+  const covered = ui.arenaOpen || Boolean(ui.festHub || ui.events || ui.root.querySelector('.wb-overlay'));
+  sceneDt = covered ? 0 : sceneDt + dt;
+  if (!covered && (sceneDt >= 1 / 35 || !ui.root.classList.contains('page-ui'))) { renderer.render(state, world, sceneDt); sceneDt = 0; }
+  // v10.24.4 : sous un écran plein cadre, le HUD caché n'est remis à jour que 5 fois par seconde (avant : 60, une dizaine
+  // d'éléments réécrits à chaque image) ; l'écran de la fête, lui, garde sa propre cadence (ui.update).
+  if (!covered || ts - coveredAt >= 200) {
+    coveredAt = ts;
+    if (!covered) placeWeakSpot(); // v9.7.1 (lot 2)
+    ui.update(state, world);
+    if (!covered) animateMenus(document.body, state, ts);
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
