@@ -44,7 +44,7 @@
 .ev-map { display: flex; flex-direction: column; gap: 6px; }
 .ev-region-name { font-size: 12px; font-weight: bold; margin-bottom: 2px; }
 .ev-stages { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
-.ev-stage { text-align: center; font-size: 11px; padding: 3px 0; border-radius: 4px; background: #0006; border: 1px solid var(--line); }
+.ev-stage { text-align: center; font-size: 12px; padding: 3px 0; border-radius: 4px; background: #0006; border: 1px solid var(--line); }
 .ev-stage.done { background: #2e6b3d; border-color: #7fe0a0; }
 .ev-stage.next { border-color: #f2c060; box-shadow: 0 0 6px #f2c06088; }
 .ev-stage.locked { opacity: .55; }

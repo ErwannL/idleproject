@@ -62,7 +62,8 @@ try {
       await closeAll(page);
       // [nom, action, valeur, contrôle de .ev1023 ?]
       const shots = label === '0105'
-        ? [['events-en-cours', 'events-open', 'now', 1], ['events-a-venir', 'events-open', 'next', 1], ['page-grand-evenement', 'event-page-open', '', 1],
+        ? [['events-en-cours', 'events-open', 'now', 1], ['events-a-venir', 'events-open', 'next', 1], ['events-calendrier', 'events-open', 'calendar', 1], ['page-grand-evenement', 'event-page-open', '', 1],
+          ['page-recompenses', 'event-page-rewards', '', 0], // v10.24 lot 6 : pour AVANT-APRES.md (écrans 10.23)
           ['carte', 'fest-hub-open', 'adventure', 0], ['world-boss', 'fest-boss14', '', 0], ['reliques', 'fest-exp-side', 'relics', 0], ['boutique', 'fest-hub-open', 'shop', 0]]
         : label === '0120' ? [['events-secondaire', 'events-open', 'now', 1]]
           : [['events-en-cours', 'events-open', 'now', 1], ['page-grand-evenement', 'event-page-open', '', 1]];

@@ -146,6 +146,8 @@
 #app:not(.m-phone) .ev1023.ev-page .ev-hero-band.drawn { aspect-ratio: 1100 / 300; min-height: 0; max-height: min(290px, 30vh); }
 #app:not(.m-phone) .ev1023.ev-page .ev-hero-band.drawn .ev-pc { width: 140px; }
 #app:not(.m-phone) .ev1023.ev-page .ev-hero-band.drawn .ev-pc-img { max-height: 110px; height: auto; }
+/* v10.24 lot 6 : à 1366×768 (bannière plafonnée à 30vh), le portrait de 110 px recouvrait le minuteur. */
+@media (max-height: 900px) { #app:not(.m-phone) .ev1023.ev-page .ev-hero-band.drawn .ev-pc-img { max-height: 64px; } #app:not(.m-phone) .ev1023.ev-page .ev-hero-band.drawn .ev-pc { padding: 4px; } }
 #app:not(.m-phone) .ev1023.ev-page .ev-band-title { font-size: 34px; }
 #app:not(.m-phone) .ev1023.ev-page .ev-tiles { flex: 0 0 auto; gap: 12px; }
 #app:not(.m-phone) .ev1023.ev-page .ev-tile.drawn { aspect-ratio: auto; height: clamp(104px, 14vh, 150px); }

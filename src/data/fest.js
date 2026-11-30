@@ -321,7 +321,9 @@ export function festMonth(index) {
   // Titre du secondaire : seulement quand son mode est jouable (sinon la petite fête de la 10.14 tourne, sous son nom).
   const sl = { ...(modeReady && t.secondary ? { title: t.secondary } : {}), ...(modeReady && t.secondaryTagline ? { tagline: t.secondaryTagline } : {}),
     ...(season?.currency?.name ? { currency: season.currency.name } : {}) }; // une seule monnaie pour le mois (core/fest.js : report le 15)
-  if (season?.mapTitle) sg.mapTitle = season.mapTitle; // v10.24 lot 4 : titre de la Carte (sinon « Carte de <vedette> »)
+  // v10.24 lot 4 : titre de la Carte (sinon « Carte de <vedette> ») ; lot 6 : à défaut, le titre de l'événement du mois.
+  const mapTitle = season?.mapTitle ?? (season ? t.grand : null);
+  if (mapTitle) sg.mapTitle = mapTitle;
   if (season?.regions) sg.regions = season.regions;
   const g = { accent, ...auto.grand, ...(hand?.grand ?? {}), ...sg };
   const l = { accent, ...auto.light, ...(hand?.light ?? {}), ...sl };
