@@ -12,7 +12,9 @@ from pl939_import import entries, patch
 from pl1024_heroes import AA, GAIT, HEIGHT, PICKS, PX, RAW, HERE
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
-PICK = {'bram': {'awake': 0}, 'hivria': {'awake': 3, 'banner': 0, 'reveal': 0}}
+PICK = {'bram': {'awake': 0}, 'hivria': {'awake': 3, 'banner': 0, 'reveal': 0},
+        'kael': {'awake': 0}, 'seraphine': {'awake': 1, 'banner': 1, 'reveal': 0},  # v10.24.1 février
+        'moussette': {'awake': 4}, 'lysandre': {'awake': 3, 'banner': 1, 'reveal': 0}}  # v10.24.1 mars
 
 
 def raw(cid, mode):
@@ -67,8 +69,18 @@ def wide(cid):
         im.resize((im.width * 3, im.height * 3), Image.NEAREST).save(os.path.join(PX, kind, f'ally_{cid}.webp'), lossless=True)
 
 
+def sheets(cid):
+    """v10.24.1 : planches assets/sprites/ally_<id>_<anim>.png (images 64×64 côte à côte, comme celles de Bram et Hivria)."""
+    for a in ('walk', 'attack', 'cast', 'idle'):
+        d = os.path.join(AA, f'ally_{cid}_{a}')
+        fs = sorted((f for f in os.listdir(d) if f.endswith('.png')), key=lambda f: int(f[1:-4]))
+        sheet = Image.new('RGBA', (64 * len(fs), 64))
+        for i, f in enumerate(fs): sheet.paste(Image.open(os.path.join(d, f)).convert('RGBA'), (64 * i, 0))
+        sheet.save(os.path.join(ROOT, 'assets', 'sprites', f'ally_{cid}_{a}.png'))
+
+
 def main(ids):
     for cid in ids:
-        sprite(cid); hd(cid)
-        if cid == 'hivria': wide(cid)
+        sprite(cid); hd(cid); sheets(cid)
+        if cid in ('hivria', 'seraphine', 'lysandre'): wide(cid)
         print(cid, 'posé')

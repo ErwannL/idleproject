@@ -47,14 +47,15 @@ export const EVENT_UNITS = [
   // ---- Février : Ignarok ----
   {
     id: 'kael', name: 'Kael', title: 'Chevalier des Braises', rarity: 'epic', sprite: 'ally_kael', kind: 'ally', fx: '#ffb04a',
-    bannerOnly: true, month: '2027-02', free: true, portrait: null,
+    bannerOnly: true, month: '2027-02', free: true, portrait: 'assets/hd/px/ally_kael.webp', // v10.24.1 : dessin PixelLab
     passive: { damagePct: 10, lifesteal: 2 },
     // Combo de 3 coups (image 07) à 50 % chacun.
     skill: { name: 'Combo des braises', type: 'hit', every: 6, value: 0.5, hits: 3, text: 'Frappe 3 fois à 50 % des dégâts du héros' },
   },
   {
     id: 'seraphine', name: 'Séraphine', title: 'Flamme écarlate', rarity: 'legendary', sprite: 'ally_seraphine', kind: 'ally', fx: '#ff4a3a',
-    bannerOnly: true, month: '2027-02', portrait: null,
+    bannerOnly: true, month: '2027-02', portrait: 'assets/hd/px/ally_seraphine.webp', // v10.24.1 : dessin PixelLab
+    bannerArt: 'assets/hd/px/banner/ally_seraphine.webp', revealArt: 'assets/hd/px/reveal/ally_seraphine.webp', // bannière d'invocation, révélation
     passive: { damagePct: 16, lifesteal: 3 },
     skill: { name: 'Lame écarlate', type: 'hit', every: 5, value: 1.5, text: 'Frappe à 150 % des dégâts du héros' },
     // Ultime : 5 lames de feu (image 07), 70 % chacune.
@@ -116,8 +117,7 @@ export const IMAGE_07_GAPS = {
 // Ce n'est PAS le dessin du personnage : l'interface garde « Portrait à faire ».
 export const EVENT_RECOLOR = {
   // v10.24 lot 3 : Bram et Hivria ont leurs vrais sprites PixelLab (tools/art/pl1024_heroes.py) : plus de recoloration.
-  ally_kael: { from: 'ally_squire', hue: 150, sat: 1.1, light: 0, range: [180, 260] }, // armure bleue → rouge et or
-  ally_seraphine: { from: 'ally_barbarian', hue: 0, sat: 0.7, light: -0.1, range: [0, 40] }, // noir et rouge
+  // v10.24.1 : Kael et Séraphine (février) dessinés par PixelLab : plus de recoloration.
   ally_moussette: { from: 'ally_priestess', hue: 80, sat: 0.8, light: 0, range: [30, 70] }, // robe de mousse
   ally_lysandre: { from: 'ally_elf_archer', hue: -110, sat: 0.9, light: -0.05, range: [65, 180] }, // cape de feuilles rouges
   ally_orin: { from: 'ally_high_priest', hue: 0, sat: 1.1, light: 0.05, range: [40, 60] }, // or lumineux

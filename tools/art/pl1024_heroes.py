@@ -26,17 +26,38 @@ HEROES = {
           'big two-handed hammer made of blue ice crystal, sturdy guardian stance',
   'hivria': 'blizzard sorceress woman, long flowing white hair, crown of ice stalactites, midnight blue and silver robe, '
             'tall crystal staff with glowing cyan crystal, snowflakes swirling around her',
+  # v10.24.1 : février (Cendres, boss Ignarok la Manticore) et mars (Ronces, boss Sylvamante la Mante)
+  'kael': 'young blond knight man, short blond hair, crimson red and gold plate armor, red tabard with gold flame emblem, '
+          'longsword with glowing orange edge trailing smoke and embers, confident warrior stance',
+  'seraphine': 'fierce berserker woman, long silver hair, two curved ivory horns, black and crimson spiked plate armor, '
+               'very long greatsword wreathed in scarlet flames, embers floating around her',
+  'moussette': 'small young druid girl, big round red mushroom cap hat with white spots, robe made of green moss and leaves, '
+               'gnarled wooden staff topped with blooming pink flowers, cheerful healer',
+  'lysandre': 'dark elf archer woman, dusky grey-violet skin, long white hair, pointed ears, cape of red autumn leaves, '
+              'dark green leather armor with thorny vines, longbow of living wood with thorns and leaves',
 }
-COLORS = {'bram': 'colors: steel blue, white, brown fur', 'hivria': 'colors: midnight blue, silver, icy white, cyan accents'}
+COLORS = {'bram': 'colors: steel blue, white, brown fur', 'hivria': 'colors: midnight blue, silver, icy white, cyan accents',
+          'kael': 'colors: crimson red, gold, dark steel, orange embers', 'seraphine': 'colors: black, crimson, silver hair, ivory horns, scarlet fire',
+          'moussette': 'colors: moss green, red mushroom cap, brown wood, pink flowers', 'lysandre': 'colors: dark green, autumn red leaves, white hair, brown wood'}
 P = ('pixel art fantasy RPG character, full body, about 4 heads tall, detailed armor and clothing, 1px dark outline, soft light '
      'from top-left, three-quarter view facing right, transparent background, same style as reference, ')
-HEIGHT = {'ally_bram': 46, 'ally_hivria': 50}  # Épique ≈ 44 (Bram est grand), Légendaire 50 (Impératrice des glaces)
-GAIT = {'ally_bram': 'walk', 'ally_hivria': 'glide'}
+HEIGHT = {'ally_bram': 46, 'ally_hivria': 50, 'ally_kael': 44, 'ally_seraphine': 50, 'ally_moussette': 40, 'ally_lysandre': 50}  # Épique ≈ 44 (Bram est grand), Légendaire 50 (Impératrice des glaces)
+GAIT = {'ally_bram': 'walk', 'ally_hivria': 'glide', 'ally_kael': 'walk', 'ally_seraphine': 'walk', 'ally_moussette': 'walk', 'ally_lysandre': 'walk'}
 ATTACK = {'ally_bram': 'big overhead swing: lifting the ice hammer high above his head then smashing it down hard in front of him, impact',
-          'ally_hivria': 'big spell attack: swinging the crystal staff from behind her head down to the front, releasing a large burst of ice shards forward'}
+          'ally_hivria': 'big spell attack: swinging the crystal staff from behind her head down to the front, releasing a large burst of ice shards forward',
+          'ally_kael': 'fast sword combo: three quick slashes forward with the smoking longsword, sparks and embers flying',
+          'ally_seraphine': 'big overhead swing: lifting the flaming greatsword high then slashing down hard in front of her, burst of fire',
+          'ally_moussette': 'swinging the flowered staff forward, releasing a burst of green leaves and petals',
+          'ally_lysandre': 'drawing the bow fully and shooting a thorny arrow forward, bow recoil'}
 CAST = {'ally_bram': 'planting the ice hammer in the ground, a shield of ice rising in front of him, bracing',
-        'ally_hivria': 'raising the crystal staff high and summoning a swirling blizzard of snowflakes'}
-WALK = {'ally_bram': 'walking forward, natural walk cycle', 'ally_hivria': 'gliding forward, robe and hair floating'}
+        'ally_hivria': 'raising the crystal staff high and summoning a swirling blizzard of snowflakes',
+        'ally_kael': 'raising the longsword which bursts into flames, fire swirling around him',
+        'ally_seraphine': 'spinning with the greatsword as five blades of fire appear around her',
+        'ally_moussette': 'raising the flowered staff, glowing green healing light and leaves swirling around her',
+        'ally_lysandre': 'aiming the bow up to the sky and shooting a volley of glowing green arrows'}
+WALK = {'ally_bram': 'walking forward, natural walk cycle', 'ally_hivria': 'gliding forward, robe and hair floating',
+        'ally_kael': 'walking forward, natural walk cycle', 'ally_seraphine': 'walking forward, natural walk cycle',
+        'ally_moussette': 'walking forward, natural walk cycle', 'ally_lysandre': 'walking forward, natural walk cycle'}
 IDLE = 'standing idle in place, calm breathing, cape and hair moving slightly, weapon held, feet planted'
 # Variantes retenues (numéro dans pixellab1024/heroes/<id>/<mode>_vN.png).
 PICKS = json.load(open(os.path.join(RAW, 'picks.json'))) if os.path.exists(os.path.join(RAW, 'picks.json')) else {}
@@ -59,6 +80,9 @@ def gen_sprite(cid):
     return f'{cid} sprite {len(ims)} variantes'
 
 
+# Aura de la forme éveillée (défaut : celle de janvier, eau et givre).
+AURA = {'kael': 'swirling glowing orange fire and ember aura with sparks', 'seraphine': 'swirling glowing scarlet flame aura with sparks',
+        'moussette': 'swirling glowing green leaves, petals and healing light aura', 'lysandre': 'swirling glowing green thorny vines and red leaves aura'}
 BASE = ('full body fantasy hero character, anime-inspired face, vibrant saturated colors, ornate costume, heroic pose, crisp pixel art, '
         'rim lighting, transparent background, same style as reference')
 
@@ -72,8 +96,9 @@ def gen_hd(cid, mode):
         desc = f'{HEROES[cid]}, {COLORS[cid]}. {BASE}'
         refs = [native('ice_empress', 6), native('demon_queen', 3)]
     else:
-        desc = (f'{HEROES[cid]}, {COLORS[cid]}, AWAKENED FORM: more ornate upgraded armor, surrounded by a big swirling glowing '
-                f'blue water and frost aura with sparkles, heroic stance. {BASE}, same character and colors as reference')
+        desc = (f'{HEROES[cid]}, {COLORS[cid]}, AWAKENED FORM: more ornate upgraded armor, surrounded by a big '
+                f"{AURA.get(cid, 'swirling glowing blue water and frost aura with sparkles')}, heroic stance"
+                f'. {BASE}, same character and colors as reference')
         p = Image.open(os.path.join(d, f"hd_v{PICKS.get(cid, {}).get('hd', 0)}.png")).convert('RGBA'); refs = [p.crop(p.getbbox())]
     ims = []
     for seed in (5, 17):
@@ -82,11 +107,30 @@ def gen_hd(cid, mode):
     return f'{cid} {mode} {len(ims)} variantes'
 
 
-def gen_wide(kind):
-    """Hivria : bannière d'invocation (paysage) et révélation (grande image), style de la Reine démone."""
-    d = os.path.join(RAW, 'hivria'); out = os.path.join(d, f'{kind}_v0.png')
-    if os.path.exists(out): return f'hivria {kind} déjà là'
-    if kind == 'banner':
+# Légendaires de bannière (v10.24.1 : + Séraphine, Lysandre) : bannière d'invocation et révélation.
+WIDE = {
+  'seraphine': {'banner': 'pixel art gacha summon banner illustration, wide landscape, the scarlet flame berserker Seraphine with long silver hair, '
+                'two curved ivory horns, black and crimson spiked armor, long greatsword wreathed in scarlet flames, standing on the right, '
+                'volcanic night sky full of ash and embers, lava glow, dramatic lighting, vivid colors, no text, 16-bit fantasy pixel art like a demon queen gacha banner',
+                'reveal': 'pixel art legendary hero reveal splash art, the scarlet flame berserker Seraphine swinging a flaming greatsword, long silver hair flowing, '
+                'two curved ivory horns, black and crimson spiked armor, five blades of fire around her, embers and ash, '
+                'dark red volcanic background with light rays, dramatic heroic pose, vivid colors, no text, 16-bit fantasy pixel art like a demon queen gacha banner'},
+  'lysandre': {'banner': 'pixel art gacha summon banner illustration, wide landscape, the thorn archer Lysandre, dark elf woman with long white hair, '
+               'cape of red autumn leaves, dark green leather armor, longbow of living wood with thorns, standing on the right, '
+               'dark enchanted forest with giant thorny brambles, glowing green fireflies, dramatic lighting, vivid colors, no text, 16-bit fantasy pixel art like a demon queen gacha banner',
+               'reveal': 'pixel art legendary hero reveal splash art, the thorn archer Lysandre drawing her bow, dark elf woman with long white hair flowing, '
+               'cape of red autumn leaves, longbow of living wood with thorns, glowing green thorny arrow, swirling leaves and vines, '
+               'dark green forest background with light rays, dramatic heroic pose, vivid colors, no text, 16-bit fantasy pixel art like a demon queen gacha banner'},
+}
+
+
+def gen_wide(kind, cid='hivria'):
+    """Légendaire : bannière d'invocation (paysage) et révélation (grande image), style de la Reine démone."""
+    d = os.path.join(RAW, cid); out = os.path.join(d, f'{kind}_v0.png')
+    if os.path.exists(out): return f'{cid} {kind} déjà là'
+    if cid in WIDE:
+        body = {'description': WIDE[cid][kind], 'image_size': {'width': 320, 'height': 128} if kind == 'banner' else {'width': 192, 'height': 256}}
+    elif kind == 'banner':
         body = {'description': 'pixel art gacha summon banner illustration, wide landscape, the blizzard sorceress Hivria with long white hair, '
                 'crown of ice stalactites, midnight blue and silver robe, crystal staff with glowing cyan crystal, standing on the right, '
                 'frozen night sky with pale aurora, falling snowflakes, ice crystals, dramatic lighting, vivid colors, no text, 16-bit fantasy pixel art like a demon queen gacha banner',
@@ -102,7 +146,7 @@ def gen_wide(kind):
         ims += pixflux(body['description'], 0, seed=seed, image_size=body['image_size'], no_background=False)
     os.makedirs(d, exist_ok=True)
     for n, im in enumerate(ims): im.save(os.path.join(d, f'{kind}_v{n}.png'))
-    return f'hivria {kind} {len(ims)} variantes'
+    return f'{cid} {kind} {len(ims)} variantes'
 
 
 # ---------------------------------------------------------------- animations (PixelLab animate-pixminimax)
@@ -140,7 +184,7 @@ if __name__ == '__main__':
     elif mode in ('hd', 'awake'):
         with ThreadPoolExecutor(2) as ex: print(*ex.map(lambda c: gen_hd(c, mode), ids), sep='\n')
     elif mode in ('banner', 'reveal'):
-        print(gen_wide(mode))
+        for c in (sys.argv[2:] or ['hivria']): print(gen_wide(mode, c))
     elif mode == 'anims':
         for c in ids: print(*run_anims(c), sep='\n')
     elif mode == 'install':
