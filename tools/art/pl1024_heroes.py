@@ -81,6 +81,9 @@ WALK.update({'ally_bram': 'walking forward, natural walk cycle', 'ally_hivria': 
         'ally_kael': 'walking forward, natural walk cycle', 'ally_seraphine': 'walking forward, natural walk cycle',
         'ally_moussette': 'walking forward, natural walk cycle', 'ally_lysandre': 'walking forward, natural walk cycle'})
 IDLE = 'standing idle in place, calm breathing, cape and hair moving slightly, weapon held, feet planted'
+# v10.24.2 : Kael n'a pas de cape (sa vue de base) : la consigne générique en faisait apparaître une.
+IDLE_BY = {'ally_kael': 'standing idle in place, calm breathing, hair moving slightly, weapon held, feet planted, no cape, no cloak, '
+           'same outfit as the first frame, nothing added'}
 # Variantes retenues (numéro dans pixellab1024/heroes/<id>/<mode>_vN.png).
 PICKS = json.load(open(os.path.join(RAW, 'picks.json'))) if os.path.exists(os.path.join(RAW, 'picks.json')) else {}
 
@@ -260,7 +263,7 @@ def anim(key, v, name, desc, frames=8, seed=3):
 
 def run_anims(cid):
     key = f'ally_{cid}'; v = view(cid)
-    jobs = [('walk', WALK[key], 8), ('attack', ATTACK[key], 8), ('cast', CAST[key], 12), ('idle', IDLE, 8)]
+    jobs = [('walk', WALK[key], 8), ('attack', ATTACK[key], 8), ('cast', CAST[key], 12), ('idle', IDLE_BY.get(key, IDLE), 8)]
     with ThreadPoolExecutor(4) as ex:
         return [f.result() for f in [ex.submit(anim, key, v, n, d, k) for n, d, k in jobs]]
 
@@ -276,6 +279,17 @@ if __name__ == '__main__':
         for c in (sys.argv[2:] or ['hivria']): print(gen_wide(mode, c))
     elif mode in ('bannerref', 'revealref'):  # v10.24.1 : avec référence (Hivria, Nyx)
         with ThreadPoolExecutor(2) as ex: print(*ex.map(lambda c: gen_wide_ref(c, mode[:-3]), ids), sep='\n')
+    elif mode == 'idlecand':  # v10.24.2 : candidats de repos → pixellab1024/heroes/<id>/idle_cand/s<graine>/  (idlecand kael 11 12 …)
+        cid, seeds = sys.argv[2], [int(x) for x in sys.argv[3:]]
+        def one(sd):
+            out = os.path.join(RAW, cid, 'idle_cand', f's{sd}'); shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
+            v = view(cid); key = f'ally_{cid}'
+            body = {'first_frame': b64(v), 'last_frame': b64(v), 'frame_count': 8, 'seed': sd, 'no_background': True,
+                    'description': IDLE_BY.get(key, IDLE), 'direction': 'east', 'view': 'side'}
+            r = wait(call('POST', '/animate-pixminimax', body))
+            for i, im in enumerate(r['images'][:9]): to_img(im).save(os.path.join(out, f'f{i}.png'))
+            return f'{cid} idle s{sd} {len(r["images"])} images'
+        with ThreadPoolExecutor(4) as ex: print(*ex.map(one, seeds), sep='\n')
     elif mode == 'anims':
         for c in ids: print(*run_anims(c), sep='\n')
     elif mode == 'install':
