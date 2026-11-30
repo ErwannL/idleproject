@@ -119,15 +119,9 @@ export const IMAGE_07_GAPS = {
 // Ce n'est PAS le dessin du personnage : l'interface garde « Portrait à faire ».
 export const EVENT_RECOLOR = {
   // v10.24 lot 3 : Bram et Hivria ont leurs vrais sprites PixelLab (tools/art/pl1024_heroes.py) : plus de recoloration.
-  ally_kael: { from: 'ally_squire', hue: 150, sat: 1.1, light: 0, range: [180, 260] }, // armure bleue → rouge et or
-  ally_seraphine: { from: 'ally_barbarian', hue: 0, sat: 0.7, light: -0.1, range: [0, 40] }, // noir et rouge
-  ally_moussette: { from: 'ally_priestess', hue: 80, sat: 0.8, light: 0, range: [30, 70] }, // robe de mousse
-  ally_lysandre: { from: 'ally_elf_archer', hue: -110, sat: 0.9, light: -0.05, range: [65, 180] }, // cape de feuilles rouges
   // v10.24.1 : Orin et Nyx dessinés (PixelLab, tools/art/pl1024_heroes.py) : plus de recoloration.
   // v10.24.1 : Kael et Séraphine (février) dessinés par PixelLab : plus de recoloration.
   // v10.24.1 : Moussette et Lysandre (mars) dessinés par PixelLab : plus de recoloration.
-  ally_orin: { from: 'ally_high_priest', hue: 0, sat: 1.1, light: 0.05, range: [40, 60] }, // or lumineux
-  ally_nyx: { from: 'ally_shadow_lord', hue: -15, sat: 0.9, light: 0, range: [250, 300] }, // violet
 };
 
 // Copies du héros gratuit : étapes 10, 20, 30 de l'Expédition et 1 en boutique (core/event-heroes.js).
