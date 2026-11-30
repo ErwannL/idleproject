@@ -6,6 +6,8 @@
 - **Onglet Événement** : pendant un grand événement, il ouvre directement la page complète de l'événement. La croix ou Échap ramène au jeu.
 - **Téléphone** : l'Expédition des Anciens et la liste des Compagnons défilent de nouveau. Le World Boss, la Boutique des écus et le bas de la liste n'étaient plus atteignables.
 - **Boutique des écus** : les grimoires, les pierres et les essences ont leur icône.
+- **Festival des Aurores** : Ysolde, Aurorax et les 7 tuiles des modes ont enfin leurs dessins (plus de silhouette noire ni de vignette de repli). Pendant le Festival, l'onglet Événement ouvre lui aussi directement son écran.
+- **Compagnons (PC)** : la rangée « À découvrir » montre 10 cadenas au plus, puis « +N ». Elle ne dépasse plus du cadre en 1366×768.
 
 **Version dev : calendrier de test** (codes secrets)
 - Sauts directs : `AVANTPREMIERE`, `FESTIVAL`, `FESTIVAL2`, `JANVIER`, `QUINZAINE`, `ECHANGE`, `FEVRIER`, `MARS`, `AVRIL`.

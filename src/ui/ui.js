@@ -929,6 +929,12 @@ export class UI {
       openEventPage(this, { direct: true });
       return;
     }
+    // v10.24.3 : de même, pendant le Festival des Aurores, l'onglet ouvre directement l'écran du Festival (sa croix ramène au jeu).
+    if (tab === 'event' && !view?.eventDoors && typeof document !== 'undefined' && currentFest()?.kind === 'aurora') {
+      if (this.tab) this.closePanel();
+      openFestHub(this);
+      return;
+    }
     if (this.view.themePreview && tab !== 'shop') this.actions.previewTheme(null); // v9.2.8 : fin de l'aperçu du thème
     this.sidePanel(true);
     if (tab === 'inventory') this.seenItemsUntil = this.state?.nextItemId ?? this.seenItemsUntil;

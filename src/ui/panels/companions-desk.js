@@ -184,7 +184,14 @@ export function deskCompanions(ui, state, ctx) {
   const got = shown.filter((c) => state.companions.owned[c.id]);
   const locked = shown.filter((c) => !state.companions.owned[c.id]);
   const lockBtn = (c) => `<button type="button" class="dc-lock r-${c.rarity}${c.id === sel.id ? ' sel' : ''}" data-action="companion-sel" data-value="${c.id}" aria-label="${e(c.name)} (pas encore obtenu)" aria-pressed="${c.id === sel.id}" title="${e(c.name)} (pas encore obtenu)">${img('icon_lock')}</button>`;
-  const locks = locked.length ? `<div class="dc-locks" role="group" aria-label="À découvrir"><span class="dc-locks-lbl">À découvrir <b class="num">${locked.length}</b></span>${locked.map(lockBtn).join('')}</div>` : '';
+  // v10.24.3 : 21 cadenas débordaient du cadre en 1366×768 : au plus 10 cases (la sélection toujours visible), puis « +N »,
+  // qui sélectionne la première unité cachée.
+  const LOCK_MAX = 10;
+  let vis = locked.slice(0, LOCK_MAX);
+  if (locked.length > LOCK_MAX && !vis.some((c) => c.id === sel.id) && locked.some((c) => c.id === sel.id)) vis = [...vis.slice(0, LOCK_MAX - 1), locked.find((c) => c.id === sel.id)];
+  const hidden = locked.filter((c) => !vis.includes(c));
+  const lockRow = vis.map(lockBtn).join('') + (hidden.length ? `<button type="button" class="dc-lock dc-more" data-action="companion-sel" data-value="${hidden[0].id}" aria-label="${hidden.length} autres à découvrir" title="${hidden.length} autres à découvrir"><b class="num">+${hidden.length}</b></button>` : '');
+  const locks = locked.length ? `<div class="dc-locks" role="group" aria-label="À découvrir"><span class="dc-locks-lbl">À découvrir <b class="num">${locked.length}</b></span>${lockRow}</div>` : '';
   const grid = shown.length ? `<div class="dc-grid">${got.map((c) => card(state, c, sel)).join('')}${locks}</div>` : '<p class="dc-note">Aucun compagnon ne correspond à ces filtres.</p>';
   // v10.20 (partie 5) : « Meilleure équipe » dans l'en-tête de « Ton équipe » ; les équipes enregistrées et « Améliorer l'équipe »
   // en une ligne de petits boutons sous la grille (qui défile dans son cadre).
