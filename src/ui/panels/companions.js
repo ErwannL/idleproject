@@ -14,7 +14,7 @@ import { MULTIPLICATIVE, RARITY_SKILL, activeSynergies, allCompanionSkills, comp
 import { COMPANION_ROLES, ROLES, SYNERGIES } from '../../data/synergies.js';
 import { elementBadge, elementWheel, unitElement, zoneElement, wheelShown } from '../../core/elements.js'; // v9.3.1 : types · v9.5.1 : roue
 import { currentEncounter } from '../../core/combat.js'; // v9.5.1
-import { costButton, effectText, escapeHtml, fold, hdArt, formatDecimal, formatNumber, icon, img, rarityLabel, stars } from '../common.js';
+import { costButton, effectText, escapeHtml, fold, hdArt, hdArtUrl, formatDecimal, formatNumber, icon, img, rarityLabel, stars } from '../common.js';
 import { animCanvas } from '../animator.js';
 import { showcaseSlot } from '../showcase.js'; // v9.2.7 : vitrine animée
 import { DUNGEONS } from '../../data/dungeons.js';
@@ -154,7 +154,7 @@ const portrait = companionPortrait;
 
 // v10.13.1 (téléphone) : bandeau « Ton équipe » illustré : le monde actuel en fond, le héros, les compagnons et le familier en grand
 // (toucher = leur fiche), leur rang dessous, la puissance d'équipe en haut à droite.
-function phoneBanner(ui, state) {
+function phoneBanner(ui, state, kind = 'ally') {
   let zone = ZONES[0];
   try { zone = ZONES[currentEncounter(state).zoneIndex] ?? ZONES[0]; } catch { /* repli : premier monde */ }
   const bg = BG[zone.id] ?? BG.cursed;
@@ -172,7 +172,11 @@ function phoneBanner(ui, state) {
     ...ordered.map((c) => unit(c, c.id === front ? 'Avant' : 'Arrière')),
     ...Array.from({ length: Math.max(0, teamSlotsOf(state).ally - ordered.length) }, () => empty('Libre')),
     ...Array.from({ length: BALANCE.teamSlots.pet }, (_, i) => (pets[i] ? unit(pets[i], 'Familier') : empty('Familier')))];
-  return `<section class="mt-team" style="${style}" aria-label="Ton équipe"><span class="mt-team-lbl">Ton équipe</span><span class="mt-team-pw" title="Puissance de combat du héros et de son équipe">⚔ <b>${escapeHtml(formatNumber(power))}</b></span><div class="mt-units">${units.join('')}</div></section>`;
+  // v10.28.0 D : pastille « Niv. d'équipe 20/20 » dans l'en-tête ; « ? » = l'explication (au lieu du bandeau de 2 lignes).
+  const tl = teamLevelInfo(state, kind);
+  const tlOpen = ui.view.mTlv === '1';
+  const pill = `<button type="button" class="mt-tlv-pill${tl.maxed ? ' max' : ''}" data-action="m-set" data-key="mTlv" data-value="${tlOpen ? '' : '1'}" aria-expanded="${tlOpen}" title="${escapeHtml(tl.tip)}">Niv. d'équipe ${tl.level}/${tl.max}<i aria-hidden="true">?</i></button>`;
+  return `<section class="mt-team" style="${style}" aria-label="Ton équipe"><span class="mt-team-lbl">Ton équipe</span>${pill}<span class="mt-team-pw" title="Puissance de combat du héros et de son équipe">⚔ <b>${escapeHtml(formatNumber(power))}</b></span><div class="mt-units">${units.join('')}</div></section>`;
 }
 
 // v10.12 : boutons de la fiche du compagnon sur téléphone (mêmes actions que `actions` du PC). Un seul bouton doré : Améliorer.
@@ -287,7 +291,9 @@ export default {
 
     if (phone) {
       // ---- v10.12 : téléphone (kit mobile). Mêmes actions que le PC : companion-sel, comp-tab, upgrade-team, set-front…
-      const banner = phoneBanner(ui, state);
+      // v10.28.0 D : portrait HD du héros cadré sur le buste (assets/hd/px/thumb) ; sans portrait HD : le sprite de combat.
+      const cardArt = (c) => { const u = hdArtUrl(c, true); return u && /\/hd\/px\//.test(u) ? `<img class="mt-hd" src="${u}" alt="" loading="lazy" decoding="async" data-fallback="remove">` : companionStill(c); };
+      const banner = phoneBanner(ui, state, tab === 'pet' ? 'pet' : 'ally');
       const card = (c) => {
         const ow = state.companions.owned[c.id];
         const copies = Math.min(COMPANION_RULES.maxCopies, ow?.stars ?? 0);
@@ -298,7 +304,7 @@ export default {
         const st = [inTeam ? '<span class="mt-in">Équipe</span>' : '', isAway(state, c.id) ? '<span class="mt-in away" title="En expédition">En route</span>' : ''].join('');
         return `<button type="button" class="mt-ucard r-${c.rarity}${ow ? '' : ' unowned'}${inTeam ? ' in' : ''}" data-action="companion-sel" data-value="${c.id}" aria-label="${escapeHtml(c.name)}">
           ${ow ? `<span class="mt-lvl">Niv. ${unitLevel(state, c.id)}</span>` : ''}${todo}${st}
-          <span class="mt-art">${ow ? companionStill(c) : `<img class="px" src="${icon(c.sprite, c.kind === 'ally' ? 1 : 3, { tint: { color: '#3a4a66', alpha: 1 } })}" alt=""><b class="uc-q">?</b>`}</span>
+          <span class="mt-art">${ow ? cardArt(c) : `<img class="px" src="${icon(c.sprite, c.kind === 'ally' ? 1 : 3, { tint: { color: '#3a4a66', alpha: 1 } })}" alt=""><b class="uc-q">?</b>`}</span>
           <span class="mt-name">${escapeHtml(c.name)}</span><span class="mt-line">${stars}${ow ? elementBadge(unitElement(c.id), false, true) : ''}</span></button>`;
       };
       const nOwn = (arr) => arr.filter((c) => state.companions.owned[c.id]).length;
@@ -307,14 +313,14 @@ export default {
       const presetsOpen = ui.view.mPresets === '1';
       const ls = (state.loadouts ?? []).slice(0, 3);
       // Un seul bouton doré : « Meilleure équipe (+N %) » quand le conseil existe ; sinon « Améliorer l'équipe » s'il y a de quoi payer.
-      const bestBtn = best ? mBtnGold(`Meilleure équipe (+${Math.round(adv.gain * 100)} %)`, { action: 'apply-team', icon: 'icon_upgrade' }) : '';
+      const bestBtn = best ? mBtnGold(`Meilleure équipe +${Math.round(adv.gain * 100)} %`, { action: 'apply-team', icon: 'icon_upgrade' }) : ''; // v10.28.0 D : texte court (téléphone), 2 boutons côte à côte
       const upBtn = state.companions.equipped.length ? (best || !canUp ? mBtn("Améliorer l'équipe", { action: 'upgrade-team', icon: 'icon_upgrade', disabled: !canUp }) : mBtnGold("Améliorer l'équipe", { action: 'upgrade-team', icon: 'icon_upgrade' })) : '';
       const filters = `<div class="mt-filters">${mModes([{ id: 'ally', label: `Compagnons ${nOwn(allies)}`, action: 'comp-tab', value: 'ally' }, { id: 'pet', label: `Familiers ${nOwn(pets)}`, action: 'comp-tab', value: 'pet' }], tab)}
         ${(() => { const cr = tab === 'ally' ? ui.view.compRole : null; return cr ? mBtn(`${cr.startsWith('!') ? `Sans ${ROLES[cr.slice(1)]?.label ?? ''}` : `${ROLES[cr]?.label ?? cr}s`} ✕`, { action: 'comp-filter', value: 'role|all', cls: 'mt-filter on mt-role', attrs: 'aria-label="Retirer le filtre de rôle"' }) : ''; })() /* v10.27.0 (D) : filtre posé par « Préparer l'équipe » */}
         ${mBtn(`Préréglages ${presetsOpen ? '▴' : '▾'}`, { action: 'm-set', value: presetsOpen ? '' : '1', cls: `mt-filter${presetsOpen ? ' on' : ''}`, attrs: `data-key="mPresets" aria-expanded="${presetsOpen}"` })}</div>`;
       const presets = presetsOpen ? `<div class="m-card mt-presets"><b class="mt-sub">Équipes enregistrées</b><div class="mt-pre-row">${ls.length ? ls.map((l, i) => (l.team ? mBtn(l.name, { action: 'apply-build', value: i }) : mBtn('+ Enregistrer', { action: 'save-loadout', value: i }))).join('') : '<span class="muted">Aucune place d\'équipe enregistrée.</span>'}</div></div>` : '';
       const narrow = pageNarrow(ui); // v10.20 (6.3) : téléphone : la grille défile dans son cadre, l'équipe et les filtres restent fixes
-      const frame = `<div class="m-frame mt-frame mt-comp">${mTitle('icon_paw', 'Compagnons', true)}${banner}${bestBtn || upBtn ? `<div class="mt-actions">${best ? bestBtn : upBtn}${best ? upBtn : ''}</div>` : ''}${filters}${narrow ? '<div class="mt-scroll">' : ''}${presets}${(() => { const tl = teamLevelInfo(state, tab === 'pet' ? 'pet' : 'ally'); return `<p class="mt-tlv" title="${escapeHtml(tl.tip)}">${escapeHtml(tl.text)}</p>`; })() /* v10.27.0 (F) */}
+      const frame = `<div class="m-frame mt-frame mt-comp">${mTitle('icon_paw', 'Compagnons', true)}${banner}${bestBtn || upBtn ? `<div class="mt-actions">${best ? bestBtn : upBtn}${best ? upBtn : ''}</div>` : ''}${filters}${narrow ? '<div class="mt-scroll">' : ''}${presets}${(() => { const tl = teamLevelInfo(state, tab === 'pet' ? 'pet' : 'ally'); return `<p class="mt-tlv${ui.view.mTlv === '1' ? ' open' : ''}" title="${escapeHtml(tl.tip)}">${escapeHtml(tl.text)}. ${escapeHtml(tl.tip)}</p>`; })() /* v10.27.0 (F) · v10.28.0 D : ouvert par la pastille */}
         <div class="mt-grid3">${list.filter((c) => { const cr = tab === 'ally' ? ui.view.compRole : null; return !cr || (cr.startsWith('!') ? COMPANION_ROLES[c.id] !== cr.slice(1) : COMPANION_ROLES[c.id] === cr); }).map(card).join('')}</div><p class="mt-hint">Touche un portrait : fiche plein écran.</p>
         ${fold(ui, 'team-tips', 'Conseils : synergies et liens', tips, { extra: tipsExtra })}${narrow ? '</div>' : ''}</div>`;
       return `${frame}${ui.view.sheetOpen === 'companion' ? companionSheet(ui, state, sel, owned, equipped, upgradeLine) : ''}`;
