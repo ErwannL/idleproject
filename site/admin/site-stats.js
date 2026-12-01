@@ -9,6 +9,38 @@
   const nf = (n, digits = 0) => (Number.isFinite(n) ? n : 0).toLocaleString('fr-FR', { maximumFractionDigits: digits, minimumFractionDigits: digits });
   const int = (n) => nf(n);
   const pc = (x, digits = 1) => `${nf((x || 0) * 100, digits)} %`;
+  // Durée de la vidéo d'accueil (celle choisie dans l'admin, sinon celle d'origine), lue dans ses métadonnées : sert à
+  // traduire « 25 % regardé » en secondes et à tracer la courbe de visionnage en secondes.
+  let reelDur = null;
+  const reelDurReady = (async () => {
+    try {
+      const c = await fetch('/api/site/video', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      const src = c?.mp4 || c?.video || '/assets/trailer.mp4';
+      const v = document.createElement('video'); v.preload = 'metadata'; v.muted = true;
+      v.src = /^(https?:)?\//.test(src) ? src : `/${src.replace(/^\.?\//, '')}`;
+      await new Promise((ok) => { v.onloadedmetadata = ok; v.onerror = ok; setTimeout(ok, 8000); });
+      if (Number.isFinite(v.duration) && v.duration > 0) reelDur = v.duration;
+    } catch { /* durée inconnue : seulement les pourcentages */ }
+    return reelDur;
+  })();
+  const secAt = (pct) => { if (!reelDur) return ''; const t = (reelDur * pct) / 100; return t >= 60 ? `${Math.floor(t / 60)} min ${String(Math.round(t % 60)).padStart(2, '0')}` : `${nf(t, t < 10 && t % 1 ? 1 : 0)} s`; };
+  // Courbe de visionnage : part des lectures encore là à chaque dixième de la vidéo (abscisse en secondes si la durée est connue).
+  function retentionChart(curve) {
+    const W = 420, H = 230, pl = 46, pr = 14, pt = 12, pb = 40;
+    if (!(curve[0]?.count > 0)) return el('div', { class: 'ss-empty', text: 'Aucune lecture sur la période.' });
+    const n0 = curve[0]?.count || 0;
+    const pts = curve.map((c) => ({ pct: c.pct, rate: n0 ? c.count / n0 : 0 }));
+    const x = (p) => pl + ((W - pl - pr) * p) / 100, y = (r) => pt + (H - pt - pb) * (1 - r);
+    const root = sv('svg', { viewBox: `0 0 ${W} ${H}`, class: 'ss-ret', role: 'img', 'aria-label': 'Taux de visionnage en fonction du temps' });
+    for (const r of [0, 0.25, 0.5, 0.75, 1]) { root.append(sv('line', { x1: pl, x2: W - pr, y1: y(r), y2: y(r), stroke: 'rgba(255,255,255,.08)' })); root.append(sv('text', { x: pl - 6, y: y(r) + 4, 'text-anchor': 'end', fill: '#9aa6c8', 'font-size': 13 }, `${r * 100} %`)); }
+    for (const p of [0, 20, 40, 60, 80, 100]) root.append(sv('text', { x: x(p), y: H - 20, 'text-anchor': 'middle', fill: '#9aa6c8', 'font-size': 13, 'data-vpct': p }, reelDur ? secAt(p) : `${p} %`));
+    root.append(sv('text', { x: (pl + W - pr) / 2, y: H - 1, 'text-anchor': 'middle', fill: '#8b96b8', 'font-size': 12 }, reelDur ? 'temps de la vidéo' : 'part de la vidéo'));
+    const d = pts.map((q, i) => `${i ? 'L' : 'M'}${x(q.pct).toFixed(1)} ${y(q.rate).toFixed(1)}`).join(' ');
+    root.append(sv('path', { d: `${d} L${x(100)} ${y(0)} L${x(0)} ${y(0)} Z`, fill: 'rgba(106,168,255,.18)' }));
+    root.append(sv('path', { d, fill: 'none', stroke: '#6aa8ff', 'stroke-width': 2.5 }));
+    for (const q of pts) root.append(sv('circle', { cx: x(q.pct), cy: y(q.rate), r: 4, fill: '#6aa8ff' }, sv('title', {}, `${q.pct} %${reelDur ? ` (${secAt(q.pct)})` : ''} : ${nf(q.rate * 100, 0)} % des lectures`)));
+    return root;
+  }
   const dur = (s) => {
     s = Math.round(s || 0);
     if (s < 60) return `${s} s`;
@@ -30,8 +62,11 @@
     social_x: 'Pied de page : X', social_tiktok: 'Pied de page : TikTok', social_youtube: 'Pied de page : YouTube', social_discord: 'Pied de page : Discord',
     thanks_social_x: 'Après inscription : X', thanks_social_tiktok: 'Après inscription : TikTok', thanks_social_youtube: 'Après inscription : YouTube', thanks_social_discord: 'Après inscription : Discord',
     ref_share_x: 'Partage du lien de parrainage : X', ref_share_whatsapp: 'Partage du lien de parrainage : WhatsApp', btn_reel_toggle: 'Pause / lecture de la vidéo',
+    // Boutons sans data-track : le nom brut était « btn_<id> » (identifiant HTML du bouton).
+    btn_inv_copy: 'Parrainage : copier mon lien', btn_inv_share: 'Parrainage : partager (menu du téléphone)', btn_ref_copy: 'Parrainage : copier mon lien (après inscription)',
+    ref_copy: 'Parrainage : copier mon lien', ref_share: 'Parrainage : partager (menu du téléphone)',
   };
-  const clickName = (id) => CLICK_NAMES[id] ?? (id.startsWith('lang_') ? `Langue : ${id.slice(5).toUpperCase()}` : id.startsWith('out_') ? `Sortie : ${id.slice(4)}` : id.startsWith('link_') ? `Lien : ${id.slice(5)}` : id.startsWith('faq_') ? `FAQ : ${id.slice(4)}` : id);
+  const clickName = (id) => CLICK_NAMES[id] ?? (id.startsWith('lang_') ? `Langue : ${id.slice(5).toUpperCase()}` : id.startsWith('out_') ? `Sortie : ${id.slice(4)}` : id.startsWith('link_') ? `Lien : ${id.slice(5)}` : id.startsWith('faq_') ? `FAQ : ${id.slice(4)}` : id.startsWith('btn_') ? `Bouton : ${id.slice(4).replace(/_/g, ' ')}` : id);
   const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
   const DEVICE_NAMES = { mobile: 'Mobile', tablet: 'Tablette', desktop: 'Ordinateur' };
   const el = (tag, props = {}, ...kids) => {
@@ -308,9 +343,10 @@
       el('div', { class: 'ss-grid' },
         card('Vidéo d\'accueil', null,
           el('div', { class: 'ss-kpis', style: 'grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px' },
-            kpi('Lectures', nf(v.plays), null, '#6aa8ff', `${pc(v.playRate, 0)} des sessions`), kpi('% moyen regardé', `${nf(v.avgMaxPct, 0)} %`, null, '#4fd1c5'),
+            kpi('Lectures', nf(v.plays), null, '#6aa8ff', `${pc(v.playRate, 0)} des sessions`), kpi('Moyenne regardée', reelDur ? secAt(v.avgMaxPct) : `${nf(v.avgMaxPct, 0)} %`, reelDur ? { text: `${nf(v.avgMaxPct, 0)} % de ${secAt(100)}`, cls: '' } : null, '#4fd1c5'),
             kpi('Abandons (< 25 %)', nf(v.abandons), null, '#ff7a8a'), kpi('Taux de lecture', pc(v.playRate, 0), null, '#5fdc7a')),
-          hbars(v.reach.map((r) => ({ label: `≥ ${r.pct} % vue`, value: r.count, sub: v.plays ? pc(r.count / v.plays, 0) : '' })), { max: Math.max(1, v.plays), color: '#6aa8ff', empty: 'Aucune lecture.' })),
+          hbars(v.reach.map((r) => ({ label: reelDur ? `${r.pct} % · ${secAt(r.pct)}` : `≥ ${r.pct} % vue`, value: r.count, sub: v.plays ? pc(r.count / v.plays, 0) : '' })), { max: Math.max(1, v.plays), color: '#6aa8ff', empty: 'Aucune lecture.' })),
+        v.curve ? card('Taux de visionnage dans le temps', reelDur ? `Part des lectures encore en cours à chaque moment de la vidéo (${nf(reelDur, 1)} s).` : 'Part des lectures encore en cours à chaque dixième de la vidéo.', retentionChart(v.curve)) : null,
         card('Profondeur de défilement', 'Part des sessions qui ont défilé jusqu\'à…', hbars(d.scroll.map((r) => ({ label: `jusqu'à ${r.pct} %`, value: r.count, sub: pc(r.rate, 0) })), { max: Math.max(1, k.sessions), color: '#b78cff' }),
           el('div', { class: 'ss-scroll' }, d.scroll.map((r) => el('div', {}, el('b', { text: pc(r.rate, 0) }), `${r.pct} %`)))),
         card('Sections vues (carte de chaleur verticale)', 'Dans l\'ordre de la page, de haut en bas.', secIds.length ? el('div', { class: 'ss-page' }, secIds.map((id) => {
@@ -492,7 +528,7 @@
     if (!built) buildShell();
     const seq = ++st.seq;
     try {
-      const [d] = await Promise.all([api(`/api/admin/site-stats?${query()}`), loadGen()]);
+      const [d] = await Promise.all([api(`/api/admin/site-stats?${query()}`), loadGen(), reelDurReady]); // + durée de la vidéo (secondes)
       if (seq !== st.seq) return;
       st.d = d;
       CH = d.channelLabels || CH;

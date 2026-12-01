@@ -7,6 +7,8 @@ import { once } from 'node:events';
 import { stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { promisify } from 'node:util';
+import { gzipSync } from 'node:zlib'; // site : fichiers texte compressés (temps de chargement)
+import { readFile } from 'node:fs/promises';
 import { realTools, summarizeProbe, videoAdvice, versionedUrl, resolveVideo, videoVersion, phoneIsStale } from './video.mjs';
 import { createLive, LiveError, LIVE_MAX_AGE_S } from './live.mjs'; // v9.3.0 : live-ops
 import { createGuilds, GuildError } from './guilds.mjs'; // v9.3.2 : guildes et World Boss
@@ -1589,11 +1591,26 @@ export function createApp({
       createReadStream(target, { start, end }).pipe(res);
       return undefined;
     }
-    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'public, max-age=300', 'Accept-Ranges': 'bytes', 'Content-Length': info.size });
+    // Validation (ETag) : une visite suivante reçoit « 304 Non modifié » au lieu du fichier entier.
+    const etag = `W/"${info.size.toString(36)}-${Math.floor(info.mtimeMs).toString(36)}"`;
+    if (String(req.headers['if-none-match'] ?? '').split(/\s*,\s*/).includes(etag)) {
+      res.writeHead(304, { ETag: etag, 'Cache-Control': 'public, max-age=300' });
+      return res.end();
+    }
+    // Fichiers texte (HTML, JS, CSS, JSON, SVG) : envoyés compressés (gzip) si le navigateur l'accepte ; gardés en mémoire.
+    if (GZIP_TYPES.test(type) && info.size >= 1024 && info.size <= 4e6 && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? ''))) {
+      let z = gzCache.get(target);
+      if (!z || z.etag !== etag) { z = { etag, body: gzipSync(await readFile(target), { level: 9 }) }; gzCache.set(target, z); if (gzCache.size > 300) gzCache.delete(gzCache.keys().next().value); }
+      res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'public, max-age=300', 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding', ETag: etag, 'Content-Length': z.body.length });
+      return res.end(req.method === 'HEAD' ? undefined : z.body);
+    }
+    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'public, max-age=300', 'Accept-Ranges': 'bytes', 'Content-Length': info.size, ETag: etag });
     if (req.method === 'HEAD') return res.end();
     createReadStream(target).pipe(res);
     return undefined;
   }
+  const GZIP_TYPES = /^(text\/|application\/(javascript|json|manifest\+json|xml)|image\/svg)/;
+  const gzCache = new Map();
 
   return async function handle(req, res) {
     const started = now();

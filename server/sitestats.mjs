@@ -32,7 +32,7 @@ const REF_CODE_RE = /^[A-HJ-NP-Z2-9]{5,6}$/;
 const HOST_RE = /^[a-z0-9][a-z0-9.-]{1,78}$/;
 const PAGE_RE = /^\/[A-Za-z0-9_\-./]{0,100}$/;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
-const VID_STEPS = { play: 0, 25: 25, 50: 50, 75: 75, 100: 100, pause: -1 };
+const VID_STEPS = { play: 0, 10: 10, 20: 20, 25: 25, 30: 30, 40: 40, 50: 50, 60: 60, 70: 70, 75: 75, 80: 80, 90: 90, 100: 100, pause: -1 }; // repères tous les 10 % (25 / 75 : anciennes versions du site)
 const FORM_STEPS = new Set(['focus', 'input', 'submit', 'error', 'ok']);
 const REF_STEPS = new Set(['arrive', 'copy', 'share']);
 const PERF_METRICS = new Set(['lcp', 'cls', 'inp', 'fcp', 'ttfb', 'load']);
@@ -778,6 +778,8 @@ export function createSiteStats({ db, now = () => Date.now(), retentionDays = SI
     const video = {
       sessions: humans.length, plays: players.length, playRate: pct(players.length, humans.length),
       reach: [25, 50, 75, 100].map((p) => ({ pct: p, count: players.filter((s) => s.vid_max >= p).length })),
+      // courbe de visionnage : part des lectures encore là à chaque dixième de la vidéo
+      curve: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((p) => ({ pct: p, count: p === 0 ? players.length : players.filter((s) => s.vid_max >= p).length })),
       avgMaxPct: avg(players.map((s) => s.vid_max)), abandons: players.filter((s) => s.vid_max < 25).length,
     };
     const scroll = [25, 50, 75, 100].map((p) => ({ pct: p, count: humans.filter((s) => s.scroll_max >= p).length, rate: pct(humans.filter((s) => s.scroll_max >= p).length, humans.length) }));

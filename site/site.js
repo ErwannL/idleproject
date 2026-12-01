@@ -246,7 +246,8 @@ function renderInvite() {
   const names = t('ref.steps');
   const n = refCount ?? 0;
   const nextI = REF_STEPS.findIndex(([k]) => n < k);
-  const track = REF_STEPS.map(([k, img], i) => {
+  // (le nom « track » masquait la fonction de mesure : « Copier » plantait avec « track is not a function »)
+  const trackHtml = REF_STEPS.map(([k, img], i) => {
     const cls = mine && n >= k ? 'got' : mine && i === nextI ? 'next' : i === REF_STEPS.length - 1 ? 'top' : '';
     return `<li class="rw ${cls}"><div class="ic"><img class="px" src="${img}" alt="" loading="lazy" decoding="async"></div><span class="n">${esc(names[i]?.[0] ?? k)}</span><span class="r">${esc(names[i]?.[1] ?? '')}</span></li>`;
   }).join('');
@@ -265,7 +266,7 @@ function renderInvite() {
   }
   box.innerHTML = `${from && !mine ? `<p class="inv-from">🎁 ${esc(t('invite.from'))}</p>` : ''}
     <ol class="inv-steps">${steps}</ol>
-    <ol class="inv-track">${track}</ol>
+    <ol class="inv-track">${trackHtml}</ol>
     <div class="inv-act">${act}</div>
     <p class="inv-fine">${esc(t('invite.fine'))}</p>`;
   const ff = $('#from-friend'); if (ff) { ff.hidden = !(from && !mine); ff.textContent = `🎁 ${t('invite.from')}`; }

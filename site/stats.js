@@ -159,7 +159,8 @@
     reel.addEventListener('timeupdate', () => {
       if (!reel.duration || !marks.has('play')) return;
       const p = (reel.currentTime / reel.duration) * 100;
-      for (const t of [25, 50, 75, 100]) if (p >= (t === 100 ? 97 : t) && !marks.has(t)) { marks.add(t); push('vid', String(t)); }
+      // repère tous les 10 % (courbe de visionnage de l'admin) ; 100 % = 97 % (la vidéo boucle avant la toute fin)
+      for (let t = 10; t <= 100; t += 10) if (p >= (t === 100 ? 97 : t) && !marks.has(t)) { marks.add(t); push('vid', String(t)); }
     });
   }
 
