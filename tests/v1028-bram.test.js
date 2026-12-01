@@ -50,3 +50,15 @@ test('10.28.0 C : fin de monde (+15 grimoires) et mission 90 étoiles (+1 exempl
   assert.ok(FREE_HERO_EXTRA_KEYS.includes('stars90'));
   assert.equal(FEST_SHOPS.grand.find((s) => s.id === 'mastery')?.stock, 8);
 });
+
+test('10.28.0 B : course continue (vague, récompense par festFight une fois par étape, mondes 1-3, aurore)', async () => {
+  const fs = await import('node:fs');
+  const run = fs.readFileSync(new URL('../src/ui/exp-run.js', import.meta.url), 'utf8');
+  assert.equal(run.match(/ui\.actions\.festFight\(/g)?.length, 1, 'un seul appel à festFight (settle)');
+  assert.match(run, /Partir|Arrêter/);
+  assert.match(fs.readFileSync(new URL('../src/ui/fest-hub.js', import.meta.url), 'utf8'), /Partir en expédition › Étape \$\{runFrom\}/);
+  const { EXP_WORLDS, PRELUDE_EACH } = await import('../src/render/fest-battle-scene.js');
+  assert.equal(EXP_WORLDS.length, 3);
+  assert.ok(EXP_WORLDS[2].aurora);
+  assert.ok(PRELUDE_EACH > 0);
+});

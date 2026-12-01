@@ -1,12 +1,22 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.27.0 — Vrais combats d'Expédition, Défis refaits, attaques des World Boss
+## Ascendrya v10.28.0 — Narvalorn fluide sur téléphone, Expédition en 3 mondes continus, Bram au max
+
+- **Narvalorn sur téléphone** : le combat est dessiné à la taille réelle de l'écran (1,8 million de pixels au lieu de 23) et le combat normal n'est plus dessiné derrière : une image coûte 135 ms au lieu de près de 2 s sur un téléphone lent. Les planches de la forme de colère ne se chargent qu'à la 2e phase. Le prologue suit la même règle.
+- **Expédition** : « Partir en expédition › Étape N » lance une course continue. L'équipe marche, une petite vague de monstres de glace arrive, puis le gardien. On enchaîne les étapes sans revenir à la carte, avec la barre des 30 étapes en haut. Les étapes déjà à 3 étoiles se traversent en marche rapide, et un fondu marque l'entrée dans chaque nouveau monde. La course s'arrête sur une défaite ou avec « Arrêter », puis un récapitulatif s'affiche. Trois vrais décors (Avant-poste gelé, Forêt de sapins, Sanctuaire de glace avec une aurore animée), aussi en aperçu sur la carte.
+- **Bram au max avec l'événement seul** : pierres d'ascension et essences de maîtrise en boutique, dans les quêtes et dans les défis, 15 grimoires à la fin de chaque monde, 6 essences à la vague 25 de Survie et un 6e exemplaire avec la mission « 90 étoiles ». Au total : 205 grimoires, 110 pierres, 54 essences et 6 exemplaires, pour un besoin de 192, 96, 48 et 6. Une carte « Bram au max » sur la page de l'événement montre ce qu'il te reste à réunir.
+- **Compagnons sur téléphone** : toute la fenêtre défile, les personnages sont plus grands (portraits HD cadrés sur le buste), le niveau d'équipe est une pastille avec son explication, 2 cartes par rangée à 360 px, et les deux boutons sont côte à côte.
+- **Finitions** : le mode « Défis » de la Tour s'appelle maintenant « Tour ». Sur téléphone, le message du Bastion ne couvre plus la liste et des flèches signalent les sous-onglets cachés. Les podiums du Classement et de la Guilde montrent de vrais portraits.
+
+<details><summary>Ascendrya v10.27.0 — Vrais combats d'Expédition, Défis refaits, attaques des World Boss</summary>
 
 - **Expédition** : « Combattre » lance un vrai combat de 30 s contre le gardien (barre de vie, compte à rebours, seuils d'étoiles, « Passer (Échap) »). À la victoire, le héros marche jusqu'à l'étape suivante. « Combat rapide » sur les étapes gagnées à 3 étoiles. Les 3 régions sont visibles, l'étape est décrite à droite.
 - **Défis** : une carte par défi (règle, modificateurs expliqués, récompense, force du gardien comparée à la tienne), « Préparer l'équipe » ouvre Compagnons avec le bon filtre, et chaque défi se joue à l'écran. Les familiers ne bloquent plus les règles de rôle.
 - **World Boss** : chaque attaque a son propre effet. Narvalorn : vague du coup de queue, charge de la corne, jet d'évent qui retombe en pluie de glaçons, et deux nouvelles attaques, Chant des profondeurs (ralentit l'équipe 3 s) et Iceberg. La banquise se fissure à 66 %. Ignarok, Sylvamante et Nyxapode ont aussi leurs effets.
 - **Bram et Hivria** : même taille et même cadrage partout, liseré d'éveil, bannière large d'Hivria. Nouvelle illustration du Grand Gel et de la tuile du World Boss.
 - **Divers** : vérification des mises à jour plus claire (version en préparation, heure du contrôle, erreur), puissance de l'Arène qui compte tous les compagnons, coût d'amélioration corrigé, onglets qui ferment bien l'écran d'événement.
+
+</details>
 
 <details><summary>Ascendrya v10.26.1 — Retouches de Bram</summary>
 

@@ -23,6 +23,7 @@ export const STEP = 1 / 60;
 export const MIN_SHOW = 2.4;
 // Pause après la chute du gardien (le héros fête la victoire) avant le bilan.
 export const OUTRO = 1.1;
+export const PRELUDE_EACH = 0.45;
 
 // Gardiens : monstres ordinaires du monde de la fête, en rotation ; étapes 10, 20, 30 : ses boss de rang (mini, moyen, dur).
 export function festGuardian(zoneId, n, { boss = null } = {}) {
@@ -40,7 +41,9 @@ export function festGuardian(zoneId, n, { boss = null } = {}) {
 
 const clone = (s) => (typeof structuredClone === 'function' ? structuredClone(s) : JSON.parse(JSON.stringify(s)));
 
-// Un combat. spec = { type, boss, zone (index de ZONES), level, seconds, need, have, seed }.
+// Un combat. spec = { type, boss, zone (index de ZONES), level, seconds, need, have, seed, wave }.
+// v10.28.0 B : `wave` = petite vague de 2 à 4 monstres (types `waveTypes`) avant le gardien. Elle tombe pendant un court
+// prélude (PRELUDE_EACH par monstre) qui ne compte pas dans le chrono : le chrono et les étoiles restent ceux du gardien.
 export class FestBattleSim {
   constructor(state, spec) {
     this.spec = spec;
@@ -64,6 +67,21 @@ export class FestBattleSim {
       behavior: null, range: st.range, engaged: false, age: 0, berserk: false, summons: [], trait: null, festGuardian: true,
     };
     e.prevX = e.x;
+    // v10.28.0 B : vague d'avant-garde (immortelle pour le moteur, elle tombe au rythme du prélude), gardien derrière elle.
+    const types = (spec.waveTypes ?? []).filter(Boolean);
+    const nWave = types.length ? Math.max(0, Math.min(4, spec.wave ?? 0)) : 0;
+    this.wave = [];
+    for (let i = 0; i < nWave; i++) {
+      const t = types[i % types.length];
+      const ws = enemyStats(Math.max(1, spec.level), t, false);
+      const m = { ...e, id: this.world.nextEnemyId++, type: t, boss: false, x: stop + 18 + i * 34, damage: Math.max(1, stats.maxHp * 0.02), speed: Math.max(18, ws.speed), attackInterval: ws.attackInterval, attackTimer: ws.attackInterval * (1 + i * 0.3), range: ws.range, festGuardian: false, festWave: true, summons: [] };
+      m.prevX = m.x;
+      this.world.enemies.push(m);
+      this.wave.push(m);
+    }
+    if (nWave) { e.x += 60 + nWave * 34; e.prevX = e.x; }
+    this.prelude = nWave * PRELUDE_EACH;
+    this.preT = 0;
     this.world.enemies.push(e);
     this.guard = e;
     this.time = 0;
@@ -89,6 +107,15 @@ export class FestBattleSim {
 
   tick() {
     if (this.done) return;
+    if (this.preT < this.prelude) { // v10.28.0 B : la vague tombe, monstre après monstre ; le chrono du gardien attend
+      this.preT += STEP;
+      step(this.state, this.world, STEP, this.rng);
+      const hero = this.world.hero;
+      if (hero.dead || hero.hp <= 0) Object.assign(hero, { dead: false, hp: this.world.heroStats.maxHp, respawnTimer: 0 });
+      const due = Math.min(this.wave.length, Math.floor(this.preT / PRELUDE_EACH + 1e-9));
+      for (let i = 0; i < due; i++) this.dropWave(this.wave[i]);
+      return;
+    }
     this.time += STEP;
     if (this.killed) { this.world.time += STEP; return; }
     step(this.state, this.world, STEP, this.rng);
@@ -109,8 +136,19 @@ export class FestBattleSim {
     this.events.push({ type: 'kill' });
   }
 
+  get inPrelude() { return this.preT < this.prelude; }
+  dropWave(m) {
+    if (!m || m.dropped) return;
+    m.dropped = true;
+    const w = this.world;
+    w.events.push({ type: 'kill', time: w.time, enemyId: m.id, kind: m.type, boss: false, elite: false, gold: 0, x: m.x });
+    w.enemies = w.enemies.filter((x) => x !== m);
+  }
+
   // Fin immédiate (Passer, Échap, « Réduire les animations ») : même issue, sans attendre.
   finish() {
+    for (const m of this.wave) this.dropWave(m);
+    this.preT = this.prelude;
     if (this.win) { this.time = Math.max(this.time, this.killAt); this.kill(); this.time = this.killAt + OUTRO; }
     else this.time = this.seconds;
   }
@@ -136,9 +174,11 @@ export const EXP_WORLDS = [
   { id: 'exp2', name: 'Forêt de sapins', sky: ['#4f6e9c', '#7896c0', '#a9c2e0', '#dbe8f6'], ground: '#0c1a22',
     layers: [L('mountains_clouds.png', 0.03, 4, 'top', { drift: 2 }), L('exp2_far.png', 0.07, -320), L('exp2_trees.png', 0.42, -320), L('exp2_near.png', 0.7, -62), L('mountains_ground.png', 1, -8), { file: 'mountains_front.png', factor: 1.25, anchor: 'ground', y: 7, front: true }] },
   { id: 'exp3', name: 'Sanctuaire de glace', sky: ['#060b26', '#11245a', '#1f4f8e', '#3f8cc4'], ground: '#0a1230',
+    aurora: true, // v10.28.0 B : nuit étoilée avec aurore animée (FestBattleScene.drawAurora)
     layers: [L('exp3_far.png', 0.05, -148), L('exp3_ruins.png', 0.2, -126), L('exp3_pools.png', 0.3, -130), L('exp3_near.png', 0.7, -62), L('exp3_ground.png', 1, -8), { file: 'mountains_front.png', factor: 1.25, anchor: 'ground', y: 7, front: true }] },
 ];
 for (const w of EXP_WORLDS) BG[w.id] = { sky: w.sky, ground: w.ground, layers: w.layers };
+export const EXP_WORLD_BY_ID = Object.fromEntries(EXP_WORLDS.map((w) => [w.id, w]));
 const SNOW_ZONE = ZONES.find((z) => z.id === 'mountains');
 
 export class FestBattleScene {
@@ -160,6 +200,7 @@ export class FestBattleScene {
     this.r.drawBackground = (ctx, zone, scroll, front = false) => {
       if (this.world) { // v10.28 (B) : monde de l'Expédition (calques + neige qui tombe), défilement continu
         back(ctx, { ...zone, id: this.world }, scroll + (this.walk ?? 0), front);
+        if (!front && EXP_WORLD_BY_ID[this.world]?.aurora) this.drawAurora(ctx); // v10.28.0 B : aurore du Sanctuaire de glace
         this.r.drawAmbient(ctx, SNOW_ZONE, scroll + (this.walk ?? 0), front);
         return;
       }
@@ -197,6 +238,29 @@ export class FestBattleScene {
       g.addColorStop(1, 'rgba(8,12,26,0.7)');
       ctx.fillStyle = g;
       ctx.fillRect(0, bottom - 1, r.width, r.height - bottom + 2);
+    }
+    ctx.restore();
+  }
+
+  // v10.28.0 B : aurore (Sanctuaire de glace) : 3 voiles verts et violets qui ondulent dans le haut du ciel, derrière les
+  // ruines. Image fixe avec « Réduire les animations ».
+  drawAurora(ctx) {
+    const r = this.r;
+    const W = r.width, H = Math.max(40, r.groundY * 0.55);
+    const t = r.calm ? 0 : (r.time ?? 0);
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const bands = [['rgba(80,255,170,', 0.22, 0.18, 0.7], ['rgba(120,200,255,', 0.16, 0.3, 1.1], ['rgba(190,120,255,', 0.12, 0.42, 0.5]];
+    for (const [c, a, y0, sp] of bands) {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, `${c}0)`); g.addColorStop(y0, `${c}${a})`); g.addColorStop(Math.min(1, y0 + 0.35), `${c}0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      for (let x = 0; x <= W; x += 8) ctx.lineTo(x, H * (0.15 + 0.12 * Math.sin(x / 70 + t * sp) + 0.06 * Math.sin(x / 23 - t * sp * 1.7)));
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
     }
     ctx.restore();
   }

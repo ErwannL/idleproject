@@ -42,3 +42,49 @@
 #app#app#app.m-phone #panel #panel-subtabs.m-many.sub-more-r:not(.sub-more-l) { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
 #app#app#app.m-phone #panel #panel-subtabs.m-many.sub-more-l:not(.sub-more-r) { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px); mask-image: linear-gradient(90deg, transparent, #000 40px); }
 #app#app#app.m-phone #panel #panel-subtabs.m-many.sub-more-l.sub-more-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+
+/* B2 : Expédition en course continue (src/ui/exp-run.js). Même cadre que le combat de la 10.27 (fb-*), plus la barre des
+   30 étapes en 3 segments, les bannières « Étape N » / « Monde 2 · … », le fondu entre deux mondes et le récapitulatif. */
+#app .xr-barwrap { flex: 0 0 auto; padding: 6px 12px; background: #0f1730; border-bottom: 1px solid #2c3a66; }
+#app .xr-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#app .xr-seg { display: flex; align-items: center; gap: 6px; min-width: 0; opacity: .7; }
+#app .xr-seg.on { opacity: 1; }
+#app .xr-seg > small { flex: 0 0 auto; font-weight: 800; font-size: 12px; color: #c9d4f2; min-width: 30px; }
+#app .xr-seg.on > small { color: #ffd76a; }
+#app .xr-ticks { flex: 1 1 auto; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; min-width: 0; }
+#app .xr-tick { display: block; height: 8px; border-radius: 3px; background: rgba(255,255,255,.12); }
+#app .xr-tick.boss { height: 12px; margin-top: -2px; }
+#app .xr-tick.done { background: #4fa3ff; }
+#app .xr-tick.max { background: #ffd76a; }
+#app .xr-tick.cur { background: #fff; box-shadow: 0 0 6px #fff; }
+#app .xr-banner { position: absolute; left: 50%; top: 14%; z-index: 6; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 200px; max-width: 92%; padding: 10px 22px;
+  border: 2px solid #c9a14a; border-radius: 14px; background: rgba(9, 13, 30, .9); text-align: center; pointer-events: none; opacity: 0; }
+#app .xr-banner.hidden { display: none; }
+#app .xr-banner.show { animation: xr-pop .35s ease-out forwards; }
+#app .xr-banner small { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #c9d4f2; }
+#app .xr-banner b { font-size: 26px; color: #ffd76a; text-shadow: 0 2px 0 #000; }
+#app .xr-banner.world b { font-size: 24px; color: #bfe8ff; }
+#app .xr-banner.boss { border-color: #ff8a5a; }
+#app .xr-b-stars { font-size: 22px; color: #ffd76a; letter-spacing: 2px; } #app .xr-b-stars i { font-style: normal; color: rgba(255,255,255,.25); }
+#app .xr-b-gift { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; } #app .xr-b-gift img { width: 20px; height: 20px; }
+@keyframes xr-pop { from { opacity: 0; transform: translate(-50%, 10px) scale(.92); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+#app .xr-fade { position: absolute; inset: 0; z-index: 5; background: #050814; opacity: 0; pointer-events: none; }
+#app .xr-overlay.xr-fading .xr-fade { animation: xr-fade 2.2s ease-in-out forwards; }
+@keyframes xr-fade { 0% { opacity: 0; } 25% { opacity: 1; } 55% { opacity: 1; } 100% { opacity: 0; } }
+#app .xr-overlay.xr-fast .fb-hp { opacity: .35; }
+#app .xr-recap .xr-rcs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+#app .xr-rc { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; border-radius: 10px; background: rgba(255,255,255,.06); }
+#app .xr-rc small { font-size: 12px; color: #c9d4f2; } #app .xr-rc b { font-size: 20px; } #app .xr-rc img { width: 22px; height: 22px; }
+#app .xr-log { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; max-height: 96px; overflow: auto; justify-content: center; }
+#app .xr-log li { display: inline-flex; gap: 4px; padding: 2px 8px; border-radius: 8px; background: rgba(255,255,255,.06); font-size: 12px; }
+#app .xr-log li.win span { color: #ffd76a; } #app .xr-log li.lose span { color: #ff8a8a; }
+#app .fh-run span { white-space: nowrap; }
+#app .fh-stage.fh-world { image-rendering: pixelated; }
+@media (prefers-reduced-motion: reduce) { #app .xr-banner.show { animation: none; opacity: 1; } #app .xr-overlay.xr-fading .xr-fade { animation: none; } }
+#app.m-phone .xr-barwrap { padding: 5px 8px; }
+#app.m-phone .xr-bar { gap: 5px; }
+#app.m-phone .xr-seg { gap: 3px; }
+#app.m-phone .xr-seg > small { font-size: 11px; min-width: 26px; }
+#app.m-phone .xr-banner b { font-size: 20px; }
+#app.m-phone .xr-banner { padding: 8px 14px; min-width: 160px; top: 8%; }
+#app.m-phone .xr-recap .xr-rc b { font-size: 17px; }

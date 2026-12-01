@@ -32,6 +32,9 @@ import { reduceMotion } from './prefs.js';
 import { expNodeMarks, expeditionBar } from './event-expedition.js'; // v10.23 lot C-1 : étoiles, coffres, boutons latéraux
 // v10.27.0 (B, D) : combats montrés à l'écran, Combat rapide, marche du héros sur la Carte, page des Défis
 import { festBattleOpen, festBattleSpec, festPower as battlePower, openFestBattle } from './fest-battle.js';
+import { openExpeditionRun, runStart } from './exp-run.js'; // v10.28.0 B2 : course continue
+import { EXP_WORLDS } from '../render/fest-battle-scene.js';
+import { BG } from '../render/bg.js';
 import { festGuardian } from '../render/fest-battle-scene.js';
 import { expeditionStatus } from '../core/event-expedition.js';
 import { challengePreview, challengeStatus } from '../core/event-challenges.js';
@@ -260,6 +263,17 @@ const walkOf = (hub) => {
 const guardianOf = (f, n, opts) => festGuardian((() => { try { return grandBoss(f.boss)?.zone; } catch { return null; } })(), n, opts);
 const guardianImg = (g, cls = '') => { const d = g.boss ? BOSSES[g.type] : ENEMIES[g.type]; return d?.sprite ? `<img class="px ${cls}" src="${icon(d.sprite, 3)}" alt="">` : ''; };
 
+// v10.28.0 B : aperçu d'un monde de l'Expédition en CSS (ciel + calques du décor), comme le bandeau « Ton équipe ».
+function worldPreviewBg(id) {
+  const bg = id && BG[id];
+  if (!bg) return null;
+  const layers = (bg.layers ?? []).filter((l) => !l.front && l.anchor !== 'top' && l.factor < 1).slice(-3);
+  const urls = layers.map((l) => `url(assets/bg/${l.file})`).reverse();
+  return `background-image:${[...urls, `linear-gradient(180deg, ${(bg.sky ?? ['#2a3a78', '#16214a']).join(', ')})`].join(', ')};`
+    + `background-size:${[...urls.map(() => 'auto 100%'), '100% 100%'].join(', ')};background-position:${[...urls.map(() => 'left bottom'), '0 0'].join(', ')};`
+    + `background-repeat:${[...urls.map(() => 'repeat-x'), 'no-repeat'].join(', ')}`;
+}
+
 function adventure(state, f, hub = {}) {
   const rec = festRecord(state);
   const per = FEST_RULES.map.stagesPerRegion;
@@ -302,9 +316,11 @@ function adventure(state, f, hub = {}) {
       walker = `<span class="fh-walker" style="--x0:${x0}%;--y0:${y0}%;--x1:${x1}%;--y1:${y1}%;animation-delay:-${Math.round(walk.t)}ms"><span class="fh-hero">${sprite(f.featured)}</span></span>`;
     }
     const art = f.art?.regions?.[ri];
-    const bg = art ? `linear-gradient(180deg,rgba(11,17,36,0),rgba(11,17,36,.3)),url(${art})` : `linear-gradient(${tints[ri]},${tints[ri]}),url(${bgOf(f.zone)})`;
+    // v10.28.0 B : aperçu du monde de la course (mêmes calques que le combat) au lieu de la bande de carte agrandie.
+    const wbg = art ? worldPreviewBg(EXP_WORLDS[ri]?.id) : null;
+    const bg = wbg ?? (art ? `linear-gradient(180deg,rgba(11,17,36,0),rgba(11,17,36,.3)),url(${art})` : `linear-gradient(${tints[ri]},${tints[ri]}),url(${bgOf(f.zone)})`);
     return `<div class="fh-region${doneR ? ' cleared' : ''}"><div class="fh-region-head"><span class="fh-region-name">${escapeHtml(name)}</span>${doneR ? '<span class="fh-region-done">✓ Région libérée</span>' : ''}</div>
-      <div class="fh-stage" style="background-image:${bg}"><svg class="fh-road" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${road}"/></svg>${nodes}${walker}</div></div>`;
+      <div class="fh-stage${wbg ? ' fh-world' : ''}" style="${wbg ? escapeHtml(wbg) : `background-image:${bg}`}"><svg class="fh-road" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${road}"/></svg>${nodes}${walker}</div></div>`;
   }).join('');
   // Fiche de combat de l'étape choisie : gardien, force demandée / ta force, « Combattre » (doré) et, à 3 étoiles, « Combat rapide ».
   const since = Date.now() - (hub.lost?.at ?? 0);
@@ -317,12 +333,13 @@ function adventure(state, f, hub = {}) {
   const starLine = replay ? `<span class="fh-sel-stars" role="img" aria-label="${stars} étoile${stars > 1 ? 's' : ''} sur 3">${[0, 1, 2].map((i) => `<i class="${i < stars ? 'on' : ''}">★</i>`).join('')}</span>` : '';
   const quick = replay && stars >= 3 ? `<button type="button" class="m-btn fh-quick" data-action="fest-quick" data-value="${sel}" ${open ? '' : 'disabled'} title="Résultat tout de suite, sans regarder le combat">Combat rapide</button>` : '';
   const back = sel !== Math.min(next, total) ? `<button type="button" class="fh-sel-back" data-action="fest-stage-sel" data-value="0">Étape ${Math.min(next, total)} ›</button>` : '';
+  const runFrom = runStart(state) ?? Math.min(next, total); // v10.28.0 B2 : première étape sans 3 étoiles
   const fight = next <= total || replay
     ? `<div class="fh-card fh-fight${lost ? ' lost' : ''}${shake}">
         <span class="fh-fight-info"><span class="fh-fight-top"><span class="fh-foe-pic">${guardianImg(g, 'fh-foe-img')}</span><span class="fh-fight-name"><b>Étape ${sel}${replay ? ' · déjà franchie' : ''}</b><small>${escapeHtml(f.regions?.[ri] ?? '')} · ${escapeHtml(g.rank)} : ${escapeHtml(g.name)}</small>${starLine}</span>${back}</span>
           ${powerGauge(state, sel, M.fightSeconds) || `<span class="fh-power">${(() => { const hp = festGuardianPreview(state, sel); return hp ? `Gardien : ${formatNumber(hp)} PV max` : 'Gardien à ta mesure'; })()}</span><small>combat de ${M.fightSeconds} s</small>`}</span>
         <span class="fh-fight-btns">${lost ? '<button type="button" class="m-btn fh-upgrade" data-action="fest-hub-go" data-value="forge">Améliorer ›</button>' : ''}${quick}
-          <button type="button" class="m-btn-gold" data-action="fest-fight" data-value="${sel}" ${open ? '' : 'disabled'}>${img('icon_map')}<span>${replay ? 'Rejouer' : 'Combattre'}</span></button></span></div>`
+          <button type="button" class="m-btn-gold${replay ? '' : ' fh-run'}" data-action="${replay ? 'fest-fight' : 'fest-run'}"${replay ? ` data-value="${sel}"` : ''} ${open ? '' : 'disabled'}>${img('icon_map')}<span>${replay ? 'Rejouer' : `Partir en expédition › Étape ${runFrom}`}</span></button></span></div>` /* v10.28.0 B2 : course continue */
     : '<div class="fh-card good">Carte terminée : bravo !</div>';
   // Bonus du héros du mois : badge vert dans l'équipe, sinon il propose de le mettre dans l'équipe ou de l'invoquer.
   const bonus = featuredInTeam(state, f);
@@ -416,6 +433,16 @@ export function festHubAction(ui, action, value) {
       });
       if (r?.error === 'pause') ui.toast('Échange en cours : les combats sont fermés.');
       else if (r?.error === 'locked') ui.toast('Franchis d\'abord l\'étape précédente.');
+      if (!r?.error) renderFestHub(ui);
+      return true;
+    }
+    case 'fest-run': { // v10.28.0 B2 : « Partir en expédition » : course continue d'étape en étape
+      const r = openExpeditionRun(ui, {
+        upgrade: () => { closeFestHub(ui); ui.openTab('forge'); },
+        done: () => { if (!ui.festHub) return; ui.festHub.sel = 0; ui.festHub.lost = null; ui.invalidate(); renderFestHub(ui); },
+      });
+      if (r?.error === 'pause') ui.toast('Échange en cours : les combats sont fermés.');
+      else if (r?.error === 'stars') ui.toast('Toutes les étapes sont à 3 étoiles : bravo !');
       if (!r?.error) renderFestHub(ui);
       return true;
     }

@@ -1418,6 +1418,7 @@ export class UI {
       case 'fest-missions-tab': festMissionsTab(value); renderFestHub(this); break;
       case 'fest-mission-all': { const r = a.festMissionsAll(value || null); if (r && Object.keys(r.given).length) this.chestReveal(r.given, 'Missions de l\'événement'); break; }
       // fin v10.23 lot C-5
+      case 'fest-run': festHubAction(this, 'fest-run', value); break; // v10.28.0 B2 : course continue de l'Expédition
       case 'fest-fight': festHubAction(this, 'fest-fight', value); break; // v10.27.0 (B1) : vrai combat à l'écran (fest-battle.js)
       case 'fest-chain': { const r = a.festChain(Number(value)); if (r && this.festHub) this.festHub.lost = { n: Number(value) + (r.won ?? 0), at: Date.now() }; this.invalidate(); break; } // la chaîne s'arrête sur le gardien trop solide
       case 'fest-hub-go': closeFestHub(this); this.openTab(value); break; // v10.14.1 : ferme l'écran de la fête puis ouvre l'onglet (Forge, Invocation, Compagnons)
