@@ -88,7 +88,7 @@ test('G : hors ligne → erreur affichée, jamais d\'exception', async () => {
   const u = await runUpdateCheck({ current: '10.26.0', fetchJson: mockFetch({ 'api.github.com': new Error('Failed to fetch'), jsdelivr: new Error('Failed to fetch') }) });
   assert.equal(u.status, 'error'); assert.equal(u.busy, false);
   assert.match(u.error, /Failed to fetch/);
-  assert.match(updateMessage(u), /^Vérification impossible : GitHub : Failed to fetch/);
+  assert.match(updateMessage(u), /^Vérification impossible \(pas de connexion \?\) : GitHub : Failed to fetch/);
   const priv = await runUpdateCheck({ current: '10.26.0', fetchJson: mockFetch({}) });
   assert.match(priv.error, /GitHub 404 \(dépôt privé \?\)/);
 });

@@ -22,7 +22,10 @@ import { EVENT_SKILLS, EVENT_SKILL_HITS, crystalBurst } from './event-boss-skill
 const BOSS_OFFSET = 34;
 // v10.27.0 (C) : charge (`art.throwAs: 'charge'`) : image de `throw` où elle part, inclinaison et pas en avant maximaux.
 export const CHARGE_FROM = 3;
-export const CHARGE_MAX_TILT = 0.7;
+export const CHARGE_MAX_TILT = 0.6;
+export const CHARGE_TIP_HEIGHT = 64; // px de scène au-dessus du sol
+export const CHARGE_HIT_HEIGHT = 66; // hauteur (px de scène) où la corne touche le héros grandi (le casque)
+export const CHARGE_MAX_SINK = 24;
 export const CHARGE_MAX_LUNGE = 260;
 const ease3 = (u) => 1 - (1 - u) ** 3;
 
@@ -188,7 +191,7 @@ export class WorldBossScene {
   play(name, then = null) {
     if (this.r.focus) return; // « Réduire les animations » : poses fixes
     this.interrupt();
-    if (this.attacks.some((x) => x.kind === 'charge')) { this.attacks = this.attacks.filter((x) => x.kind !== 'charge'); this.titanDx = 0; this.titanTilt = 0; } // v10.27.0 : charge coupée
+    if (this.attacks.some((x) => x.kind === 'charge')) { this.attacks = this.attacks.filter((x) => x.kind !== 'charge'); this.titanDx = 0; this.titanTilt = 0; this.titanDy = 0; } // v10.27.0 : charge coupée
     this.anim = { name: resolveAnim(this.art, name), t: 0, then }; // v10.15 : planche absente → la plus proche
   }
 
@@ -247,7 +250,7 @@ export class WorldBossScene {
     }
     const w = this.art.frame * k;
     const cx = x + w / 2;
-    const y = Math.round(r.groundY + 1 - this.art.foot * k + breathe);
+    const y = Math.round(r.groundY + 1 - this.art.foot * k + breathe + (r.focus ? 0 : (this.titanDy ?? 0))); // v10.27.0 : `titanDy` (charge : il s'enfonce)
     // Ombre au sol, puis le Colosse (pieds sur la ligne du sol).
     ctx.save();
     ctx.globalAlpha = 0.35 * this.appear;
@@ -404,16 +407,22 @@ export class WorldBossScene {
     const pvp = this.art.marks?.pivot ?? [this.art.frame * 0.8, this.art.foot];
     const tip = [d.x + horn[0] * d.k, d.y + horn[1] * d.k], pv = [d.x + pvp[0] * d.k, d.y + pvp[1] * d.k];
     const dx = tip[0] - pv[0], dy = tip[1] - pv[1];
-    const want = G - 40 * HERO_SCALE_VS_GIANT * 0.7; // poitrine du héros grandi
+    const want = G - CHARGE_TIP_HEIGHT; // hauteur de la tête du héros grandi : la corne arrive en biais, au-dessus de lui (visible)
     let tilt = 0, best = Infinity;
     for (let th = 0; th <= CHARGE_MAX_TILT + 1e-9; th += 0.01) { // rotation de −th : y = pv.y + dx·sin(−th) + dy·cos(th)
       const yy = pv[1] - dx * Math.sin(th) + dy * Math.cos(th);
       if (Math.abs(yy - want) < best) { best = Math.abs(yy - want); tilt = th; }
     }
-    const tipX = pv[0] + dx * Math.cos(tilt) + dy * Math.sin(tilt);
-    const lunge = Math.max(-CHARGE_MAX_LUNGE, Math.min(0, hx + 8 - tipX));
+    const rot = ([px, py]) => { const ex = d.x + px * d.k - pv[0], ey = d.y + py * d.k - pv[1]; return [pv[0] + ex * Math.cos(tilt) + ey * Math.sin(tilt), pv[1] - ex * Math.sin(tilt) + ey * Math.cos(tilt)]; };
+    const t1 = rot(horn), b1 = rot(this.art.marks?.hornBase ?? horn);
+    const lunge = Math.max(-CHARGE_MAX_LUNGE, Math.min(0, hx + 16 - t1[0])); // pointe sur l'avant du héros
+    // La corne, presque à l'horizontale, passerait au-dessus du casque : il s'enfonce d'autant dans la banquise
+    // (ce qui passe sous le sol est coupé) pour qu'elle frappe le héros à hauteur de poitrine.
+    const xh = hx - lunge;
+    const yh = b1[0] === t1[0] ? t1[1] : t1[1] + (b1[1] - t1[1]) * Math.max(0, Math.min(1, (xh - t1[0]) / (b1[0] - t1[0])));
+    const sink = Math.max(0, Math.min(CHARGE_MAX_SINK, G - CHARGE_HIT_HEIGHT - yh));
     const hitAt = Math.max(0.3, a.durs.slice(0, a.release).reduce((x, y) => x + y, 0) - t0);
-    return { kind: 'charge', ev, t: 0, hitAt, dur: hitAt + 0.62, tilt, lunge, hit: false };
+    return { kind: 'charge', ev, t: 0, hitAt, dur: hitAt + 0.62, tilt, lunge, sink, hit: false };
   }
   drawCharge(at) {
     const r = this.r;
@@ -425,6 +434,7 @@ export class WorldBossScene {
     else if (u < at.hitAt + 0.1) k = 1;
     else k = 1 - ease3(Math.min(1, (u - at.hitAt - 0.1) / (at.dur - at.hitAt - 0.1)));
     this.titanDx = at.lunge * k;
+    this.titanDy = at.sink * Math.max(0, k);
     this.titanTilt = k < 0 ? -0.04 * Math.sin((Math.PI * u) / BACK) : at.tilt * k;
     if (!r.focus && u > BACK && u < at.hitAt && Math.random() < 0.7) { // éclats de givre qui filent derrière la corne
       const [x, y] = this.at(...(this.art.marks?.horn ?? [16, 22]));
@@ -434,12 +444,13 @@ export class WorldBossScene {
       at.hit = true;
       if (this.anim) this.anim.fired = true;
       const [x, y] = this.at(...(this.art.marks?.horn ?? [16, 22]));
-      crystalBurst(this, x, y);
+      crystalBurst(this, this.heroX() + 10, Math.max(y, r.groundY - CHARGE_HIT_HEIGHT)); // éclats sur le héros, là où la corne le touche
+      if (x < this.heroX() - 14) crystalBurst(this, x, y, true); // et un peu à la pointe
       if (!r.calm) r.shake = Math.max(r.shake, 10);
       r.hitstop = Math.max(r.hitstop ?? 0, 0.07);
       this.heroHurt(at.ev, 0, r.calm ? 0 : 9);
     }
-    if (u + 1 / 60 >= at.dur) { this.titanDx = 0; this.titanTilt = 0; }
+    if (u + 1 / 60 >= at.dur) { this.titanDx = 0; this.titanTilt = 0; this.titanDy = 0; }
   }
 
   // Rocher en arc : il tourne, son ombre grandit au sol ; à l'arrivée, impact, débris, poussière, secousse.

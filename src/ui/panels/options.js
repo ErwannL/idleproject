@@ -355,7 +355,7 @@ function versionPhone(ui) {
   const notes = u.status === 'available' && rel.notes ? `<details class="m-card mp-det"><summary>Nouveautés</summary><pre>${escapeHtml(rel.notes)}</pre></details>` : '';
   return `${mpSec('Version')}<div class="m-card">${mStat('icon_star', `Ascendrya ${ui.desktop ? '(bureau)' : '(navigateur)'}`, current)}</div><div class="m-card v1027-upd" data-upd="${u.busy ? 'busy' : u.status ?? 'none'}"><div class="mp-note"><b>Mises à jour</b> · ${status}</div>
       ${u.error && u.status !== 'error' ? `<div class="mp-msg bad">${escapeHtml(u.error)}</div>` : ''}
-      ${mpBtns([mBtn(u.busy ? 'Vérification…' : 'Vérifier', { action: 'check-update', disabled: u.busy }), mBtn('Versions', { action: 'open-releases' })])}${install}</div>${notes}${kitify(privateRepoHelp(u))}`;
+      ${mpBtns([mBtn(u.busy ? 'Vérification…' : 'Vérifier', { action: 'check-update', attrs: u.busy ? 'aria-busy="true"' : '' }) /* v10.27.0 : pas « disabled » (le kit ajouterait « Pas disponible ») ; un 2e clic est ignoré */, mBtn('Versions', { action: 'open-releases' })])}${install}</div>${notes}${kitify(privateRepoHelp(u))}`;
 }
 
 function generalPhone(ui, state) {

@@ -1,2 +1,145 @@
-/* v10.27.0 : tel1027-fest (téléphone) */
-#app.m-phone .v1027-tel1027-fest-reserve { display: contents; }
+/* v10.27.0 : tel1027-fest — téléphone seulement (voir prompts/PROMPT-v10.27.0.md, parties B et D).
+   B1 combat de l'Expédition et des Défis à l'écran, B2 Carte en retrait et marche du héros, B3 Combat rapide (plus de
+   « Enchaîner »), B4 les 3 régions en entier, D page des Défis. */
+
+/* ---- B2 : la Carte se met en retrait pendant le combat ---- */
+#app.m-phone .fest-hub { transition: filter .3s ease; }
+#app.m-phone .fest-hub.fh-recede { filter: brightness(.35) saturate(.7); pointer-events: none; }
+
+/* ---- B1 : scène du combat (plein écran) ---- */
+#app.m-phone .fb-overlay { position: absolute; inset: 0; z-index: 40; display: flex; background: #05070f; color: #eef2ff; animation: fbt-in .25s ease-out both; }
+@keyframes fbt-in { from { opacity: 0; } }
+#app.m-phone .fb-frame { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; min-width: 0; padding-top: env(safe-area-inset-top, 0px); background: radial-gradient(ellipse at 50% 50%, #131c38, #05070f 75%); }
+#app.m-phone .fb-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'where time' 'foe foe'; gap: 8px 10px; padding: 10px 12px; background: linear-gradient(180deg, #18223f, #111a33); border-bottom: 1.5px solid #2c3a66; }
+#app.m-phone .fb-where { grid-area: where; display: flex; flex-direction: column; min-width: 0; }
+#app.m-phone .fb-where b { font-size: 18px; color: #f3d27a; }
+#app.m-phone .fb-where small { font-size: 12px; color: #b9c6e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app.m-phone .fb-time { grid-area: time; align-self: center; display: flex; align-items: baseline; gap: 3px; padding: 4px 12px; border: 1.5px solid #3b4a7a; border-radius: 10px; background: #0a0f22; font-size: 15px; }
+#app.m-phone .fb-time b { font-size: 24px; min-width: 2ch; text-align: right; }
+#app.m-phone .fb-time small { font-size: 12px; color: #9fb0d8; }
+#app.m-phone .fb-time.low { border-color: #ff6b6b; color: #ffb0b0; }
+#app.m-phone .fb-foe { grid-area: foe; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+#app.m-phone .fb-foe-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+#app.m-phone .fb-foe-name small { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #ff9d8a; font-weight: 800; white-space: nowrap; }
+#app.m-phone .fb-foe-name b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app.m-phone .fb-hp { position: relative; height: 20px; border-radius: 10px; border: 2px solid #5a2a32; background: #1c0d12; overflow: hidden; }
+#app.m-phone .fb-hp > i { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: 8px; }
+#app.m-phone .fb-hp-lag { background: #ffd0a0; opacity: .75; }
+#app.m-phone .fb-hp-fill { background: linear-gradient(180deg, #ff7a6a, #d8283a 60%, #a81a2c); }
+#app.m-phone .fb-hp-txt { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
+#app.m-phone .fb-stage { position: relative; flex: 0 0 auto; height: min(340px, 48%); min-height: 220px; overflow: hidden; background: #0b1124; border-top: 1.5px solid #2c3a66; }
+#app.m-phone .fb-head { order: 0; }
+#app.m-phone .fb-foot { border-bottom: 1.5px solid #2c3a66; }
+#app.m-phone .fb-canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+#app.m-phone .fb-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'track skip' 'rule skip'; align-items: center; gap: 8px 12px; padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); background: #111a33; border-top: 1.5px solid #2c3a66; }
+#app.m-phone .fb-track { grid-area: track; position: relative; height: 10px; margin-top: 12px; border-radius: 5px; background: #0a0f22; border: 1px solid #3b4a7a; }
+#app.m-phone .fb-track-fill { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: linear-gradient(90deg, #6fb8ff, #c9a14a); }
+#app.m-phone .fb-cut { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #f3d27a; }
+#app.m-phone .fb-cut b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: 11px; color: #f3d27a; white-space: nowrap; line-height: 1; }
+#app.m-phone .fb-rule { grid-area: rule; font-size: 12px; color: #c9d3ee; }
+#app#app.m-phone .fb-skip { grid-area: skip; width: auto; min-height: 44px; padding: 0 14px; }
+#app.m-phone .fb-skip small { display: none; }
+#app.m-phone .fb-end { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; background: rgba(5,8,18,.55); animation: fbt-in .25s ease-out both; }
+#app.m-phone .fb-end.hidden, #app.m-phone .fb-skip.hidden { display: none; }
+#app.m-phone .fb-end-card { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; max-width: 360px; padding: 16px 16px 18px; border: 2px solid #c9a14a; border-radius: 14px; background: linear-gradient(180deg, #1d2a4d, #111a33); text-align: center; }
+#app.m-phone .fb-end-card.lose { border-color: #ff6b6b; }
+#app.m-phone .fb-end-title { font-size: 28px; color: #f3d27a; }
+#app.m-phone .fb-end-card.lose .fb-end-title { color: #ff9d8a; }
+#app.m-phone .fb-end-msg { margin: 0; font-size: 14px; color: #dfe6fb; }
+#app.m-phone .fb-end-sub { font-size: 12px; color: #b9c6e8; }
+#app.m-phone .fb-stars { display: flex; gap: 6px; }
+#app.m-phone .fb-star { font-style: normal; font-size: 26px; color: #3b4566; }
+#app.m-phone .fb-stars.big .fb-star { font-size: 42px; }
+#app.m-phone .fb-star.on { color: #ffd23f; text-shadow: 0 0 10px rgba(255,210,63,.7); animation: fbt-star .45s cubic-bezier(.3,1.6,.5,1) both; animation-delay: calc(.15s + var(--i) * .22s); }
+@keyframes fbt-star { from { transform: scale(0); opacity: 0; } }
+#app.m-phone .fb-gifts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; }
+#app.m-phone .fb-gift { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 10px; background: rgba(11,17,36,.7); border: 1px solid #2c3a66; font-size: 14px; }
+#app.m-phone .fb-gift img { width: 22px; height: 22px; }
+#app.m-phone .fb-gift small { font-size: 12px; color: #c9d3ee; }
+#app.m-phone .fb-end-btns { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; margin-top: 4px; }
+#app#app.m-phone .fb-end-btns .m-btn, #app#app.m-phone .fb-end-btns .m-btn-gold { width: 100%; }
+
+/* ---- B4 : les 3 régions en entier, la fiche de combat juste dessous ---- */
+#app#app.m-phone .fest-hub .fh-stage { height: 112px; }
+#app#app.m-phone .fest-hub .fh-map { gap: 4px; }
+#app#app.m-phone .fest-hub .fh-region { gap: 2px; }
+#app#app.m-phone .fest-hub .fh-region-name { padding: 1px 12px; font-size: 13px; }
+#app#app.m-phone .fest-hub .fh-node { width: 32px; height: 32px; }
+#app#app.m-phone .fest-hub .fh-node .num { font-size: 13px; }
+#app#app.m-phone .fest-hub .fh-node img { width: 22px; height: 22px; }
+#app#app.m-phone .fest-hub .fh-node .fh-hero .fh-sprite { width: 44px; height: 44px; }
+#app#app.m-phone .fest-hub .fh-fight { flex-direction: column; align-items: stretch; gap: 8px; margin: 8px 0; padding: 10px 12px; }
+#app.m-phone .fest-hub .fh-fight-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+#app.m-phone .fest-hub .fh-foe-pic { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; border: 1.5px solid #3b4a7a; background: radial-gradient(circle at 50% 70%, #2a3c6a, #0a0f22); }
+#app.m-phone .fest-hub .fh-foe-img { max-width: 38px; max-height: 38px; transform: scaleX(-1); }
+#app.m-phone .fest-hub .fh-fight-name { display: flex; flex-direction: column; gap: 0; flex: 1 1 auto; min-width: 0; }
+#app.m-phone .fest-hub .fh-fight-name b { font-size: 15px; }
+#app#app.m-phone .fest-hub .fh-fight-name small { font-size: 12px; color: #b9c6e8; }
+#app.m-phone .fest-hub .fh-sel-stars { display: flex; gap: 2px; font-size: 14px; line-height: 1; }
+#app.m-phone .fest-hub .fh-sel-stars i { font-style: normal; color: #3b4566; }
+#app.m-phone .fest-hub .fh-sel-stars i.on { color: #ffd23f; }
+#app.m-phone .fest-hub .fh-sel-back { flex: 0 0 auto; min-height: 36px; padding: 4px 10px; border: 1px solid #3b4a7a; border-radius: 8px; background: #0a0f22; color: #f3d27a; font: 700 12px/1.3 inherit; }
+#app.m-phone .fest-hub .fh-fight-btns { display: flex; gap: 8px; }
+#app#app.m-phone .fest-hub .fh-fight-btns .m-btn, #app#app.m-phone .fest-hub .fh-fight-btns .m-btn-gold { flex: 1 1 0; width: auto; padding: 0 8px; }
+#app.m-phone .fest-hub .fh-node.sel { outline: 3px solid #f3d27a; outline-offset: 2px; }
+#app.m-phone .fest-hub .fh-walker { position: absolute; z-index: 2; width: 0; height: 0; left: var(--x1); top: var(--y1); animation: fht-walk 1.3s linear both; }
+#app.m-phone .fest-hub .fh-walker .fh-hero { bottom: 16px; animation: fht-step .26s ease-in-out infinite; }
+#app.m-phone .fest-hub .fh-walker .fh-sprite { width: 44px; height: 44px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.6)); }
+@keyframes fht-walk { from { left: var(--x0); top: var(--y0); } to { left: var(--x1); top: var(--y1); } }
+@keyframes fht-step { 50% { transform: translate(-50%, -4px); } }
+#app.m-phone .fest-hub .fh-node.just::after { animation: fht-check .5s cubic-bezier(.3,1.7,.5,1) both; }
+#app.m-phone .fest-hub .fh-node.just { animation: fht-glow .7s ease-out both; }
+@keyframes fht-check { from { transform: scale(0); } }
+@keyframes fht-glow { 0% { box-shadow: 0 0 0 0 rgba(91,227,125,.9); } 100% { box-shadow: 0 0 0 12px rgba(91,227,125,0); } }
+
+/* ---- D : page des Défis ---- */
+#app.m-phone .fest-hub .fd-page { display: flex; flex-direction: column; gap: 10px; }
+#app.m-phone .fest-hub .fd-head { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+#app#app.m-phone .fest-hub .fd-back { width: auto; padding: 0 14px; }
+#app.m-phone .fest-hub .fd-head .fh-h { margin: 2px 0 0; font-size: 17px; }
+#app.m-phone .fest-hub .fd-next { font-size: 12px; color: #b9c6e8; }
+#app.m-phone .fest-hub .fd-grid { display: flex; flex-direction: column; gap: 10px; }
+#app.m-phone .fest-hub .fd-card { display: grid; grid-template-columns: 84px minmax(0, 1fr); border: 1.5px solid #3b4a7a; border-radius: 12px; overflow: hidden; background: rgba(24,34,63,.95); }
+#app.m-phone .fest-hub .fd-card.done { border-color: #5be37d; }
+#app.m-phone .fest-hub .fd-card.off { filter: grayscale(.85) brightness(.7); }
+#app.m-phone .fest-hub .fd-pic { display: grid; place-items: start center; padding-top: 14px; background: #0a0f22 center / cover no-repeat; image-rendering: pixelated; border-right: 1.5px solid #2c3a66; }
+#app.m-phone .fest-hub .fd-foe { width: 64px; height: 64px; object-fit: contain; transform: scaleX(-1); filter: drop-shadow(0 3px 3px rgba(0,0,0,.7)); }
+#app.m-phone .fest-hub .fd-lock { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: rgba(5,8,18,.8); border: 2px solid #8a93a8; }
+#app.m-phone .fest-hub .fd-lock img { width: 26px; height: 26px; }
+#app.m-phone .fest-hub .fd-body { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px 12px; min-width: 0; }
+#app.m-phone .fest-hub .fd-name { font-size: 18px; line-height: 1.15; color: #fff; }
+#app.m-phone .fest-hub .fd-rule { font-size: 14px; font-weight: 700; color: #f3d27a; }
+#app.m-phone .fest-hub .fd-sub { font-size: 12px; color: #b9c6e8; }
+#app.m-phone .fest-hub .fd-mods { display: flex; flex-wrap: wrap; gap: 5px; }
+#app.m-phone .fest-hub .fd-mod { position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 9px 0 5px; border: 1.5px solid #7a3a3a; border-radius: 999px; background: #2a1520; color: #ffd0c8; font: 700 12px/1 inherit; }
+#app.m-phone .fest-hub .fd-mod.good { border-color: #3a7a50; background: #142a1e; color: #b8f0c8; }
+#app.m-phone .fest-hub .fd-mod img { width: 18px; height: 18px; }
+#app.m-phone .fest-hub .fd-mod.no img { filter: grayscale(1); }
+#app.m-phone .fest-hub .fd-mod.no::before { content: ''; position: absolute; left: 6px; top: 50%; width: 17px; height: 2px; background: #ff5a5a; transform: rotate(-40deg); }
+#app.m-phone .fest-hub .fd-tip { position: absolute; z-index: 5; left: 0; top: calc(100% + 6px); display: none; width: max-content; max-width: 220px; padding: 7px 9px; border: 1px solid #c9a14a; border-radius: 10px; background: #0a0f22; color: #eef2ff; font-size: 12px; font-weight: 400; line-height: 1.35; text-align: left; white-space: normal; box-shadow: 0 6px 18px rgba(0,0,0,.6); pointer-events: none; }
+#app.m-phone .fest-hub .fd-tip b { display: block; color: #f3d27a; }
+#app.m-phone .fest-hub .fd-mod:focus .fd-tip, #app.m-phone .fest-hub .fd-mod:hover .fd-tip { display: block; }
+#app.m-phone .fest-hub .fd-gline { font-size: 12px; color: #dfe6fb; }
+#app.m-phone .fest-hub .fd-gline b { color: #fff; }
+#app.m-phone .fest-hub .fd-foot { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-top: 2px; }
+#app.m-phone .fest-hub .fd-gift { display: flex; align-items: center; gap: 8px; }
+#app.m-phone .fest-hub .fd-gift > small { font-size: 12px; color: #9fb0d8; }
+#app.m-phone .fest-hub .fd-gift-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+#app.m-phone .fest-hub .fd-gift-row img { width: 20px; height: 20px; }
+#app.m-phone .fest-hub .fd-act { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+#app#app.m-phone .fest-hub .fd-act .m-btn, #app#app.m-phone .fest-hub .fd-act .m-btn-gold { width: 100%; }
+#app.m-phone .fest-hub .fd-bad { font-size: 12px; font-weight: 700; color: #ff8a8a; }
+#app.m-phone .fest-hub .fd-done { font-size: 13px; font-weight: 800; color: #7be08a; }
+#app.m-phone .fest-hub .fd-soon { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 12px; border-radius: 10px; border: 1.5px solid #5a6380; background: #141a2c; color: #d0d6e6; font-size: 14px; font-weight: 800; }
+#app.m-phone .fest-hub .fd-soon img { width: 18px; height: 18px; }
+
+html.reduce-motion #app.m-phone .fest-hub, html.reduce-motion #app.m-phone .fb-overlay, html.reduce-motion #app.m-phone .fb-end,
+html.reduce-motion #app.m-phone .fb-star.on, html.reduce-motion #app.m-phone .fest-hub .fh-node.just, html.reduce-motion #app.m-phone .fest-hub .fh-node.just::after { transition: none; animation: none; }
+
+/* ---- B5 : tuile « Expédition » de la page de l'événement : les 3 régions et le chemin ---- */
+#app.m-phone .ev1023 .ev-exp-prev { display: flex; flex-direction: column; background: #0b1124; }
+#app.m-phone .ev1023 .ev-exp-prev > i { flex: 1 1 0; background-size: cover; background-position: center; image-rendering: pixelated; border-bottom: 1px solid rgba(201,161,74,.55); }
+#app.m-phone .ev1023 .ev-exp-prev svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#app.m-phone .ev1023 .ev-exp-road { fill: none; stroke: #f3d27a; stroke-width: 2px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; opacity: .9; }
+#app.m-phone .ev1023 .ev-exp-done { fill: none; stroke: #5be37d; stroke-width: 3px; vector-effect: non-scaling-stroke; }
+#app.m-phone .ev1023 .ev-exp-me { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #ffd23f; border: 2px solid #3a2f12; box-shadow: 0 0 8px #ffd23f; }

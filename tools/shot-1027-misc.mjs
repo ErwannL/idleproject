@@ -20,7 +20,8 @@ async function mockGithub(page, mode) {
   const cur = await page.evaluate(() => window.__idle.ui.desktop?.version ?? '10.27.0').catch(() => '10.27.0');
   const [a, b, c] = cur.split('.').map(Number);
   const next = `${a}.${b}.${c + 1}`;
-  await page.route(/api\.github\.com|data\.jsdelivr\.com/, (route) => {
+  await page.route(/api\.github\.com|data\.jsdelivr\.com/, async (route) => {
+    await new Promise((r) => setTimeout(r, 1500)); // réseau lent : on voit « Vérification… »
     if (mode === 'offline') return route.abort('internetdisconnected');
     const url = route.request().url();
     if (url.includes('/tags')) return route.fulfill({ json: [{ name: `v${mode === 'preparing' ? next : cur}` }, { name: `v${cur}` }] });
@@ -63,6 +64,7 @@ for (const [w, h] of sizes) {
   const { ctx, page, errors, phone } = await open(w, h);
   // F + H : Compagnons, fiche de Bram.
   await tab(page, 'companions');
+  if (phone) await shot(page, 'compagnons-liste', w, h);
   await act(page, 'companion-sel', 'bram'); await page.clock.runFor(800);
   console.log(`${w}x${h} bram:`, await text(page, '.dc-slv, .dc-st3, .dc-prog, .dc-tlv, .mt-unit-lv, .m-stats2, .mt-prog'));
   await shot(page, 'compagnons-bram', w, h);
@@ -77,7 +79,8 @@ for (const [w, h] of sizes) {
     await page.evaluate(() => document.querySelector('[data-action="check-update"]')?.click());
     await page.clock.runFor(50);
     const busy = await text(page, '[data-action="check-update"]');
-    for (let i = 0; i < 20; i++) { await page.clock.runFor(200); await page.waitForTimeout(50); }
+    if (mode === 'uptodate') await shot(page, 'maj-verification', w, h);
+    for (let i = 0; i < 30; i++) { await page.clock.runFor(200); await page.waitForTimeout(150); }
     await page.evaluate(() => { document.querySelector('[data-action="check-update"]')?.scrollIntoView({ block: 'center' }); });
     const msg = await text(page, '.v1027-upd');
     console.log(`${w}x${h} maj ${mode}: bouton pendant="${busy}" → ${msg}`);

@@ -335,11 +335,11 @@ function adventure(state, f, hub = {}) {
   const pc = pcScreen();
   return `<div class="fh-adv">
     <section class="fh-mapcol"><b class="fh-h">${img('icon_map')} ${escapeHtml(f.mapTitle ?? `Carte de ${unitName(f.featured)}`)} ·${rec.cleared}/${total}</b>
-      <div class="fh-map">${regions}</div>${pc ? '' : fight}${expeditionBar(state) /* v10.23 lot C-1 */}
+      <div class="fh-map">${regions}</div>${pc ? '' : `${fight}${expeditionBar(state) /* v10.23 lot C-1 */}`}
       <small class="fh-help">Étape ${M.bossUnlockStage} : World Boss · étape ${M.fragmentStage} : fragment Légendaire universel ${festGive({ ssrFragment: 1 })}</small></section>
     <section class="fh-herocol">
       <div class="fh-hero-card">${unitArt(f.featured, 'big')}<small>Héros du mois</small><b>${escapeHtml(unitName(f.featured))}</b>${badge}</div>
-      ${pc ? fight : ''}
+      ${pc ? `${fight}${expeditionBar(state)}` : ''}
       ${summonTrack(state, f)}
     </section>
   </div>`;

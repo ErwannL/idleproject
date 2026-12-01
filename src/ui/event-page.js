@@ -98,8 +98,26 @@ export function eventPageHtml(state, f, { pc = false, light = null } = {}) {
   const ch = safe(() => challengeStatus(state, now));
   // v10.24 lot 4 : 6 tuiles illustrées (art.tiles, PixelLab) ; sans dessin, l'icône du jeu comme avant.
   const T = f.art?.tiles ?? {};
+  // v10.27.0 (B5) : tuile Expédition = aperçu des 3 régions de la Carte (leurs dessins) avec le chemin et la position du héros.
+  const expPreview = () => {
+    const R = f.art?.regions;
+    if (!Array.isArray(R) || R.length < 3) return null;
+    const total = festTotalStages();
+    const at = Math.min(total, rec.cleared + 1);
+    // chemin en lacet : bande 1 de gauche à droite, bande 2 de droite à gauche, bande 3 de gauche à droite
+    const pt = (n) => { const i = n - 1; const band = Math.floor(i / 10); const k = (i % 10) / 9; const x = 8 + (band % 2 ? 1 - k : k) * 84; return [x, band * 33.3 + 21 + Math.sin(i * 0.9) * 5]; };
+    const path = Array.from({ length: total }, (_, i) => pt(i + 1)).map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+    const done = rec.cleared > 0 ? Array.from({ length: rec.cleared }, (_, i) => pt(i + 1)).map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ') : '';
+    const [hx, hy] = pt(at);
+    return `<span class="ev-tile-art ev-exp-prev" aria-hidden="true">${R.slice(0, 3).map((u) => `<i style="background-image:url(${u})"></i>`).join('')}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="ev-exp-road" d="${path}"/>${done ? `<path class="ev-exp-done" d="${done}"/>` : ''}</svg>
+      <b class="ev-exp-me" style="left:${hx.toFixed(1)}%;top:${hy.toFixed(1)}%"></b></span>`;
+  };
   const tile = (id, label, icon, sub, attrs, n) => {
     const art = T[id];
+    const prev = id === 'adventure' ? expPreview() : null;
+    if (prev) return `<button type="button" class="ev-tile t-${id} drawn" ${attrs}>${prev}
+      <span class="ev-tile-txt"><b>${label}</b><small>${sub}</small></span>${badge(n)}</button>`;
     return `<button type="button" class="ev-tile t-${id}${art ? ' drawn' : ''}" ${attrs}>${art ? `<span class="ev-tile-art" style="background-image:url(${art})"></span>` : icon}
       <span class="ev-tile-txt"><b>${label}</b><small>${sub}</small></span>${badge(n)}</button>`;
   };

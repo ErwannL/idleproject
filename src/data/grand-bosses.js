@@ -458,7 +458,7 @@ export const EVENT_BOSSES = [
     beam: ['#7ec8ff', '#d8f2ff'], art: { box: [10, 18, 236, 232], head: [60, 108], mouth: [138, 98], hand: [16, 22], throwAs: 'charge',
       // v10.27.0 (C) : repères mesurés sur les planches (tools/shot-1027-boss.mjs) : pointe de la corne, pivot de la charge
       // (bas du corps, côté droit), évent (image 6 de `beam`), impact de la queue (image 6 d'`attack`), bord de l'iceberg, gueule.
-      marks: { horn: [12, 24], pivot: [214, 250], blowhole: [120, 84], tail: [30, 236], iceberg: [158, 98], mouth: [36, 130] } }, kit: [
+      marks: { horn: [12, 24], hornBase: [100, 92], pivot: [214, 250], blowhole: [120, 84], tail: [30, 236], iceberg: [158, 98], mouth: [36, 130] } }, kit: [
       ['narv_tail', 'Coup de queue', 'Sa queue s\'abat : une vague de glace déferle sur l\'équipe.'],
       ['narv_horn', 'Corne de cristal', 'Il charge, la corne de cristal en avant.'],
       ['narv_spout', 'Jet d\'évent gelé', 'Son évent crache une pluie de glace sur l\'équipe.']],

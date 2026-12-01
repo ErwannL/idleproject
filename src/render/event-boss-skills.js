@@ -75,7 +75,7 @@ const SEA = ['#1d5fae', '#3d8fe0', '#8fd4ff'];
 // Coup de queue : la queue s'abat (image 6 de la planche `attack`), gerbe d'eau au point d'impact, puis une VAGUE
 // part de ce point et déferle sur l'équipe de droite à gauche ; elle touche le héros à son arrivée (écume, éclaboussures).
 const TAIL_SLAM = 0.37; // image 6 à 16 i/s
-export const WAVE_SPEED = 300; // px de scène par seconde
+export const WAVE_SPEED = 210; // px de scène par seconde
 function narvTail(scene, ev) {
   const r = scene.r, G = r.groundY, hx = heroX();
   move(scene, 'attack');
@@ -83,8 +83,8 @@ function narvTail(scene, ev) {
   const x0 = Math.max(ix, hx + 40);
   const x1 = backX(scene) - 40;
   const dur = (x0 - x1) / WAVE_SPEED;
-  const H = Math.round(28 * big(scene));
-  const L = Math.round(78 * big(scene));
+  const H = Math.round(40 * big(scene));
+  const L = Math.round(96 * big(scene));
   r.later(TAIL_SLAM, () => {
     shake(r, 6);
     shards(scene, ix, G - 4, { n: 26, colors: [FOAM, '#d8f2ff', SEA[1]], speed: 90, up: 70, size: 2, life: 0.8 });
@@ -154,8 +154,9 @@ function narvHorn(scene, ev) {
 }
 
 // Éclats de cristal au contact de la corne (appelé par la scène).
-export function crystalBurst(scene, x, y) {
+export function crystalBurst(scene, x, y, small = false) {
   const r = scene.r;
+  if (small) { shards(scene, x, y, { n: 8, colors: ['#ffffff', '#bff4ff', '#7ec8ff'], speed: 70, up: 30, size: 2, life: 0.5, spread: TAU }); return; }
   shards(scene, x, y, { n: 22, colors: ['#ffffff', '#bff4ff', '#7ec8ff', '#4aa8ff'], speed: 120, up: 50, size: 3, life: 0.8, dir: 0, spread: TAU });
   // Grands éclats en losange qui partent en étoile.
   const rays = Array.from({ length: 7 }, (_, i) => ({ a: (i / 7) * TAU + rnd(-0.2, 0.2), L: rnd(14, 24) * big(scene) }));

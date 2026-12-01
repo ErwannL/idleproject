@@ -134,7 +134,7 @@ export class FestBattleScene {
     this.ground = ground;
     this.r = new SceneRenderer(canvas);
     this.r.calm = calm;
-    this.r.groundLift = phone ? 0.8 : 0.82;
+    this.r.groundLift = phone ? 0.84 : 0.88;
     this.r.zoom = phone ? 0.85 : 1;
     this.allyBeat = 0.5;
     this.scaleK = 1;
@@ -153,8 +153,8 @@ export class FestBattleScene {
     const r = this.r;
     const k = r.k || 1;
     const gy = im.naturalHeight * this.ground;
-    // Échelle entière en pixels d'écran (pixels nets) qui couvre la largeur et monte au-dessus du haut de la scène.
-    const need = Math.max(r.width / im.naturalWidth, (r.groundY + 2) / gy);
+    // Échelle entière en pixels d'écran (pixels nets) qui couvre toute la scène, sol de l'image sur la ligne des pieds.
+    const need = Math.max(r.width / im.naturalWidth, (r.groundY + 2) / gy, (r.height - r.groundY) / Math.max(1, im.naturalHeight - gy - 7));
     const s = Math.ceil(need * k - 1e-6) / k;
     const w = im.naturalWidth * s;
     const h = im.naturalHeight * s;
@@ -168,7 +168,8 @@ export class FestBattleScene {
     // Sous l'image : la dernière bande du sol prolongée, assombrie.
     const bottom = y + h;
     if (bottom < r.height) {
-      ctx.drawImage(im, 0, im.naturalHeight - 6, im.naturalWidth, 6, x, bottom - 0.5, w, r.height - bottom + 1);
+      const sy = Math.min(im.naturalHeight - 4, Math.round(gy) + 4);
+      ctx.drawImage(im, 0, sy, im.naturalWidth, 3, x, bottom - 0.5, w, r.height - bottom + 1);
       const g = ctx.createLinearGradient(0, bottom, 0, r.height);
       g.addColorStop(0, 'rgba(8,12,26,0.15)');
       g.addColorStop(1, 'rgba(8,12,26,0.7)');

@@ -1489,6 +1489,7 @@ const actions = {
   },
   // Mises à jour : la dernière release GitHub est comparée à la version lancée.
   async checkUpdate(quiet = false) {
+    if (ui.updateInfo?.busy) return; // v10.27.0 : une seule vérification à la fois
     ui.updateInfo = { ...ui.updateInfo, busy: true };
     ui.invalidate();
     // v10.27.0 (G) : release + tags (version « en préparation »), heure et erreur gardées pour l'affichage.

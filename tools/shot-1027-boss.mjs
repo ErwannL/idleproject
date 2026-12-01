@@ -48,14 +48,18 @@ for (const boss of onlyBoss) for (const [w, h] of sizes) {
     m.openWorldBoss(window.__idle.state, { start: () => ({ event: 'shot', day: 'shot', attempt: 1, seed: 7, maxHp: 1e300, bossId: boss }), finish: () => null, left: () => 0, closed: () => {} });
   }, boss);
   await page.clock.runFor(2500); // le combat démarre, l'équipe se place
+  // La boucle de l'écran est arrêtée : seules les images avancées ici comptent (pas de tick du combat entre deux captures).
+  await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
+  await page.clock.runFor(100);
   const id = await page.evaluate(() => window.__wbScene?.fight.bossId);
   if (id !== boss) { errors.push(`${boss} ${w}x${h} : boss ouvert = ${id}`); await ctx.close(); continue; }
+  if (opt('debug', '')) console.log(boss, w, h, await page.evaluate(() => { const s = window.__wbScene, r = s.r; return JSON.stringify({ W: r.width, H: r.height, G: r.groundY, hero: s.heroX(), slots: [...(r.layout?.slots.values() ?? [])].map((x) => Math.round(x.cx)), box: s.bossBox(), drawn: s.drawn, css: s.canvas.getBoundingClientRect().width }); }));
   const def = await page.evaluate(() => { const f = window.__wbScene.fight; return { abilities: f.cfg.abilities.map((a) => ({ id: a.id, name: a.name, ...(a.stun ? { stun: a.stun } : {}), ...(a.slow ? { slow: a.slow.seconds } : {}), ...(a.interrupt ? { charge: a.interrupt.seconds } : {}) })), phases: f.cfg.phases.map((p, i) => ({ id: p.id, name: p.name, phase: i + 1, ...(p.dive ? { dive: p.dive.seconds } : {}) })) }; });
   const list = [...def.abilities.map((a) => ({ ...a, type: 'ability' })), ...def.phases.map((p) => ({ ...p, type: 'phase' }))].filter((a) => !only.length || only.includes(a.id));
   for (const a of list) {
     const times = boss === 'frost_colossus' || allFrames ? (NARV[a.id] ?? [0.3, 0.7, 1.1, 1.6]) : (a.type === 'phase' ? [1.0] : [a.charge ? 1.7 : 0.9]);
     // Remise à zéro : plus d'effet ni d'animation en cours ; le combat reste figé (aucun tick) pendant la séquence.
-    await page.evaluate(() => { const s = window.__wbScene; s.anim = null; s.attacks = []; if (s.titanFx) s.titanFx.list = []; s.r.effects.length = 0; s.titanDx = 0; s.titanTilt = 0; for (let i = 0; i < 40; i++) s.frame(1 / 60); });
+    await page.evaluate(() => { const s = window.__wbScene; s.anim = null; s.attacks = []; if (s.titanFx) s.titanFx.list = []; s.r.effects.length = 0; s.titanDx = 0; s.titanTilt = 0; s.titanDy = 0; for (let i = 0; i < 40; i++) s.frame(1 / 60); });
     await page.evaluate((a) => {
       const s = window.__wbScene;
       const ev = { ...a, damage: 123456, time: s.fight.time, enemyId: s.fight.boss?.id };

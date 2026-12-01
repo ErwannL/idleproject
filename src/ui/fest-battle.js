@@ -88,7 +88,7 @@ function endHtml(s, sim, r) {
   const won = Boolean(r?.won);
   const lines = [];
   if (r?.error) lines.push(`<p class="fb-end-msg">${escapeHtml(r.problem ?? (r.error === 'pause' ? 'Échange en cours : les combats sont fermés.' : 'Combat impossible pour le moment.'))}</p>`);
-  else if (won) lines.push(`<p class="fb-end-msg">${escapeHtml(s.guardian.name)} vaincu en <b class="num">${fmtS(sim.realKill ?? sim.fought)}</b></p>`);
+  else if (won) lines.push(`<p class="fb-end-msg">${escapeHtml(s.guardian.name)} vaincu ${(sim.realKill ?? sim.fought) < 1 ? 'en <b>moins d\'une seconde</b>' : `en <b class="num">${fmtS(sim.realKill ?? sim.fought)}</b>`}</p>`);
   else lines.push(`<p class="fb-end-msg">Il restait <b class="num">${Math.round(sim.frac * 100)} %</b> des PV du gardien. Renforce ton équipe et reviens.</p>`);
   let stars = '';
   if (s.stars && won && !r.error) {
@@ -120,7 +120,7 @@ export function openFestBattle(ui, spec, hooks = {}) {
   const sim = new FestBattleSim(state, { type: s.guardian.type, boss: s.guardian.boss, zone: s.zone, level: s.level, seconds: s.seconds, need: s.need, have: s.have, seed: Date.now() >>> 0 });
   preloadFestBattle([s.art]);
   const el = document.createElement('div');
-  el.className = `fb-overlay fb-${s.kind}${calm ? ' fb-calm' : ''}`;
+  el.className = `fb-overlay fb-kind-${s.kind}${calm ? ' fb-calm' : ''}`;
   el.innerHTML = hudHtml(s);
   root.appendChild(el);
   if (ui.festHub) { ui.festHub.battle = true; ui.festHub.walk = null; }

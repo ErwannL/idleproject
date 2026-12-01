@@ -84,10 +84,9 @@ function card(state, c, sel) {
 // v10.27.0 (F) : au niveau d'équipe max, ce qui reste à faire pour CE compagnon (vrais chiffres).
 function progressBlock(p) {
   if (!p) return '';
-  const row = (ok, label, val) => `<li class="${ok ? 'ok' : ''}"><span>${label}</span><b>${val}</b></li>`;
-  const sk = p.skills.map((x) => x.level).join(' · ');
-  return `<div class="dc-up max dc-prog" title="${e(p.team.tip)}"><span class="dc-max">${e(p.team.text)}</span>
-    <ul class="dc-prog-l"><li class="dc-prog-h">Pour progresser :</li>${row(p.stars >= p.maxStars, 'Étoiles (copies)', `${p.stars}/${p.maxStars} ★`)}${p.awakenable ? row(p.awakened, 'Éveil', p.awakened ? 'fait ✓' : 'à faire') : ''}${row(p.skillDone >= p.skillMax, 'Compétences', `${p.skillDone}/${p.skillMax} <small>(${sk})</small>`)}</ul></div>`;
+  const chip = (ok, label, val) => `<li class="${ok ? 'ok' : ''}">${label} <b>${val}</b></li>`;
+    return `<div class="dc-up max dc-prog" title="${e(p.team.tip)}"><span class="dc-max">${e(p.team.text)}</span>
+    <ul class="dc-prog-l"><li class="dc-prog-h">Pour progresser :</li>${chip(p.stars >= p.maxStars, 'Étoiles', `${p.stars}/${p.maxStars}`)}${p.awakenable ? chip(p.awakened, 'Éveil', p.awakened ? '✓' : 'à faire') : ''}${chip(p.skillDone >= p.skillMax, 'Compétences', `${p.skillDone}/${p.skillMax}`)}</ul></div>`;
 }
 
 const pill = (cls, html, style = '') => `<span class="dc-pill ${cls}"${style ? ` style="${style}"` : ''}>${html}</span>`;
@@ -151,10 +150,11 @@ function sheet(ui, state, sel, ctx) {
     ? progressBlock(prog)
     : `<div class="dc-up">${mCost('coin', state.gold, cost, { fmt: formatNumber })}${mBtn('Améliorer', { action: 'upgrade-companion', value: sel.id, icon: 'icon_upgrade', disabled: state.gold < cost, attrs: `data-cost="${cost}" data-currency="gold"` })}</div>`;
   const second = `<div class="dc-pair">${owned && sel.kind === 'ally' ? mBtn('Objets portés ›', { action: 'gear-for', value: sel.id }) : ''}${mBtn(story ? 'Compétences' : 'Histoire', { action: 'unit-tab', value: story ? 'skills' : 'story' })}</div>`;
-  const inner = story ? `<div class="dc-story">${historyTab(state, sel)}</div>` : `<div class="dc-sk">${skills}</div>${bubble}${aw}`;
+  // v10.27.0 (F) : au niveau max, l'éveil est dans « Pour progresser » (sort dans l'info-bulle) : la ligne d'éveil n'est plus répétée.
+  const inner = story ? `<div class="dc-story">${historyTab(state, sel)}</div>` : `<div class="dc-sk">${skills}</div>${bubble}${maxed && prog ? '' : aw}`;
   return `<aside class="dc-sheet r-${sel.rarity}" aria-label="${e(sel.name)}">
     <div class="dc-art r-${sel.rarity}" style="--ec:${ELEMENTS[el]?.color ?? '#5a6a90'}">${pic}</div>
-    <div class="dc-id"><b class="dc-sname">${e(sel.name)}</b><span class="dc-slv"${prog ? ` title="${e(prog.team.tip)}"` : ''}>${prog ? `${e(prog.team.label)} <i class="dc-help" aria-hidden="true">?</i>` : owned ? `Niv. ${lvl} / ${COMPANION_RULES.maxLevel}` : 'Pas encore obtenu'}</span>
+    <div class="dc-id"><b class="dc-sname">${e(sel.name)}</b><span class="dc-slv"${prog ? ` title="${e(prog.team.tip)}"` : ''}>${prog ? `Niv. ${prog.team.level}/${prog.team.max} (équipe) <i class="dc-help" aria-hidden="true">?</i>` : owned ? `Niv. ${lvl} / ${COMPANION_RULES.maxLevel}` : 'Pas encore obtenu'}</span>
       <span class="dc-stars big" aria-label="${copies} copies sur ${COMPANION_RULES.maxCopies}">${'★'.repeat(owned ? copies - 1 : 0)}<i>${'★'.repeat(owned ? dupMax - (copies - 1) : dupMax)}</i></span></div>
     <div class="dc-tags">${pill(`r-${sel.rarity}`, rarityLabel(sel.rarity))}${pill('el', `${ELEMENTS[el]?.icon ?? ''} ${e(ELEMENTS[el]?.name ?? '')}`, `--ec:${ELEMENTS[el]?.color ?? '#5a6a90'}`)}${role ? pill('role', `${img(ROLES[role].icon)} ${e(ROLES[role].label)}`, `--rc:${ROLES[role].color}`) : ''}</div>
     <div class="dc-st3"><span><img class="px" src="${icon(f.main[0])}" alt=""><b>${e(f.main[2])}</b><small>${e(f.main[1])}</small></span><span><img class="px" src="${icon('icon_heart')}" alt=""><b>${e(f.life)}</b><small>Vie (Arène)</small></span><span><img class="px" src="${icon('icon_bolt')}" alt=""><b>${e(f.speed)}</b><small>Vitesse</small></span></div>
@@ -211,9 +211,9 @@ export function deskCompanions(ui, state, ctx) {
   // v10.20 (partie 5) : « Meilleure équipe » dans l'en-tête de « Ton équipe » ; les équipes enregistrées et « Améliorer l'équipe »
   // en une ligne de petits boutons sous la grille (qui défile dans son cadre).
   const tl = teamLevelInfo(state, tab === 'pet' ? 'pet' : 'ally'); // v10.27.0 (F) : niveau d'équipe expliqué
-  const tline = `<p class="dc-tlv" title="${e(tl.tip)}">${img('icon_xp')} <b>${e(tl.text)}</b> <i class="dc-help" aria-hidden="true">?</i></p>`;
+  const tline = `<span class="dc-tlv" title="${e(tl.tip)}">${img('icon_xp')} <b>${e(tl.text)}</b> <i class="dc-help" aria-hidden="true">?</i></span>`;
   const main = `${banner(ui, state, sel, bestBtn)}
-    ${modes}${tline}${grid}
+    ${modes.replace('<span class="dc-sep"></span>', `${tline}<span class="dc-sep"></span>`)}${grid}
     <div class="dc-presets">${presets}${upBtn}</div>
     ${fold(ui, 'team-tips', 'Conseils : synergies et liens', tips, { extra: tipsExtra, cls: 'dc-tips' })}`;
   return `<div class="m-frame dc-frame">${mTitle('icon_paw', 'Compagnons', true)}<div class="d-cols2 dc-cols"><div class="dc-main">${main}</div>${sheet(ui, state, sel, { gold })}</div></div>`;

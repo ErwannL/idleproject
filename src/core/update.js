@@ -119,5 +119,6 @@ export function updateMessage(u) {
   if (u.status === 'uptodate') return `À jour : dernière version publiée ${u.latest ?? u.release?.version}${at}.`;
   if (u.status === 'available') return `Nouvelle version ${u.latest ?? u.release?.version} disponible${at}.`;
   if (u.status === 'preparing') return `${u.preparing} en préparation, réessaie dans quelques minutes${at}.`;
-  return `Vérification impossible${u.error ? ` : ${u.error}` : ''}${at}.`;
+  const offline = /fetch|network|internet|ERR_|ENOTFOUND|ECONN|timed? ?out/i.test(u.error ?? '');
+  return `Vérification impossible${offline ? ' (pas de connexion ?)' : ''}${u.error ? ` : ${u.error}` : ''}${at}.`;
 }
