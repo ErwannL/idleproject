@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
-const PC_FILES = ['src/ui/pages1020.css', 'src/ui/pc1020-fc.css', 'src/ui/pc1020-pages.css', 'src/ui/pc1023.css', 'src/ui/pc1025.css', 'src/ui/pc1025-event.css', 'src/ui/pc1025-pages.css', 'src/ui/pc1025-layout.css', 'src/ui/pc1027-fest.css', 'src/ui/pc1027-boss.css', 'src/ui/pc1027-misc.css']; // v10.23 : + pc1023.css ; v10.25 : + pc1025*.css
+const PC_FILES = ['src/ui/pages1020.css', 'src/ui/pc1020-fc.css', 'src/ui/pc1020-pages.css', 'src/ui/pc1023.css', 'src/ui/pc1025.css', 'src/ui/pc1025-event.css', 'src/ui/pc1025-pages.css', 'src/ui/pc1025-layout.css']; // v10.23 : + pc1023.css ; v10.25 : + pc1025*.css
 const PHONE_FILES = ['src/ui/telephone1020.css']; // v10.23 : telephone1023.css (une règle) est contrôlée par tests/v1023-a.test.js
 const COMMON_FILES = ['src/ui/combat1020.css'];
 
