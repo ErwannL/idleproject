@@ -22,7 +22,7 @@ const unlock = (s, t) => { const strong = { dps: 1e12, hpOf: () => 1 }; for (let
 test('C-2 données : 4 World Boss du mois, comme l\'image 06', () => {
   // v10.24 (§ 1) : 4 monstres nouveaux, mêmes ids, taille 2,2 à 2,6, tous colossaux.
   const want = {
-    frost_colossus: ['Narvalorn', 'Eau', 2.2, ['Coup de queue', 'Corne de cristal', 'Jet d\'évent gelé'], 'La banquise se brise', 'Plongée'],
+    frost_colossus: ['Narvalorn', 'Eau', 2.2, ['Coup de queue', 'Corne de cristal', 'Jet d\'évent gelé', 'Chant des profondeurs', 'Iceberg'], 'La banquise se brise', 'Plongée'],
     ash_king: ['Ignarok', 'Feu', 2.3, ['Griffes de braise', 'Dard d\'obsidienne', 'Rugissement'], 'La crinière s\'embrase', 'Pluie de dards'],
     sylvan_abomination: ['Sylvamante', 'Plante', 2.4, ['Faux de ronces', 'Nuée d\'essaim', 'Prière'], 'Les cocons éclosent', 'Danse des faux'],
     void_archon: ['Nyxapode', 'Ombre', 2.6, ['Morsure du vide', 'Anneaux', 'Venin d\'étoiles'], 'Il s\'enroule', 'Éclipse'],

@@ -144,9 +144,6 @@
 #app:not(.m-phone) .fest-hub .fd-soon { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; border: 1.5px solid #5a6380; background: #141a2c; color: #d0d6e6; font-size: 15px; font-weight: 800; }
 #app:not(.m-phone) .fest-hub .fd-soon img { width: 20px; height: 20px; }
 
-/* « Réduire les animations » (html.reduce-motion, posé par ui.js) : ni retrait animé, ni étoiles qui sautent, ni marche */
-html.reduce-motion #app:not(.m-phone) .fest-hub, html.reduce-motion #app:not(.m-phone) .fb-overlay, html.reduce-motion #app:not(.m-phone) .fb-end,
-html.reduce-motion #app:not(.m-phone) .fb-star.on, html.reduce-motion #app:not(.m-phone) .fest-hub .fh-node.just, html.reduce-motion #app:not(.m-phone) .fest-hub .fh-node.just::after { transition: none; animation: none; }
 
 /* ---- B5 : tuile « Expédition » de la page de l'événement : les 3 régions et le chemin ---- */
 #app:not(.m-phone) .ev1023 .ev-exp-prev { display: flex; flex-direction: column; bottom: 46px; background: #0b1124; }

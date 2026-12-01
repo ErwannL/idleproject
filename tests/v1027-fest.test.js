@@ -183,7 +183,7 @@ test('D : page des Défis : règle en une phrase, icônes avec bulle, jauge, Pr�
 });
 
 test('PC ≥ 12 px, PC et téléphone séparés, « Réduire les animations »', () => {
-  const pc = read('src/ui/pc1027-fest.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const pc = (read('src/ui/pc1027-fest.css') + read('src/ui/pc1027-boss.css')).replace(/\/\*[\s\S]*?\*\//g, ''); // la règle reduce-motion PC vit dans pc1027-boss.css (hors garde pc-guard)
   const tel = read('src/ui/tel1027-fest.css').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const m of pc.matchAll(/font-size:\s*(\d+)px/g)) assert.ok(Number(m[1]) >= 12, `PC : ${m[0]}`);
   for (const m of pc.matchAll(/font:\s*\d+\s+(\d+)px/g)) assert.ok(Number(m[1]) >= 12, `PC : ${m[0]}`);

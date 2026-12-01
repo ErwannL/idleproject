@@ -25,6 +25,8 @@ const NARV = {
   narv_breakice: [0.4, 0.8, 1.1, 1.6, 3.0],
   narv_dive: [0.3, 1.0, 2.2, 2.6],
 };
+// Autres boss : une image au moment où l'effet de l'attaque est le plus lisible.
+const ONE = { igna_claws: 0.42, igna_sting: 0.85, igna_roar: 1.0, igna_mane: 0.9, igna_darts: 0.75, mante_scythes: 0.55, mante_swarm: 0.95, mante_prayer: 1.62, mante_hatch: 0.95, mante_dance: 0.7, nyx_bite: 0.38, nyx_rings: 1.0, nyx_venom: 1.12, nyx_coil: 1.1, nyx_eclipse: 1.5 };
 const app = await startApp();
 const errors = [];
 for (const boss of onlyBoss) for (const [w, h] of sizes) {
@@ -57,20 +59,20 @@ for (const boss of onlyBoss) for (const [w, h] of sizes) {
   const def = await page.evaluate(() => { const f = window.__wbScene.fight; return { abilities: f.cfg.abilities.map((a) => ({ id: a.id, name: a.name, ...(a.stun ? { stun: a.stun } : {}), ...(a.slow ? { slow: a.slow.seconds } : {}), ...(a.interrupt ? { charge: a.interrupt.seconds } : {}) })), phases: f.cfg.phases.map((p, i) => ({ id: p.id, name: p.name, phase: i + 1, ...(p.dive ? { dive: p.dive.seconds } : {}) })) }; });
   const list = [...def.abilities.map((a) => ({ ...a, type: 'ability' })), ...def.phases.map((p) => ({ ...p, type: 'phase' }))].filter((a) => !only.length || only.includes(a.id));
   for (const a of list) {
-    const times = boss === 'frost_colossus' || allFrames ? (NARV[a.id] ?? [0.3, 0.7, 1.1, 1.6]) : (a.type === 'phase' ? [1.0] : [a.charge ? 1.7 : 0.9]);
+    const times = boss === 'frost_colossus' || allFrames ? (NARV[a.id] ?? [0.3, 0.7, 1.1, 1.6]) : [ONE[a.id] ?? 0.9];
     // Remise à zéro : plus d'effet ni d'animation en cours ; le combat reste figé (aucun tick) pendant la séquence.
-    await page.evaluate(() => { const s = window.__wbScene; s.anim = null; s.attacks = []; if (s.titanFx) s.titanFx.list = []; s.r.effects.length = 0; s.titanDx = 0; s.titanTilt = 0; s.titanDy = 0; for (let i = 0; i < 40; i++) s.frame(1 / 60); });
+    await page.evaluate(() => { const s = window.__wbScene; s.anim = null; s.attacks = []; if (s.titanFx) s.titanFx.list = []; s.r.effects.length = 0; s.r.hitstop = 0; s.r.slowmo = 0; s.titanDx = 0; s.titanTilt = 0; s.titanDy = 0; for (let i = 0; i < 40; i++) s.frame(1 / 60); });
     await page.evaluate((a) => {
       const s = window.__wbScene;
       const ev = { ...a, damage: 123456, time: s.fight.time, enemyId: s.fight.boss?.id };
       if (a.type === 'phase' && a.dive) { s.fight.dive = { until: 1e9 }; }
       s.special(ev);
-      s.__t = 0;
+      s.__t = 0; s.__t0 = s.r.time;
     }, a);
     let t = 0;
     for (const at of times) {
-      const n = Math.round((at - t) * 60);
-      await page.evaluate(({ n, a, at }) => { const s = window.__wbScene; for (let i = 0; i < n; i++) { s.__t += 1 / 60; if (a.dive && s.fight.dive && s.__t >= 2) { s.fight.dive = null; s.special({ type: 'diveHit', id: a.id, name: a.name, damage: 123456 }); } if (a.charge && !s.__hit && s.__t >= a.charge) { s.__hit = true; s.special({ type: 'chargeHit', id: a.id, name: a.name, damage: 123456 }); } s.frame(1 / 60); } }, { n, a, at });
+      // Avance jusqu'au temps de SCÈNE voulu (les arrêts sur image des coups ralentissent la scène, comme en jeu).
+      await page.evaluate(({ a, at }) => { const s = window.__wbScene; let guard = 0; while (s.r.time - s.__t0 < at && guard++ < 2000) { s.__t = s.r.time - s.__t0; if (a.dive && s.fight.dive && s.__t >= 2) { s.fight.dive = null; s.special({ type: 'diveHit', id: a.id, name: a.name, damage: 123456 }); } if (a.charge && !s.__hit && s.__t >= a.charge) { s.__hit = true; s.special({ type: 'chargeHit', id: a.id, name: a.name, damage: 123456 }); } s.frame(1 / 60); } }, { a, at });
       t = at;
       await page.screenshot({ path: join(out, `${boss}-${a.id}-${String(at.toFixed(2)).replace('.', '_')}s-${w}x${h}.png`) });
     }

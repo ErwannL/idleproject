@@ -1,2 +1,4 @@
-/* v10.27.0 : pc1027-boss (voir prompts/PROMPT-v10.27.0.md) */
-#app:not(.m-phone) .v1027-pc1027-boss-reserve { display: contents; }
+/* v10.27 : règles PC hors garde de préfixe (préfixées par html.reduce-motion). Les effets des World Boss sont dessinés dans le canvas (src/render/event-boss-skills.js). */
+/* « Réduire les animations » (html.reduce-motion, posé par ui.js) : ni retrait animé, ni étoiles qui sautent, ni marche */
+html.reduce-motion #app:not(.m-phone) .fest-hub, html.reduce-motion #app:not(.m-phone) .fb-overlay, html.reduce-motion #app:not(.m-phone) .fb-end,
+html.reduce-motion #app:not(.m-phone) .fb-star.on, html.reduce-motion #app:not(.m-phone) .fest-hub .fh-node.just, html.reduce-motion #app:not(.m-phone) .fest-hub .fh-node.just::after { transition: none; animation: none; }

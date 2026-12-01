@@ -177,6 +177,7 @@ export function crystalBurst(scene, x, y, small = false) {
 const SPOUT_AT = 0.72; // image 5 de `beam`
 const ICICLE_AT = 1.25;
 const ICICLE_FALL = 0.36;
+const CLOUD_Y = 50; // sous la barre de vie du boss (PC : ≈ 44 px de scène)
 function narvSpout(scene, ev) {
   const r = scene.r, G = r.groundY;
   move(scene, 'beam');
@@ -207,7 +208,7 @@ function narvSpout(scene, ev) {
     ctx.save(); ctx.globalAlpha = Math.min(1, (1 - u) * 3) * 0.9;
     const x1 = bx - (bx - left) * spread;
     for (let x = x1; x < bx + 10; x += 4) {
-      const y = 4 + Math.sin(x * 0.21 + r.time * 3) * 2;
+      const y = CLOUD_Y + Math.sin(x * 0.21 + r.time * 3) * 2;
       P(ctx, x, y, 4, 3, '#e8f6ff'); P(ctx, x + 1, y + 3, 2, 2, '#9fd4ff');
       if ((x >> 2) % 3 === 0) P(ctx, x + 2, y - 2, 2, 2, '#ffffff');
     }
@@ -220,7 +221,7 @@ function narvSpout(scene, ev) {
     const s = big(scene) * (tg.hit ? 2 : 1.4);
     if (tg.hit) ring(scene, tg.x, '#bfe8ff', { delay: delay - 0.35, dur: 0.35 + ICICLE_FALL, rad: 9 });
     add(scene, { delay, dur: ICICLE_FALL, draw: (ctx, u) => {
-      const y = -20 + (G - 18 * s + 20) * u * u;
+      const y = CLOUD_Y + (G - 18 * s - CLOUD_Y) * u * u;
       sprite(ctx, ICICLE, ICICLE_PAL, tg.x - 2.5 * s, y, s);
     }, end: () => {
       shards(scene, tg.x, G - 3, { n: tg.hit ? 9 : 5, colors: ['#ffffff', '#bfe8ff', '#7ec8ff'], speed: 60, up: 30, size: 2, life: 0.5 });
@@ -247,11 +248,12 @@ function narvSong(scene, ev) {
       const half = Math.min((G - oy) / 2 + 12, 10 + R * 0.6); // l'onde grandit en s'éloignant
       const mid = oy + Math.min((G - 10 - oy) / 2, R * 0.5);
       ctx.save(); ctx.globalAlpha = Math.min(1, u * 6, (1 - u) * 4) * 0.9;
-      const s = Math.round(2 * big(scene));
-      for (let y = -half; y <= half; y += s) {
-        const bow = (y / half) ** 2 * 9;
-        P(ctx, x + bow, mid + y, s, s, '#5fb8ff');
-        if (Math.abs(y) < half * 0.8) P(ctx, x + bow + 4, mid + y, s - 1 || 1, s, '#bfe8ff');
+      const s = Math.round(3 * big(scene));
+      for (let y = -half; y <= half; y += 2) {
+        const bow = (y / half) ** 2 * 18;
+        P(ctx, x + bow, mid + y, s, 2, '#2f7fd8');
+        P(ctx, x + bow + s, mid + y, 2, 2, '#bfe8ff');
+        if (Math.abs(y) < half * 0.7) P(ctx, x + bow + s + 5, mid + y, 2, 2, '#5fb8ff');
       }
       ctx.restore();
     } });
@@ -269,8 +271,10 @@ function narvSong(scene, ev) {
   for (const mx of teamXs(scene)) add(scene, { delay: hitAt, dur: seconds, layer: 'back', draw: (ctx, u, f) => {
     ctx.save(); ctx.globalAlpha = Math.min(1, (1 - u) * 6, f.t * 6) * 0.85;
     const ph = (f.t * 1.2) % 1; // anneau lent qui s'élargit
-    pixArc(ctx, mx, G + 1, 6 + ph * 8, 2 + ph * 2.5, 0, TAU, 1, ph < 0.5 ? '#5fb8ff' : '#bfe8ff');
-    for (let i = 0; i < 3; i++) P(ctx, mx + 8 + ((f.t * 14 + i * 7) % 18), G - 10 - i * 9, 4, 1, '#7ec8ff');
+    pixArc(ctx, mx, G, 8 + ph * 10, 2.5 + ph * 3, 0, TAU, 2, ph < 0.5 ? '#2f7fd8' : '#7ec8ff');
+    pixArc(ctx, mx, G, 5, 1.5, 0, TAU, 2, '#bfe8ff');
+    for (let i = 0; i < 3; i++) P(ctx, mx + 10 + ((f.t * 14 + i * 7) % 18), G - 14 - i * 12, 6, 2, '#5fb8ff'); // traînées lentes
+    if (Math.floor(f.t * 2) % 2 === 0) sprite(ctx, ['b.b.b', '.b.b.'], { b: '#5fb8ff' }, mx - 5, G - 90, 2); // ondes au-dessus de la tête
     ctx.restore();
   } });
 }
@@ -297,7 +301,7 @@ function narvIceberg(scene, ev) {
   const r = scene.r, G = r.groundY, hx = heroX();
   move(scene, 'hurt');
   const [x0, y0] = mark(scene, 'iceberg', [160, 100]);
-  const s = Math.round(2 * big(scene));
+  const s = Math.round(3 * big(scene));
   const bw = ICE_BLOCK[0].length * s, bh = ICE_BLOCK.length * s;
   r.later(BLOCK_AT - 0.05, () => shards(scene, x0, y0, { n: 10, colors: ['#ffffff', '#bfe8ff'], speed: 40, up: 30, size: 2, life: 0.5 }));
   ring(scene, hx, '#bfe8ff', { delay: BLOCK_AT, dur: BLOCK_FLY, rad: 14 });
@@ -336,24 +340,25 @@ function narvBreakIce(scene, ev, box) {
   const xA = Math.round(box.x - box.w * 0.35), xB = backX(scene) - 24;
   const cracks = [0, 1, 2].map((j) => {
     const pts = [];
-    let y = G + 1 + j * 2;
-    for (let x = xA; x >= xB; x -= 6) { y = Math.max(G, Math.min(G + 7, y + Math.round(rnd(-2, 2)))); pts.push([x, y]); }
+    let y = G - 2 + j * 2;
+    for (let x = xA; x >= xB; x -= 6) { y = Math.max(G - 3, Math.min(G + 4, y + Math.round(rnd(-2, 2)))); pts.push([x, y]); }
     const branches = [];
     for (let i = 3; i < pts.length; i += 5 + j) branches.push({ i, pts: [pts[i], [pts[i][0] - 4, pts[i][1] - 3 - j], [pts[i][0] - 9, pts[i][1] - 4 - j]] });
     return { pts, branches };
   });
   const OPEN = 0.55, DELAY = 0.6;
-  add(scene, { delay: DELAY, dur: 600, layer: 'back', draw: (ctx, u, f) => {
-    const k = clamp01(f.t / OPEN);
-    const settle = f.t > 2 ? 0.55 : 1;
-    ctx.save(); ctx.globalAlpha = settle;
+  const drawCracks = (ctx, k, alpha) => {
+    ctx.save(); ctx.globalAlpha = alpha;
     for (const c of cracks) {
       const n = Math.round(c.pts.length * k);
-      for (let i = 1; i < n; i++) { const [xa, ya] = c.pts[i - 1], [xb2, yb2] = c.pts[i]; pixLine(ctx, xa, ya, xb2, yb2, 2, '#123a66'); P(ctx, xb2, yb2 - 1, 3, 1, '#8fe4ff'); }
-      for (const b of c.branches) if (b.i < n) for (let i = 1; i < b.pts.length; i++) pixLine(ctx, ...b.pts[i - 1], ...b.pts[i], 1, '#1d4f86');
+      for (let i = 1; i < n; i++) { const [xa, ya] = c.pts[i - 1], [xb2, yb2] = c.pts[i]; pixLine(ctx, xa, ya, xb2, yb2, 3, '#0e2f58'); P(ctx, xb2 - 1, yb2 - 2, 4, 1, '#8fe4ff'); }
+      for (const b of c.branches) if (b.i < n) for (let i = 1; i < b.pts.length; i++) pixLine(ctx, ...b.pts[i - 1], ...b.pts[i], 2, '#1d4f86');
     }
     ctx.restore();
-  } });
+  };
+  // Pendant la phase : devant l'équipe (bien visibles) ; ensuite, une cicatrice plus pâle reste sous ses pieds.
+  add(scene, { delay: DELAY, dur: 2.2, draw: (ctx, u, f) => drawCracks(ctx, clamp01(f.t / OPEN), 1) });
+  add(scene, { delay: DELAY + 2.2, dur: 600, layer: 'back', draw: (ctx) => drawCracks(ctx, 1, 0.6) });
   // Plaques soulevées et jets d'eau aux pieds de l'équipe.
   const spots = [...teamXs(scene), xA - (xA - heroX()) * 0.5];
   spots.forEach((x, i) => {
@@ -452,7 +457,7 @@ function ignaMane(scene, ev) {
       const a = (i / 18) * TAU;
       const ph = (f.t * 2.6 + i * 0.37) % 1;
       const rr = (26 + ph * 22) * k;
-      P(ctx, mx + Math.cos(a) * rr, my + Math.sin(a) * rr * 0.9 - ph * 10, 3, 3, EMBER[Math.floor(ph * 4)]);
+      P(ctx, mx + Math.cos(a) * rr, my + Math.sin(a) * rr * 0.9 - ph * 10, 5, 5, EMBER[Math.floor(ph * 4)]);
     }
     ctx.restore();
   } });
@@ -463,11 +468,11 @@ function ignaMane(scene, ev) {
 function ignaDarts(scene, ev) {
   const r = scene.r, G = r.groundY;
   move(scene, 'attack');
-  const xs = teamXs(scene), s = Math.round(2 * big(scene));
+  const xs = teamXs(scene), s = Math.round(3 * big(scene));
   for (let i = 0; i < 16; i++) {
     const x = i < xs.length ? xs[i] : rnd(Math.min(...xs) - 20, heroX() + 30);
     const d = 0.5 + i * 0.05;
-    add(scene, { delay: d, dur: 0.34, draw: (ctx, u) => sprite(ctx, DART, DART_PAL, x - 1.5 * s, -20 + (G - 8 * s + 20) * u * u, s), end: () => shards(scene, x, G - 2, { n: 4, colors: EMBER, speed: 40, up: 30, size: 2, life: 0.4 }) });
+    add(scene, { delay: d, dur: 0.34, draw: (ctx, u) => sprite(ctx, DART, DART_PAL, x - 1.5 * s, 40 + (G - 8 * s - 40) * u * u, s), end: () => shards(scene, x, G - 2, { n: 4, colors: EMBER, speed: 40, up: 30, size: 2, life: 0.4 }) });
   }
   strike(scene, ev, 0.84, { shake: 7, flash: '#ff6a3d' });
 }
@@ -502,7 +507,7 @@ function manteSwarm(scene, ev) {
   move(scene, 'throw');
   const [sx, sy] = mark(scene, 'wings', [120, 60]);
   const bugs = Array.from({ length: 36 }, (_, i) => ({ tx: xs[i % xs.length], ty: G - rnd(12, 56), d: rnd(0, 0.35), ph: rnd(0, TAU), rad: rnd(6, 16) }));
-  const s = Math.round(2 * big(scene));
+  const s = Math.round(3 * big(scene));
   add(scene, { delay: 0.35, dur: 1.6, draw: (ctx, u, f) => {
     ctx.save();
     for (const b of bugs) {
@@ -513,8 +518,9 @@ function manteSwarm(scene, ev) {
       const x = sx + (ex - sx) * ease(fly) + Math.sin(t * 20 + b.ph) * 6 * (1 - fly);
       const y = sy + (ey - sy) * ease(fly) - Math.sin(Math.PI * fly) * 20;
       ctx.globalAlpha = Math.min(1, (1.6 - f.t) * 3);
-      P(ctx, x, y, s, s - 1 || 1, '#1e2a12');
-      P(ctx, x, y - 1, 1, 1, Math.floor(r.time * 30 + b.ph) % 2 ? '#e0ffb0' : '#9be36d'); // ailes qui battent
+      P(ctx, x - 1, y - 1, s + 2, s + 1, '#e0ffb0'); // liseré clair : lisible sur la forêt
+      P(ctx, x, y, s, s, '#1e2a12');
+      P(ctx, x, y - 2, 2, 1, Math.floor(r.time * 30 + b.ph) % 2 ? '#e0ffb0' : '#9be36d'); // ailes qui battent
     }
     ctx.restore();
   } });
@@ -564,7 +570,7 @@ function manteHatch(scene, ev, box) {
   const r = scene.r, G = r.groundY;
   move(scene, 'transform');
   const pts = [0, 1, 2, 3, 4].map((i) => [box.x - box.w * 0.15 + i * box.w * 0.08, box.y + box.h * 0.18]);
-  const s = Math.round(2 * big(scene));
+  const s = Math.round(4 * big(scene));
   pts.forEach(([x, y], i) => {
     r.later(0.5 + i * 0.08, () => shards(scene, x, y, { n: 8, colors: ['#e0ffb0', '#9be36d', '#c8b890'], speed: 50, up: 20, size: 2, life: 0.6 }));
     const tx = heroX() + 10 + i * 6;
@@ -615,7 +621,7 @@ function nyxBite(scene, ev) {
       for (let i = 0; i < 9; i++) { // croc recourbé : un arc de pixels
         const a = (i / 8) * Math.PI * 0.6;
         const x = hx + 30 * s - Math.sin(a) * 34 * s, y = cy + sg * (gap - Math.cos(a) * 10 * s - i * 0.5);
-        P(ctx, x, y, Math.round(4 * s), Math.round(3 * s), i > 6 ? '#e0a8ff' : '#2a0f44');
+        P(ctx, x - 1, y - 1, Math.round(4 * s) + 2, Math.round(3 * s) + 2, '#e0a8ff'); P(ctx, x, y, Math.round(4 * s), Math.round(3 * s), i > 6 ? '#ffffff' : '#3a1660');
         P(ctx, x + 1, y + (sg < 0 ? 2 : 0), 2, 1, '#b04dff');
       }
     }
@@ -628,10 +634,11 @@ function nyxBite(scene, ev) {
 function nyxRings(scene, ev) {
   const r = scene.r, G = r.groundY, hx = heroX(), s = big(scene);
   move(scene, 'throw');
-  const xR = r.width + 30, xL = backX(scene) - 60, sp = 330, R = Math.round(13 * s);
+  const xR = boxOf(scene).x, xL = backX(scene) - 60, sp = 330, R = Math.round(15 * s);
   for (let i = 0; i < 5; i++) add(scene, { delay: 0.45 + i * 0.11, dur: (xR - xL) / sp, draw: (ctx, u, f) => {
     const x = xR + (xL - xR) * u, y = G - R - 1;
     ctx.save();
+    pixArc(ctx, x, y, R + 1, R + 1, 0, TAU, 2, '#e0a8ff');
     pixArc(ctx, x, y, R, R, 0, TAU, Math.round(3 * s), '#2a0f44');
     pixArc(ctx, x, y, R - 3 * s, R - 3 * s, 0, TAU, 2, '#6a2aa8');
     for (let k = 0; k < 3; k++) { const a = f.t * -9 + k * 2.1; star(ctx, Math.round(x + Math.cos(a) * R * 0.45), Math.round(y + Math.sin(a) * R * 0.45), k ? '#e0a8ff' : '#ffffff'); }
@@ -644,7 +651,7 @@ function nyxRings(scene, ev) {
 // Venin d'étoiles : gueule ouverte (images 5 à 8 de `beam`) : il crache des boules de venin étoilé en arc sur toute la
 // zone ; des flaques violettes bouillonnent sous l'équipe.
 function nyxVenom(scene, ev) {
-  const r = scene.r, G = r.groundY, xs = teamXs(scene), s = Math.round(2 * big(scene));
+  const r = scene.r, G = r.groundY, xs = teamXs(scene), s = Math.round(3 * big(scene));
   move(scene, 'beam');
   const [ox, oy] = mark(scene, 'mouth', [34, 112]);
   const spots = [...xs, ...xs.map((x) => x + 14)];
@@ -652,11 +659,11 @@ function nyxVenom(scene, ev) {
     const d = 0.75 + i * 0.07, fly = 0.45;
     add(scene, { delay: d, dur: fly, draw: (ctx, u) => {
       const x = ox + (tx - ox) * u, y = oy + (G - 4 - oy) * u * u - 40 * Math.sin(Math.PI * u);
-      P(ctx, x - s, y - s, s * 2, s * 2, '#6a2aa8'); P(ctx, x - s + 1, y - s + 1, s, s, '#e0a8ff');
+      P(ctx, x - s - 1, y - s - 1, s * 2 + 2, s * 2 + 2, '#e0a8ff'); P(ctx, x - s, y - s, s * 2, s * 2, '#8a3ad8'); star(ctx, Math.round(x), Math.round(y));
     }, end: () => shards(scene, tx, G - 3, { n: 5, colors: VOIDC.slice(1), speed: 40, up: 30, size: 2, life: 0.4 }) });
     add(scene, { delay: d + fly, dur: 1.8, layer: 'back', draw: (ctx, u, f) => {
       ctx.save(); ctx.globalAlpha = Math.min(1, (1 - u) * 3);
-      for (let j = -5; j <= 5; j++) P(ctx, tx + j * 2, G - 1 + (Math.abs(j) > 3 ? 1 : 0), 2, 2, Math.abs(j) < 3 ? '#b04dff' : '#6a2aa8');
+      for (let j = -6; j <= 6; j++) P(ctx, tx + j * 2, G - 2 + (Math.abs(j) > 4 ? 1 : 0), 2, 3, Math.abs(j) < 4 ? '#c070ff' : '#6a2aa8');
       const b = (f.t * 2 + i * 0.3) % 1;
       P(ctx, tx - 3 + (i % 3) * 3, G - 3 - b * 6, 2, 2, '#e0a8ff');
       if (Math.floor(f.t * 6 + i) % 3 === 0) star(ctx, tx + 4, G - 3);
@@ -674,7 +681,7 @@ function nyxCoil(scene, ev, box) {
     for (let i = 0; i < 28; i++) {
       const a = (i / 28) * TAU + f.t * 1.8;
       const x = b.x + Math.cos(a) * b.w * 0.45, y = b.y + Math.sin(a) * b.h * 0.35;
-      if (i % 4 === 0) star(ctx, Math.round(x), Math.round(y), '#ffffff'); else P(ctx, x, y, 3, 3, i % 2 ? '#b04dff' : '#6a2aa8');
+      if (i % 4 === 0) star(ctx, Math.round(x), Math.round(y), '#ffffff'); else P(ctx, x, y, 5, 5, i % 2 ? '#b04dff' : '#6a2aa8');
     }
     ctx.restore();
   } });

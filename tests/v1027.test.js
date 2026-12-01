@@ -13,8 +13,8 @@ test('v10.27 : après une Renaissance, les améliorations ne coûtent plus le pr
 
 test('v10.27 : les 3 attaques des World Boss du mois tournent dès la 1re phase', () => {
   for (const b of EVENT_BOSSES) {
-    const names = new Set(Array.from({ length: 8 }, (_, n) => pickAbility(0, n, b.fight).id));
-    assert.equal(names.size, 3, b.name);
+    const names = new Set(Array.from({ length: 12 }, (_, n) => pickAbility(0, n, b.fight).id));
+    assert.equal(names.size, b.fight.abilities.length, b.name); // v10.27.0 (C) : Narvalorn en a 5
   }
 });
 
