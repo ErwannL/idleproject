@@ -1,12 +1,23 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.28.0 — Narvalorn fluide sur téléphone, Expédition en 3 mondes continus, Bram au max
+## Ascendrya v10.29.0 — Téléphone lisible pour un débutant
+
+- **Le bouton doré ne cache plus rien** : sur téléphone, le bouton principal (Tout acheter, Recycler, Améliorer, Renaître…) a sa propre barre en bas de l'écran. La liste s'arrête au-dessus, donc plus aucun texte n'est caché dessous. La barre est plus basse sur les petits téléphones, et les écrans à deux boutons gardent leurs textes entiers. Améliorations n'a plus de trou vide, et l'illustration de Forge › Recycler est réduite.
+- **Fiche d'un objet** : toutes les lignes de statistiques sont lisibles, sans petite boîte qui défile ni dernière ligne effacée. C'est toute la fiche qui défile.
+- **Écran de combat** : le combat est plus grand, avec moins de ciel vide. La barre de vie en double et la ligne d'actualité qui défilait sont retirées. Le gros bouton ne défile plus. Chaque compteur d'objectif porte un mot (ennemis, boss…), et « Moment fort » ne s'écrit plus sur le nom de l'étape.
+- **Premiers pas** : le premier objet donne de vrais Dégâts, et sa fiche dit simplement « Ton premier objet : équipe-le ! ». Le doigt du tutoriel montre bien le bouton « Équiper ». La bulle « Invoque ton premier compagnon » n'est plus recouverte.
+- **Encadrés** : plus aucun texte de moins de 12 px. Le titre de l'Arène et celui de Compétences sont recentrés. Les cartes de l'Arène affichent leurs PV et leur attaque proprement. Les rangées de puces (Forge › Fabriquer, Statistiques) passent à la ligne ou défilent avec un fondu, et les onglets de la Boutique tiennent dans la largeur.
+- Rien ne change sur PC.
+
+<details><summary>Ascendrya v10.28.0 — Narvalorn fluide sur téléphone, Expédition en 3 mondes continus, Bram au max</summary>
 
 - **Narvalorn sur téléphone** : le combat est dessiné à la taille réelle de l'écran (1,8 million de pixels au lieu de 23) et le combat normal n'est plus dessiné derrière : une image coûte 135 ms au lieu de près de 2 s sur un téléphone lent. Les planches de la forme de colère ne se chargent qu'à la 2e phase. Le prologue suit la même règle.
 - **Expédition** : « Partir en expédition › Étape N » lance une course continue. L'équipe marche, une petite vague de monstres de glace arrive, puis le gardien. On enchaîne les étapes sans revenir à la carte, avec la barre des 30 étapes en haut. Les étapes déjà à 3 étoiles se traversent en marche rapide, et un fondu marque l'entrée dans chaque nouveau monde. La course s'arrête sur une défaite ou avec « Arrêter », puis un récapitulatif s'affiche. Trois vrais décors (Avant-poste gelé, Forêt de sapins, Sanctuaire de glace avec une aurore animée), aussi en aperçu sur la carte.
 - **Bram au max avec l'événement seul** : pierres d'ascension et essences de maîtrise en boutique, dans les quêtes et dans les défis, 15 grimoires à la fin de chaque monde, 6 essences à la vague 25 de Survie et un 6e exemplaire avec la mission « 90 étoiles ». Au total : 205 grimoires, 110 pierres, 54 essences et 6 exemplaires, pour un besoin de 192, 96, 48 et 6. Une carte « Bram au max » sur la page de l'événement montre ce qu'il te reste à réunir.
 - **Compagnons sur téléphone** : toute la fenêtre défile, les personnages sont plus grands (portraits HD cadrés sur le buste), le niveau d'équipe est une pastille avec son explication, 2 cartes par rangée à 360 px, et les deux boutons sont côte à côte.
 - **Finitions** : le mode « Défis » de la Tour s'appelle maintenant « Tour ». Sur téléphone, le message du Bastion ne couvre plus la liste et des flèches signalent les sous-onglets cachés. Les podiums du Classement et de la Guilde montrent de vrais portraits.
+
+</details>
 
 <details><summary>Ascendrya v10.27.0 — Vrais combats d'Expédition, Défis refaits, attaques des World Boss</summary>
 

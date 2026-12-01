@@ -35,3 +35,65 @@
 #app.m-phone .m-uphead > .m-uph-d:not(:has(button, .m-missing:not(:empty))) { display: none !important; }
 /* avec 3 compétences, le bouton n'a plus que 170 px : on garde le titre (2 lignes max), la 2e ligne qui défilait est retirée */
 #app.m-phone #combat-console .cc-attacks:has(#skill-bar > :nth-child(3)) ~ .cc-right #next-action-why { display: none !important; }
+
+/* 5. (E) Aucun texte de moins de 12 px sur téléphone : petites étiquettes, rangs, niveaux, badges, noms sous les portraits. */
+#app#app.m-phone :is(#panel, #panel-foot) :is(small, .m-tag, .m-gtx, .upg-best, .m-sw-t, .m-skon, .m-tn-name, .m-tn-rk, .m-tn-cost,
+  .mt-rank, .mt-lvl, .mt-in, .elem-badge, .bs-lvl, .bs-nm, .bs-time, .bs-why2, .map-dot, .dg-elem, .pc-el, .pc-role, .rw-name, .vt-ribbon, .m-badge,
+  .mt-tlv-pill i, .m-mode span, .arena-card b, .pc-stats span) { font-size: 12px !important; }
+
+/* 6. (E) Arène : bandeau de titre à la même place et à la même taille que les autres onglets, « ? » dedans. */
+#app#app#app.m-phone .ar-scroll > .m-title { min-height: 52px; margin: 0 -8px 8px; }
+#app#app#app.m-phone .ar-scroll > .m-title .m-help { top: auto; transform: none; align-self: center; }
+/* Cartes de la formation : nom en 12 px, PV et attaque sur 2 lignes propres (jamais « 2,7 / K »). */
+#app#app#app.m-phone .pcard .pc-top b { font-size: 12px; line-height: 1.15; }
+#app#app#app.m-phone .pcard .pc-stats { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+#app#app#app.m-phone .pcard .pc-stats span { white-space: nowrap; font-size: 12px; line-height: 1.2; }
+
+/* 7. (E) Rangées de puces : jusqu'à 6 puces, elles passent sur 2 lignes ; au-delà, la rangée défile avec un fondu à droite. */
+#app#app#app.m-phone .m-chips:not(:has(> :nth-child(7))) { flex-wrap: wrap !important; overflow: visible !important; row-gap: 6px; }
+#app#app#app.m-phone .m-chips:has(> :nth-child(7)) { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); padding-right: 30px; }
+/* Modes (Boutique : Gemmes, Compagnons, Familiers, Abonnements) : jusqu'à 5, ils se partagent la largeur, nom entier. */
+#app#app#app.m-phone .m-modes:not(:has(> :nth-child(6))) > .m-mode { flex: 1 1 0; min-width: 0; padding-inline: 2px; }
+#app#app#app.m-phone .m-modes:not(:has(> :nth-child(6))) > .m-mode span { white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1.15; }
+/* Fin de liste : un peu de place sous la dernière rangée (Boss : noms de la dernière rangée lisibles). */
+#app#app#app.m-phone #panel-body > .m-frame { padding-bottom: 14px; }
+
+/* 8. (C) Écran de combat. Compteurs des objectifs de session : icône + chiffre + un mot (ennemis, boss…). PC : sans le mot. */
+#app:not(.m-phone) #goals-pill .gp-w { display: none; }
+#app#app#app.m-phone #goals-pill .gp-w { display: block; font-size: 12px; line-height: 1; opacity: .85; font-weight: 600; }
+#app#app#app.m-phone #goals-pill { height: auto !important; }
+#app#app#app.m-phone #goals-pill > span { display: grid !important; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 3px; row-gap: 0; height: auto !important; padding-block: 2px; white-space: nowrap; }
+#app#app#app.m-phone #goals-pill > span > .gp-w { grid-column: 1 / -1; text-align: center; }
+/* Le gros bouton : la petite 2e ligne qui défilait est retirée (le titre dit l'essentiel). */
+#app#app#app.m-phone #combat-console #next-action-why { display: none !important; }
+/* « Moment fort » : sous les cartes de l'étape et de la mission, dans le ciel (plus par-dessus le nom de l'étape). */
+body:has(#app.m-phone) .cinematic.banner, #app#app.m-phone .cinematic.banner { inset: 132px 0 auto 0 !important; }
+/* Étiquette de malédiction (« Soif : −90 % régénération ») : une ligne courte, entière, jamais « … ». */
+#app#app#app.m-phone #env-chip, #app#app#app.m-phone #env-chip span { white-space: nowrap; text-overflow: clip !important; overflow: visible !important; font-size: 12px; }
+
+/* 9. (D) Tutoriel : pendant une bulle (« Invoque ton premier compagnon »), l'étiquette « Touche Invoquer ×1 » ne se pose plus
+      dessus (même consigne) ; la bulle prend la hauteur de son texte. */
+body:has(#app.m-phone):has(#tuto-layer) #ring-tip { display: none !important; }
+body:has(#app.m-phone) #tuto-layer .tuto-bubble { height: auto !important; max-height: none !important; }
+body:has(#app.m-phone) #tuto-layer .tuto-text { white-space: normal; overflow: visible; }
+/* Fiche du 1er objet : la ligne « Ton premier objet : équipe-le ! » */
+#app#app.m-phone .em-verdict.em-first { font-size: 15px; color: #8ff0a4; text-align: center; }
+
+/* 10. (A) Forge › Recycler : l'illustration ne prend plus la moitié de l'écran (on voit au moins 3 rangées d'objets). */
+#app#app#app.m-phone .m-fg-art { max-height: 56px; width: auto; max-width: 100%; display: block; margin: 0 auto 4px; object-fit: contain; }
+/* Barre du bas à 2 boutons (« Meilleure équipe +234 % » + « Améliorer l'équipe », « Tout récupérer » + « Voir ») : textes sur
+   une ligne, entiers. */
+#app#app#app.m-phone #panel > #panel-foot > .gold-dock > * { flex: 1 1 0; min-width: 0; white-space: nowrap; }
+#app#app#app.m-phone #panel > #panel-foot > .gold-dock:has(> :nth-child(2)) > :is(.m-btn, .m-btn-gold, .btn) { font-size: 14px !important; padding-inline: 6px !important; gap: 4px; }
+#app#app#app.m-phone #panel > #panel-foot > .gold-dock:has(> :nth-child(2)) > :is(.m-btn, .m-btn-gold) > span { font-size: 14px !important; }
+/* 360 px : barre plus basse (bouton 44 px, marges 6 px). */
+@media (max-width: 370px) {
+  #app#app#app.m-phone #panel > #panel-foot { padding: 6px 8px; }
+  #app#app#app.m-phone #panel > #panel-foot :is(.m-btn-gold, .btn-gold, .m-btn) { min-height: 44px; }
+  #app#app#app.m-phone #panel > #panel-foot > .gold-dock:has(> :nth-child(2)) > :is(.m-btn, .m-btn-gold, .btn), #app#app#app.m-phone #panel > #panel-foot > .gold-dock:has(> :nth-child(2)) > :is(.m-btn, .m-btn-gold) > span { font-size: 13px !important; }
+  #app#app#app.m-phone #panel > #panel-foot > .gold-dock:has(> :nth-child(2)) img { display: none; }
+}
+
+/* 11. (E) Titres centrés : Compétences avait une marge gauche plus grande (titre décalé de 7 px). Petits textes restants. */
+#app#app#app.m-phone .m-frame.m-sk > .m-title { padding: 0 48px; }
+#app#app#app.m-phone :is(.m-gain, .bs-need b) { font-size: 12px !important; }

@@ -181,7 +181,10 @@ export function updateTutorial(state, root, full, panelOpen = false, translate =
   const bottomBar = Boolean(tabsEl && !side);
   finger.classList.toggle('side', side);
   finger.style.left = `${Math.round(side ? r.right + 2 : r.left + r.width / 2 - 14)}px`;
-  finger.style.top = `${Math.round(side ? r.top + r.height / 2 - 16 : bottomBar ? r.top + r.height / 2 - 14 : r.bottom - 6)}px`;
+  // v10.29.0 (D) : téléphone, cible près du bas (bouton doré « Équiper » de la barre du bas) : le doigt se pose SUR le bouton,
+  // pas en dessous (il montrait l'onglet Combat de la barre d'onglets).
+  const lowTarget = !side && !bottomBar && document.getElementById('app')?.classList.contains('m-phone') && r.bottom > innerHeight - 170;
+  finger.style.top = `${Math.round(side ? r.top + r.height / 2 - 16 : bottomBar || lowTarget ? r.top + r.height / 2 - 14 : r.bottom - 6)}px`;
   // v9.3.8 (3b) : la bulle se met À CÔTÉ de sa cible (à droite, sinon à gauche, sinon au-dessus / dessous) pour ne jamais
   // cacher le bouton suivant ; plus étroite.
   const bw = Math.min(220, innerWidth - 32);
@@ -210,11 +213,11 @@ export function updateTutorial(state, root, full, panelOpen = false, translate =
   if (barTop != null) {
     const bTop = parseFloat(bubble.style.top);
     const bBottom = bubble.style.top ? bTop + h : innerHeight - (parseFloat(bubble.style.bottom) || 0);
-    if (bottomBar || bBottom > barTop - 6) {
+    if (bottomBar || lowTarget || bBottom > barTop - 6) {
       const left = Math.round(Math.max(8, Math.min(innerWidth - bw - 8, r.left + r.width / 2 - bw / 2)));
       bubble.style.left = `${left}px`;
       bubble.style.top = '';
-      bubble.style.bottom = `${Math.round(innerHeight - Math.min(barTop, r.top) + (step.finger && !bottomBar ? 40 : 12))}px`;
+      bubble.style.bottom = `${Math.round(innerHeight - Math.min(barTop, r.top) + (step.finger && !bottomBar && !lowTarget ? 40 : 12))}px`;
       bubble.style.setProperty('--ax', `${Math.round(Math.max(14, Math.min(bw - 14, r.left + r.width / 2 - left)))}px`);
       bubble.classList.add('tuto-down');
     }

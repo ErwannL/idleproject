@@ -20,7 +20,7 @@ import { ITEM_BASES } from '../data/items.js';
 import { cheatLoot } from './cheats.js';
 import { recordBossVictory } from './powers.js';
 import { activeSkills, skillCooldown, skillValue } from './skills.js';
-import { computeHeroStats, rebirthMultiplier } from './stats.js';
+import { computeHeroStats, rebirthMultiplier, statsWithItem } from './stats.js';
 import { applyEnvironment, environmentFor } from './environment.js'; // v9.2.1
 import { earlyBoost } from './boost.js';
 import { phantomHitPct, rushById, tickRushes } from './rushes.js';
@@ -642,7 +642,10 @@ function killEnemy(state, world, enemy, rng, balance, stats, enc) {
     const minRarity = luck && rarityIndex(luck) > rarityIndex(base) ? luck : base;
     const roll = () => generateItem(state, rng, { level: enc.level, minRarity, setZone: enc.tower ? null : enc.zoneIndex, weights: common ? balance.loot.dropRarityWeights : null }, balance);
     let item = signature ?? roll();
-    if (learner && firstItem) for (let k = 0; k < 60 && !(canEquip(state, item) && isUpgrade(state, item)); k++) item = roll(); // un objet qu'il peut vraiment équiper, et qui le renforce
+    // v10.29.0 (D) : le 1er objet a un effet visible : il augmente les Dégâts/s (pas seulement la chance de butin ou l'or).
+    const dps0 = learner && firstItem ? computeHeroStats(state, balance).dps : 0;
+    const visible = (it) => statsWithItem(state, it, balance).dps > dps0 * 1.01;
+    if (learner && firstItem) for (let k = 0; k < 120 && !(canEquip(state, item) && isUpgrade(state, item) && (k >= 90 || visible(item))); k++) item = roll(); // un objet qu'il peut vraiment équiper, et qui le renforce
     dropItem(state, world, item, enemy.x, balance, enemy.id); // v9.2.2 : le rendu part de la position réelle à la mort
   }
   // v10.8 (partie 3) : raretés hautes — méga-boss dès le monde 6 (Mythique 0,5 %), boss d'un donjon Difficile

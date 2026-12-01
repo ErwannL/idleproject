@@ -486,6 +486,7 @@ export function slotNav(state, who, cur) {
 export function verdict(state, ctx, item, f) {
   const { unit } = ctx;
   const hslot = heroSlot(item);
+  if (f.first) return '<p class="em-verdict good em-first"><b>Ton premier objet : équipe-le !</b></p>'; // v10.29.0 (D)
   if (f.heroWorn) {
     const cur = computeHeroStats(state).combatPower;
     const pct = cur > 0 ? (1 - computeHeroStats(state, BALANCE, { ...state.equipment, [hslot]: null }).combatPower / cur) * 100 : 0;
@@ -517,6 +518,9 @@ function itemSheet(ui, state, ctx) {
   const wearUnit = wearer ? companionById(wearer) : null;
   const forHero = !wearer && canEquip(state, item);
   const flags = { heroWorn, wearUnit, forHero, better: !worn && forHero && isUpgrade(state, item) }; // v10.19 (6.1)
+  // v10.29.0 (D) : téléphone, tutoriel du 1er objet (« tuto-item ») : pas de « Presque sans effet » ni « 0 % » ni « Trouver mieux » ;
+  // la fiche dit seulement « Ton premier objet : équipe-le ! ».
+  flags.first = Boolean(ui.root?.classList?.contains('m-phone')) && !worn && forHero && (state.records?.equips ?? 0) < 1 && (state.records?.bossesDefeated ?? 0) < 3;
   const mode = ['up', 'reforge', 'equip'].includes(v.itemTab) ? v.itemTab : worn ? 'up' : 'equip';
   const pv = wearer ? gearUpgradePreview(state, item, skillKillGold(state)) : upgradePreview(state, item);
   const ups = item.upgrades ?? 0;
@@ -531,7 +535,7 @@ function itemSheet(ui, state, ctx) {
   // v10.13.1 (§ 1) : grande case 84 px (cadre de rareté, « +3 » dessus), nom, pastilles rareté et place, « Renfort +3 / 13 », cadenas ;
   // l'étiquette « Objet dépassé » et « Trouver mieux » sous l'en-tête quand le renfort n'apporte presque rien (l'action `find-better` existe déjà).
   let weak = false;
-  if (!wearer && !pv.atMax) { const g = upgradeGainPct(pv); weak = g !== null && g < WEAK_GAIN_PCT; }
+  if (!wearer && !pv.atMax && !flags.first) { const g = upgradeGainPct(pv); weak = g !== null && g < WEAK_GAIN_PCT; }
   const oldTag = weak ? `<div class="em-old" role="note"><b>${e(weakLabel(state, item))}</b>${mBtn('Trouver mieux ›', { action: 'find-better', value: hslot, cls: 'auto' })}</div>` : '';
   const head = `<div class="em-top em-swipe">${nav}<div class="em-head">${mTile(item, { size: 96, plus: ups ? `+${ups}` : '' })}
       <div class="em-hid"><b class="em-name">${e(item.name)}</b><div class="em-pills">${rarPill(item.rarity)}${pill('slot', wearUnit ? slotName(wearUnit, eqSlot(item)) : HERO_SLOTS[hslot] ?? '')}${base.signature ? pill('role', 'Ancestral') : ''}</div>

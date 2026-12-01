@@ -173,6 +173,7 @@ const rng = new Rng((state.rngSeed ^ Date.now()) >>> 0);
 
 const canvas = document.getElementById('scene');
 const renderer = new SceneRenderer(canvas);
+renderer.mainScene = true; // v10.29.0 (C) : scène principale : combat plus grand sur téléphone (render/scene.js)
 const stageArea = document.getElementById('stage-area');
 // v9.7.1 (lot 2) : point faible — cible lumineuse posée sur le sprite du boss (coordonnées de la scène → page).
 const weakEl = document.getElementById('weak-spot');

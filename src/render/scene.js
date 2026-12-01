@@ -324,7 +324,9 @@ export class SceneRenderer {
       // lieu de laisser une bande de briques vide (héros ≈ 22 % de la hauteur, 400 px logiques de large au moins).
       const ultra = cssWidth / cssHeight > 2.1;
       const frac = Math.min(0.32, Math.max(ultra ? 0.22 : cssHeight / cssWidth > 0.8 ? 0.2 : HERO_FRAC, HERO_FRAC + ((700 - cssHeight) / 450) * 0.17));
-      scale = Math.min((frac * pref * cssHeight) / HERO_PX, cssWidth >= 560 ? cssWidth / minW : cssWidth / 240, AUTO_MAX_SCALE * pref);
+      // v10.29.0 (C) : téléphone, combat principal : 200 px logiques de large au lieu de 240 (personnages ×1,2, moins de ciel vide).
+      const phoneMain = this.mainScene && typeof document !== 'undefined' && document.getElementById('app')?.classList.contains('m-phone');
+      scale = Math.min((frac * pref * cssHeight) / HERO_PX, cssWidth >= 560 ? cssWidth / minW : cssWidth / (phoneMain ? 200 : 240), AUTO_MAX_SCALE * pref * (phoneMain ? 1.2 : 1));
     }
     // Les calques peints montent à 320 px au-dessus du sol : avec le sol remonté (≈ 65 %), la scène peut monter à ≈ 490 px.
     scale = Math.max(scale, cssHeight / (tall || wide ? 490 : MAX_VIEW_HEIGHT), 0.5);
