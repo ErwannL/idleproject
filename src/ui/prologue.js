@@ -194,6 +194,12 @@ export function playPrologue({ reduced = false, state: game = null, onDone = () 
     if (!scene) return;
     if (w < h) {
       const vw = 900, vh = Math.min(840, Math.round((h * 0.5 * vw) / w));
+      // v10.28.0 A : même règle que le World Boss : la toile ne dépasse pas les pixels réels de l'écran (réduite ×k ensuite).
+      const sdpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+      scene.dprOverride = 1;
+      scene.resize(vw, vh);
+      const s0 = scene.scale || 1;
+      scene.dprOverride = Math.max(1, Math.round((s0 * w * sdpr) / vw)) / s0;
       scene.resize(vw, vh);
       const k = w / vw;
       canvas.style.transform = `scale(${k})`;
@@ -201,6 +207,7 @@ export function playPrologue({ reduced = false, state: game = null, onDone = () 
       canvas.style.top = `${Math.round(Math.max(110, (h - vh * k) / 2 - 40))}px`;
       canvas.style.left = '0';
     } else {
+      scene.dprOverride = null; // v10.28.0 A : paysage (PC) inchangé
       scene.resize(w, h);
       canvas.style.transform = '';
       canvas.style.top = '0';

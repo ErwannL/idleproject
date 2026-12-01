@@ -75,7 +75,12 @@ function sheet(art, name) {
   const im = IMAGES[url];
   return im.complete && im.naturalWidth ? im : null;
 }
-export function preloadColossus(art = GRAND_BOSSES.colossus.art) { for (const [k, a] of Object.entries(art.anims)) sheet(art, a.src ?? k); }
+// v10.28.0 A : les planches de la forme de colère (`*3`) ne sont chargées qu'à la 2e phase (`rage`) : 12 planches de 256 px
+// = 32 Mo décodés dès l'ouverture sur téléphone, pour une forme qui n'arrive qu'à la phase 3.
+export const isRageAnim = (k) => /3$/.test(k);
+export function preloadColossus(art = GRAND_BOSSES.colossus.art, rage = false) {
+  for (const [k, a] of Object.entries(art.anims)) if (rage || !isRageAnim(k)) sheet(art, a.src ?? k);
+}
 
 // Couleurs de l'aura selon la phase (0 = avant la première phase).
 export const PHASE_COLORS = ['#ffb347', '#ff8a3d', '#ff5a3d', '#ff2a4a'];
@@ -209,6 +214,7 @@ export class WorldBossScene {
     const r = this.r;
     this.appear = Math.min(1, this.appear + dt * 1.5);
     const phase3 = this.fight.phase >= (this.art.phase3At ?? 3);
+    if (!this.rageLoaded && this.fight.phase >= Math.max(1, (this.art.phase3At ?? 3) - 1)) { this.rageLoaded = true; preloadColossus(this.art, true); } // v10.28.0 A
     let name = resolveAnim(this.art, phase3 ? 'idle3' : 'idle');
     let i = 0;
     if (this.anim) {
@@ -228,8 +234,10 @@ export class WorldBossScene {
       i = r.focus ? 0 : Math.floor(r.time * Math.max(11, a.fps)) % a.n;
       breathe = r.focus ? 0 : Math.sin(r.time * 2.2) * 1.6;
     }
-    const a = this.art.anims[name];
-    const im = sheet(this.art, a.src ?? name);
+    let a = this.art.anims[name];
+    let im = sheet(this.art, a.src ?? name);
+    // v10.28.0 A : planche de colère pas encore décodée (chargée à la 2e phase) : la forme normale le temps d'une image.
+    if (!im && isRageAnim(name) && this.art.anims[ANIM_FALLBACK[name]]) { const b = this.art.anims[ANIM_FALLBACK[name]]; const im2 = sheet(this.art, b.src ?? ANIM_FALLBACK[name]); if (im2) { a = b; im = im2; i %= b.n; } }
     let k = this.scale;
     let x = Math.round(r.wx(boss.x) + 14 + (this.titanDx ?? 0) - ((this.phone ? this.art.dxPhone : this.art.dx) ?? 0) * k - this.art.frame * k / 2); // v10.15 : `dx` (px de l'image) ramène un géant large vers la gauche (PC) ; sur téléphone, la scène est plus large (410 px logiques) : `dxPhone`, 0 par défaut
     // v10.15 : un géant à grande planche ne dépasse jamais du cadre à droite. v10.18 (4.2) : tous les grands boss (le
