@@ -24,6 +24,17 @@ const ghHeaders = (token, accept = 'application/vnd.github+json') => ({
   Accept: accept, 'User-Agent': 'IdleRPG', ...(validToken(token) ? { Authorization: `Bearer ${token}` } : {}),
 });
 
+// v10.27.0 (G) : plus haut tag publié (une version taguée peut ne pas encore avoir d'installateur). Jamais d'erreur.
+async function latestTag(token) {
+  try {
+    const res = await net.fetch('https://api.github.com/repos/ErwannL/idleproject/tags?per_page=30', { headers: ghHeaders(token) });
+    if (!res.ok) return null;
+    const v = (await res.json()).map((t) => String(t?.name ?? '').replace(/^v/i, '')).filter((x) => /^\d+\.\d+\.\d+$/.test(x))
+      .sort((a, b) => (newerThan(a, b) ? 1 : newerThan(b, a) ? -1 : 0));
+    return v.at(-1) ?? null;
+  } catch { return null; }
+}
+
 async function latestRelease(token) {
   const errors = [];
   try {
@@ -31,7 +42,7 @@ async function latestRelease(token) {
     if (res.ok) {
       const r = await res.json();
       return {
-        tag_name: r.tag_name, html_url: r.html_url, body: r.body,
+        tag_name: r.tag_name, html_url: r.html_url, body: r.body, latest_tag: await latestTag(token),
         assets: (r.assets ?? []).map((a) => ({ id: a.id, url: a.url, name: a.name, browser_download_url: a.browser_download_url, size: a.size })),
       };
     }
@@ -377,6 +388,8 @@ function createWindow() {
     try { release = await latestRelease(); } catch { return; }
     const version = String(release?.tag_name ?? '').replace(/^v/i, '');
     if (!release || release.error || !/^\d+\.\d+\.\d+$/.test(version) || !newerThan(version, app.getVersion())) return;
+    // v10.27.0 : pas d'installateur Windows dans la release (encore en construction) : pas de dialogue.
+    if (!(release.assets ?? []).some((a) => /^IdleRPG-[\d.]+-setup\.exe$/.test(a?.name ?? ''))) return;
     if (settings.updateSkipped === version || win.isDestroyed()) return;
     const { response } = await dialog.showMessageBox(win, {
       type: 'info',

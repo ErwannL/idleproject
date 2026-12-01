@@ -26,6 +26,7 @@ import { historyTab, shortPassive, shortSkill, skillBubble, unitFacts } from './
 import { mBtn, mBtnGold, mChip, mCost, mGrid, mTile, mTitle } from '../mobile-kit.js';
 import { unitTodo } from './equip-sheet.js';
 import { gearWaiting } from '../../core/companion-gear.js';
+import { companionProgress, teamLevelInfo } from '../../core/companion-progress.js'; // v10.27.0 (F)
 
 const e = escapeHtml;
 const RARITY_ORDER = ['common', 'rare', 'epic', 'legendary', 'mythic', 'astral', 'ascendant'];
@@ -75,9 +76,18 @@ function card(state, c, sel) {
   const inTeam = state.companions.equipped.includes(c.id);
   const todo = unitTodo(state, c) ? '<i class="dc-bang" title="Une amélioration est possible">!</i>' : '';
   return `<button type="button" class="dc-card r-${c.rarity}${c.id === sel.id ? ' sel' : ''}${inTeam ? ' in' : ''}" data-action="companion-sel" data-value="${c.id}" aria-label="${e(c.name)}" aria-pressed="${c.id === sel.id}">
-    <span class="dc-lv">Niv. ${unitLevel(state, c.id)}</span>${inTeam ? '<span class="dc-in">Équipe</span>' : ''}${isAway(state, c.id) ? '<span class="dc-in away" title="En expédition">En route</span>' : ''}${todo}
+    <span class="dc-lv" title="Niveau d'équipe (commun à tous)">Niv. ${unitLevel(state, c.id)}</span>${inTeam ? '<span class="dc-in">Équipe</span>' : ''}${isAway(state, c.id) ? '<span class="dc-in away" title="En expédition">En route</span>' : ''}${todo}
     <span class="dc-pic">${companionStill(c)}</span><b class="dc-name${c.name.length > 11 ? ' long' : ''}">${e(c.name)}</b>
     <span class="dc-stars" aria-label="${copies - 1} étoile${copies - 1 > 1 ? 's' : ''} sur ${dupMax}">${'★'.repeat(copies - 1)}<i>${'★'.repeat(dupMax - (copies - 1))}</i></span></button>`;
+}
+
+// v10.27.0 (F) : au niveau d'équipe max, ce qui reste à faire pour CE compagnon (vrais chiffres).
+function progressBlock(p) {
+  if (!p) return '';
+  const row = (ok, label, val) => `<li class="${ok ? 'ok' : ''}"><span>${label}</span><b>${val}</b></li>`;
+  const sk = p.skills.map((x) => x.level).join(' · ');
+  return `<div class="dc-up max dc-prog" title="${e(p.team.tip)}"><span class="dc-max">${e(p.team.text)}</span>
+    <ul class="dc-prog-l"><li class="dc-prog-h">Pour progresser :</li>${row(p.stars >= p.maxStars, 'Étoiles (copies)', `${p.stars}/${p.maxStars} ★`)}${p.awakenable ? row(p.awakened, 'Éveil', p.awakened ? 'fait ✓' : 'à faire') : ''}${row(p.skillDone >= p.skillMax, 'Compétences', `${p.skillDone}/${p.skillMax} <small>(${sk})</small>`)}</ul></div>`;
 }
 
 const pill = (cls, html, style = '') => `<span class="dc-pill ${cls}"${style ? ` style="${style}"` : ''}>${html}</span>`;
@@ -91,6 +101,7 @@ function sheet(ui, state, sel, ctx) {
   const f = unitFacts(state, sel);
   const lvl = unitLevel(state, sel.id);
   const maxed = lvl >= COMPANION_RULES.maxLevel;
+  const prog = companionProgress(state, sel.id); // v10.27.0 (F)
   const copies = f.copies;
   const dupMax = COMPANION_RULES.maxCopies - 1;
   const awake = owned && isAwakened(state, sel.id);
@@ -137,13 +148,13 @@ function sheet(ui, state, sel, ctx) {
     ? `<div class="m-card dc-replace"><b>Qui remplacer ?</b>${mGrid(equippedOfKind(state, 'ally').map((c) => mTile({ name: c.name, rarity: c.rarity }, { size: 72, action: 'replace-companion', value: `${sel.id}|${c.id}`, src: icon(c.sprite, 1), pips: false, label: c.name })), 3)}${mBtn('Annuler', { action: 'ask-replace', value: '' })}</div>` : '';
   const cost = owned && !maxed ? companionUpgradeCost(state, sel.id) : 0;
   const up = !owned ? '' : maxed
-    ? `<div class="dc-up max"><span class="dc-max">Niveau max</span></div>`
+    ? progressBlock(prog)
     : `<div class="dc-up">${mCost('coin', state.gold, cost, { fmt: formatNumber })}${mBtn('Améliorer', { action: 'upgrade-companion', value: sel.id, icon: 'icon_upgrade', disabled: state.gold < cost, attrs: `data-cost="${cost}" data-currency="gold"` })}</div>`;
   const second = `<div class="dc-pair">${owned && sel.kind === 'ally' ? mBtn('Objets portés ›', { action: 'gear-for', value: sel.id }) : ''}${mBtn(story ? 'Compétences' : 'Histoire', { action: 'unit-tab', value: story ? 'skills' : 'story' })}</div>`;
   const inner = story ? `<div class="dc-story">${historyTab(state, sel)}</div>` : `<div class="dc-sk">${skills}</div>${bubble}${aw}`;
   return `<aside class="dc-sheet r-${sel.rarity}" aria-label="${e(sel.name)}">
     <div class="dc-art r-${sel.rarity}" style="--ec:${ELEMENTS[el]?.color ?? '#5a6a90'}">${pic}</div>
-    <div class="dc-id"><b class="dc-sname">${e(sel.name)}</b><span class="dc-slv">${owned ? `Niv. ${lvl} / ${COMPANION_RULES.maxLevel}` : 'Pas encore obtenu'}</span>
+    <div class="dc-id"><b class="dc-sname">${e(sel.name)}</b><span class="dc-slv"${prog ? ` title="${e(prog.team.tip)}"` : ''}>${prog ? `${e(prog.team.label)} <i class="dc-help" aria-hidden="true">?</i>` : owned ? `Niv. ${lvl} / ${COMPANION_RULES.maxLevel}` : 'Pas encore obtenu'}</span>
       <span class="dc-stars big" aria-label="${copies} copies sur ${COMPANION_RULES.maxCopies}">${'★'.repeat(owned ? copies - 1 : 0)}<i>${'★'.repeat(owned ? dupMax - (copies - 1) : dupMax)}</i></span></div>
     <div class="dc-tags">${pill(`r-${sel.rarity}`, rarityLabel(sel.rarity))}${pill('el', `${ELEMENTS[el]?.icon ?? ''} ${e(ELEMENTS[el]?.name ?? '')}`, `--ec:${ELEMENTS[el]?.color ?? '#5a6a90'}`)}${role ? pill('role', `${img(ROLES[role].icon)} ${e(ROLES[role].label)}`, `--rc:${ROLES[role].color}`) : ''}</div>
     <div class="dc-st3"><span><img class="px" src="${icon(f.main[0])}" alt=""><b>${e(f.main[2])}</b><small>${e(f.main[1])}</small></span><span><img class="px" src="${icon('icon_heart')}" alt=""><b>${e(f.life)}</b><small>Vie (Arène)</small></span><span><img class="px" src="${icon('icon_bolt')}" alt=""><b>${e(f.speed)}</b><small>Vitesse</small></span></div>
@@ -171,14 +182,18 @@ export function deskCompanions(ui, state, ctx) {
   const elChip = ([k, x]) => mChip(x.icon, { action: 'comp-filter', value: `el|${k}`, on: ui.view.compEl === k, attrs: `aria-label="${e(x.name)}" title="${e(x.name)}"` });
   // v10.17.1 (3) : les 2 rangées de filtres (Rareté, Élément) deviennent un bouton « Filtrer » qui ouvre un petit menu ; le filtre
   // actif est rappelé sur le bouton, la liste remonte d'autant.
-  const actF = [ui.view.compRar ? rarityLabel(ui.view.compRar) : '', ui.view.compEl ? (ELEMENTS[ui.view.compEl]?.name ?? '') : ''].filter(Boolean);
+  // v10.27.0 (D) : filtre de rôle (« Préparer l'équipe » d'un Défi : « Mages », ou « Sans Soutien » avec « !healer »).
+  const cr = tab === 'ally' ? ui.view.compRole ?? null : null;
+  const crLabel = cr ? (cr.startsWith('!') ? `Sans ${ROLES[cr.slice(1)]?.label ?? ''}` : `${ROLES[cr]?.label ?? cr}s`) : '';
+  const actF = [ui.view.compRar ? rarityLabel(ui.view.compRar) : '', ui.view.compEl ? (ELEMENTS[ui.view.compEl]?.name ?? '') : '', crLabel].filter(Boolean);
   const fBtn = `<button type="button" class="m-btn dc-fbtn${ui.view.compFMenu ? ' open' : ''}" data-action="comp-fmenu" aria-expanded="${Boolean(ui.view.compFMenu)}">${ICON_FILTER} <span>Filtrer</span>${actF.length ? ` <b class="dc-fact">· ${actF.map((x) => `<span>${e(x)}</span>`).join(' · ')}</b>` : ''}</button>`;
   const fMenu = ui.view.compFMenu ? `<div class="dc-fmenu" role="group" aria-label="Filtrer">
     <div class="m-chips"><span class="dc-flbl">Rareté</span>${mChip('Toutes', { action: 'comp-filter', value: 'rar|all', on: !ui.view.compRar })}${['rare', 'epic', 'legendary'].map((r) => mChip(rarityLabel(r), { action: 'comp-filter', value: `rar|${r}`, on: ui.view.compRar === r })).join('')}</div>
-    <div class="m-chips"><span class="dc-flbl">Élément</span>${mChip('Tous', { action: 'comp-filter', value: 'el|all', on: !ui.view.compEl })}${Object.entries(ELEMENTS).map(elChip).join('')}</div></div>` : '';
+    <div class="m-chips"><span class="dc-flbl">Élément</span>${mChip('Tous', { action: 'comp-filter', value: 'el|all', on: !ui.view.compEl })}${Object.entries(ELEMENTS).map(elChip).join('')}</div>${tab === 'ally' ? `
+    <div class="m-chips"><span class="dc-flbl">Rôle</span>${mChip('Tous', { action: 'comp-filter', value: 'role|all', on: !cr })}${Object.entries(ROLES).map(([k, x]) => mChip(`${x.label}s`, { action: 'comp-filter', value: `role|${k}`, on: cr === k })).join('')}</div>` : ''}</div>` : '';
   const modes = `<div class="m-chips dc-filters">${mChip(`Compagnons ${nAllies}`, { action: 'comp-tab', value: 'ally', on: tab === 'ally' })}${mChip(`Familiers ${nPets}`, { action: 'comp-tab', value: 'pet', on: tab === 'pet' })}
     <span class="dc-sep"></span>${fBtn}</div>${fMenu}`;
-  const shown = list.filter((c) => (!ui.view.compRar || c.rarity === ui.view.compRar) && (!ui.view.compEl || unitElement(c.id) === ui.view.compEl));
+  const shown = list.filter((c) => (!ui.view.compRar || c.rarity === ui.view.compRar) && (!ui.view.compEl || unitElement(c.id) === ui.view.compEl) && (!cr || (cr.startsWith('!') ? COMPANION_ROLES[c.id] !== cr.slice(1) : COMPANION_ROLES[c.id] === cr)));
   // v10.23 (A3) : les unités pas encore obtenues passent en petites cases cadenas sur une ligne à part (même action, même
   // libellé) : les deux rangées de cartes et la fiche tiennent dans la page, sans barre de défilement interne.
   const got = shown.filter((c) => state.companions.owned[c.id]);
@@ -195,8 +210,10 @@ export function deskCompanions(ui, state, ctx) {
   const grid = shown.length ? `<div class="dc-grid">${got.map((c) => card(state, c, sel)).join('')}${locks}</div>` : '<p class="dc-note">Aucun compagnon ne correspond à ces filtres.</p>';
   // v10.20 (partie 5) : « Meilleure équipe » dans l'en-tête de « Ton équipe » ; les équipes enregistrées et « Améliorer l'équipe »
   // en une ligne de petits boutons sous la grille (qui défile dans son cadre).
+  const tl = teamLevelInfo(state, tab === 'pet' ? 'pet' : 'ally'); // v10.27.0 (F) : niveau d'équipe expliqué
+  const tline = `<p class="dc-tlv" title="${e(tl.tip)}">${img('icon_xp')} <b>${e(tl.text)}</b> <i class="dc-help" aria-hidden="true">?</i></p>`;
   const main = `${banner(ui, state, sel, bestBtn)}
-    ${modes}${grid}
+    ${modes}${tline}${grid}
     <div class="dc-presets">${presets}${upBtn}</div>
     ${fold(ui, 'team-tips', 'Conseils : synergies et liens', tips, { extra: tipsExtra, cls: 'dc-tips' })}`;
   return `<div class="m-frame dc-frame">${mTitle('icon_paw', 'Compagnons', true)}<div class="d-cols2 dc-cols"><div class="dc-main">${main}</div>${sheet(ui, state, sel, { gold })}</div></div>`;

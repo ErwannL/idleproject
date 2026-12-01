@@ -16,9 +16,15 @@ import { GRAND_BOSSES, grandBoss } from '../data/grand-bosses.js';
 import { COMPANIONS } from '../data/companions.js'; // v9.7.1 (lot 7)
 import { TITAN_SKILLS, drawTitanBack, drawTitanFront, drawTitanOver, teamTransform } from './titan-skills.js'; // v10.16 : compétences des Titans
 import { AURORA_SKILLS, drawAuroraBack, drawAuroraFront } from './aurora-skills.js'; // v10.22 (3.3) : boss du Festival des Aurores
+import { EVENT_SKILLS, EVENT_SKILL_HITS, crystalBurst } from './event-boss-skills.js'; // v10.27.0 (C) : World Boss du mois
 
 // Décalage à l'écran du boss géant (unités du monde de la simulation).
 const BOSS_OFFSET = 34;
+// v10.27.0 (C) : charge (`art.throwAs: 'charge'`) : image de `throw` où elle part, inclinaison et pas en avant maximaux.
+export const CHARGE_FROM = 3;
+export const CHARGE_MAX_TILT = 0.7;
+export const CHARGE_MAX_LUNGE = 260;
+const ease3 = (u) => 1 - (1 - u) ** 3;
 
 // v9.7.1 (lot 7) : planches, ancrages (yeux, main) et couleurs du rayon lus dans la fiche du grand boss
 // (data/grand-bosses.js) : un nouveau Titan ne demande aucune modification de cette scène.
@@ -182,6 +188,7 @@ export class WorldBossScene {
   play(name, then = null) {
     if (this.r.focus) return; // « Réduire les animations » : poses fixes
     this.interrupt();
+    if (this.attacks.some((x) => x.kind === 'charge')) { this.attacks = this.attacks.filter((x) => x.kind !== 'charge'); this.titanDx = 0; this.titanTilt = 0; } // v10.27.0 : charge coupée
     this.anim = { name: resolveAnim(this.art, name), t: 0, then }; // v10.15 : planche absente → la plus proche
   }
 
@@ -236,6 +243,7 @@ export class WorldBossScene {
       // réduit autant qu'il le faut, sans plancher : le héros reste toujours visible).
       if (this.art.colossal && this.art.head) ({ x, k } = fitColossal({ k, box: this.look.box, head: this.art.head, sceneRight: r.width - shift, sceneLeft: -shift, heroRight: this.heroX() + PHONE_HERO_CLEAR, groundY: r.groundY, foot: this.art.foot, phone: this.phone, top: this.phone ? 6 : 26, crest: this.art.crest }));
       else if (this.art.festival && this.phone) ({ x, k } = fitFestival({ k, box: this.look.box, sceneRight: r.width - shift, heroRight: this.heroX() + PHONE_HERO_CLEAR, screen }));
+      if (this.art.colossal && this.titanDx) x += Math.round(this.titanDx); // v10.27.0 : charge (Corne de cristal) : le cadrage colossal remplaçait x
     }
     const w = this.art.frame * k;
     const cx = x + w / 2;
@@ -249,11 +257,19 @@ export class WorldBossScene {
     ctx.fill();
     ctx.globalAlpha = this.appear * (this.titanAlpha ?? 1); // v10.16 : Pas du néant (il disparaît en fumée)
     if (this.art.filter) ctx.filter = this.art.filter; // teinte d'une fiche (boss d'essai)
+    // v10.27.0 (C) : inclinaison (`titanTilt`, rad : > 0 = la tête plonge vers l'avant) autour d'un pivot au sol
+    // (`art.marks.pivot`, px de l'image) ; ce qui passerait sous le sol est coupé (il plonge dans la banquise).
+    const tilt = r.focus ? 0 : (this.titanTilt ?? 0);
+    const pv = tilt ? [x + (this.art.marks?.pivot?.[0] ?? this.art.frame * 0.8) * k, y + (this.art.marks?.pivot?.[1] ?? this.art.foot) * k] : null;
+    if (tilt) {
+      ctx.beginPath(); ctx.rect(-4 * r.width, -4 * r.height, 9 * r.width, r.groundY + 2 + 4 * r.height); ctx.clip();
+      ctx.translate(pv[0], pv[1]); ctx.rotate(-tilt); ctx.translate(-pv[0], -pv[1]);
+    }
     if (im) ctx.drawImage(im, i * this.art.frame, 0, this.art.frame, this.art.frame, x, y, w, w);
     ctx.filter = 'none';
     ctx.restore();
     // v9.3.0 : image dessinée (pour caler le rocher et le faisceau sur la main et les yeux), déclencheurs des attaques.
-    this.drawn = { name, i, x, y, k };
+    this.drawn = { name, i, x, y, k, tilt, pv };
     // v9.11 (2) : au repos, les yeux luisent et des cailloux tombent des épaules.
     if (!r.focus && (name === 'idle' || name === 'idle3')) {
       const eye = this.art.eyes?.beam?.[0];
@@ -286,7 +302,12 @@ export class WorldBossScene {
   // v9.3.0 : pixel (px, py) de l'image source du Colosse → écran (d'après la dernière image dessinée).
   at(px, py) {
     const d = this.drawn;
-    return d ? [d.x + px * d.k, d.y + py * d.k] : [0, 0];
+    if (!d) return [0, 0];
+    const sx = d.x + px * d.k, sy = d.y + py * d.k;
+    if (!d.tilt) return [sx, sy];
+    // v10.27.0 : planche inclinée (rotation de −tilt autour du pivot)
+    const c = Math.cos(-d.tilt), s = Math.sin(-d.tilt), dx = sx - d.pv[0], dy = sy - d.pv[1];
+    return [d.pv[0] + dx * c - dy * s, d.pv[1] + dx * s + dy * c];
   }
 
   // Yeux sur l'image dessinée (animations du rayon seulement).
@@ -313,9 +334,18 @@ export class WorldBossScene {
   }
 
   // Images clés des attaques propres : le rocher quitte la main, le faisceau s'allume.
+  // v10.27.0 (C) : `art.throwAs` règle ce que fait la planche `throw` : 'boulder' (défaut : le rocher du Colosse et
+  // le projectile propre des géants), 'charge' (Narvalorn : il charge corne en avant, puis recule), 'none' (l'effet
+  // est dessiné ailleurs : render/event-boss-skills.js).
   attackStep(name, i) {
     const a = this.art.anims[name];
     const an = this.anim;
+    const throwAs = this.art.throwAs ?? 'boulder';
+    if (a.release !== undefined && throwAs === 'none') return;
+    if (a.release !== undefined && throwAs === 'charge') {
+      if (i >= CHARGE_FROM && !an.charging) { an.charging = true; this.attacks.push(this.chargePlan(an.ev, a, an.t)); }
+      return;
+    }
     if (a.release !== undefined && i >= a.release && !an.fired) {
       an.fired = true;
       const [hx, hy] = this.at(...(this.art.hands?.[name] ?? this.art.hands?.throw ?? [16, 34]));
@@ -358,9 +388,58 @@ export class WorldBossScene {
     for (const at of this.attacks) {
       at.t += dt;
       if (at.kind === 'boulder') this.drawBoulder(ctx, at);
+      else if (at.kind === 'charge') this.drawCharge(at);
       else this.drawBeam(ctx, at, dt);
     }
     this.attacks = this.attacks.filter((at) => at.t < at.dur);
+  }
+
+  // v10.27.0 (C) : charge (Corne de cristal). Calculée à l'image CHARGE_FROM de `throw` : l'inclinaison qui amène la
+  // pointe de la corne (`art.marks.horn`) à hauteur de poitrine du héros, et le pas en avant qui la pose sur lui.
+  // Déroulé : recul (élan) → charge, tête plongeante → contact à l'image `release` (éclats de cristal, secousse, coup)
+  // → il recule à sa place.
+  chargePlan(ev, a, t0) {
+    const d = this.drawn, r = this.r, G = r.groundY, hx = this.heroX();
+    const horn = this.art.marks?.horn ?? this.art.hands?.throw ?? [16, 22];
+    const pvp = this.art.marks?.pivot ?? [this.art.frame * 0.8, this.art.foot];
+    const tip = [d.x + horn[0] * d.k, d.y + horn[1] * d.k], pv = [d.x + pvp[0] * d.k, d.y + pvp[1] * d.k];
+    const dx = tip[0] - pv[0], dy = tip[1] - pv[1];
+    const want = G - 40 * HERO_SCALE_VS_GIANT * 0.7; // poitrine du héros grandi
+    let tilt = 0, best = Infinity;
+    for (let th = 0; th <= CHARGE_MAX_TILT + 1e-9; th += 0.01) { // rotation de −th : y = pv.y + dx·sin(−th) + dy·cos(th)
+      const yy = pv[1] - dx * Math.sin(th) + dy * Math.cos(th);
+      if (Math.abs(yy - want) < best) { best = Math.abs(yy - want); tilt = th; }
+    }
+    const tipX = pv[0] + dx * Math.cos(tilt) + dy * Math.sin(tilt);
+    const lunge = Math.max(-CHARGE_MAX_LUNGE, Math.min(0, hx + 8 - tipX));
+    const hitAt = Math.max(0.3, a.durs.slice(0, a.release).reduce((x, y) => x + y, 0) - t0);
+    return { kind: 'charge', ev, t: 0, hitAt, dur: hitAt + 0.62, tilt, lunge, hit: false };
+  }
+  drawCharge(at) {
+    const r = this.r;
+    const u = at.t;
+    const BACK = 0.16; // élan
+    let k; // 0 = place, 1 = contact ; < 0 : recul d'élan
+    if (u < BACK) k = -0.06 * Math.sin((Math.PI * u) / BACK);
+    else if (u < at.hitAt) { const v = (u - BACK) / (at.hitAt - BACK); k = v * v * v; } // il accélère
+    else if (u < at.hitAt + 0.1) k = 1;
+    else k = 1 - ease3(Math.min(1, (u - at.hitAt - 0.1) / (at.dur - at.hitAt - 0.1)));
+    this.titanDx = at.lunge * k;
+    this.titanTilt = k < 0 ? -0.04 * Math.sin((Math.PI * u) / BACK) : at.tilt * k;
+    if (!r.focus && u > BACK && u < at.hitAt && Math.random() < 0.7) { // éclats de givre qui filent derrière la corne
+      const [x, y] = this.at(...(this.art.marks?.horn ?? [16, 22]));
+      r.burst(x + 6, y, '#d8f2ff', 1, 30);
+    }
+    if (!at.hit && u >= at.hitAt) {
+      at.hit = true;
+      if (this.anim) this.anim.fired = true;
+      const [x, y] = this.at(...(this.art.marks?.horn ?? [16, 22]));
+      crystalBurst(this, x, y);
+      if (!r.calm) r.shake = Math.max(r.shake, 10);
+      r.hitstop = Math.max(r.hitstop ?? 0, 0.07);
+      this.heroHurt(at.ev, 0, r.calm ? 0 : 9);
+    }
+    if (u + 1 / 60 >= at.dur) { this.titanDx = 0; this.titanTilt = 0; }
   }
 
   // Rocher en arc : il tourne, son ombre grandit au sol ; à l'arrivée, impact, débris, poussière, secousse.
@@ -485,7 +564,7 @@ export class WorldBossScene {
     }
     world.events.length = 0;
     // v9.11 (2) : l'équipe frappe à tour de rôle (un pas en avant, coup, retour) au lieu de rester figée.
-    this.allyBeat -= dt;
+    this.allyBeat -= dt * (world.time < (world.slowUntil ?? -1) ? 0.5 : 1); // v10.27.0 : Chant des profondeurs (équipe ralentie)
     const stunned = world.time < (world.stunUntil ?? -1); // v10.24.1 : Rugissement d'Ignarok (l'équipe ne bouge plus)
     if (boss && this.allyBeat <= 0 && !r.focus && !stunned) {
       const team = (fight.state.companions?.equipped ?? []).map((id) => COMPANIONS.find((c) => c.id === id)).filter((c) => c?.kind === 'ally');
@@ -566,7 +645,7 @@ export class WorldBossScene {
     const box = this.bossBox() ?? { x: r.width * 0.7, y: r.groundY - 50, top: r.groundY - 100, w: 80, h: 100, foot: r.groundY };
     // v10.16 : compétence propre d'un Titan (render/titan-skills.js) ; « Réduire les animations » : seulement le coup reçu.
     // v10.24 : Prière de Sylvamante (charge) : coup déjà joué par la planche `beam` ; interrompue, le boss recule.
-    if (ev.type === 'chargeHit') return;
+    if (ev.type === 'chargeHit') { if (!r.focus && EVENT_SKILL_HITS[ev.id]) EVENT_SKILL_HITS[ev.id](this, ev, false); else if (EVENT_SKILL_HITS[ev.id]) this.heroHurt(ev, 0, 0); return; } // v10.27.0 : le coup de la Prière tombe ici
     // v10.24.1 : Narvalorn jaillit de sous la glace : gerbe d'eau et de glace, coup de la Plongée sur le héros.
     if (ev.type === 'diveHit') {
       const heroX = BALANCE.world.heroX * WORLD_SCALE;
@@ -583,10 +662,11 @@ export class WorldBossScene {
     }
     if (ev.type === 'interrupted') {
       if (!r.focus) this.play(this.fight.phase >= (this.art.phase3At ?? 3) ? 'hurt3' : 'hurt');
+      if (!r.focus && EVENT_SKILL_HITS[ev.id]) EVENT_SKILL_HITS[ev.id](this, ev, true); // v10.27.0 : la lumière vole en éclats
       r.addText('Interrompu !', box.x, box.top + 20, '#9be36d', '#eaffd8', true);
       return;
     }
-    const own = ev.type !== 'awaken' && (TITAN_SKILLS[ev.id] ?? AURORA_SKILLS[ev.id]); // v10.22 : boss du Festival
+    const own = ev.type !== 'awaken' && (TITAN_SKILLS[ev.id] ?? AURORA_SKILLS[ev.id] ?? EVENT_SKILLS[ev.id]); // v10.22 : boss du Festival ; v10.27.0 : World Boss du mois
     if (own) { if (r.focus) this.heroHurt(ev, 0.3, 0); else own(this, ev, box); return; }
     const heroX = BALANCE.world.heroX * WORLD_SCALE;
     const hurt = (delay) => r.later(delay, () => {

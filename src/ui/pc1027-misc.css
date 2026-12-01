@@ -1,2 +1,47 @@
-/* v10.27.0 : pc1027-misc (voir prompts/PROMPT-v10.27.0.md) */
-#app:not(.m-phone) .v1027-pc1027-misc-reserve { display: contents; }
+/* v10.27.0 : pc1027-misc (voir prompts/PROMPT-v10.27.0.md, parties F et H). PC seulement : tout sous #app:not(.m-phone). */
+
+/* F. Compagnons : le niveau d'équipe expliqué (ligne au-dessus de la grille, fiche) et ce qui reste à faire. */
+#app:not(.m-phone) #panel .dc-tlv { display: flex; align-items: center; gap: 8px; margin: 2px 0 6px; padding: 6px 12px; border-radius: 10px;
+  background: rgba(120, 200, 120, .1); border: 1px solid rgba(140, 230, 150, .35); font-size: 13px; color: #cfeecf; cursor: help; }
+#app:not(.m-phone) #panel .dc-tlv img { width: 20px; height: 20px; }
+#app:not(.m-phone) #panel .dc-tlv b { font-weight: 800; }
+#app:not(.m-phone) #panel .dc-help { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; font-style: normal; font-size: 12px;
+  font-weight: 900; background: rgba(255, 255, 255, .14); color: #fff; flex: none; }
+#app:not(.m-phone) #panel .dc-slv { cursor: help; font-size: 13px; }
+#app:not(.m-phone) #panel .dc-up.dc-prog { display: grid !important; gap: 4px; justify-items: stretch; text-align: left; cursor: help; }
+#app:not(.m-phone) #panel .dc-prog .dc-max { font-size: 13px; line-height: 1.25; text-align: center; }
+#app:not(.m-phone) #panel .dc-prog-l { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, auto); gap: 2px 10px; justify-content: center; font-size: 12px; }
+#app:not(.m-phone) #panel .dc-prog-l .dc-prog-h { grid-column: 1 / -1; text-align: center; color: #b8c4e0; font-weight: 700; }
+#app:not(.m-phone) #panel .dc-prog-l li:not(.dc-prog-h) { display: grid; justify-items: center; padding: 3px 8px; border-radius: 8px; background: rgba(255, 255, 255, .06); }
+#app:not(.m-phone) #panel .dc-prog-l li span { color: #b8c4e0; }
+#app:not(.m-phone) #panel .dc-prog-l li b { color: #ffe08a; }
+#app:not(.m-phone) #panel .dc-prog-l li.ok b { color: #8ef0a0; }
+#app:not(.m-phone) #panel .dc-prog-l small { color: #b8c4e0; font-weight: 600; font-size: 12px; }
+
+/* H. Carte : la carte des mondes un peu réduite sur les écrans de hauteur moyenne, le sélecteur de monde, la vitesse et les
+   étoiles tiennent entiers sous la carte. */
+@media (min-height: 821px) and (max-height: 1180px) {
+  #app:not(.m-phone) #panel .cb-frame > .cb-mapbox { zoom: .8; }
+}
+
+/* H. Apparences : la grille à gauche, la fiche et la vitrine à droite, en grand ; la page tient dans le cadre. */
+#app:not(.m-phone) #panel .m-frame.d-looks { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-areas: "title title" "grid head" "grid show" "detail show";
+  gap: 10px 16px; height: 100%; max-height: 100%; box-sizing: border-box; overflow: hidden !important; align-content: stretch; }
+#app:not(.m-phone) #panel .d-looks > .m-title { grid-area: title; }
+#app:not(.m-phone) #panel .d-looks > .d-cols2, #app:not(.m-phone) #panel .d-looks .d-look-side { display: contents !important; }
+#app:not(.m-phone) #panel .d-looks .d-look-head { grid-area: head; margin: 0 !important; }
+#app:not(.m-phone) #panel .d-looks .d-look-detail { grid-area: detail; margin: 0 !important; }
+#app:not(.m-phone) #panel .d-looks .d-cols2 > .d-stack:not(.d-look-side) { grid-area: grid; min-height: 0; overflow: auto; scrollbar-width: none; }
+#app:not(.m-phone) #panel .d-looks .d-cols2 > .d-stack:not(.d-look-side) > .m-card { margin: 0 !important; }
+#app:not(.m-phone) #panel .d-looks .d-cols2 .m-grid { --cols: 5 !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+#app:not(.m-phone) #panel .d-looks > .d-look-show { grid-area: show; margin: 0 !important; width: auto !important; max-width: none !important; min-height: 0;
+  display: flex; flex-direction: column; overflow: hidden; }
+#app:not(.m-phone) #panel .d-looks > .d-look-show .showcase-slot { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+#app:not(.m-phone) #panel .d-looks > .d-look-show .showcase { flex: 1 1 auto; min-height: 0; width: 100% !important; }
+#app:not(.m-phone) #panel .d-looks > .d-look-show .sc-stage { flex: 1 1 auto; min-height: 220px; height: auto !important; }
+#app:not(.m-phone) #panel .d-looks > .d-look-show .sc-chips { flex: none; max-height: 112px; overflow-y: auto; scrollbar-width: thin; }
+
+/* H. Bastion : « Ton Bastion se met au travail » ne cache plus les compagnons libres (bande du bas) : la notification
+   passe en haut, sous les onglets, dans la colonne libre sous la vignette du combat. */
+#app:not(.m-phone).page-ui .bs-kick.bs-toast { top: 230px !important; bottom: auto !important; }

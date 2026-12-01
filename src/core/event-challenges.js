@@ -23,7 +23,8 @@ export function challengeMod(c, key) {
 
 // Condition d'équipe : renvoie null si elle est remplie, sinon la raison.
 export function teamProblem(state, c) {
-  const team = (state.companions?.equipped ?? []).filter(Boolean);
+  // v10.27.0 (D) : seuls les compagnons (qui ont un rôle) comptent ; un familier n'empêche plus « Mages seulement ».
+  const team = (state.companions?.equipped ?? []).filter((id) => id && COMPANION_ROLES[id]);
   const roles = team.map((id) => COMPANION_ROLES[id]);
   if (c.only) {
     if (!team.length || roles.some((r) => r !== c.only)) return `Équipe de ${ROLES[c.only].label}s seulement`;
@@ -47,6 +48,23 @@ export function challengeStatus(state, now = liveNow()) {
   return { list, cleared: e.challenges.done.length, play: f.phase === 'play', nextDay: next?.day ?? null };
 }
 
+// v10.27.0 (D) : chiffres d'un défi, calculés une seule fois ici pour l'aperçu (« Gardien : X PV · tu fais Y en 30 s ») et
+// pour le combat : PV du gardien (règles du défi comprises) et dégâts de l'équipe sur la durée.
+function challengeNumbers(state, c, power, now) {
+  const seconds = c.seconds + relicBonus(state, 'challengeSeconds', now);
+  const dmg = (challengeMod(c, 'heroDamage') ?? 1) * (1 + relicBonus(state, 'challengeDamage', now));
+  const hp = Math.min(power.hpOf(festStageLevel(state, c.stage)), festGuardianPreview(state, c.stage, now) ?? Infinity) /* v10.25 : force de référence prise à l'Expédition */ * (challengeMod(c, 'enemyHp') ?? 1) * (challengeMod(c, 'instantRage') ? 1.2 : 1);
+  return { seconds, hp, dealt: power.dps * dmg * seconds };
+}
+// v10.27.0 (D) : aperçu sans rien modifier → { need, have, ratio, win, seconds } ou null.
+export function challengePreview(state, id, power, now = liveNow()) {
+  const f = currentFest(now);
+  const c = EVENT_CHALLENGES.find((x) => x.id === id);
+  if (!f || f.kind !== 'grand' || !c || !(power?.dps >= 0)) return null;
+  const { seconds, hp, dealt } = challengeNumbers(state, c, power, now);
+  return { need: hp, have: dealt, ratio: hp > 0 ? dealt / hp : 1, win: dealt >= hp, seconds };
+}
+
 // `power` = { dps, hpOf(level) } (main.js, comme festFight).
 export function startEventChallenge(state, id, power, now = liveNow()) {
   const f = currentFest(now);
@@ -58,10 +76,7 @@ export function startEventChallenge(state, id, power, now = liveNow()) {
   const problem = teamProblem(state, c);
   if (problem) return { error: 'team', problem };
   const e = expRecord(state, f);
-  const seconds = c.seconds + relicBonus(state, 'challengeSeconds', now);
-  const dmg = (challengeMod(c, 'heroDamage') ?? 1) * (1 + relicBonus(state, 'challengeDamage', now));
-  const hp = Math.min(power.hpOf(festStageLevel(state, c.stage)), festGuardianPreview(state, c.stage, now) ?? Infinity) /* v10.25 : force de référence prise à l'Expédition */ * (challengeMod(c, 'enemyHp') ?? 1) * (challengeMod(c, 'instantRage') ? 1.2 : 1);
-  const dealt = power.dps * dmg * seconds;
+  const { hp, dealt } = challengeNumbers(state, c, power, now); // v10.27.0 (D) : mêmes chiffres que l'aperçu
   const pct = Math.min(1000, Math.round((dealt / Math.max(1, hp)) * 100));
   e.challenges.best[c.id] = Math.max(e.challenges.best[c.id] ?? 0, pct);
   if (dealt < hp) return { won: false, dealt, hp, pct };

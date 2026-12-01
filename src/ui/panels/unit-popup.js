@@ -1,4 +1,5 @@
-import { AWAKEN_LEVEL, awakenedSkill, isAwakened } from '../../core/companions.js'; // v9.9 (K17)
+import { AWAKEN_LEVEL, awakenedSkill, isAwakened, teamKind } from '../../core/companions.js'; // v9.9 (K17)
+import { teamLevelInfo } from '../../core/companion-progress.js'; // v10.27.0 (F)
 import { COLLECTION_GOLD_PCT } from '../../core/bonuses.js';
 import { GEAR_CLASSES, gearClassOf } from '../../data/companion-gear.js'; // v9.3.5 : un seul nom de rôle (classe)
 // v9.3.4 : popup de détail d'un compagnon ou d'un familier (Équipe › Composition).
@@ -187,7 +188,7 @@ export function unitSheetPhone(ui, state, c, { actions, gear, close = 'close-she
       <div class="mt-unit-id"><b class="mt-unit-name">${escapeHtml(c.name)}</b>
         <span class="mt-unit-pills"><span class="rar-pill r-${c.rarity}">${rarityLabel(c.rarity)}</span>${elementBadge(el)}</span>
         <span class="mt-unit-role">${role ? `${img(ROLES[role].icon)} ${ROLES[role].label}` : GEAR_CLASSES[gearClassOf(c)].label}</span>
-        <span class="mt-unit-lv">${owned ? `Niv. ${lvl}/${COMPANION_RULES.maxLevel}` : 'Pas encore obtenu'}</span>${owned ? mBar(lvl / COMPANION_RULES.maxLevel) : ''}
+        <span class="mt-unit-lv"${owned ? ` title="${escapeHtml(teamLevelInfo(state, teamKind(c)).tip)}"` : ''}>${owned ? escapeHtml(teamLevelInfo(state, teamKind(c)).label) : 'Pas encore obtenu'}</span>${owned ? mBar(lvl / COMPANION_RULES.maxLevel) : ''}
         <span class="mt-unit-stars" aria-label="${copies} copies sur ${COMPANION_RULES.maxCopies}">${'★'.repeat(copies - 1)}<i>${'★'.repeat(COMPANION_RULES.maxCopies - copies)}</i></span></div></div>
     <div class="m-stats2">${mStat(main[0], main[1], main[2])}${mStat('icon_heart', 'Vie (Arène)', formatNumber(p?.maxHp ?? 0))}${mStat('icon_bolt', 'Vitesse', `${T(1 / (p?.interval ?? 1))}/s`)}${mStat('icon_star', 'Copies', `${copies}/${COMPANION_RULES.maxCopies}`)}</div>
     ${mModes(modes, tab, { size: 64 })}<div class="m-card mt-unit-body">${body}</div><div class="mt-unit-actions">${actions}</div>`;

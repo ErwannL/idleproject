@@ -8,9 +8,9 @@ import { heraldTrack } from './chronicles.js';
 // ce module lui donne un PROFIL DE COMBAT propre, calculé depuis sa rareté, son niveau (1-20) et ses étoiles (doublons),
 // et réutilise sa vraie compétence (type, cadence, valeur) et son type (core/elements.js).
 // Le combat est déterministe (graine) et se calcule d'un coup : l'écran le rejoue (événements horodatés).
-import { COMPANIONS, COMPANION_RULES } from '../data/companions.js';
+import { COMPANION_RULES } from '../data/companions.js';
 import { ARENA } from '../data/arena.js';
-import { duplicates, ultimateUnlocked, unitLevel } from './companions.js';
+import { companionById, duplicates, ultimateUnlocked, unitLevel } from './companions.js';
 import { elementMultiplier, unitElement } from './elements.js';
 import { grantReward } from './rewards.js';
 import { Rng } from './rng.js';
@@ -20,7 +20,8 @@ import { dupMultiplier } from './progression.js';
 import { rollGear } from './companion-gear.js';
 
 const DT = 1 / 20;
-const byId = (id) => COMPANIONS.find((c) => c.id === id);
+// v10.27.0 (H) : toutes les unités (compagnons, fête, événement : Bram, Hivria…), pas seulement COMPANIONS : sinon « Vie (Arène) 0 ».
+const byId = (id) => companionById(id);
 export const dayKey = (now = Date.now()) => new Date(now).toISOString().slice(0, 10);
 
 // ---- Profil de combat d'un compagnon ----

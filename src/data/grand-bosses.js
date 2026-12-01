@@ -439,6 +439,9 @@ const eventBoss = ({ id, element, elementName, name, title, lore, color, scale, 
       head: drawn ? art.head : [sil.box[0] + 10, sil.box[1] + 10],
       ...(drawn && art.crest ? { crest: art.crest } : {}), // v10.24.2 : point haut (px de l'image) à garder sous le bandeau du haut
       abilityAnim: { [kit[0][0]]: 'attack', [kit[1][0]]: 'throw', [kit[2][0]]: 'beam' },
+      // v10.27.0 (C) : chaque attaque a son effet (render/event-boss-skills.js) ; la planche `throw` ne lance jamais le
+      // rocher du Colosse : 'none' (effet dessiné ailleurs) ou 'charge' (Narvalorn). `marks` : repères (px de l'image).
+      throwAs: art.throwAs ?? 'none', marks: { mouth: art.mouth, head: art.head, ...(art.crest ? { crest: art.crest } : {}), ...art.marks },
       phaseAnim: { [phase66[0]]: 'transform', [phase33[0]]: 'attack3' },
       phase3At: 2, // 2 phases (66 % puis 33 %) : forme de colère (*3) dès la 2e
       beamColors: { beam: [...beam, '#ffffff'], beam3: [...beam, '#fff3c8'] }, festival: true,
@@ -452,7 +455,10 @@ const DRAWN = { frost_colossus: true, ash_king: true, sylvan_abomination: true, 
 export const EVENT_BOSSES = [
   eventBoss({ id: 'frost_colossus', element: 'blue', elementName: 'Eau', name: 'Narvalorn', title: 'la Baleine-Banquise', color: '#7ec8ff', scale: 2.2, colossal: true, drawn: DRAWN.frost_colossus,
     lore: 'Baleine colossale qui jaillit de la banquise, corne de narval en cristal, un iceberg et un village gelé sur le dos.',
-    beam: ['#7ec8ff', '#d8f2ff'], art: { box: [10, 18, 236, 232], head: [60, 108], mouth: [138, 98], hand: [16, 22] }, kit: [
+    beam: ['#7ec8ff', '#d8f2ff'], art: { box: [10, 18, 236, 232], head: [60, 108], mouth: [138, 98], hand: [16, 22], throwAs: 'charge',
+      // v10.27.0 (C) : repères mesurés sur les planches (tools/shot-1027-boss.mjs) : pointe de la corne, pivot de la charge
+      // (bas du corps, côté droit), évent (image 6 de `beam`), impact de la queue (image 6 d'`attack`), bord de l'iceberg, gueule.
+      marks: { horn: [12, 24], pivot: [214, 250], blowhole: [120, 84], tail: [30, 236], iceberg: [158, 98], mouth: [36, 130] } }, kit: [
       ['narv_tail', 'Coup de queue', 'Sa queue s\'abat : une vague de glace déferle sur l\'équipe.'],
       ['narv_horn', 'Corne de cristal', 'Il charge, la corne de cristal en avant.'],
       ['narv_spout', 'Jet d\'évent gelé', 'Son évent crache une pluie de glace sur l\'équipe.']],
@@ -460,7 +466,7 @@ export const EVENT_BOSSES = [
     phase33: ['narv_dive', 'Plongée', 'Il disparaît sous la glace, puis jaillit sous l\'équipe.'] }),
   eventBoss({ id: 'ash_king', element: 'red', elementName: 'Feu', name: 'Ignarok', title: 'la Manticore des Cendres', color: '#ff6a3d', scale: 2.3, colossal: true, drawn: DRAWN.ash_king,
     lore: 'Lion ailé géant à crinière de flammes, ailes de chauve-souris brûlées, queue de scorpion segmentée en obsidienne dressée au-dessus du dos et terminée par un grand dard recourbé, visage presque humain.',
-    beam: ['#ff6a3d', '#ffc890'], art: { box: [10, 20, 240, 232], head: [34, 110], mouth: [22, 124], hand: [30, 188], crest: [144, 27] }, kit: [
+    beam: ['#ff6a3d', '#ffc890'], art: { box: [10, 20, 240, 232], head: [34, 110], mouth: [22, 124], hand: [30, 188], crest: [144, 27], marks: { mane: [52, 104] } }, kit: [
       ['igna_claws', 'Griffes de braise', 'Ses griffes brûlantes lacèrent le héros.'],
       ['igna_sting', 'Dard d\'obsidienne', 'Son dard d\'obsidienne empoisonne le héros d\'un feu lent.'],
       ['igna_roar', 'Rugissement', 'Un rugissement assourdissant étourdit l\'équipe 1 s.']],
@@ -468,7 +474,7 @@ export const EVENT_BOSSES = [
     phase33: ['igna_darts', 'Pluie de dards', 'Des dizaines de dards d\'obsidienne tombent sur l\'équipe.'] }),
   eventBoss({ id: 'sylvan_abomination', element: 'green', elementName: 'Plante', name: 'Sylvamante', title: 'la Mante Reine des Ronces', color: '#63d98a', scale: 2.4, colossal: true, drawn: DRAWN.sylvan_abomination,
     lore: 'Mante religieuse colossale, faux faites de ronces, ailes en feuilles mortes, yeux d\'ambre, cocons pendus sous le ventre.',
-    beam: ['#9be36d', '#e0ffb0'], art: { box: [14, 18, 236, 226], head: [64, 96], mouth: [62, 100], hand: [58, 110] }, kit: [
+    beam: ['#9be36d', '#e0ffb0'], art: { box: [14, 18, 236, 226], head: [64, 96], mouth: [62, 100], hand: [58, 110], marks: { hand: [58, 110], wings: [150, 60] } }, kit: [
       ['mante_scythes', 'Faux de ronces', 'Ses deux faux de ronces frappent le héros coup sur coup.'],
       ['mante_swarm', 'Nuée d\'essaim', 'Une nuée d\'insectes s\'abat sur l\'équipe.'],
       ['mante_prayer', 'Prière', 'Elle joint ses faux et prie : un coup terrible, à interrompre.']],
@@ -493,6 +499,19 @@ EVENT_BOSSES[0].fight.phases[1].dive = { seconds: 2 };
 EVENT_BOSSES[2].fight.abilities[2].interrupt = { seconds: 1.5, share: 0.8, left: 0.3 };
 // Éclipse de Nyxapode : 6 s pour viser la tête (core/world-boss.js, headHits).
 EVENT_BOSSES[3].fight.phases[1].head = { seconds: 6 };
+// v10.27.0 (C) : 2 attaques de plus pour Narvalorn. Elles PARTAGENT le tour d'une attaque existante (`slot`), avec la
+// même part de PV : le rythme et les dégâts moyens ne changent pas. Cycle : queue › corne › iceberg › évent › queue ›
+// chant › iceberg › corne… Chant des profondeurs : l'équipe est ralentie 3 s (−30 % de dégâts : core/world-boss.js).
+{
+  const narv = EVENT_BOSSES[0];
+  const song = ['narv_song', 'Chant des profondeurs', 'Son chant grave ralentit l\'équipe pendant 3 s.'];
+  const berg = ['narv_iceberg', 'Iceberg', 'L\'iceberg sur son dos lâche un bloc de glace qui écrase le héros.'];
+  narv.attacks.push(...[song, berg].map(([id, name, text]) => ({ id, name, text })));
+  narv.fight.abilities.push(
+    { id: song[0], name: song[1], text: song[2], hit: 0.15, from: 0, slot: 1, slow: { seconds: 3, pct: 0.3 } },
+    { id: berg[0], name: berg[1], text: berg[2], hit: 0.11, from: 0, slot: 0 },
+  );
+}
 // v10.27 : les 3 attaques du World Boss du mois tournent dès le début (avant : la 2e à 66 %, la 3e à 33 % → presque que la 1re).
 for (const b of EVENT_BOSSES) for (const a of b.fight.abilities) a.from = 0;
 for (const b of EVENT_BOSSES) GRAND_BOSSES[b.id] = b;

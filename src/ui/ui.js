@@ -1,7 +1,7 @@
 // Interface DOM : barre du haut (monnaies, contrats, récompenses, paramètres), surimpressions légères
 // de la scène, HUD, onglets débloqués progressivement et panneaux (un module par panneau dans ./panels).
 // L'interface ne modifie jamais l'état directement : elle appelle les actions fournies par main.js.
-import { closeFestHub, festHubHelp, festHubTab, openFestHub, renderFestHub } from './fest-hub.js'; // v10.14 : écran de la fête
+import { closeFestHub, festHubAction, festHubHelp, festHubTab, openFestHub, renderFestHub } from './fest-hub.js'; // v10.14 : écran de la fête · v10.27.0 : festHubAction (combats à l'écran, Défis)
 import { festMissionsTab, foldMissions, riftEnd, riftQuitAsk } from './fest-tabs.js'; // v10.14.1 : Brèche, Missions (v10.23 lot C-5 : festMissionsTab)
 import { survivalEnd } from './event-survival.js'; // v10.23 lot C-3
 import { openExpSide, refreshExpSide } from './event-expedition.js'; // v10.23 lot C-1
@@ -1186,7 +1186,7 @@ export class UI {
       // v9.3.4 : popup de détail d'un compagnon.
       case 'comp-tab': local(() => { v.compTab = value; }); break;
       case 'comp-fmenu': local(() => { v.compFMenu = !v.compFMenu; }); break; // v10.17.1 (3) : menu « Filtrer » des Compagnons
-      case 'comp-filter': local(() => { const [k, x] = String(value).split('|'); if (k === 'rar') v.compRar = x === 'all' ? null : x; else if (k === 'el') v.compEl = x === 'all' ? null : x; }); break; // v10.13 (lot 6) : filtres Rareté / Élément en puces
+      case 'comp-filter': local(() => { const [k, x] = String(value).split('|'); if (k === 'rar') v.compRar = x === 'all' ? null : x; else if (k === 'el') v.compEl = x === 'all' ? null : x; else if (k === 'role') v.compRole = x === 'all' ? null : x; }); break; /* v10.27.0 (D) : + rôle (« Préparer l'équipe » des Défis) */ // v10.13 (lot 6) : filtres Rareté / Élément en puces
       case 'gear-for': this.openGearFor(value); break; // v10.13 (lot 6) : « Objets portés › » (fiche d'un compagnon) → Héros › Équipement, ce compagnon choisi
       case 'skill-pop': local(() => { v.skillPop = value || null; }); break;
       case 'unit-tab': local(() => { v.unitTab = value; v.skillPop = null; }); break;
@@ -1313,10 +1313,10 @@ export class UI {
       // fin v10.23 lot E
       // v10.23 lot C-1 : Expédition (coffres d'étoiles, boutons latéraux), reliques, défis
       case 'fest-exp-chest': { const r = a.festExpChest(Number(value)); if (r) this.chestReveal(r.given, `Coffre des ${r.at} étoiles`, r.relic ? `Relique trouvée : ${r.relic.name}` : null); break; }
-      case 'fest-exp-side': openExpSide(this, value); break;
+      case 'fest-exp-side': if (value === 'challenges') { if (el.closest('#modal')) this.closeModal(); festHubAction(this, 'fest-challenge', ''); break; } openExpSide(this, value); break; // v10.27.0 (D) : les Défis sont une page de la fête
       case 'fest-relic-equip': { const [id, slot] = String(value).split('|'); a.festRelicEquip(id, Number(slot)); refreshExpSide(this); break; }
       case 'fest-relic-up': a.festRelicUp(value); refreshExpSide(this); break;
-      case 'fest-challenge': if (value) a.festChallenge(value); openExpSide(this, 'challenges'); break;
+      case 'fest-challenge': case 'fest-quick': case 'fest-stage-sel': case 'fest-team-prep': if (el.closest('#modal')) this.closeModal(); festHubAction(this, action, value); break; // v10.27.0 (B, D) : combats à l'écran, Combat rapide, page des Défis
       // v10.23 lot D-1 : événement secondaire (jours 15 à 28) : onglet du mode (Faille = Brèche, Tour des Épreuves), Semaine 2.
       case 'fest-secondary': if (el.closest('#modal')) this.closeModal(); if (el.closest('#panel') && (this.root?.classList?.contains('m-phone') || this.root?.classList?.contains('page-ui'))) this.closePanel(); openFestHub(this, 'secondary'); break;
       case 'fest-tower': {
@@ -1404,7 +1404,7 @@ export class UI {
       case 'fest-missions-tab': festMissionsTab(value); renderFestHub(this); break;
       case 'fest-mission-all': { const r = a.festMissionsAll(value || null); if (r && Object.keys(r.given).length) this.chestReveal(r.given, 'Missions de l\'événement'); break; }
       // fin v10.23 lot C-5
-      case 'fest-fight': { const r = a.festFight(Number(value)); if (r?.error === 'pause') this.toast('Échange en cours : les combats sont fermés.'); if (r?.won === false && this.festHub) this.festHub.lost = { n: Number(value), at: Date.now() }; this.invalidate(); break; }
+      case 'fest-fight': festHubAction(this, 'fest-fight', value); break; // v10.27.0 (B1) : vrai combat à l'écran (fest-battle.js)
       case 'fest-chain': { const r = a.festChain(Number(value)); if (r && this.festHub) this.festHub.lost = { n: Number(value) + (r.won ?? 0), at: Date.now() }; this.invalidate(); break; } // la chaîne s'arrête sur le gardien trop solide
       case 'fest-hub-go': closeFestHub(this); this.openTab(value); break; // v10.14.1 : ferme l'écran de la fête puis ouvre l'onglet (Forge, Invocation, Compagnons)
       case 'fest-boss':

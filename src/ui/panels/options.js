@@ -10,6 +10,7 @@ import { availableLangs, getLang } from '../../i18n/i18n.js';
 import { THEMES, themeSwatches } from '../themes.js';
 import { ownsTheme } from '../../core/cosmetics.js'; // v9.2.8
 import { GAME_VERSION } from '../../version.js';
+import { updateMessage } from '../../core/update.js'; // v10.27.0 (G)
 import { BUILT_IN_TOKEN } from '../../core/update-token.js';
 import { activeCheats } from '../../core/cheats.js';
 import { BUILD } from '../../core/build-info.js';
@@ -168,11 +169,10 @@ function versionOptions(ui) {
   }
   const u = ui.updateInfo ?? {};
   const rel = u.release;
-  let status = '<span class="muted">Pas encore vérifié.</span>';
-  if (u.busy) status = '<span class="muted">Vérification…</span>';
-  else if (u.status === 'uptodate') status = `<span class="tag-open">À jour</span> <span class="muted">dernière version : ${escapeHtml(rel.version)}</span>`;
-  else if (u.status === 'error') status = `<span class="tag-locked">Hors ligne</span> <span class="muted">GitHub injoignable${u.error ? ` (${escapeHtml(u.error)})` : ''}.</span>`;
-  else if (u.status === 'available') status = `<span class="tag-new">Nouvelle version ${escapeHtml(rel.version)}</span>`;
+  // v10.27.0 (G) : toujours un message (à jour, en préparation, erreur), avec l'heure de la vérification.
+  const tag = { uptodate: '<span class="tag-open">À jour</span>', available: '<span class="tag-new">Nouvelle version</span>',
+    preparing: '<span class="tag-new">En préparation</span>', error: '<span class="tag-locked">Erreur</span>' }[u.busy ? '' : u.status] ?? '';
+  const status = `<span class="v1027-upd" data-upd="${u.busy ? 'busy' : u.status ?? 'none'}">${tag} <span class="${u.status === 'error' && !u.busy ? 'bad' : 'muted'}">${escapeHtml(updateMessage(u))}</span></span>`;
   const install = u.status === 'available'
     ? (ui.desktop ? `<button class="btn btn-gold small" data-action="install-update" ${u.installing || !rel.setup ? 'disabled' : ''}>
         ${u.installing ? 'Téléchargement…' : `Mettre à jour vers ${escapeHtml(rel.version)}`}</button>`
@@ -183,7 +183,7 @@ function versionOptions(ui) {
   return `<div class="card">
       <div class="section-title">Version et mises à jour</div>
       <div class="row-between"><span><b class="gold-text">Ascendrya</b> · version lancée : <b class="num">${escapeHtml(current)}</b> ${ui.desktop ? '(bureau)' : '(navigateur)'}</span>
-        <button class="btn small" data-action="check-update" ${u.busy ? 'disabled' : ''}>Vérifier</button></div>
+        <button class="btn small" data-action="check-update" ${u.busy ? 'disabled' : ''}>${u.busy ? 'Vérification…' : 'Vérifier'}</button></div>
       <div class="row-between">${status}${install}</div>
       ${u.error && u.status !== 'error' ? `<div class="bad">${escapeHtml(u.error)}</div>` : ''}
       ${notes}
@@ -348,18 +348,14 @@ function versionPhone(ui) {
   if (playsOnSite(ui)) return `${mpSec('Version')}<div class="m-card">${mStat('icon_star', 'Version', current)}<div class="mp-note">Site : toujours à jour.</div></div>`;
   const u = ui.updateInfo ?? {};
   const rel = u.release;
-  let status = 'Pas encore vérifié';
-  if (u.busy) status = 'Vérification…';
-  else if (u.status === 'uptodate') status = `À jour · ${escapeHtml(rel.version)}`;
-  else if (u.status === 'error') status = 'Hors ligne';
-  else if (u.status === 'available') status = `Nouvelle version ${escapeHtml(rel.version)}`;
+  const status = escapeHtml(updateMessage(u)); // v10.27.0 (G)
   const install = u.status === 'available'
     ? (ui.desktop ? mBtn(u.installing ? 'Téléchargement…' : `Mettre à jour (${rel.version})`, { action: 'install-update', disabled: u.installing || !rel.setup, cls: 'ready' })
       : mBtn(`Télécharger la ${rel.version}`, { action: 'open-releases', cls: 'ready' })) : '';
   const notes = u.status === 'available' && rel.notes ? `<details class="m-card mp-det"><summary>Nouveautés</summary><pre>${escapeHtml(rel.notes)}</pre></details>` : '';
-  return `${mpSec('Version')}<div class="m-card">${mStat('icon_star', `Ascendrya ${ui.desktop ? '(bureau)' : '(navigateur)'}`, current)}${mStat('icon_gear', 'Mises à jour', status)}
+  return `${mpSec('Version')}<div class="m-card">${mStat('icon_star', `Ascendrya ${ui.desktop ? '(bureau)' : '(navigateur)'}`, current)}</div><div class="m-card v1027-upd" data-upd="${u.busy ? 'busy' : u.status ?? 'none'}"><div class="mp-note"><b>Mises à jour</b> · ${status}</div>
       ${u.error && u.status !== 'error' ? `<div class="mp-msg bad">${escapeHtml(u.error)}</div>` : ''}
-      ${mpBtns([mBtn('Vérifier', { action: 'check-update', disabled: u.busy }), mBtn('Versions', { action: 'open-releases' })])}${install}</div>${notes}${kitify(privateRepoHelp(u))}`;
+      ${mpBtns([mBtn(u.busy ? 'Vérification…' : 'Vérifier', { action: 'check-update', disabled: u.busy }), mBtn('Versions', { action: 'open-releases' })])}${install}</div>${notes}${kitify(privateRepoHelp(u))}`;
 }
 
 function generalPhone(ui, state) {

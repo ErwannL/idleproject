@@ -123,7 +123,7 @@ import { legacyMessage, settleLegacyEvents } from './core/migrations-v1023.js'; 
 import { bossHpForDay } from './core/world-boss.js'; // v9.2.9 : World Boss en vrai combat
 import { bossesForStage, enemyStats, isBossStage, stageInZone } from './core/combat.js';
 import { BUILT_IN_TOKEN } from './core/update-token.js';
-import { RELEASES_API, RELEASES_PAGE, TAGS_FALLBACK_API, parseRelease, parseTagList, updateStatus } from './core/update.js';
+import { RELEASES_PAGE, fetchJsonWith, runUpdateCheck, updateMessage } from './core/update.js';
 import { playsOnSite } from './ui/panels/options.js';
 import { skillKillGold, upgradeCompanionSkill } from './core/companions.js'; // v9.3.3
 import { equipBestAllGear, equipBestGear, equipGear, recycleGear, unequipGear, unitGear, upgradeAllGear, upgradeAllGearWhy, upgradeGear } from './core/companion-gear.js'; // v9.3.3
@@ -1491,28 +1491,15 @@ const actions = {
   async checkUpdate(quiet = false) {
     ui.updateInfo = { ...ui.updateInfo, busy: true };
     ui.invalidate();
-    let release = null;
-    let error = null;
-    try {
-      // Version bureau : requête faite par le processus principal (pas de restriction réseau de la page).
-      const token = githubToken();
-      const json = window.desktop?.checkUpdate ? await window.desktop.checkUpdate(token)
-        : await fetch(RELEASES_API, token ? { headers: { Authorization: `Bearer ${token}` } } : {})
-          .then((res) => (res.ok ? res.json() : { error: `GitHub ${res.status}${res.status === 404 && !token ? ' (dépôt privé ?)' : ''}` }));
-      if (json?.error) error = json.error;
-      else release = parseRelease(json);
-    } catch (e) { error = String(e?.message ?? e); }
-    if (!release && !window.desktop?.checkUpdate) {
-      // Secours : liste des versions publiées via jsDelivr (si l'API GitHub est bloquée ou limitée).
-      try {
-        const res = await fetch(TAGS_FALLBACK_API);
-        if (res.ok) release = parseTagList(await res.json());
-      } catch (e) { error = `${error ?? ''} · secours : ${e?.message ?? e}`; }
-    }
+    // v10.27.0 (G) : release + tags (version « en préparation »), heure et erreur gardées pour l'affichage.
     const current = ui.desktop?.version ?? GAME_VERSION;
-    ui.updateInfo = { busy: false, release, status: updateStatus(current, release), checkedAt: Date.now(), error: release ? null : error };
-    if (ui.updateInfo.status === 'available') ui.toast(`Mise à jour ${release.version} disponible (Paramètres)`, '#7fe0ff');
-    else if (!quiet) ui.toast(ui.updateInfo.status === 'uptodate' ? 'Le jeu est à jour.' : 'Impossible de joindre GitHub.', ui.updateInfo.status === 'uptodate' ? '#8ef0a0' : '#ff8a8a');
+    ui.updateInfo = await runUpdateCheck({
+      current, token: githubToken(), fetchJson: fetchJsonWith((u, o) => fetch(u, o)),
+      desktopCheck: window.desktop?.checkUpdate ? (t) => window.desktop.checkUpdate(t) : null,
+    });
+    const st = ui.updateInfo.status;
+    if (st === 'available') ui.toast(`Mise à jour ${ui.updateInfo.latest} disponible (Paramètres)`, '#7fe0ff');
+    else if (!quiet) ui.toast(updateMessage(ui.updateInfo), st === 'error' ? '#ff8a8a' : '#8ef0a0');
     ui.invalidate();
   },
   async installUpdate() {

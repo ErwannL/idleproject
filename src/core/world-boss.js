@@ -115,6 +115,8 @@ export class WorldBossFight {
     if (this.dive) this.run.damage = before; // v10.24.1 : Plongée : rien ne l'atteint sous la glace (brûlures comprises)
     // v10.22 : point faible d'une phase (Glacéris : l'œil s'ouvre, ×2 dégâts pendant 3 s).
     if (this.weak && this.time < this.weak.until) this.run.damage += (this.run.damage - before) * (this.weak.mul - 1);
+    // v10.27.0 (C) : équipe ralentie (Chant des profondeurs de Narvalorn) : elle inflige `pct` de dégâts en moins.
+    if (this.slow && this.time < this.slow.until) this.run.damage -= (this.run.damage - before) * this.slow.pct;
     this.mechanics(before);
     const boss = this.boss;
     if (!boss) return;
@@ -170,7 +172,10 @@ export class WorldBossFight {
     if (!hero.dead) hero.hp = Math.max(1, hero.hp - hit);
     // v10.24.1 : Rugissement d'Ignarok (`stun`) : l'équipe ne frappe plus pendant `stun` s (core/combat.js, stunUntil).
     if (ab.stun) this.world.stunUntil = this.world.time + ab.stun;
-    this.out.push({ type: 'ability', id: ab.id, name: ab.name, phase: this.phase, damage: hit, time: this.time, enemyId: boss.id, ...(ab.stun ? { stun: ab.stun } : {}) });
+    // v10.27.0 (C) : `slow` (Chant des profondeurs) : l'équipe frappe moins vite pendant `seconds` (le moteur commun garde
+    // ses cadences : l'effet est appliqué aux dégâts de l'équipe, dans tick) ; la scène ralentit aussi ses gestes.
+    if (ab.slow) { this.slow = { until: this.time + ab.slow.seconds, pct: ab.slow.pct }; this.world.slowUntil = this.world.time + ab.slow.seconds; }
+    this.out.push({ type: 'ability', id: ab.id, name: ab.name, phase: this.phase, damage: hit, time: this.time, enemyId: boss.id, ...(ab.stun ? { stun: ab.stun } : {}), ...(ab.slow ? { slow: ab.slow.seconds } : {}) });
   }
 
   // v10.24 (§ 1) : mécaniques des World Boss du mois, comptées pour les missions (core/event-boss.js trackBossMechanics).

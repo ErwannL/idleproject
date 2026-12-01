@@ -30,6 +30,14 @@ import { AURORA_TABS, auroraHubHtml } from './aurora-hub.js'; // v10.22 : Festiv
 import { walletIcon } from './panels/shop.js';
 import { reduceMotion } from './prefs.js';
 import { expNodeMarks, expeditionBar } from './event-expedition.js'; // v10.23 lot C-1 : étoiles, coffres, boutons latéraux
+// v10.27.0 (B, D) : combats montrés à l'écran, Combat rapide, marche du héros sur la Carte, page des Défis
+import { festBattleOpen, festBattleSpec, festPower as battlePower, openFestBattle } from './fest-battle.js';
+import { festGuardian } from '../render/fest-battle-scene.js';
+import { expeditionStatus } from '../core/event-expedition.js';
+import { challengePreview, challengeStatus } from '../core/event-challenges.js';
+import { ROLES } from '../data/synergies.js';
+import { BOSSES, ENEMIES } from '../data/enemies.js';
+import { icon } from './common.js';
 
 const A106 = 'assets/ui/art106/';
 const A98 = 'assets/ui/art98/';
@@ -87,7 +95,8 @@ export function openFestHub(ui, tab = null) {
   if (!f || typeof document === 'undefined') return false;
   preloadFestArt(f);
   if (f.kind === 'aurora' && (tab === 'adventure' || tab === 'path')) tab = 'map'; // v10.22 : liens des Fêtes du mois (Invocation)
-  ui.festHub = { tab: tab && tabsOf(f, ui.state).some((t) => t.id === tab) ? tab : tabsOf(f, ui.state)[0].id, id: f.id }; // v10.23 lot D-1 : tabsOf
+  const known = tab && (tabsOf(f, ui.state).some((t) => t.id === tab) || (tab === 'challenges' && f.kind === 'grand')); // v10.27.0 (D) : page des Défis
+  ui.festHub = { tab: known ? tab : tabsOf(f, ui.state)[0].id, id: f.id }; // v10.23 lot D-1 : tabsOf
   renderFestHub(ui);
   return true;
 }
@@ -121,7 +130,7 @@ export function renderFestHub(ui) {
     el.setAttribute('aria-label', f.title);
     root.appendChild(el);
   }
-  el.className = `fest-hub fh-${f.kind} fh-tab-${ui.festHub.tab}`;
+  el.className = `fest-hub fh-${f.kind} fh-tab-${ui.festHub.tab}${ui.festHub.battle ? ' fh-recede' : ''}`; // v10.27.0 (B2) : la Carte se met en retrait pendant un combat
   if (f.kind === 'aurora') el.setAttribute('aria-label', f.title);
   el.style.setProperty('--fh-accent', /^#[0-9a-f]{6}$/i.test(f.accent ?? '') ? f.accent : '#c9a14a'); // v10.14.1 : couleur d'accent de la fête
   const coins = festRecord(state).coins;
@@ -150,12 +159,13 @@ function hubHtml(state, f, tab, hub = {}) {
   const badge = { missions: missionsReady, rift: rift?.open && rift.stock > 0 && !rift.run ? rift.stock : 0, adventure: steps, path: steps, boss: wb?.open ? wb.left : 0,
     secondary: secondaryReadyCount(state) + (f.kind === 'light' && rift?.open && rift.stock > 0 && !rift.run ? 1 : 0) }; // v10.23 lot D-1
   { const sv = survivalStatus(state); badge.survival = sv?.open ? sv.rewards.filter((x) => x.ready).length || (sv.run ? 0 : sv.triesLeft) : 0; } // v10.23 lot C-3
+  const navOn = tab === 'challenges' ? 'adventure' : tab; // v10.27.0 (D) : la page des Défis dépend de l'Aventure
   const nav = tabsOf(f, state).map((t) => { // v10.23 lot D-1 : tabsOf
     const art = t.id === 'boss' ? bossArt(f.boss, 'mini') : !t.art ? img('icon_heart') : `<img class="px" src="${t.art}" alt="">`;
-    return `<button type="button" class="fh-tab${t.id === tab ? ' on' : ''}" data-action="fest-hub-tab" data-value="${t.id}" aria-pressed="${t.id === tab}">
+    return `<button type="button" class="fh-tab${t.id === navOn ? ' on' : ''}" data-action="fest-hub-tab" data-value="${t.id}" aria-pressed="${t.id === navOn}">
       <span class="fh-tab-art">${art}</span><b>${t.label}</b>${badge[t.id] ? `<i class="fh-badge num">${badge[t.id]}</i>` : ''}</button>`;
   }).join('');
-  const body = { adventure: adventure, boss: bossTab, rift: riftTab, survival: survivalTab, missions: missionsTab, shop: shopTab, path: pathTab, secondary: secondaryTab /* v10.23 lot D-1 */ }[tab] ?? adventure;
+  const body = { adventure: adventure, challenges: challengesTab /* v10.27.0 (D) */, boss: bossTab, rift: riftTab, survival: survivalTab, missions: missionsTab, shop: shopTab, path: pathTab, secondary: secondaryTab /* v10.23 lot D-1 */ }[tab] ?? adventure;
   // La monnaie rebondit quand on gagne (animation décalée de ce qui s'est déjà écoulé : un redessin ne la relance pas).
   const since = Date.now() - (hub.bumpAt ?? 0);
   const bump = hub.bumpAt && since < 450 && !reduceMotion() ? ` bump" style="animation-delay:-${Math.round(since)}ms` : '';
@@ -237,6 +247,19 @@ function summonTrack(state, f) {
     ${ready > 1 ? `<button type="button" class="m-btn fh-wide" data-action="fest-steps-all">Tout récupérer (${ready})</button>` : ''}</div>`;
 }
 
+// v10.27.0 (B2) : marche du héros d'un nœud à l'autre après une victoire, puis le nœud se coche.
+export const WALK_MS = 1300;
+const CHECK_MS = 700;
+const walkOf = (hub) => {
+  const w = hub.walk;
+  if (!w || reduceMotion()) return null;
+  const t = Date.now() - w.at;
+  return t < WALK_MS + CHECK_MS ? { ...w, t, walking: t < WALK_MS } : null;
+};
+// Gardien d'une étape (nom et image), pour la fiche de combat et la page des Défis.
+const guardianOf = (f, n, opts) => festGuardian((() => { try { return grandBoss(f.boss)?.zone; } catch { return null; } })(), n, opts);
+const guardianImg = (g, cls = '') => { const d = g.boss ? BOSSES[g.type] : ENEMIES[g.type]; return d?.sprite ? `<img class="px ${cls}" src="${icon(d.sprite, 3)}" alt="">` : ''; };
+
 function adventure(state, f, hub = {}) {
   const rec = festRecord(state);
   const per = FEST_RULES.map.stagesPerRegion;
@@ -248,35 +271,58 @@ function adventure(state, f, hub = {}) {
   const road = Array.from({ length: N - 1 }, (_, i) => { const [x1, y1] = xy(i), [x2, y2] = xy(i + 1); return `M${x1} ${y1} L${x2} ${y2}`; }).join(' ');
   const tints = f.art?.regions ? ['rgba(0,0,0,.06)', 'rgba(0,0,0,.06)', 'rgba(0,0,0,.06)'] : ['rgba(255,190,120,.10)', 'rgba(120,80,200,.22)', 'rgba(20,10,40,.45)'];
   const M = FEST_RULES.map;
+  const exp = expeditionStatus(state);
+  // v10.27.0 (B2, B3) : étape choisie sur la Carte (une étape franchie se rejoue ; à 3 étoiles, « Combat rapide »).
+  const sel = hub.sel >= 1 && hub.sel <= rec.cleared ? hub.sel : Math.min(next, total);
+  const walk = walkOf(hub);
   const regions = (f.regions ?? []).slice(0, M.regions).map((name, ri) => {
-    const doneR = rec.cleared >= (ri + 1) * per;
+    const doneR = rec.cleared >= (ri + 1) * per && !(walk?.walking && walk.n === (ri + 1) * per);
     const nodes = Array.from({ length: N }, (_, i) => {
       const n = ri * per + i + 1;
       const [x, y] = xy(i);
-      const st = n <= rec.cleared ? 'done' : n === next ? 'next' : 'off';
+      // Pendant la marche, l'étape gagnée n'est pas encore cochée ; elle se coche à l'arrivée du héros.
+      const pending = walk?.walking && walk.n === n;
+      const st = n <= rec.cleared && !pending ? 'done' : n === next || pending ? 'next' : 'off';
+      const just = walk && !walk.walking && walk.n === n ? ' just' : '';
       const special = n === M.fragmentStage ? 'crown' : n === M.bossUnlockStage ? 'boss' : n % per === 0 ? 'chest' : '';
       const mark = special ? (() => { const u = pickArt(`${A1014}fest_node_${special}.png`, null); return u ? `<img class="px" src="${u}" alt="">` : img(`icon_${special}`); })() : `<b class="num">${n}</b>`;
       const tip = n === M.fragmentStage ? `Étape ${n} : fragment Légendaire universel`
         : n === M.bossUnlockStage ? `Étape ${n} : débloque le World Boss · +${M.stageCoins + M.regionCoins} ${f.currency}`
           : n % per === 0 ? `Étape ${n} : coffre de région · +${M.stageCoins + M.regionCoins} ${f.currency}` : `Étape ${n} : +${M.stageCoins} ${f.currency}`;
-      return `<span class="fh-node ${st}${special ? ` sp-${special}` : ''}" style="left:${x}%;top:${y}%" title="${escapeHtml(tip)}">${mark}${expNodeMarks(state, n) /* v10.23 lot C-1 */}${n === next && open ? `<span class="fh-hero">${sprite(f.featured)}</span>` : ''}</span>`;
+      const hero = n === next && open && !walk?.walking ? `<span class="fh-hero">${sprite(f.featured)}</span>` : '';
+      const pick = n <= rec.cleared && !pending ? ` role="button" tabindex="0" data-action="fest-stage-sel" data-value="${n}" aria-pressed="${n === sel}"` : '';
+      return `<span class="fh-node ${st}${special ? ` sp-${special}` : ''}${n === sel && n <= rec.cleared ? ' sel' : ''}${just}" style="left:${x}%;top:${y}%" title="${escapeHtml(tip)}"${pick}>${mark}${pending ? '' : expNodeMarks(state, n) /* v10.23 lot C-1 */}${hero}</span>`;
     }).join('');
+    // Le héros marche du nœud gagné au suivant (dans la région suivante : il entre par la gauche).
+    let walker = '';
+    if (walk?.walking && open && walk.n + 1 <= total && Math.floor(walk.n / per) === ri) {
+      const i1 = walk.n % per;
+      const [x0, y0] = i1 === 0 ? [-4, xy(0)[1]] : xy(i1 - 1);
+      const [x1, y1] = xy(i1);
+      walker = `<span class="fh-walker" style="--x0:${x0}%;--y0:${y0}%;--x1:${x1}%;--y1:${y1}%;animation-delay:-${Math.round(walk.t)}ms"><span class="fh-hero">${sprite(f.featured)}</span></span>`;
+    }
     const art = f.art?.regions?.[ri];
     const bg = art ? `linear-gradient(180deg,rgba(11,17,36,0),rgba(11,17,36,.3)),url(${art})` : `linear-gradient(${tints[ri]},${tints[ri]}),url(${bgOf(f.zone)})`;
     return `<div class="fh-region${doneR ? ' cleared' : ''}"><div class="fh-region-head"><span class="fh-region-name">${escapeHtml(name)}</span>${doneR ? '<span class="fh-region-done">✓ Région libérée</span>' : ''}</div>
-      <div class="fh-stage" style="background-image:${bg}"><svg class="fh-road" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${road}"/></svg>${nodes}</div></div>`;
+      <div class="fh-stage" style="background-image:${bg}"><svg class="fh-road" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${road}"/></svg>${nodes}${walker}</div></div>`;
   }).join('');
-  // Combat : Combattre (sombre) et Enchaîner (doré) sur une ligne ; une défaite fait trembler la carte et propose d'améliorer.
+  // Fiche de combat de l'étape choisie : gardien, force demandée / ta force, « Combattre » (doré) et, à 3 étoiles, « Combat rapide ».
   const since = Date.now() - (hub.lost?.at ?? 0);
-  const lost = hub.lost?.n === next;
+  const lost = hub.lost?.n === sel;
   const shake = lost && since < 450 && !reduceMotion() ? ` shake" style="animation-delay:-${Math.round(since)}ms` : '';
-  const fight = next <= total
-    ? `<div class="fh-card fh-fight${lost ? ' lost' : ''}${shake}"><span class="fh-fight-info"><b>Étape ${next}</b>${powerGauge(state, next, M.fightSeconds) || `<span class="fh-power">${(() => { const hp = festGuardianPreview(state, next); return hp ? `Gardien : ${formatNumber(hp)} PV max` : 'Gardien à ta mesure'; })()}</span><small>combat de ${M.fightSeconds} s</small>`}</span>
-        ${lost ? '<button type="button" class="m-btn fh-upgrade" data-action="fest-hub-go" data-value="forge">Améliorer ›</button>' : ''}
-        ${pcScreen() /* v10.25.0 (B1) : PC, pas de « Enchaîner » ; Combattre est le bouton doré */
-          ? `<button type="button" class="m-btn-gold" data-action="fest-fight" data-value="${next}" ${open ? '' : 'disabled'}>${img('icon_map')}<span>Combattre</span></button></div>`
-          : `<button type="button" class="m-btn" data-action="fest-fight" data-value="${next}" ${open ? '' : 'disabled'}>Combattre</button>
-        <button type="button" class="m-btn-gold" data-action="fest-chain" data-value="${next}" ${open ? '' : 'disabled'}>${img('icon_map')}<span>Enchaîner</span></button></div>`}`
+  const stars = exp?.byStage?.[sel] ?? 0;
+  const replay = sel <= rec.cleared;
+  const g = guardianOf(f, sel);
+  const ri = Math.floor((sel - 1) / per);
+  const starLine = replay ? `<span class="fh-sel-stars" role="img" aria-label="${stars} étoile${stars > 1 ? 's' : ''} sur 3">${[0, 1, 2].map((i) => `<i class="${i < stars ? 'on' : ''}">★</i>`).join('')}</span>` : '';
+  const quick = replay && stars >= 3 ? `<button type="button" class="m-btn fh-quick" data-action="fest-quick" data-value="${sel}" ${open ? '' : 'disabled'} title="Résultat tout de suite, sans regarder le combat">Combat rapide</button>` : '';
+  const back = sel !== Math.min(next, total) ? `<button type="button" class="fh-sel-back" data-action="fest-stage-sel" data-value="0">Étape ${Math.min(next, total)} ›</button>` : '';
+  const fight = next <= total || replay
+    ? `<div class="fh-card fh-fight${lost ? ' lost' : ''}${shake}">
+        <span class="fh-fight-info"><span class="fh-fight-top"><span class="fh-foe-pic">${guardianImg(g, 'fh-foe-img')}</span><span class="fh-fight-name"><b>Étape ${sel}${replay ? ' · déjà franchie' : ''}</b><small>${escapeHtml(f.regions?.[ri] ?? '')} · ${escapeHtml(g.rank)} : ${escapeHtml(g.name)}</small>${starLine}</span>${back}</span>
+          ${powerGauge(state, sel, M.fightSeconds) || `<span class="fh-power">${(() => { const hp = festGuardianPreview(state, sel); return hp ? `Gardien : ${formatNumber(hp)} PV max` : 'Gardien à ta mesure'; })()}</span><small>combat de ${M.fightSeconds} s</small>`}</span>
+        <span class="fh-fight-btns">${lost ? '<button type="button" class="m-btn fh-upgrade" data-action="fest-hub-go" data-value="forge">Améliorer ›</button>' : ''}${quick}
+          <button type="button" class="m-btn-gold" data-action="fest-fight" data-value="${sel}" ${open ? '' : 'disabled'}>${img('icon_map')}<span>${replay ? 'Rejouer' : 'Combattre'}</span></button></span></div>`
     : '<div class="fh-card good">Carte terminée : bravo !</div>';
   // Bonus du héros du mois : badge vert dans l'équipe, sinon il propose de le mettre dans l'équipe ou de l'invoquer.
   const bonus = featuredInTeam(state, f);
@@ -285,16 +331,129 @@ function adventure(state, f, hub = {}) {
   const badge = bonus ? `<span class="fh-bonus on"><b>✓ ${pct}</b><small>Dans l'équipe</small></span>`
     : open ? `<button type="button" class="fh-bonus act" data-action="fest-hub-go" data-value="${owned ? 'companions' : 'summon'}"><b>${pct}</b><small>${owned ? 'Mettre dans l\'équipe ›' : 'Invoquer ›'}</small></button>`
       : `<span class="fh-bonus"><b>${pct}</b><small>avec le héros dans l'équipe</small></span>`;
+  // v10.27.0 (B4) : sur PC, la fiche de combat passe à droite, sous le héros du mois : les 3 régions se voient en entier.
+  const pc = pcScreen();
   return `<div class="fh-adv">
     <section class="fh-mapcol"><b class="fh-h">${img('icon_map')} ${escapeHtml(f.mapTitle ?? `Carte de ${unitName(f.featured)}`)} ·${rec.cleared}/${total}</b>
-      <div class="fh-map">${regions}</div>${fight}${expeditionBar(state) /* v10.23 lot C-1 */}
+      <div class="fh-map">${regions}</div>${pc ? '' : fight}${expeditionBar(state) /* v10.23 lot C-1 */}
       <small class="fh-help">Étape ${M.bossUnlockStage} : World Boss · étape ${M.fragmentStage} : fragment Légendaire universel ${festGive({ ssrFragment: 1 })}</small></section>
     <section class="fh-herocol">
       <div class="fh-hero-card">${unitArt(f.featured, 'big')}<small>Héros du mois</small><b>${escapeHtml(unitName(f.featured))}</b>${badge}</div>
+      ${pc ? fight : ''}
       ${summonTrack(state, f)}
     </section>
   </div>`;
 }
+
+// ---- v10.27.0 (D) : page des Défis ----------------------------------------------------------------------------------
+// Une carte par défi : illustration (le gardien sur le décor des Défis), nom, règle en une phrase, modificateurs en
+// icônes (bulle d'explication), récompense, « Gardien : X PV · tu fais Y en N s » avec la jauge de l'Expédition, et le
+// bouton. Équipe hors règle : « Préparer l'équipe » (Compagnons, filtre posé). Défi pas encore ouvert : carte grisée.
+const MOD_ICON = { tough: 'icon_shield', fierce: 'icon_damage', swift: 'icon_bolt', swarm: 'icon_skull', noheal: 'icon_regen', glass: 'icon_crit', giants: 'icon_boss', enraged: 'icon_alert', treasure: 'icon_gold', blessing: 'icon_star' };
+export function challengeRule(c) {
+  if (c.only) return `Seulement des ${ROLES[c.only]?.label ?? c.only}s dans l'équipe`;
+  if (c.without) return `Aucun ${ROLES[c.without]?.label ?? c.without} dans l'équipe`;
+  return c.text;
+}
+const prepValue = (c) => (c.only ? c.only : c.without ? `!${c.without}` : '');
+function challengeGauge(state, c) {
+  let p = null;
+  try { p = challengePreview(state, c.id, battlePower(state)); } catch { p = null; }
+  if (!p) return '';
+  const pct = Math.max(4, Math.min(100, Math.round(p.ratio * 100)));
+  const secs = Math.round(p.seconds);
+  return `<span class="fh-gauge fd-gauge ${p.win ? 'win' : 'lose'}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100, Math.round(p.ratio * 100))}" aria-label="Ta force face au gardien">
+    <span class="fd-gline">Gardien : <b class="num">${formatNumber(p.need)} PV</b> · tu fais <b class="num">${formatNumber(p.have)}</b> en ${secs} s</span>
+    <span class="fh-gauge-bar"><i style="width:${pct}%"></i></span>
+    <em>${p.win ? '✓ Victoire assurée' : `✗ Il manque ${formatNumber(p.need - p.have)}`}</em></span>`;
+}
+function challengesTab(state, f) {
+  const st = challengeStatus(state);
+  if (!st) return '<div class="fh-card">Les Défis ont lieu pendant le grand événement.</div>';
+  const tile = f.art?.tiles?.challenges ?? null;
+  // Un seul bouton doré : l'action du premier défi ouvert et pas encore réussi.
+  const first = st.list.find((c) => c.open && !c.done);
+  const cards = st.list.map((c) => {
+    const g = guardianOf(f, c.stage, { boss: c.mods.some((m) => m.instantRage) ? 1 : c.seconds >= 60 ? 2 : null });
+    const gold = c === first;
+    const pic = `<span class="fd-pic"${tile ? ` style="background-image:url(${tile})"` : ''}>${c.open ? guardianImg(g, 'fd-foe') : `<span class="fd-lock">${img('icon_lock')}</span>`}</span>`;
+    const mods = c.mods.map((m) => `<button type="button" class="fd-mod${m.good ? ' good' : ''}${m.id === 'noheal' ? ' no' : ''}" aria-label="${escapeHtml(`${m.name} : ${m.text}`)}">${img(MOD_ICON[m.id] ?? 'icon_alert')}<span class="fd-mod-name">${escapeHtml(m.name)}</span><span class="fd-tip" role="tooltip"><b>${escapeHtml(m.name)}</b>${escapeHtml(m.text)}</span></button>`).join('');
+    const gift = `<span class="fd-gift"><small>Récompense</small><span class="fd-gift-row">${festGive(c.give)}<span class="shop-give">${festCoin(f)}<b class="num">${c.coins}</b></span></span></span>`;
+    let act;
+    if (!c.open) act = `<span class="fd-soon">${img('icon_lock')} Ouvre le jour ${c.day}</span>`;
+    else if (c.problem) act = `<span class="fd-bad">${escapeHtml(c.problem)}</span><button type="button" class="${gold ? 'm-btn-gold' : 'm-btn'} fd-go" data-action="fest-team-prep" data-value="${prepValue(c)}">${img('icon_paw')}<span>Préparer l'équipe</span></button>`;
+    else act = `${c.done ? '<span class="fd-done">Réussi ✓</span>' : ''}<button type="button" class="${gold ? 'm-btn-gold' : 'm-btn'} fd-go" data-action="fest-challenge" data-value="${c.id}" ${st.play ? '' : 'disabled'}>${img('icon_damage')}<span>${c.done ? 'Rejouer' : 'Combattre'}</span></button>`;
+    return `<article class="fd-card${c.open ? '' : ' off'}${c.done ? ' done' : ''}" aria-label="${escapeHtml(c.name)}">${pic}
+      <div class="fd-body"><b class="fd-name">${escapeHtml(c.name)}</b><span class="fd-rule">${escapeHtml(challengeRule(c))}</span>
+        <small class="fd-sub">${c.open ? `${escapeHtml(g.rank)} : ${escapeHtml(g.name)} · combat de ${c.seconds} s` : `Combat de ${c.seconds} s`}</small>
+        ${mods ? `<span class="fd-mods">${mods}</span>` : ''}
+        ${c.open ? challengeGauge(state, c) : ''}${c.best && !c.done && c.open ? `<small class="fd-sub">Meilleur essai : ${c.best} % des PV</small>` : ''}
+        <span class="fd-foot">${gift}<span class="fd-act">${act}</span></span></div></article>`;
+  }).join('');
+  return `<div class="fd-page">
+    <div class="fd-head"><button type="button" class="m-btn fd-back" data-action="fest-hub-tab" data-value="adventure">‹ Expédition</button>
+      <b class="fh-h">${img('icon_star')} Défis de l'événement · ${st.cleared}/${st.list.length}</b>
+      <small class="fd-next">${st.nextDay ? `Prochain défi : jour ${st.nextDay}` : 'Tous les défis sont ouverts'} · un nouveau défi tous les 3 jours, récompense à la première victoire</small></div>
+    <div class="fd-grid">${cards}</div></div>`;
+}
+
+// ---- v10.27.0 : actions de l'Expédition et des Défis (appelées par ui.js) ---------------------------------------------
+// Renvoie true si l'action est traitée.
+export function festHubAction(ui, action, value) {
+  const hub = ui.festHub;
+  switch (action) {
+    case 'fest-fight': { // « Combattre » / « Rejouer » : le combat à l'écran
+      const n = Number(value);
+      const r = openFestBattle(ui, { kind: 'stage', n }, {
+        upgrade: () => { closeFestHub(ui); ui.openTab('forge'); },
+        done: (res) => {
+          if (!ui.festHub) return;
+          ui.festHub.lost = res?.won === false ? { n, at: Date.now() } : null;
+          if (res?.won && !res.replay) { ui.festHub.walk = { n, at: Date.now() }; ui.festHub.sel = 0; }
+          ui.invalidate();
+          renderFestHub(ui);
+        },
+      });
+      if (r?.error === 'pause') ui.toast('Échange en cours : les combats sont fermés.');
+      else if (r?.error === 'locked') ui.toast('Franchis d\'abord l\'étape précédente.');
+      if (!r?.error) renderFestHub(ui);
+      return true;
+    }
+    case 'fest-quick': { // v10.27.0 (B3) : calcul instantané, seulement pour une étape déjà gagnée à 3 étoiles
+      const n = Number(value);
+      if ((expeditionStatus(ui.state)?.byStage?.[n] ?? 0) < 3) { ui.toast('Combat rapide : seulement pour une étape gagnée à 3 étoiles.'); return true; }
+      ui.actions.festFight(n);
+      ui.invalidate();
+      return true;
+    }
+    case 'fest-stage-sel':
+      if (hub) { hub.sel = Number(value) || 0; hub.lost = null; renderFestHub(ui); }
+      return true;
+    case 'fest-challenge': {
+      if (!value) { if (ui.festHub) festHubTab(ui, 'challenges'); else openFestHub(ui, 'challenges'); return true; }
+      const r = openFestBattle(ui, { kind: 'challenge', id: value }, {
+        upgrade: () => { closeFestHub(ui); ui.openTab('forge'); },
+        done: () => { ui.invalidate(); if (ui.festHub) renderFestHub(ui); },
+      });
+      if (r?.error === 'team') ui.toast(r.problem, '#ff8a6a');
+      else if (r?.error === 'pause') ui.toast('Échange en cours : les combats sont fermés.');
+      return true;
+    }
+    case 'fest-team-prep': { // « Préparer l'équipe » : Compagnons, filtre du rôle posé (Mages, ou « sans Soutien »)
+      const v = ui.view;
+      v.compRole = value || null;
+      v.compRar = null; v.compEl = null;
+      v.compTab = 'ally';
+      const role = String(value).replace('!', '');
+      ui.toast(String(value).startsWith('!') ? `Défi : retire les ${ROLES[role]?.label ?? role}s de l'équipe` : `Défi : garde seulement des ${ROLES[role]?.label ?? role}s dans l'équipe`, '#f2d083');
+      closeFestHub(ui);
+      ui.openTab('companions');
+      return true;
+    }
+    default: return false;
+  }
+}
+export { festBattleOpen, festBattleSpec };
 
 // ---- World Boss -------------------------------------------------------------------------------------------------
 // Barre de PV du boss dessinée : une marque par phase (seuil de PV restants), avec son nom dessous.
