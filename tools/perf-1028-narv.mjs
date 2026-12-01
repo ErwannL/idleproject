@@ -40,7 +40,7 @@ console.log(JSON.stringify({ ...boss, sceneFrameMs: fr }));
 console.log(JSON.stringify({ heapMo: [+(m0.JSHeapUsedSize / 1e6).toFixed(1), +(m1.JSHeapUsedSize / 1e6).toFixed(1)], nodes: [m0.Nodes, m1.Nodes] }));
 await page.screenshot({ path: process.env.SHOT ?? '/tmp/narv.jpg', type: 'jpeg', quality: 80 });
 // v10.28.0 : vérification. Toile du World Boss ≤ 2,5 Mpx ; une seule scène dessinée pendant le combat (la campagne est en pause).
-const wb = boss.canvases.filter((c) => c.vis).sort((a, b) => b.mpx - a.mpx)[0];
+const wb = boss.canvases.find((c) => /\bwb-canvas\b/.test(c.cls)); // la toile du World Boss elle-même (pas la scène de campagne cachée)
 const campaignFrames = await page.evaluate(async () => {
   const c = document.querySelector('#app canvas'); if (!c) return 0;
   const g = c.getContext('2d'); let n = 0; const orig = g.drawImage; g.drawImage = function (...a) { n++; return orig.apply(this, a); };
