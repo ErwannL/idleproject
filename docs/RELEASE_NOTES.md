@@ -1,9 +1,19 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.26.1 — Retouches de Bram
+## Ascendrya v10.27.0 — Vrais combats d'Expédition, Défis refaits, attaques des World Boss
+
+- **Expédition** : « Combattre » lance un vrai combat de 30 s contre le gardien (barre de vie, compte à rebours, seuils d'étoiles, « Passer (Échap) »). À la victoire, le héros marche jusqu'à l'étape suivante. « Combat rapide » sur les étapes gagnées à 3 étoiles. Les 3 régions sont visibles, l'étape est décrite à droite.
+- **Défis** : une carte par défi (règle, modificateurs expliqués, récompense, force du gardien comparée à la tienne), « Préparer l'équipe » ouvre Compagnons avec le bon filtre, et chaque défi se joue à l'écran. Les familiers ne bloquent plus les règles de rôle.
+- **World Boss** : chaque attaque a son propre effet. Narvalorn : vague du coup de queue, charge de la corne, jet d'évent qui retombe en pluie de glaçons, et deux nouvelles attaques, Chant des profondeurs (ralentit l'équipe 3 s) et Iceberg. La banquise se fissure à 66 %. Ignarok, Sylvamante et Nyxapode ont aussi leurs effets.
+- **Bram et Hivria** : même taille et même cadrage partout, liseré d'éveil, bannière large d'Hivria. Nouvelle illustration du Grand Gel et de la tuile du World Boss.
+- **Divers** : vérification des mises à jour plus claire (version en préparation, heure du contrôle, erreur), puissance de l'Arène qui compte tous les compagnons, coût d'amélioration corrigé, onglets qui ferment bien l'écran d'événement.
+
+<details><summary>Ascendrya v10.26.1 — Retouches de Bram</summary>
 
 - **Bram** : les quelques pixels parasites au bord gauche de ses animations de repos et de marche ont disparu.
 - **Outils** : le contrôle du sens des sprites fonctionne de nouveau, et Bram et Hivria ont leur propre contrôle (tous tournés du bon côté).
+
+</details>
 
 <details><summary>Ascendrya v10.26.0 — Bram et Hivria identiques partout, Expédition pour tous</summary>
 
