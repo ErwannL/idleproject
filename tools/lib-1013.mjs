@@ -27,7 +27,7 @@ export async function startApp() {
 // Ouvre une page prête (partie de fin `endgame` ou neuve `fresh`).
 export async function openGame(app, game, width, height) {
   const phone = isPhoneSize(width);
-  const ctx = await app.browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, ...(phone ? { isMobile: true, hasTouch: true } : {}) });
+  const ctx = await app.browser.newContext({ viewport: { width, height }, deviceScaleFactor: phone ? Number(process.env.PHONE_DPR ?? 1) : 1, ...(phone ? { isMobile: true, hasTouch: true } : {}) });
   const page = await ctx.newPage();
   await page.addInitScript(audit1016Init); // v10.16 (B9) : contrôles des libellés et des boutons grisés
   await page.addInitScript(audit1017Init); // v10.17 (D) : styles de bouton

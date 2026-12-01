@@ -5,7 +5,7 @@ import { closeAll } from './lib-1013.mjs';
 
 export async function openFest(app, w, h, { fresh = false, date = [2026, 11, 1, 15], calm = false } = {}) {
   const phone = w <= 600;
-  const ctx = await app.browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, ...(phone ? { isMobile: true, hasTouch: true } : {}), reducedMotion: calm ? 'reduce' : 'no-preference' });
+  const ctx = await app.browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: phone ? Number(process.env.PHONE_DPR ?? 1) : 1, ...(phone ? { isMobile: true, hasTouch: true } : {}), reducedMotion: calm ? 'reduce' : 'no-preference' });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
