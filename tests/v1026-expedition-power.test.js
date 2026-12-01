@@ -41,11 +41,9 @@ test('G : jauge verte ou rouge sur PC et téléphone, un seul bouton doré', () 
   assert.ok(/festFightPreview\(state, n, festPower\(state\)\)/.test(hub));
   assert.ok(/fh-gauge \$\{p\.win \? 'win' : 'lose'\}/.test(hub));
   assert.ok(/Force demandée/.test(hub) && /Ta force/.test(hub));
+  // v10.27.0 (B3) : une seule fiche pour PC et téléphone (plus de « Enchaîner »), un seul bouton doré.
   const fight = hub.slice(hub.indexOf('const fight = next <= total'), hub.indexOf("'<div class=\"fh-card good\">"));
-  const pcBranch = fight.slice(fight.indexOf('pcScreen()'), fight.indexOf(': `<button type="button" class="m-btn"'));
-  const phoneBranch = fight.slice(fight.indexOf(': `<button type="button" class="m-btn"'));
-  assert.equal((pcBranch.match(/m-btn-gold/g) ?? []).length, 1);
-  assert.equal((phoneBranch.match(/m-btn-gold/g) ?? []).length, 1);
+  assert.equal((fight.match(/m-btn-gold/g) ?? []).length, 1);
   const pc = readFileSync('src/ui/pc1025.css', 'utf8');
   const tel = readFileSync('src/ui/tel1025.css', 'utf8');
   for (const sheet of [pc, tel]) {

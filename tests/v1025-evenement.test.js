@@ -17,7 +17,8 @@ test('B1 : pas de « Enchaîner » sur la page Événement PC (page, ancienne pa
   assert.match(ev, /openEventPage\(ui, \{ direct: true \}\)/);
   assert.match(ev, /pc \? mBtnGold\('Combattre'/);
   // fest-hub / aurora-hub : « Enchaîner » seulement quand l'écran n'est pas PC.
-  assert.match(read('src/ui/fest-hub.js'), /pcScreen\(\)[^]*?<span>Combattre<\/span>[^]*?: `[^`]*<span>Enchaîner<\/span>/);
+  // v10.27.0 (B3) : la fête n'a plus « Enchaîner » nulle part (vrai combat à l'écran ; Combat rapide à 3 étoiles seulement).
+  assert.doesNotMatch(read('src/ui/fest-hub.js'), /<span>Enchaîner<\/span>/);
   assert.match(read('src/ui/aurora-hub.js'), /pcScreen\(\) \? 'Combattre ›'[^\n]*'Enchaîner ›'/);
   // L'onglet Événement ouvre la page du grand événement ; `eventDoors` garde l'ancienne entrée (tools/lib-1013.mjs).
   const ui = read('src/ui/ui.js');

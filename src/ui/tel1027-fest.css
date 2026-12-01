@@ -137,7 +137,7 @@ html.reduce-motion #app.m-phone .fest-hub, html.reduce-motion #app.m-phone .fb-o
 html.reduce-motion #app.m-phone .fb-star.on, html.reduce-motion #app.m-phone .fest-hub .fh-node.just, html.reduce-motion #app.m-phone .fest-hub .fh-node.just::after { transition: none; animation: none; }
 
 /* ---- B5 : tuile « Expédition » de la page de l'événement : les 3 régions et le chemin ---- */
-#app.m-phone .ev1023 .ev-exp-prev { display: flex; flex-direction: column; background: #0b1124; }
+#app.m-phone .ev1023 .ev-exp-prev { display: flex; flex-direction: column; bottom: 22px; background: #0b1124; }
 #app.m-phone .ev1023 .ev-exp-prev > i { flex: 1 1 0; background-size: cover; background-position: center; image-rendering: pixelated; border-bottom: 1px solid rgba(201,161,74,.55); }
 #app.m-phone .ev1023 .ev-exp-prev svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 #app.m-phone .ev1023 .ev-exp-road { fill: none; stroke: #f3d27a; stroke-width: 2px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; opacity: .9; }
