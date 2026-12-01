@@ -1202,7 +1202,7 @@ export class UI {
       case 'offline-double': if (this.lastOffline && this.canDoubleOffline(this.lastOffline)) { a.doubleOffline(this.lastOffline); this.lastOffline = null; this.closeModal(); } break; // v9.3.8 (4)
       case 'arena-edit': local(() => { v.arenaEdit = true; }); break; // v9.3.5
       case 'load-retry': (this.loadSince ??= {})[value] = Date.now(); if (value === 'guild') this.actions.loadGuild?.(); else this.actions.loadRanking?.(); this.invalidate(); break; // v10.16 (B6)
-      case 'open-tab': if (el.closest('#modal')) this.closeModal(); this.openTab(value, el.dataset.view ? JSON.parse(el.dataset.view) : null); break; // v10.3 (9) : data-view = vue à montrer
+      case 'open-tab': if (el.closest('#modal')) this.closeModal(); if (el.closest('.ev1023, .fest-hub')) { closeFestHub(this); this.events = null; this.root?.querySelector('.ev1023')?.remove(); } /* v10.27 : « Invoquer › » de la page Événement passait sous l'écran de l'événement */ this.openTab(value, el.dataset.view ? JSON.parse(el.dataset.view) : null); break; // v10.3 (9) : data-view = vue à montrer
       case 'session-goals': this.openModal(`${sessionGoalsHtml(this.state)}<div class="detail-actions"><button class="btn btn-primary" data-action="close-modal">OK</button></div>`); break; // v9.8 (C1)
       case 'cast-skill': a.castSkillNow?.(el.dataset.skill); break; // v9.7.1 (lot 2)
       case 'cast-ult': a.castUltNow?.(value); break;

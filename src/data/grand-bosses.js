@@ -493,6 +493,8 @@ EVENT_BOSSES[0].fight.phases[1].dive = { seconds: 2 };
 EVENT_BOSSES[2].fight.abilities[2].interrupt = { seconds: 1.5, share: 0.8, left: 0.3 };
 // Éclipse de Nyxapode : 6 s pour viser la tête (core/world-boss.js, headHits).
 EVENT_BOSSES[3].fight.phases[1].head = { seconds: 6 };
+// v10.27 : les 3 attaques du World Boss du mois tournent dès le début (avant : la 2e à 66 %, la 3e à 33 % → presque que la 1re).
+for (const b of EVENT_BOSSES) for (const a of b.fight.abilities) a.from = 0;
 for (const b of EVENT_BOSSES) GRAND_BOSSES[b.id] = b;
 export const EVENT_BOSS_IDS = EVENT_BOSSES.map((b) => b.id);
 export const eventBossDef = (id) => EVENT_BOSSES.find((b) => b.id === id) ?? null;

@@ -137,7 +137,7 @@ function limitedCard(ui, state) {
   const c = companionById(f.id) ?? f;
   const role = ROLES[COMPANION_ROLES[c.id]];
   const owned = state.companions.owned[c.id];
-  const body = `<div class="eco-feature${c.bannerArt ? ' has-banner' : ''}" style="--vt:${c.fx ?? '#f2c060'}${c.bannerArt ? `;background-image:linear-gradient(90deg,rgba(8,14,32,.88),rgba(8,14,32,.55) 50%,transparent 75%),url(${c.bannerArt})` : ''}">
+  const body = `<div class="eco-feature${c.bannerArt ? ' has-banner' : ''}" style="--vt:${c.fx ?? '#f2c060'}${c.bannerArt ? `;background-image:linear-gradient(90deg,rgba(8,14,32,.88),rgba(8,14,32,.55) 50%,transparent 75%),url(${c.bannerWide ?? c.bannerArt})` : ''}">
       <div class="eco-feature-art">${hdArt(c, 'vt-art') || unitPortrait(f)}</div>
       <div class="eco-feature-info"><div class="vt-ribbon">✦ Vedette ✦</div><div class="vt-name">${escapeHtml(c.name)}</div>
         <div><span class="r-legendary rarity-text">Légendaire</span> ${role ? `· ${escapeHtml(role.label)}` : ''}${owned && !owned.trial ? ` · ${stars(duplicates(owned))}` : ''}</div>
@@ -234,14 +234,14 @@ function mFace(c) {
   return hdArtUrl(c, true) ?? icon(c.sprite, c.kind === 'ally' ? 1 : 2);
 }
 
-function mBannerBody(state, pool) {
+function mBannerBody(state, pool, desk = false) {
   if (pool === 'limited') {
     const f = featuredUnit('limited');
     if (!f) return '<div class="m-sum-none">Aucune vedette en ce moment</div>';
     const c = companionById(f.id) ?? f;
     const role = ROLES[COMPANION_ROLES[c.id]];
     const owned = state.companions.owned[c.id];
-    return `<div class="eco-feature m-sum-feature${c.bannerArt ? ' has-banner' : ''}" style="--vt:${c.fx ?? '#f2c060'}${c.bannerArt ? `;background-image:linear-gradient(90deg,rgba(8,14,32,.88),rgba(8,14,32,.55) 50%,transparent 75%),url(${c.bannerArt})` : ''}"><div class="eco-feature-art">${hdArt(c, 'vt-art') || unitPortrait(f)}</div>
+    return `<div class="eco-feature m-sum-feature${c.bannerArt ? ' has-banner' : ''}" style="--vt:${c.fx ?? '#f2c060'}${c.bannerArt ? `;background-image:linear-gradient(90deg,rgba(8,14,32,.88),rgba(8,14,32,.55) 50%,transparent 75%),url(${desk && c.bannerWide ? c.bannerWide : c.bannerArt})` : ''}"><div class="eco-feature-art">${hdArt(c, 'vt-art') || unitPortrait(f)}</div>
       <div class="eco-feature-info"><div class="vt-ribbon">✦ Vedette ✦</div><div class="vt-name">${escapeHtml(c.name)}</div>
         <div><span class="r-legendary rarity-text">Légendaire</span>${role ? ` · ${escapeHtml(role.label)}` : ''}${owned && !owned.trial ? ` · ${stars(duplicates(owned))}` : ''}</div>
         <div class="muted">Jusqu'au ${dateText(featuredEnds() - 86400000)}</div></div></div>${festMilestoneLine(state)}`;
@@ -285,7 +285,7 @@ function phoneView(ui, state, desk = false) {
   const hist = (state.summon.history ?? []).length ? `<div class="m-card">${fold(ui, 'summon-history', 'Historique', () => historyBlock(state))}</div>` : '';
   const frag = fragmentBlock(state);
   return `<div class="m-frame m-summon${desk ? ' d-summon' : ''}">${mTitle('icon_summon', 'Invocation', true)}${tabs}
-    <div class="m-card m-sum-card">${head}<div class="m-sum-body">${mBannerBody(state, pool)}</div>${desk ? gauge : ''}${pay}${desk ? '' : `${rates}${pity}`}
+    <div class="m-card m-sum-card">${head}<div class="m-sum-body">${mBannerBody(state, pool, desk)}</div>${desk ? gauge : ''}${pay}${desk ? '' : `${rates}${pity}`}
       ${open ? `${ratesLine(pool)}${pityLine(state, pool)}${oddsBlock(state, pool)}` : ''}${resultsBlock(ui, pool)}</div>
     ${frag ? frag.replace('class="card"', 'class="m-card"') : ''}${hist}</div>`;
 }

@@ -37,7 +37,8 @@ export const EVENT_UNITS = [
   {
     id: 'hivria', name: 'Hivria', title: 'Sorcière du Blizzard', rarity: 'legendary', sprite: 'ally_hivria', kind: 'ally', fx: '#bfe6ff',
     bannerOnly: true, month: '2027-01', portrait: 'assets/hd/px/ally_hivria.webp', // v10.24 lot 3 : dessin PixelLab
-    bannerArt: 'assets/hd/px/banner/ally_hivria.webp', revealArt: 'assets/hd/px/reveal/ally_hivria.webp', // bannière d'invocation, révélation
+    bannerArt: 'assets/hd/px/banner/ally_hivria.webp', bannerWide: 'assets/hd/px/banner/ally_hivria_wide.webp', // v10.27 : décor prolongé pour le bandeau PC
+    revealArt: 'assets/hd/px/reveal/ally_hivria.webp', // bannière d'invocation, révélation
     passive: { damagePct: 14, critChance: 4 },
     // Blizzard : 4 frappes à 30 % et gel (ralentit la cible de 50 % pendant 1,5 s).
     skill: { name: 'Blizzard', type: 'hit', every: 6, value: 0.3, hits: 4, slow: { pct: 50, seconds: 1.5 }, text: 'Frappe 4 fois à 30 % des dégâts du héros et gèle la cible (−50 % de cadence) pendant 1,5 s' },

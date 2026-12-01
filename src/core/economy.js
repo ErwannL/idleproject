@@ -10,8 +10,10 @@ export function killGoldAt(stage, balance = BALANCE) {
 export function upgradeCost(key, level, balance = BALANCE, state = null) {
   const upgrade = balance.upgrades[key];
   const raw = Math.floor(upgrade.baseCost * Math.pow(upgrade.costGrowth, level));
-  if (!state || Math.max(state.maxStage ?? 1, state.records?.bestStage ?? 1) <= 60) return raw; // les 3 premiers mondes ne changent pas
-  const best = Math.max(state.maxStage ?? 1, state.records?.bestStage ?? 1);
+  // v10.27 : plancher calé sur l'étape de la partie en cours (maxStage, remis à 1 à la Renaissance) et non plus sur le record
+  // de tous les temps : après une Renaissance, chaque amélioration coûtait le prix de l'étape record (rien n'était achetable).
+  if (!state || (state.maxStage ?? 1) <= 60) return raw; // les 3 premiers mondes ne changent pas
+  const best = state.maxStage ?? 1;
   return Math.max(raw, Math.floor(PRICE_FLOOR * killGoldAt(best, balance)));
 }
 
