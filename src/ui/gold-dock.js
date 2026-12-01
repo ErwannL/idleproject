@@ -41,3 +41,14 @@ export function fillDock(body) {
     if (frame.style.minHeight !== v) frame.style.minHeight = v;
   }
 }
+
+// v10.29 (téléphone) : le pied doré sort du défilement. Il est rangé dans #panel-foot, une barre à part sous la zone qui défile :
+// le bouton reste en bas de l'écran, mais le contenu s'arrête au-dessus de lui (plus rien n'est caché dessous). PC : rien ne change.
+export function footDock(panel, body) {
+  if (!panel || !body || typeof document === 'undefined') return;
+  let foot = panel.querySelector(':scope > #panel-foot');
+  if (!foot) { foot = document.createElement('div'); foot.id = 'panel-foot'; panel.appendChild(foot); }
+  const dock = body.querySelector(':is(.m-frame, .mp-frame) > .gold-dock');
+  foot.replaceChildren(...(dock ? [dock] : []));
+  foot.hidden = !dock;
+}

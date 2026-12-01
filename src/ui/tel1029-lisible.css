@@ -1,0 +1,37 @@
+/* v10.29 : téléphone seulement (#app.m-phone) — lisible pour un débutant. Rien ne change sur PC. */
+
+/* 1. Le bouton doré principal (Tout acheter, Recycler, Améliorer · 1 pt, Renaître…) : une barre à part en bas du panneau
+      (src/ui/gold-dock.js, footDock). La zone qui défile s'arrête au-dessus : le bouton ne cache plus rien. */
+#app.m-phone #panel:has(> #panel-foot:not([hidden])) { grid-template-rows: auto minmax(0, 1fr) auto !important; }
+#app.m-phone #panel > #panel-foot { grid-area: 3 / 1 / auto / -1; z-index: 5; box-sizing: border-box; padding: 8px 12px 8px;
+  background: linear-gradient(180deg, #121a3a, #0b1028); border-top: 2px solid var(--m-gold, #c9a14a); box-shadow: 0 -4px 12px #0007; }
+#app.m-phone #panel > #panel-foot[hidden] { display: none; }
+#app.m-phone #panel > #panel-foot > .gold-dock { position: static !important; display: flex; gap: 8px; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+#app.m-phone #panel > #panel-foot > .gold-dock::before, #app.m-phone #panel > #panel-foot > .gold-dock::after { content: none !important; }
+#app.m-phone #panel > #panel-foot :is(.m-btn-gold, .btn-gold) { min-height: 48px; }
+
+/* 2. Détails d'un objet : toutes les lignes de statistiques sont visibles. Plus de petite boîte qui défile ni de fondu
+      sur la dernière ligne ; c'est toute la fiche qui défile. */
+#app.m-phone .m-sheet:has(.em-sheet-scroll) > .m-sheet-body { flex: 1 0 auto; }
+#app.m-phone .em-sheet-scroll { flex: none !important; min-height: 0 !important; overflow: visible !important; padding-bottom: 4px !important;
+  -webkit-mask-image: none !important; mask-image: none !important; }
+#app.m-phone .em-stats .m-stat { min-height: 30px; font-size: 14px; }
+#app.m-phone .em-stats .m-stat .m-k { white-space: normal; line-height: 1.2; }
+
+/* 3. Écran de combat : une seule consigne (le gros bouton), pas de doublons.
+      - la barre de PV sous le combat : le héros a déjà sa barre au-dessus de la tête ;
+      - la ligne d'actualité qui défile (« Le héros ref… »).
+      La carte de mission du haut (« Renais une fois ») et les 3 compétences restent : ce sont d'autres consignes. */
+#app.m-phone #combat-console #scene-bottom { display: none !important; }
+#app.m-phone #combat-console #news { display: none !important; }
+/* le gros bouton : son texte tient sur 2 lignes, il ne défile jamais (« …ts pour toujours ») */
+#app.m-phone #combat-console #next-action #next-action-text { white-space: normal !important; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-overflow: clip; }
+#app.m-phone #combat-console #next-action #next-action-text > * { animation: none !important; transform: none !important; }
+
+/* 4. Améliorations : le bandeau du haut avait 5 rangées de taille fixe (46/22/44/56/16 px). Le bouton « Tout acheter » est parti
+      dans la barre du bas : il restait un trou de ~100 px vide. Les rangées prennent la taille de leur contenu, les vides disparaissent. */
+#app.m-phone .m-uphead:not(.beg) { grid-template-rows: none !important; grid-auto-rows: auto; }
+#app.m-phone .m-uphead > :empty, #app.m-phone .m-uphead .m-missing:empty { display: none !important; }
+#app.m-phone .m-uphead > .m-uph-d:not(:has(button, .m-missing:not(:empty))) { display: none !important; }
+/* avec 3 compétences, le bouton n'a plus que 170 px : on garde le titre (2 lignes max), la 2e ligne qui défilait est retirée */
+#app.m-phone #combat-console .cc-attacks:has(#skill-bar > :nth-child(3)) ~ .cc-right #next-action-why { display: none !important; }

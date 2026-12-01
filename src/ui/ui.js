@@ -198,7 +198,7 @@ import { MENUS, SUB_LABELS, SUB_SHORT, TAB_LEAD, navPath, hostMenu, badgeText } 
 import { explainDisabled } from './why-off.js'; // v10.16 (B5)
 import { ELEMENTS, zoneElement } from '../core/elements.js'; // v9.3.1 : types
 import { syncPage } from './page.js'; // v10.4 (partie 1) : pages plein écran
-import { dockGold, fillDock } from './gold-dock.js'; // v10.17.1 (6) : bouton doré principal en bas du cadre
+import { dockGold, fillDock, footDock } from './gold-dock.js'; // v10.17.1 (6) : bouton doré principal en bas du cadre
 
 export { MENUS };
 
@@ -3455,6 +3455,7 @@ export class UI {
       const field = body.querySelector(`#${CSS.escape(id)}`);
       if (field && field.value !== value) field.value = value;
     }
+    if (this.root?.classList.contains('m-phone')) { try { footDock(this.$('panel'), body); } catch { /* jamais bloquant */ } } // v10.29 : téléphone, pied doré hors du défilement
     try { fillDock(body); } catch { /* jamais bloquant */ } // v10.17.1 (6) : le pied doré en bas de la fenêtre
     body.scrollTop = this.pendingScroll ?? scroll;
     this.pendingScroll = null;
