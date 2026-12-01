@@ -188,8 +188,10 @@
     const file = String(ev.filename || '').split('/').pop().split('?')[0];
     push('err', ev.message, file ? `${file}:${ev.lineno || 0}` : '');
   });
+  // Promesse rejetée dont la pile existe mais ne mentionne aucun fichier de notre domaine : venue d'une extension / d'un outil tiers.
+  const notOurs = (stack) => { const st = String(stack || ''); return /https?:\/\/|extension:\/\//.test(st) && !st.includes(location.origin); };
   addEventListener('unhandledrejection', (ev) => {
-    if (errors >= 5 || foreign(ev.reason?.stack) || foreign(ev.reason?.message || ev.reason)) return;
+    if (errors >= 5 || foreign(ev.reason?.stack) || foreign(ev.reason?.message || ev.reason) || notOurs(ev.reason?.stack)) return;
     errors += 1;
     push('err', `promesse rejetée : ${ev.reason?.message || ev.reason || '?'}`);
   });

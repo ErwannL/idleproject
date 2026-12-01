@@ -366,7 +366,7 @@ for (const el of $$('.reveal')) { if (io) io.observe(el); else el.classList.add(
 
 // ---------- Démarrage ----------
 $('#year').textContent = String(new Date().getFullYear());
-await setLang(pickLang());
+try { await setLang(pickLang()); } catch (e) { console.warn('langue :', e); } // jamais d'erreur non attrapée au démarrage
 loadGoals();
 const later = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 800));
 if (document.readyState === 'complete') later(startReel); else addEventListener('load', () => later(startReel), { once: true });
