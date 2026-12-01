@@ -106,8 +106,8 @@ test('partie 2 (10.13) : un renfort presque sans effet le dit (« Objet dépass�
   for (const page of pages) assert.ok(!/sharpen|Remettre au niveau|remettre au niveau/.test(page));
   assert.ok(pages[1].includes(html), 'la Forge garde la section de renfort');
   // v10.13 : la fiche PC de l'Équipement (kit) dit le retard dans l'en-tête, avec « Trouver mieux », et garde Améliorer en doré.
-  assert.ok(textOf(pages[0]).includes(`⚠ Objet dépassé · Niv. 3, ton étape : ${levelForStage(s.maxStage)}`), 'étiquette dans la fiche PC');
-  assert.ok(pages[0].includes('data-action="find-better" data-value="weapon"'));
+  // v10.30 : plus de bandeau « Objet dépassé / Presque sans effet » dans la fiche PC (la comparaison le montre déjà).
+  assert.ok(!pages[0].includes('class="de-old"'), 'pas de bandeau dans la fiche PC');
   assert.match(pages[0], /class="m-btn-gold"\s+data-action="upgrade-item"/, 'Améliorer est le bouton doré');
   // Sans retard de niveau : l'étiquette générale, et toujours « Trouver mieux ».
   const t = lagging(); t.equipment.weapon.level = levelForStage(t.maxStage);

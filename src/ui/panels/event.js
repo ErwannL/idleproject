@@ -351,7 +351,7 @@ function festPage(ui, state, f, news) {
       ['shop', 'Boutique', tab('shop', 'assets/ui/art106/event_lights_shop_chest.png'), 'Semaines 1 et 2'],
       ['calendar', 'Calendrier', tab('path', 'assets/ui/art106/event_lights_node_done.png'), '14 → 27/12']]
     : f.kind === 'grand'
-    ? [['adventure', 'Aventure', tab('adventure', 'assets/ui/art98/expedition_map.png'), `${festRecord(state).cleared}/${festTotalStages()} étapes`],
+    ? [['adventure', 'Expédition', tab('adventure', 'assets/ui/art98/expedition_map.png'), `${festRecord(state).cleared}/${festTotalStages()} étapes`],
       ['boss', 'World Boss', tab('boss', 'assets/ui/art106/hud_event_rift.png').replace('alt=""', 'alt="" style="filter:hue-rotate(140deg)"'), escapeHtml(grandBoss(f.boss).name)],
       ['rift', 'Brèche', tab('rift', 'assets/ui/art106/hud_event_rift.png'), 'Mode de la fête'],
       ['missions', 'Missions', tab('missions', 'assets/ui/art106/event_lights_mission_monsters.png'), ready ? `${ready} à récupérer` : 'Du jour et de la fête'],

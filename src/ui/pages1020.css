@@ -42,7 +42,7 @@
 @container mframe (min-width: 1090px) {
   #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel #panel-body > .m-frame.m-dsk > .d-cols3b { grid-template-rows: minmax(0, 1fr); }
 }
-#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .m-dsk .dsk-detail > :is(.m-btn-gold, .dsk-btns) { margin-top: auto; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .m-dsk .dsk-detail > :is(.m-btn-gold, .dsk-btns) { margin-top: 14px; } /* v10.30 */
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .m-dsk .dsk-detail > .dsk-btns { display: flex; flex-direction: column; justify-content: flex-end; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .m-dsk .dsk-detail > .dsk-btns > .m-btn-gold { order: 9; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .m-dsk .dsk-left .m-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 6px 4px; justify-items: center; }

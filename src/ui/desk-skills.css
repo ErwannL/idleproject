@@ -133,7 +133,7 @@
 #app:not(.m-phone) .m-dsk .dsk-spark { font-size: 28px; color: var(--m-gold-hi); line-height: 1; }
 #app:not(.m-phone) .m-dsk .dsk-note { margin: 12px 0 0; display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--m-soft); }
 #app:not(.m-phone) .m-dsk .dsk-note img { width: 18px; height: 18px; }
-#app:not(.m-phone) .m-dsk .dsk-btns { display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding-top: 8px; }
+#app:not(.m-phone) .m-dsk .dsk-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; padding-top: 8px; } /* v10.30 : juste sous le coût, plus collé en bas (il sortait de l'écran) */
 #app:not(.m-phone) .m-dsk .dsk-btns .m-sk-state { margin: 0; text-align: center; font-size: 15px; font-weight: 800; color: var(--m-soft); }
 #app:not(.m-phone) .m-dsk .dsk-btns .m-sk-state.good { color: var(--m-ok); }
 

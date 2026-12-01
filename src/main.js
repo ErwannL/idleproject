@@ -1912,6 +1912,7 @@ if (loaded.source === 'main' || loaded.source === 'backup') runOffline(state.las
 else save();
 // v9.1.0 : le joueur est prévenu quand sa partie n'est pas lue normalement.
 if (loaded.source === 'newer') setTimeout(() => ui.showNewerSave(loaded.newerVersion), 300);
+else if (loaded.source === 'new' && loaded.damaged) setTimeout(() => ui.toast('⚠ Sauvegarde illisible : une copie est gardée à part (idle-rpg.save.broken). Nouvelle partie en attendant.', '#ff8a8a'), 2500); // v10.30
 else if (loaded.source === 'backup') setTimeout(() => ui.toast('Sauvegarde principale illisible : la partie a repris sur la copie de secours.', '#ffb36b'), 2500);
 if (storageMissing) setTimeout(() => ui.toast('⚠ Stockage indisponible : la partie ne sera pas conservée à la fermeture.', '#ff8a8a'), 3000);
 

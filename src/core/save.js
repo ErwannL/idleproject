@@ -22,7 +22,8 @@ export function saveGame(state, storage, now = Date.now()) {
     storage.setItem(TMP_KEY, json);
     if (storage.getItem(TMP_KEY) !== json) throw new Error('copie temporaire illisible');
     const previous = storage.getItem(SAVE_KEY);
-    if (previous !== null) storage.setItem(BACKUP_KEY, previous);
+    // v10.30 : une principale illisible ne remplace jamais le secours (avant : le secours sain était écrasé au 1er enregistrement).
+    if (previous !== null && readable(previous)) storage.setItem(BACKUP_KEY, previous);
     storage.setItem(SAVE_KEY, json);
     storage.removeItem(TMP_KEY);
     return true;
@@ -33,10 +34,14 @@ export function saveGame(state, storage, now = Date.now()) {
   }
 }
 
+const readable = (raw) => { try { const p = JSON.parse(raw); return Boolean(p && typeof p === 'object'); } catch { return false; } };
+export const BROKEN_KEY = 'idle-rpg.save.broken';
+
 // Renvoie { state, source } avec source = 'main' | 'backup' | 'new' | 'newer'.
 // 'newer' : la sauvegarde vient d'une version plus récente du jeu ; elle n'est pas chargée et ne doit pas être
 // écrasée (le jeu bloque alors l'écriture et le dit), `newerVersion` donne son format.
 export function loadGame(storage, balance = BALANCE, now = Date.now()) {
+  let damaged = false;
   for (const [key, source] of [[SAVE_KEY, 'main'], [BACKUP_KEY, 'backup']]) {
     let raw = null;
     try {
@@ -49,15 +54,20 @@ export function loadGame(storage, balance = BALANCE, now = Date.now()) {
     try {
       parsed = JSON.parse(raw);
     } catch {
-      continue; // sauvegarde corrompue : on essaie la suivante
+      parsed = null;
     }
-    if (!parsed || typeof parsed !== 'object') continue;
+    if (!parsed || typeof parsed !== 'object') {
+      // v10.30 : sauvegarde corrompue gardée à part (jamais effacée en silence), puis on essaie la suivante.
+      damaged = true;
+      try { if (storage.getItem(BROKEN_KEY) === null) storage.setItem(BROKEN_KEY, raw); } catch { /* stockage plein */ }
+      continue;
+    }
     const version = Number.isInteger(parsed.version) ? parsed.version : 1;
     if (version > SAVE_VERSION) return { state: createNewState(now), source: 'newer', newerVersion: version };
     if (version < SAVE_VERSION) keepPreMigrationCopy(storage, version, raw);
-    return { state: sanitizeState(parsed, balance, now), source };
+    return { state: sanitizeState(parsed, balance, now), source, damaged };
   }
-  return { state: createNewState(now), source: 'new' };
+  return { state: createNewState(now), source: 'new', damaged };
 }
 
 function keepPreMigrationCopy(storage, version, raw) {

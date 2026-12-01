@@ -8,7 +8,7 @@ import { UNITS } from '../data/banners.js';
 import {
   survivalArmor, survivalDamageMult, survivalSeconds, survivalStatus, survivalWaveLevel,
 } from '../core/event-survival.js';
-import { companionMultiplier } from '../core/companions.js';
+import { companionMultiplier, teamKind } from '../core/companions.js';
 import { stageLabel } from '../core/combat.js';
 import { escapeHtml, formatNumber, img } from './common.js';
 import { festGive, unitArt, unitName } from './panels/event.js';
@@ -62,7 +62,7 @@ const lives = (n, max) => `<span class="sv-lives" aria-label="${n} vie${n > 1 ? 
 
 function picker(state, st) {
   const owned = state.companions?.owned ?? {};
-  const list = UNITS.filter((c) => owned[c.id] && !owned[c.id].trial)
+  const list = UNITS.filter((c) => owned[c.id] && !owned[c.id].trial && teamKind(c) !== 'pet') // v10.30 : compagnons seulement, pas les familiers
     .map((c) => ({ c, feat: st.featured.includes(c.id), m: companionMultiplier(state, c.id) }))
     .sort((a, b) => Number(b.feat) - Number(a.feat) || b.m - a.m);
   if (!list.length) return '<div class="sv-card">Aucun compagnon : invoque-en un pour jouer.</div>';

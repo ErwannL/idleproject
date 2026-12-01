@@ -511,6 +511,8 @@ function riftRec(rec, now) {
   const today = dayKey(now);
   rec.fest.rift ??= { stock: RF().perDay, refill: today, run: null, best: 0, firsts: [] };
   const r = rec.fest.rift;
+  if (!r.refill) r.refill = today; // v10.30 : date vide (sauvegarde) → stock NaN → Brèche infinie
+  if (!Number.isFinite(r.stock)) r.stock = 0;
   if (r.refill !== today) {
     const days = Math.max(1, Math.round((new Date(`${today}T12:00:00`) - new Date(`${r.refill}T12:00:00`)) / DAY));
     r.stock = Math.min(RF().maxStock, r.stock + RF().perDay * days);

@@ -1107,7 +1107,9 @@ export class UI {
       case 'skill-sel': { // v9.1.3 : case de la grille · v10.13 (lot 4) : sur PC, la carte reste choisie ; avec une place de la barre armée, elle s'y met
         const [kind, sid] = String(value).split(':');
         if (v.skillSlot != null && kind === 's') {
-          if (a.setSkillSlot?.(sid, v.skillSlot)) v.skillSlot = null; else this.toast('Apprends d\'abord cette compétence (1 point)', '#ffb36b');
+          // v10.30 : compétence pas encore apprise → on l'apprend (s'il y a des points) puis on la pose dans la place choisie.
+          if (!a.setSkillSlot?.(sid, v.skillSlot) && a.learnSkill?.(sid) !== false && a.setSkillSlot?.(sid, v.skillSlot)) this.toast('Compétence apprise et placée', '#7ee08a');
+          if (activeSkills(this.state).some((s) => s.id === sid)) v.skillSlot = null; else this.toast('Pas assez de points pour apprendre cette compétence', '#ffb36b');
         }
         local(() => { v.skillSel = value; v.mDSkMode = kind === 'r' ? 'r' : 's'; });
         break;
@@ -1689,6 +1691,7 @@ export class UI {
       case 'open-looks': if (el.closest('#modal')) this.closeModal(); this.openTab('looks'); break; // v9.2.2 : sous-onglet Héros › Apparences
       case 'claim-bounty': a.claimBounty(); break;
       case 'bounty-go': a.goToStage(Number(value)); break;
+      case 'toggle-view': local(() => { v[value] = v[value] === false; }); break; // v10.30 : Essai gratuit du World Boss
       case 'toggle-tips': event.preventDefault(); local(() => { v.tipsOpen = v.tipsOpen === false; }); break;
       case 'wear-set': a.wearSet(value); break; // v9.1.3 : mannequins fondus dans le coffre
       case 'auto-mannequin': a.setAutoMannequin(this.state.ui.autoMannequin === false); break;

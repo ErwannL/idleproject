@@ -48,7 +48,7 @@ const A1014 = 'assets/ui/art1014/'; // v10.14.1 : décors et icônes des fêtes
 const TABS = {
   aurora: AURORA_TABS.map((id) => ({ id })), // v10.22 : écrans du Festival (ui/aurora-hub.js)
   grand: [
-    { id: 'adventure', label: 'Aventure', art: `${A1014}fest_tab_adventure.png` },
+    { id: 'adventure', label: 'Expédition', art: `${A1014}fest_tab_adventure.png` },
     { id: 'boss', label: 'World Boss', art: null },
     { id: 'rift', label: 'Brèche', art: `${A1014}fest_tab_rift.png` },
     { id: 'survival', label: 'Survie', art: null }, // v10.23 lot C-3 : Survie des Compagnons (icône : dessin à faire)

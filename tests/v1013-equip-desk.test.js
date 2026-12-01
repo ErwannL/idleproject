@@ -122,7 +122,7 @@ test('PC : un seul bouton doré par fiche, jamais « Renforcer +1 » ni « Remet
     assert.ok(!/Renforcer \+1|Remettre au niveau|btn btn-gold/.test(html), `mode ${itemTab} : pas d'ancien bouton`);
   }
   const up = inventoryPanel.render(uiWith({ selectedItemId: w.id, itemTab: 'up' }), s);
-  assert.ok(up.includes('class="de-old"') && up.includes('data-action="find-better"'), 'étiquette « Objet dépassé » et « Trouver mieux »');
+  assert.ok(!up.includes('class="de-old"'), 'v10.30 : plus de bandeau « Objet dépassé » sur PC');
   // Objet du sac (non porté) : le doré est « Équiper », jamais en double avec « Mieux dans ton sac ».
   const bag = makeItem(s, 'dagger', 'epic', 200, BALANCE, new Rng(4)); s.inventory.push(bag);
   const eq = inventoryPanel.render(uiWith({ selectedItemId: bag.id }), s);

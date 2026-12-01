@@ -57,7 +57,7 @@ export function deskView(ui, state, ctx) {
 // ---------------------------------------------------------------------------------------------------------------------
 function whoRow(state, ctx) {
   const one = (id, name, art, rarity, todo) => `<button type="button" class="em-who r-${rarity}${ctx.who === id ? ' on' : ''}" data-action="gear-who" data-value="${e(id)}" aria-pressed="${ctx.who === id}" aria-label="${e(name)}" title="${e(name)}">${art}${todo ? '<i class="m-bang" aria-label="Une amélioration est possible">!</i>' : ''}</button>`;
-  const list = [one('hero', 'Héros', animCanvas('hero', 34, 34, 2), 'common', heroTodo(state, ctx.plan)), ...ctx.team.map((u) => one(u.id, u.name, companionStill(u), u.rarity, unitTodo(state, u)))];
+  const list = [one('hero', 'Héros', animCanvas('hero', 52, 52, 2) /* v10.30 (PC) : plus de marge, l'arme ne sort plus du cadre */, 'common', heroTodo(state, ctx.plan)), ...ctx.team.map((u) => one(u.id, u.name, companionStill(u), u.rarity, unitTodo(state, u)))];
   return `<div class="de-whos" role="group" aria-label="Personnage">${list.join('')}</div>`;
 }
 
@@ -211,7 +211,8 @@ function itemDetail(ui, state, ctx) {
   // « Objet dépassé · Niv. 310, ton étape : 325 » + « Trouver mieux » (lot 2) : seulement quand le renfort n'apporte presque rien.
   let weak = false;
   if (!wearer && !pv.atMax) { const g = upgradeGainPct(pv); weak = g !== null && g < WEAK_GAIN_PCT; }
-  const oldTag = weak ? `<div class="de-old" role="note"><b>${e(weakLabel(state, item))}</b>${mBtn('Trouver mieux ›', { action: 'find-better', value: hslot, cls: 'auto' })}</div>` : '';
+  // v10.30 (PC) : plus de bandeau « Presque sans effet » : la comparaison « à la place de … » le montre déjà.
+  const oldTag = '';
   const head = `<div class="de-head">${mTile(item, { size: 110, plus: ups ? `+${ups}` : '' })}
       <div class="de-hid"><b class="de-name r-${item.rarity}">${e(item.name)}</b><div class="em-pills">${rarPill(item.rarity)}${pill('slot', unit && wearUnit ? slotName(wearUnit, eqSlot(item)) : HERO_SLOTS[hslot] ?? '')}${base.signature ? pill('anc', 'Ancestral') : ''}</div>
         ${pv.max ? `<div class="em-lvl"><span>Renfort +${pv.level} <small>/ ${pv.max}</small></span>${mBar(ratio(pv.level, pv.max))}</div>` : ''}</div></div>${oldTag}${betterEquipBtn(item, flags, mode)}`;

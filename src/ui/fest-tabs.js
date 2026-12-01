@@ -215,7 +215,7 @@ function storyTab(f, m, nav) {
 
 // ---- Boutique ----------------------------------------------------------------------------------------------------
 const SHOP_LOOK = {
-  ticketLimited: { name: 'Ticket de compagnon', art: `${A106}event_lights_shop_tickets.png` },
+  ticketLimited: { name: 'Ticket de compagnon', wallet: true }, // v10.30 : le même ticket que Boutique et Invocation
   ticketPermanent: { name: 'Ticket permanent', wallet: true },
   ticketPet: { name: 'Ticket de familier', wallet: true },
   ssrFragment: { name: 'Fragment Légendaire', icon: 'icon_crown' },

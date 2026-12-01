@@ -44,11 +44,13 @@ export function sanitizeEconomy(raw) {
     out.ledger.got = map(l.got, (v) => map(v, (x) => int(x, 100000)));
   }
   if (raw.events && typeof raw.events === 'object') {
-    for (const [id, e] of Object.entries(raw.events).slice(0, 40)) {
+    // v10.30 : on garde les 60 événements les PLUS RÉCENTS (ajoutés en dernier), plus avant les 40 plus anciens.
+    for (const [id, e] of Object.entries(raw.events).slice(-60)) {
       if (!/^[a-z0-9_-]{1,40}$/.test(id) || !e || typeof e !== 'object') continue;
       out.events[id] = {
         cleared: int(e.cleared, 1000), coins: int(e.coins), bought: Object.fromEntries(Object.entries(e.bought ?? {}).slice(0, 20).map(([k, v]) => [String(k).slice(0, 20), int(v, 1000)])),
-        goals: Object.fromEntries(Object.entries(e.goals ?? {}).slice(0, 20).map(([k, v]) => [String(k).slice(0, 20), int(v)])),
+        goals: Object.fromEntries(Object.entries(e.goals ?? {}).slice(0, 64).map(([k, v]) => [String(k).slice(0, 20), int(v, 1e300)])), // v10.30 : 22 objectifs par fête, dégâts > 1e9
+        ...(Number.isFinite(e.powerRef) && e.powerRef > 0 ? { powerRef: Math.min(e.powerRef, 1e300) } : {}), // v10.30 : puissance de référence de la fête
         claimed: Array.isArray(e.claimed) ? e.claimed.filter((x) => typeof x === 'string').slice(0, 40) : [],
         boss: { day: typeof e.boss?.day === 'string' ? e.boss.day.slice(0, 10) : '', used: int(e.boss?.used, 100), best: int(e.boss?.best, 1e300) },
         fragment: e.fragment === true,
