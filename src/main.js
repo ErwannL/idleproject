@@ -2237,7 +2237,9 @@ function frame(ts) {
   // v10.4 (partie 1) : page plein écran ouverte → la scène, voilée et recopiée en petit, est dessinée à ≈ 30 i/s.
   // v10.24.4 : idem sous un écran plein cadre opaque (écran de la fête, écran Événements, combat de World Boss) : la scène
   // n'y est pas visible, et la dessiner à 60 i/s derrière faisait chauffer et ramer le téléphone.
-  const covered = ui.arenaOpen || Boolean(ui.festHub || ui.events || ui.root.querySelector('.wb-overlay'));
+  // v10.28 (A) : le combat de World Boss est posé dans <body>, hors de #app : `ui.root.querySelector` ne le trouvait
+  // jamais, et la scène de campagne continuait d'être dessinée derrière lui.
+  const covered = ui.arenaOpen || Boolean(ui.festHub || ui.events || document.querySelector('.wb-overlay'));
   sceneDt = covered ? 0 : sceneDt + dt;
   if (!covered && (sceneDt >= 1 / 35 || !ui.root.classList.contains('page-ui'))) { renderer.render(state, world, sceneDt); sceneDt = 0; }
   // v10.24.4 : sous un écran plein cadre, le HUD caché n'est remis à jour que 5 fois par seconde (avant : 60, une dizaine

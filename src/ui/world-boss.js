@@ -116,6 +116,14 @@ export function openWorldBoss(state, actions) {
       const vw = fest ? 1640 : 1230;
       // v10.16 (A7) : la scène prend au moins 45 % de la hauteur de l'écran (60 % visés), sans bandes vides.
       const vh = Math.min(fest ? 2000 : 1500, Math.round((h * 0.6 * vw) / w));
+      // v10.28 (A) : la scène (1640 px CSS) était dessinée à la densité du téléphone (×2,6 à ×3) puis réduite ×0,25 :
+      // une toile de 4300×5300 px (23 Mpx, ≈ 90 Mo) redessinée 60 fois par seconde. Elle est maintenant dessinée à la
+      // taille réelle de l'écran (≈ 1230 px de large) : même cadrage (410 px logiques), même netteté, 15× moins de pixels.
+      const sdpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+      scene.r.dprOverride = 1;
+      scene.resize(vw, vh);
+      const s0 = scene.r.scale;
+      scene.r.dprOverride = Math.max(1, Math.round((s0 * w * sdpr) / vw)) / s0;
       scene.resize(vw, vh);
       const k = w / vw;
       canvas.classList.add('wb-portrait');
@@ -127,6 +135,7 @@ export function openWorldBoss(state, actions) {
       live.style.top = `${Math.round(top + vh * k + 10)}px`;
       live.classList.toggle('hidden', h - (top + vh * k) < 140);
     } else {
+      scene.r.dprOverride = null; // v10.28 (A) : paysage (PC) inchangé
       scene.resize(w, h);
       canvas.classList.remove('wb-portrait');
       canvas.style.transform = '';

@@ -127,7 +127,8 @@ export function openFestBattle(ui, spec, hooks = {}) {
   root.querySelector('.fest-hub')?.classList.add('fh-recede');
   const q = (sel) => el.querySelector(sel);
   const canvas = q('.fb-canvas');
-  const scene = new FestBattleScene(canvas, sim, { calm, art: s.art, ground: s.ground, phone });
+  const world = s.f?.art?.regions ? ['exp1', 'exp2', 'exp3'][s.f.art.regions.indexOf(s.art)] ?? null : null; // v10.28 (B)
+  const scene = new FestBattleScene(canvas, sim, { calm, art: s.art, ground: s.ground, phone, world });
   const ctx = { el, sim, scene, s, raf: 0, acc: 0, last: 0, ended: false, result: null, lag: 1 };
   open = ctx;
   const fit = () => {

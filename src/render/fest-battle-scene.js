@@ -8,6 +8,7 @@
 // durée, au même rythme. L'issue (victoire, étoiles, récompense) est donc exactement celle de festFight : rien de ce
 // qui se passe dans cette copie n'est gardé.
 import { SceneRenderer } from './scene.js';
+import { BG } from './bg.js';
 import { BALANCE } from '../data/balance.js';
 import { ZONES } from '../data/zones.js';
 import { BOSSES, ENEMIES } from '../data/enemies.js';
@@ -125,12 +126,28 @@ function picture(url) {
 }
 export function preloadFestBattle(urls = []) { for (const u of urls) picture(u); }
 
+// v10.28 (B) : les 3 mondes de l'Expédition du Grand Gel, en vrais décors à calques (comme les mondes du jeu), au lieu
+// de la bande de carte (960×200) agrandie ×2 à ×4. Calques recolorés depuis assets/bg (tools : recolor), à remplacer
+// par des dessins propres (LISTE PixelLab, partie B du prompt 10.28).
+const L = (file, factor, y, anchor = 'ground', extra = {}) => ({ file, factor, anchor, y, front: false, ...extra });
+export const EXP_WORLDS = [
+  { id: 'exp1', name: 'Avant-poste gelé', sky: ['#141a44', '#28357a', '#4d63b4', '#9fb4e6'], ground: '#141c30',
+    layers: [L('mountains_clouds.png', 0.03, 4, 'top', { drift: 3 }), L('mountains_far.png', 0.05, -148), L('mountains_pines.png', 0.4, -108), L('mountains_near.png', 0.7, -62), L('mountains_ground.png', 1, -8), { file: 'mountains_front.png', factor: 1.25, anchor: 'ground', y: 7, front: true }] },
+  { id: 'exp2', name: 'Forêt de sapins', sky: ['#4f6e9c', '#7896c0', '#a9c2e0', '#dbe8f6'], ground: '#0c1a22',
+    layers: [L('mountains_clouds.png', 0.03, 4, 'top', { drift: 2 }), L('exp2_far.png', 0.07, -320), L('exp2_trees.png', 0.42, -320), L('exp2_near.png', 0.7, -62), L('mountains_ground.png', 1, -8), { file: 'mountains_front.png', factor: 1.25, anchor: 'ground', y: 7, front: true }] },
+  { id: 'exp3', name: 'Sanctuaire de glace', sky: ['#060b26', '#11245a', '#1f4f8e', '#3f8cc4'], ground: '#0a1230',
+    layers: [L('exp3_far.png', 0.05, -148), L('exp3_ruins.png', 0.2, -126), L('exp3_pools.png', 0.3, -130), L('exp3_near.png', 0.7, -62), L('exp3_ground.png', 1, -8), { file: 'mountains_front.png', factor: 1.25, anchor: 'ground', y: 7, front: true }] },
+];
+for (const w of EXP_WORLDS) BG[w.id] = { sky: w.sky, ground: w.ground, layers: w.layers };
+const SNOW_ZONE = ZONES.find((z) => z.id === 'mountains');
+
 export class FestBattleScene {
   // opts = { calm, art (url du décor), ground (part de la hauteur de l'image où posent les pieds), phone }
-  constructor(canvas, sim, { calm = false, art = null, ground = 0.86, phone = false } = {}) {
+  constructor(canvas, sim, { calm = false, art = null, ground = 0.86, phone = false, world = null } = {}) {
     this.canvas = canvas;
     this.sim = sim;
     this.art = art;
+    this.world = world; // v10.28 (B)
     this.ground = ground;
     this.r = new SceneRenderer(canvas);
     this.r.calm = calm;
@@ -141,6 +158,11 @@ export class FestBattleScene {
     this.shownDealt = 0;
     const back = this.r.drawBackground.bind(this.r);
     this.r.drawBackground = (ctx, zone, scroll, front = false) => {
+      if (this.world) { // v10.28 (B) : monde de l'Expédition (calques + neige qui tombe), défilement continu
+        back(ctx, { ...zone, id: this.world }, scroll + (this.walk ?? 0), front);
+        this.r.drawAmbient(ctx, SNOW_ZONE, scroll + (this.walk ?? 0), front);
+        return;
+      }
       const im = picture(this.art);
       if (!im) { back(ctx, zone, scroll, front); return; }
       if (front) { this.r.drawAmbient(ctx, zone, scroll, true); return; }

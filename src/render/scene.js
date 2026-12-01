@@ -304,7 +304,8 @@ export class SceneRenderer {
     // Étape 3 : écran de téléphone (portrait) → un peu plus de champ, pour voir les ennemis arriver.
     // v9.7.1 : cadrage basé sur la taille du héros (≈ 15 % de la hauteur de scène) et échelle toujours nette :
     // scale × devicePixelRatio est un entier (100 %, 125 %, 150 %…), plus de demi-pas ni de pixels inégaux.
-    const dpr = window.devicePixelRatio || 1;
+    // v10.28 (A) : `dprOverride` : densité imposée (World Boss sur téléphone : toile à la taille réelle de l'écran).
+    const dpr = this.dprOverride ?? (window.devicePixelRatio || 1);
     const pref = (SIZE_PREFS[SceneRenderer.sizePref] ?? 1) * (this.zoom ?? 1); // v9.8 (I6) : zoom propre (vitrine). Paramètres > Interface > Taille des personnages
     // v9.8.1 : portrait de téléphone seulement si la fenêtre elle-même est étroite (une scène étroite à côté du panneau
     // sur PC n'est pas un téléphone : la grande barre du boss y reste).

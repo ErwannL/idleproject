@@ -1,0 +1,21 @@
+/* v10.28 (D) : Équipe › Compagnons sur téléphone — on voit enfin les personnages.
+   Avant (412×915) : la liste n'avait que 183 px de haut (une demi-rangée de cartes, coupée sous les têtes), sous le titre,
+   l'équipe, les filtres, un bandeau de 2 lignes, et au-dessus de 2 gros boutons empilés (114 px). Téléphone seulement. */
+/* 1. Toute la fenêtre défile (l'équipe part vers le haut), la liste n'a plus sa petite boîte à elle. */
+#app#app.m-phone #panel-body > .m-frame.mt-comp:has(> .mt-scroll) { overflow-y: auto; overscroll-behavior: contain; }
+#app#app.m-phone #panel-body > .m-frame.mt-comp > .mt-scroll { flex: none; overflow: visible; min-height: auto; }
+/* 2. Titre plus bas (l'onglet dit déjà « Compagnons »). */
+#app.m-phone .mt-comp > .m-title { min-height: 0; padding-block: 2px; }
+#app.m-phone .mt-comp > .m-title .m-title-in { padding-block: 4px; }
+#app.m-phone .mt-comp > .m-title b { font-size: 18px; }
+/* 3. Bandeau du niveau d'équipe : remplacé par une pastille « Niv. d'équipe 20/20 » dans l'en-tête (partie D du prompt). */
+#app#app.m-phone .mt-tlv { display: none; }
+/* 4. Les 2 boutons du bas plus bas (84 px au lieu de 96 + marges). */
+#app#app#app.m-phone .gold-dock .mt-actions { gap: 6px; margin-bottom: 4px; }
+#app#app#app.m-phone .gold-dock .mt-actions > .m-btn-gold { min-height: 44px; }
+#app#app#app.m-phone .gold-dock .mt-actions > .m-btn:not(.m-btn-gold) { min-height: 34px; }
+/* 5. Cartes : personnage 1,4× plus grand. */
+#app.m-phone .mt-ucard .mt-art { height: 96px; }
+#app.m-phone .mt-ucard .mt-art img { max-height: 92px; max-width: 92px; width: 92px; height: 92px; }
+/* 6. Équipe : personnages plus grands. */
+#app.m-phone .mt-team .mt-bu-btn :is(img, canvas) { transform: scale(1.18); transform-origin: 50% 100%; }
