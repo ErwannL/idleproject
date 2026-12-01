@@ -49,7 +49,7 @@ function nextReset() {
 // deux est ouvert ; le verrou de la Tour ne bloque plus le Défi.
 export default {
   id: 'tower',
-  title: 'Défis',
+  title: 'Tour', // v10.28.0 E
   icon: 'icon_tower',
   extra: (ui, state) => (towerUnlocked(state) ? `Record : <b class="num">${state.towerBest ?? 0}</b>` : ''),
   render(ui, state) {
@@ -112,7 +112,7 @@ function phoneView(ui, state, parts, tab, tile = '') {
   const body = tab === 'challenge' ? phoneChallenge(state) : phoneTower(ui, state);
   const sheet = ui.view.towerInfo ? phoneSheet(state, tab) : '';
   const fill = tab === 'challenge' ? '' : '<div class="page-fill page-fill-tower" aria-hidden="true"></div>'; // v10.18 (3.7) : illustration dans la place libre au-dessus de « Monter »
-  return `<div class="m-frame cb-frame">${mTitle('icon_tower', 'Défis', true)}${modes.length > 1 ? mModes(modes, tab, { size: 64 }) : ''}${tile}${body}${fill}${sheet}</div>`;
+  return `<div class="m-frame cb-frame">${mTitle('icon_tower', 'Tour', true)}${modes.length > 1 ? mModes(modes, tab, { size: 64 }) : ''}${tile}${body}${fill}${sheet}</div>`;
 }
 
 function phoneTower(ui, state) {

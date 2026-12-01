@@ -853,6 +853,20 @@ export class UI {
     if (this.root.classList.contains('m-phone')) {
       const all = [...el.querySelectorAll('.subtab')];
       el.classList.toggle('m-many', all.length > 5);
+      // v10.28.0 E : la rangée qui défile montre une flèche (‹ ou ›) tant qu'il reste des onglets cachés de ce côté.
+      // Simple repère (on fait glisser la rangée) : elle ne prend pas les touches et ne recouvre aucun onglet cliquable.
+      const host = el.parentElement;
+      if (!host.querySelector(':scope > .sub-arrow')) host.insertAdjacentHTML('beforeend', '<i class="sub-arrow l" aria-hidden="true">‹</i><i class="sub-arrow r" aria-hidden="true">›</i>');
+      const arrows = host.querySelectorAll(':scope > .sub-arrow');
+      const edge = () => {
+        const many = el.classList.contains('m-many') && el.scrollWidth > el.clientWidth + 4;
+        const [l, r] = arrows;
+        const top = `${el.offsetTop + el.offsetHeight / 2}px`;
+        l.style.top = top; r.style.top = top; l.style.left = `${el.offsetLeft}px`; r.style.left = `${el.offsetLeft + el.offsetWidth - 26}px`;
+        l.hidden = !many || el.scrollLeft <= 4; r.hidden = !many || el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+        el.classList.toggle('sub-more-l', !l.hidden); el.classList.toggle('sub-more-r', !r.hidden);
+      };
+      el.onscroll = edge; edge(); requestAnimationFrame(edge); setTimeout(edge, 400);
       for (const b of el.querySelectorAll('.subtab.locked span')) b.textContent = b.textContent.replace(/^🔒\s*/, ''); // le cadenas passe en pastille (CSS) : il ne mange plus la largeur du nom
       const fit = () => {
         for (const b of all) {

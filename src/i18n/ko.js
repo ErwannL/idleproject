@@ -558,3 +558,7 @@ for (const [k, v] of Object.entries(EXACT_1024_BOSS)) if (!Object.hasOwn(EXACT, 
 import { EXACT_1024_QUESTS, patterns1024Quests } from './ko-1024-quests.js';
 for (const [k, v] of Object.entries(EXACT_1024_QUESTS)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
 PATTERNS.push(...patterns1024Quests());
+// v10.28.0 : Tour, carte « héros gratuit au max », Expédition continue (./ko-1028.js).
+import { EXACT_1028, patterns1028 } from './ko-1028.js';
+for (const [k, v] of Object.entries(EXACT_1028)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+PATTERNS.push(...patterns1028());

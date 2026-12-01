@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 // v10.25.0 (partie C 1-4, 5 (prix), 7 ; partie E Classement / Guilde) : pages PC remplies, Donjons sans « Essences » de forge.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,12 +25,14 @@ test('C7 : Glacier éternel donne des « Essences de maîtrise », plus les « E
   for (const g of Object.values(DUNGEON_GAIN)) assert.notEqual(g.label, 'Essences');
 });
 
-test('C3 / E : aperçu Classement et Guilde (podium en silhouettes « Dessin à faire », récompenses dites exemples)', () => {
+test('C3 / E : aperçu Classement et Guilde (podium en portraits HD depuis la 10.28.0, récompenses dites exemples)', () => {
   for (const kind of ['ranking', 'guild']) {
     const html = rankPreview(kind);
     assert.equal((html.match(/class="rp-place/g) ?? []).length, 3);
-    assert.equal((html.match(/Dessin à faire/g) ?? []).length, 3);
-    assert.ok(!/<img[^>]*rp-sil/.test(html), 'pas de faux dessin sur le podium');
+    // v10.28.0 E : vrais portraits HD (fichiers présents), plus de « Dessin à faire »
+    assert.equal((html.match(/Dessin à faire/g) ?? []).length, 0);
+    for (const [, f] of html.matchAll(/src="(assets\/hd\/px\/[^"]+)"/g)) assert.ok(existsSync(new URL(`../${f}`, import.meta.url)), f);
+    assert.equal((html.match(/class="rp-art"/g) ?? []).length, 3);
     assert.match(html, /exemple/i);
     assert.equal(RANK_PREVIEW[kind].rewards.length, 4);
   }

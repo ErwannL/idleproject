@@ -29,7 +29,7 @@ export function badgeText(n) {
 }
 export const SUB_LABELS = {
   camp: 'Bastion', upgrades: 'Améliorations', skills: 'Compétences', tree: 'Talents', hero: 'Fiche', inventory: 'Équipement', forge: 'Forge', looks: 'Apparences',
-  companions: 'Compagnons', expeditions: 'Expéditions', summon: 'Invocation', shop: 'Boutique', event: 'Événement', campaign: 'Carte', dungeons: 'Donjons', tower: 'Défis', arena: 'Arène',
+  companions: 'Compagnons', expeditions: 'Expéditions', summon: 'Invocation', shop: 'Boutique', event: 'Événement', campaign: 'Carte', dungeons: 'Donjons', tower: 'Tour', /* v10.28.0 E : « Défis » prêtait à confusion avec les Défis de l'événement */ arena: 'Arène',
   boss: 'Boss', world: 'Monde', encyclopedia: 'Collections', contracts: 'Missions', daybook: 'Objectifs', inbox: 'À récupérer', ranking: 'Classement', guild: 'Guilde', stats: 'Statistiques', options: 'Paramètres',
 };
 // v10.1 (P1 §2.4) : une phrase sous le titre de chaque onglet — ce que fait l'écran.
@@ -46,7 +46,7 @@ export const TAB_LEAD = {
   event: 'Un événement à durée limitée : avance sur sa carte pour ses récompenses.',
   campaign: 'La carte des mondes : choisis l\'étape où ton héros combat.',
   dungeons: 'Une clé ouvre un donjon : quelques salles, un boss, un gros coffre.',
-  tower: 'Défis du jour et de la semaine : la Tour et le Défi.', // v10.3 : l'Arène a son onglet
+  tower: 'La Tour de l\'Éternité et le Défi de la semaine.', // v10.3 : l'Arène a son onglet
   arena: 'Tes compagnons en cartes affrontent les monstres d\'étage en étage.',
   boss: 'Les boss vaincus te donnent des pouvoirs à placer.',
   encyclopedia: 'Tout ce que tu as découvert : monstres, objets, compagnons.',

@@ -20,3 +20,25 @@
 #app:not(.m-phone) .ev1023.ev-page .ev-summon .ev-gold span { white-space: nowrap; }
 #app:not(.m-phone) .ev1023.ev-page .ev-summon .ev-rw-btn { padding-inline: 10px; min-width: max-content; }
 #app:not(.m-phone) .ev1023.ev-page .ev-summon .ev-gold { padding-inline: 12px; }
+
+/* E : podiums d'exemple du Classement et de la Guilde : portrait HD cadré sur le buste (PC et téléphone) */
+#app .rp-sil.rp-drawn { border-style: solid; border-color: rgba(255, 215, 106, .45); overflow: hidden; background: radial-gradient(circle at 50% 30%, #2c3560, #0d1226); }
+#app .rp-sil.rp-drawn .rp-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; image-rendering: pixelated; }
+
+/* E : téléphone, Bastion : « Ton Bastion se met au travail » ne couvre plus le haut de la liste. Le message passe en bas,
+   au-dessus de la barre d'onglets, en version compacte (lignes en pastilles) ; il s'efface toujours seul au bout de 6 s. */
+#app#app#app.m-phone .bs-kick.bs-toast { top: auto !important; bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; left: 8px !important; right: 8px !important;
+  max-width: none !important; width: auto !important; padding: 8px 10px !important; display: flex !important; flex-wrap: wrap; gap: 4px 6px !important; align-items: center; }
+#app#app#app.m-phone .bs-kick.bs-toast > b { flex: 1 0 100%; font-size: 14px !important; }
+#app#app#app.m-phone .bs-kick.bs-toast > span { display: inline-flex !important; gap: 4px; font-size: 12px !important; padding: 2px 6px; border-radius: 8px; background: rgba(255,255,255,.07); }
+#app#app#app.m-phone .bs-kick.bs-toast > span img { width: 16px !important; height: 16px !important; }
+
+/* E : téléphone, sous-onglets de Plus (et des autres menus à plus de 5 onglets) : flèches ‹ › tant qu'il reste des onglets
+   cachés, et fondu du seul côté qui en cache. PC : rien ne change (les flèches n'existent que sur téléphone). */
+#app .sub-arrow { display: none; }
+#app.m-phone #panel > .sub-arrow:not([hidden]) { display: grid; place-items: center; position: absolute; z-index: 4; width: 26px; height: 40px; transform: translateY(-50%); padding: 0; border: 1px solid rgba(255, 215, 106, .55); border-radius: 8px;
+  background: rgba(13, 20, 39, .92); color: #ffd76a; font-size: 22px; font-weight: 900; line-height: 1; box-shadow: 0 0 10px rgba(0, 0, 0, .6); pointer-events: none; font-style: normal; }
+#app#app#app.m-phone #panel #panel-subtabs.m-many { animation: none; -webkit-mask-image: none; mask-image: none; }
+#app#app#app.m-phone #panel #panel-subtabs.m-many.sub-more-r:not(.sub-more-l) { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+#app#app#app.m-phone #panel #panel-subtabs.m-many.sub-more-l:not(.sub-more-r) { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px); mask-image: linear-gradient(90deg, transparent, #000 40px); }
+#app#app#app.m-phone #panel #panel-subtabs.m-many.sub-more-l.sub-more-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }

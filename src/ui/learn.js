@@ -26,7 +26,7 @@ export const LEARN = [
   // v10.3 (audit 2.1) : l'Arène a son onglet (étape 25) ; les Défis ont leur propre carte quand ils s'ouvrent (étape 45).
   { id: 'tower', stage: 25, tab: 'arena', art: 'assets/ui/art98/arena.png', title: 'Arène', what: 'Tes compagnons deviennent des cartes : place-les et affronte les étages.', gain: 'Des gemmes, des éclats et des grimoires à chaque étage franchi.' },
   { id: 'dungeons', stage: 30, tab: 'dungeons', art: 'assets/ui/art101/banner_dungeons.png', title: 'Donjons', what: 'Une clé ouvre un donjon : quelques salles et un boss.', gain: 'Objets d\'ensemble, grimoires et pierres.' },
-  { id: 'defis', stage: 45, tab: 'tower', art: 'assets/ui/art98/tower.png', title: 'Défis', what: 'Le Défi de la semaine, puis la Tour : des combats à règles spéciales.', gain: 'Des récompenses à chaque palier franchi.' },
+  { id: 'defis', stage: 45, tab: 'tower', art: 'assets/ui/art98/tower.png', title: 'Tour', what: 'La Tour de l\'Éternité et le Défi de la semaine : des combats à règles spéciales.', gain: 'Des récompenses à chaque palier franchi.' },
 ];
 
 const learned = (st) => (st.ui.learned ??= []);

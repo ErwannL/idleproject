@@ -15,7 +15,7 @@ test('10.12 combat : mobile-combat.css est chargé après mobile-kit.css et chaq
 });
 
 test('10.12 combat : chaque onglet rend un cadre + cartouche du kit sur téléphone, et garde sa voie PC', () => {
-  for (const [file, title] of [['campaign', 'Carte'], ['dungeons', 'Donjons'], ['arena', 'Arène'], ['tower', 'Défis'], ['event', 'Événement']]) {
+  for (const [file, title] of [['campaign', 'Carte'], ['dungeons', 'Donjons'], ['arena', 'Arène'], ['tower', 'Tour'] /* v10.28.0 E */, ['event', 'Événement']]) {
     const js = src(`src/ui/panels/${file}.js`);
     assert.match(js, /isPhoneUi\(ui\)/, `${file} : détecte le téléphone`);
     assert.match(js, /mobile-kit\.js/, `${file} : utilise le kit`);
