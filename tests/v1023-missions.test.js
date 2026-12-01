@@ -69,14 +69,14 @@ test('C-5 : nouveaux types comptés une seule fois (émis par C-1..C-3, jamais r
   assert.ok(!/trackMissions\(/.test(readFileSync(new URL('../src/core/fest.js', import.meta.url), 'utf8')), 'core/fest.js ne recompte pas');
 });
 
-test('C-5 : récompenses autorisées seulement (pas d\'essences, pas de nouvelle monnaie)', () => {
-  const ok = new Set(['gems', 'ticketLimited', 'ticketPermanent', 'ticketPet', 'gold', 'grimoire', 'ascension', 'shards', 'ssrFragment', 'keys']);
+test('C-5 : récompenses autorisées seulement (pas de nouvelle monnaie ; essences depuis la 10.28.0 C)', () => {
+  const ok = new Set(['gems', 'ticketLimited', 'ticketPermanent', 'ticketPet', 'gold', 'grimoire', 'ascension', 'shards', 'ssrFragment', 'keys', 'mastery']);
   const lists = [...Object.values(FEST_MISSIONS.grand), ...Object.values(FEST_MISSIONS.light)].flat();
   for (const m of lists) for (const k of Object.keys(m.give ?? {})) assert.ok(ok.has(k), `${m.id ?? m.type} : ${k}`);
   for (const t of ['boss', 'challenges']) for (const m of FEST_MISSIONS.grand[t]) assert.ok(m.give && m.coins > 0);
   const gives = new Set(lists.flatMap((m) => Object.keys(m.give ?? {})));
   for (const k of ['gems', 'ticketLimited', 'gold', 'grimoire', 'ascension', 'shards', 'ssrFragment']) assert.ok(gives.has(k), `récompense ${k} présente`);
-  assert.ok(!gives.has('essence') && !gives.has('mastery'));
+  assert.ok(!gives.has('essence'));
 });
 
 test('C-5 : fragment Légendaire universel 1 par mois au plus (drapeau partagé avec la Carte)', (ctx) => {

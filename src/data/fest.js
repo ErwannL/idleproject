@@ -105,7 +105,7 @@ export const FEST_MISSIONS = { grand: { daily: DAILY_GRAND, event: EVENT_GRAND }
 // Les compteurs sont envoyés une seule fois par les lots C-1 à C-3 (trackMissions) : ici, seulement des listes.
 // `pct` (boss_damage) : objectif = part des PV du World Boss du mois (son échelle dépend du joueur, core/event-boss.js).
 // `ssrFragment` : fragment Légendaire universel, 1 par mois au plus (drapeau rec.fragment du grand événement, partagé avec la
-// Carte) ; déjà pris ce mois-ci → FEST_FRAGMENT_SUBSTITUTE à la place. Pas d'essences, pas de nouvelle monnaie.
+// Carte) ; déjà pris ce mois-ci → FEST_FRAGMENT_SUBSTITUTE à la place. Pas de nouvelle monnaie (v10.28.0 C : essences ajoutées pour monter le héros gratuit au max).
 Object.assign(FEST_MISSION_TYPES, {
   expedition_stages: { label: 'Franchir {n} étapes de l\'Expédition', tab: 'hub:adventure' },
   expedition_stars: { label: 'Gagner {n} étoiles d\'Expédition', tab: 'hub:adventure' },
@@ -118,7 +118,7 @@ FEST_MISSIONS.aurora = { daily: DAILY_GRAND, event: [...EVENT_GRAND] }; // le Fe
 EVENT_GRAND.push(
   { id: 'g_exp_stages', type: 'expedition_stages', n: 30, coins: 50, give: { gems: 300 } },
   { id: 'g_exp_stars', type: 'expedition_stars', n: 60, coins: 50, give: { grimoire: 20 } },
-  { id: 'g_exp_stars90', type: 'expedition_stars', n: 90, coins: 60, give: { ascension: 10 } },
+  { id: 'g_exp_stars90', type: 'expedition_stars', n: 90, coins: 60, give: { ascension: 10 }, copy: 'freeHero' }, // v10.28.0 C : + 1 exemplaire du héros gratuit (clé 'stars90')
   { id: 'g_relics', type: 'relics_found', n: 6, coins: 40, give: { shards: 500 } },
 );
 FEST_MISSIONS.grand.boss = [
@@ -132,7 +132,7 @@ FEST_MISSIONS.grand.challenges = [
   { id: 'c_3', type: 'challenge_clears', n: 3, coins: 30, give: { grimoire: 15 } },
   { id: 'c_5', type: 'challenge_clears', n: 5, coins: 40, give: { ticketLimited: 2 } },
   { id: 'v_10', type: 'survival_wave', n: 10, coins: 20, give: { ascension: 5 } },
-  { id: 'v_25', type: 'survival_wave', n: 25, coins: 30, give: { shards: 600 } },
+  { id: 'v_25', type: 'survival_wave', n: 25, coins: 30, give: { mastery: 6 } }, // v10.28.0 C : 600 éclats → 6 essences
   { id: 'v_40', type: 'survival_wave', n: 40, coins: 40, give: { gems: 250 } },
 ];
 FEST_MISSIONS.light.week2 = EVENT_LIGHT; // Semaine 2 : les missions du secondaire (jours 15 à 28)
@@ -164,8 +164,9 @@ export const FEST_SHOPS = {
     { id: 'frag', give: { ssrFragment: 1 }, price: 180, stock: 1 },
     { id: 'perm', give: { ticketPermanent: 1 }, price: 30, stock: 10 },
     { id: 'pet', give: { ticketPet: 1 }, price: 25, stock: 8 },
-    { id: 'grimoire', give: { grimoire: 10 }, price: 15, stock: 6 },
-    { id: 'ascension', give: { ascension: 5 }, price: 20, stock: 4 },
+    { id: 'grimoire', give: { grimoire: 10 }, price: 15, stock: 8 }, // v10.28.0 C : stock 6 → 8
+    { id: 'ascension', give: { ascension: 5 }, price: 20, stock: 10 }, // v10.28.0 C : stock 4 → 10
+    { id: 'mastery', give: { mastery: 3 }, price: 25, stock: 8 }, // v10.28.0 C : essences de maîtrise (héros gratuit au max)
     { id: 'keys', give: { keys: 2 }, price: 15, stock: 5 },
     { id: 'shards', give: { shards: 300 }, price: 10, stock: 10 },
     { id: 'freehero', copy: 'freeHero', price: 150, stock: 1 }, // v10.23 lot C-5 : copie du héros gratuit (grantFreeHeroCopy 'shop')

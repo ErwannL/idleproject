@@ -1,0 +1,22 @@
+/* v10.28.0 : finitions (carte « héros gratuit au max », sous-onglets de Plus sur téléphone…). PC et téléphone séparés. */
+
+/* C : carte « Bram au max » de la page du grand événement */
+#app .ev1023 .ev-max { display: flex; flex-direction: column; gap: 6px; }
+#app .ev1023 .ev-mx { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+#app .ev1023 .ev-mx-r { display: grid; grid-template-columns: 22px auto 1fr auto; align-items: center; gap: 6px; min-width: 0; }
+#app .ev1023 .ev-mx-r img { width: 22px; height: 22px; }
+#app .ev1023 .ev-mx-r small { font-size: 12px; color: #dfe6f7; }
+#app .ev1023 .ev-mx-r b { font-size: 13px; white-space: nowrap; }
+#app .ev1023 .ev-mx-r.ok b { color: #8ff0a4; }
+#app .ev1023 .ev-mx-r.cp { grid-template-columns: 22px auto 1fr; }
+#app .ev1023 .ev-mx-r.cp b { justify-self: end; }
+#app .ev1023 .ev-mx-bar { display: block; height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; min-width: 30px; }
+#app .ev1023 .ev-mx-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #4fc3ff, #8ff0a4); }
+#app .ev1023 .ev-mx-go { align-self: flex-start; min-height: 40px; padding: 6px 14px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-foot { grid-template-columns: 1.15fr 1.15fr 1fr; }
+#app.m-phone .ev1023 .ev-mx { grid-template-columns: 1fr; }
+#app.m-phone .ev1023 .ev-mx-go { align-self: stretch; }
+#app:not(.m-phone) .ev1023.ev-page .ev-summon .ev-gold { white-space: nowrap; }
+#app:not(.m-phone) .ev1023.ev-page .ev-summon .ev-gold span { white-space: nowrap; }
+#app:not(.m-phone) .ev1023.ev-page .ev-summon .ev-rw-btn { padding-inline: 10px; min-width: max-content; }
+#app:not(.m-phone) .ev1023.ev-page .ev-summon .ev-gold { padding-inline: 12px; }

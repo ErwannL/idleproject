@@ -7,7 +7,7 @@
 // fest-survival (C-3), fest-exp-side challenges (C-1), fest-exp-chest (C-1), fest-boss14-tier (C-2), fest-survival claim (C-3).
 import { grandBoss } from '../data/grand-bosses.js';
 import { festMissions, festRecord, festTotalStages } from '../core/fest.js';
-import { freeHeroProgress, revealInfo } from '../core/event-heroes.js';
+import { freeHeroMax, freeHeroProgress, revealInfo } from '../core/event-heroes.js';
 import { expeditionStatus } from '../core/event-expedition.js';
 import { eventBossStatus } from '../core/event-boss.js';
 import { survivalStatus } from '../core/event-survival.js';
@@ -52,6 +52,21 @@ function freeBar(p) {
   return `<section class="ev-box ev-free"><b class="ev-h2 green">Obtenir ${escapeHtml(p.name)} (gratuit) · ${p.got}/${p.total}</b>
     <small>Étapes 10, 20 et 30 de l'Expédition, puis la boutique. Rien à payer.</small>
     <div class="ev-fb" role="progressbar" aria-valuenow="${p.got}" aria-valuemin="0" aria-valuemax="${p.total}"><i class="ev-fb-fill" style="width:${fill}%"></i>${dots}</div></section>`;
+}
+
+// v10.28.0 C : carte « <héros gratuit> au max » : 3 jauges (ce que le joueur possède / coût des 3 compétences au niveau 10),
+// les exemplaires reçus de l'événement, et un bouton vers sa fiche (onglet Compétences).
+const MAX_RES = { grimoire: ['Grimoires', 'icon_grimoire'], ascension: ['Pierres', 'icon_ascension'], mastery: ['Essences', 'icon_mastery'] };
+export function maxCard(p) {
+  if (!p) return '';
+  const bars = p.res.map((r) => {
+    const pct = r.need ? Math.min(100, Math.round((r.have / r.need) * 100)) : 100;
+    return `<span class="ev-mx-r${r.have >= r.need ? ' ok' : ''}">${img(MAX_RES[r.key][1])}<small>${MAX_RES[r.key][0]}</small><i class="ev-mx-bar" role="progressbar" aria-valuenow="${Math.min(r.have, r.need)}" aria-valuemin="0" aria-valuemax="${r.need}"><i style="width:${pct}%"></i></i><b class="num">${r.need ? `${formatNumber(r.have)}/${formatNumber(r.need)}` : '✓'}</b></span>`;
+  }).join('');
+  return `<section class="ev-box ev-max"><b class="ev-h2 green">${escapeHtml(p.name)} au max</b>
+    <small>${p.done ? 'Ses 3 compétences sont au niveau 10.' : 'Possédé / restant pour ses 3 compétences au niveau 10. L\'événement donne tout.'}</small>
+    <span class="ev-mx">${bars}<span class="ev-mx-r cp">${img('icon_summon')}<small>Exemplaires</small><b class="num">${p.copies.got}/${p.copies.total}</b></span></span>
+    <button type="button" class="m-btn ev-btn ev-mx-go" data-action="open-tab" data-value="companions" data-view='${escapeHtml(JSON.stringify({ companionSel: p.id, sheetOpen: 'companion', unitTab: 'skills' }))}'>Améliorer ${escapeHtml(p.name)} ›</button></section>`;
 }
 
 // v10.25.0 (B3) : calendrier des 4 semaines du mois (PC). Données réelles : dates du grand événement et du secondaire
@@ -145,6 +160,7 @@ export function eventPageHtml(state, f, { pc = false, light = null } = {}) {
       <section class="ev-tiles">${tiles}</section>
       <section class="ev-foot">
         ${freeBar(safe(() => freeHeroProgress(state, now)))}
+        ${maxCard(safe(() => freeHeroMax(state, now)))}
         <section class="ev-box ev-summon"><b class="ev-h2">${escapeHtml(unitName(feat))}${featInfo?.title ? `, ${escapeHtml(featInfo.title)}` : ''}</b>
           <small>Bannière limitée · garantie et pitié habituelles</small>
           <button type="button" class="m-btn ev-btn ev-rw-btn" data-action="event-page-rewards">${img('icon_chest')}<b>Récompenses</b>${badge(c.rewards)}</button>

@@ -46,6 +46,7 @@ export function expeditionStageWon(state, f, n) {
   if (EXPEDITION.mysteryStages.includes(n)) out.relic = findRelic(state, f, `s${n}`);
   const hero = freeHeroAt(state, f, n);
   if (hero) out.hero = hero;
+  if (EXPEDITION.worldEndStages?.includes(n)) out.world = grantReward(state, EXPEDITION.worldEndGive); // v10.28.0 C
   return out;
 }
 

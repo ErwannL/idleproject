@@ -18,6 +18,9 @@ export const EXPEDITION = {
   mysteryStages: [5, 15, 25],
   // Héros gratuit du mois (lot C-4, grantFreeHeroCopy) : l'unité à l'étape 10, +1 copie aux étapes 20 et 30.
   freeHeroStages: [10, 20, 30],
+  // v10.28.0 C : fin de chaque monde (étapes 10, 20, 30) : +15 grimoires (première victoire seulement).
+  worldEndStages: [10, 20, 30],
+  worldEndGive: { grimoire: 15 },
 };
 
 // ---- Reliques temporaires ----------------------------------------------------------------------------------------
@@ -61,11 +64,11 @@ export function relicText(r, level = 1) {
 // (CHALLENGE_MODIFIERS, lecture seule). Condition d'équipe : `only` (tous les compagnons de l'équipe ont ce rôle, au moins un),
 // `without` (aucun compagnon de ce rôle). `seconds` : durée du combat. `stage` : niveau du gardien = celui de cette étape de la Carte.
 export const EVENT_CHALLENGES = [
-  { id: 'mages_only', day: 1, name: 'Mages seulement', text: 'Seuls des Mages dans l\'équipe', only: 'mage', mods: ['glass'], seconds: 30, stage: 8, give: { gems: 80 }, coins: 30 },
-  { id: 'no_healer', day: 4, name: 'Sans soigneur', text: 'Aucun Soutien dans l\'équipe', without: 'healer', mods: ['noheal', 'fierce'], seconds: 30, stage: 12, give: { ticketLimited: 1 }, coins: 35 },
-  { id: 'sixty', day: 7, name: '60 s', text: 'Un gardien très solide, 60 s pour le vaincre', mods: ['tough'], seconds: 60, stage: 16, give: { gems: 120 }, coins: 40 },
-  { id: 'frozen_boss', day: 10, name: 'Contre le boss gelé', text: 'Le gardien gelé : peau de pierre et rage', mods: ['tough', 'enraged'], seconds: 45, stage: 20, give: { ticketLimited: 2 }, coins: 45 },
-  { id: 'blessed_run', day: 13, name: 'Bénédiction', text: 'Héros béni, gardien féroce', mods: ['blessing', 'fierce', 'swift'], seconds: 30, stage: 26, give: { gems: 150, ticketLimited: 1 }, coins: 50 },
+  { id: 'mages_only', day: 1, name: 'Mages seulement', text: 'Seuls des Mages dans l\'équipe', only: 'mage', mods: ['glass'], seconds: 30, stage: 8, give: { gems: 80, ascension: 2, mastery: 2 }, coins: 30 },
+  { id: 'no_healer', day: 4, name: 'Sans soigneur', text: 'Aucun Soutien dans l\'équipe', without: 'healer', mods: ['noheal', 'fierce'], seconds: 30, stage: 12, give: { ticketLimited: 1, ascension: 2, mastery: 2 }, coins: 35 },
+  { id: 'sixty', day: 7, name: '60 s', text: 'Un gardien très solide, 60 s pour le vaincre', mods: ['tough'], seconds: 60, stage: 16, give: { gems: 120, ascension: 2, mastery: 2 }, coins: 40 },
+  { id: 'frozen_boss', day: 10, name: 'Contre le boss gelé', text: 'Le gardien gelé : peau de pierre et rage', mods: ['tough', 'enraged'], seconds: 45, stage: 20, give: { ticketLimited: 2, ascension: 2, mastery: 2 }, coins: 45 },
+  { id: 'blessed_run', day: 13, name: 'Bénédiction', text: 'Héros béni, gardien féroce', mods: ['blessing', 'fierce', 'swift'], seconds: 30, stage: 26, give: { gems: 150, ticketLimited: 1, ascension: 2, mastery: 2 }, coins: 50 },
 ];
 
 // ---- Nettoyage d'une sauvegarde : rec.fest.exp ---------------------------------------------------------------------

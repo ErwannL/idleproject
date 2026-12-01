@@ -20,19 +20,19 @@ export const STORY_RULES = { count: 7, lastDay: 14 };
 
 // Repli pour les mois sans histoire écrite : mêmes objectifs et mêmes gains, dialogue neutre.
 export const GENERIC_QUESTS = [
-  { id: 'q1', day: 1, title: 'Le départ', goal: { type: 'expedition_stage', n: 3 }, coins: 20, give: { ticketPermanent: 1 },
+  { id: 'q1', day: 1, title: 'Le départ', goal: { type: 'expedition_stage', n: 3 }, coins: 20, give: { ticketPermanent: 1, ascension: 5, mastery: 2 },
     talk: [{ who: 'free', text: 'Le grand événement commence. On part devant ?' }, { who: 'featured', text: 'Je te suis. Ouvre la route.' }] },
-  { id: 'q2', day: 2, title: 'Premières traces', goal: { type: 'expedition_stage', n: 8 }, coins: 25, give: { grimoire: 10 },
+  { id: 'q2', day: 2, title: 'Premières traces', goal: { type: 'expedition_stage', n: 8 }, coins: 25, give: { grimoire: 10, ascension: 5, mastery: 2 },
     talk: [{ who: 'free', text: 'Des traces fraîches. Le boss n\'est pas loin.' }, { who: 'featured', text: 'Alors avançons encore.' }] },
-  { id: 'q3', day: 3, title: 'Le défi', goal: { type: 'challenge', n: 1 }, coins: 30, give: { ticketLimited: 1 },
+  { id: 'q3', day: 3, title: 'Le défi', goal: { type: 'challenge', n: 1 }, coins: 30, give: { ticketLimited: 1, ascension: 5, mastery: 2 },
     talk: [{ who: 'featured', text: 'Montre-moi ce que tu vaux.' }, { who: 'free', text: 'Un défi ? Avec plaisir.' }] },
-  { id: 'q4', day: 4, title: 'Tenir bon', goal: { type: 'survival_wave', n: 10 }, coins: 30, give: { grimoire: 15 },
+  { id: 'q4', day: 4, title: 'Tenir bon', goal: { type: 'survival_wave', n: 10 }, coins: 30, give: { grimoire: 15, ascension: 5, mastery: 2 },
     talk: [{ who: 'free', text: 'Ils arrivent par vagues. Tiens la ligne.' }, { who: 'featured', text: 'Je couvre ton flanc.' }] },
-  { id: 'q5', day: 5, title: 'Plus loin', goal: { type: 'expedition_stage', n: 15 }, coins: 35, give: { ticketPermanent: 2 },
+  { id: 'q5', day: 5, title: 'Plus loin', goal: { type: 'expedition_stage', n: 15 }, coins: 35, give: { ticketPermanent: 2, ascension: 5, mastery: 2 },
     talk: [{ who: 'featured', text: 'Le cœur de la région est tout proche.' }, { who: 'free', text: 'Encore un effort.' }] },
-  { id: 'q6', day: 6, title: 'Sentir la menace', goal: { type: 'boss_try', n: 1 }, coins: 40, give: { ticketLimited: 1 },
+  { id: 'q6', day: 6, title: 'Sentir la menace', goal: { type: 'boss_try', n: 1 }, coins: 40, give: { ticketLimited: 1, ascension: 5, mastery: 2 },
     talk: [{ who: 'free', text: 'Le voilà. Un premier essai pour le jauger.' }, { who: 'featured', text: 'Regarde bien ses attaques.' }] },
-  { id: 'q7', day: 7, title: 'Le vrai combat', goal: { type: 'boss_try', n: 3 }, coins: 60, give: { grimoire: 20 }, copy: true,
+  { id: 'q7', day: 7, title: 'Le vrai combat', goal: { type: 'boss_try', n: 3 }, coins: 60, give: { grimoire: 20, ascension: 5, mastery: 2 }, copy: true,
     talk: [{ who: 'free', text: 'Cette fois, on va jusqu\'au bout.' }, { who: 'featured', text: 'Ensemble.' }, { who: 'free', text: 'Je reste avec toi : compte sur moi.' }] },
 ];
 

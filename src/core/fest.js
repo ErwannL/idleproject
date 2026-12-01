@@ -235,7 +235,12 @@ export function claimFestMission(state, id, now = liveNow()) {
   if (m.d1) return claimWeek2(state, id, now); // v10.23 lot C-5 : mission du mode secondaire (lot D-1)
   if (m.story) return claimStory(state, f, rec, m); // v10.24 lot 4bis : quête d'histoire
   rec.claimed.push(id);
-  return { coins: earn(rec, m.coins * mult(f, 'coinMult')), given: grantMissionGive(state, f, rec, m.give) }; // v10.23 lot C-5
+  const given = grantMissionGive(state, f, rec, m.give); // v10.23 lot C-5
+  const units = [];
+  // v10.28.0 C : mission qui donne un exemplaire du héros gratuit (« 90 étoiles », clé 'stars90').
+  const raw = FEST_MISSION_TABS.slice(1).flatMap((k) => goalLists(f)[k] ?? []).find((x) => x.id === id);
+  if (raw?.copy === 'freeHero') { const u = grantFreeHeroCopy(state, f, 'stars90'); if (u) { units.push(u); for (const [k, v] of Object.entries(u.given ?? {})) given[k] = (given[k] ?? 0) + v; } }
+  return { coins: earn(rec, m.coins * mult(f, 'coinMult')), given, units };
 }
 // v10.23 lot C-5 : `tab` (facultatif) = ne récupérer que cet onglet.
 export function claimFestAll(state, now = liveNow(), tab = null) {
@@ -400,6 +405,7 @@ export function festFight(state, n, power, now = liveNow()) {
     reward.given = grantReward(state, { ssrFragment: 1 });
   }
   const exp = expeditionStageWon(state, f, n); // v10.23 lot C-1 : relique du coffre « ? », héros gratuit (C-4)
+  if (exp.world) { reward.given ??= {}; for (const [k, v] of Object.entries(exp.world)) reward.given[k] = (reward.given[k] ?? 0) + v; } // v10.28.0 C : fin de monde
   return { won: true, dealt, hp, reward, stars, ...exp };
 }
 
