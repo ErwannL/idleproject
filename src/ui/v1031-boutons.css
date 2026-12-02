@@ -99,3 +99,5 @@
 #app#app#app:not(.m-phone) #panel button.m-btn:not(.m-btn-gold):not(.mp-danger):not(.m-chip):not(.m-mode):not([role="tab"]):not(.dc-play):not(.dc-rank) { font-size: 15px !important; }
 #app#app#app:not(.m-phone) #panel .m-btn-gold.dc-best { font-size: 18px !important; white-space: normal; line-height: 1.15; }
 #app#app#app:not(.m-phone) #panel .sum-fest-line { background: transparent; border: 0; border-radius: 10px; font-size: 13px; }
+#app#app#app#app:not(.m-phone) #panel button.m-btn-gold.dc-best, #app#app#app#app:not(.m-phone) #panel button.m-btn.dgm-enter.dgm-rec { font-size: 18px !important; }
+#app#app#app#app:not(.m-phone) #panel .sum-fest-line { border: 0 solid transparent; }
