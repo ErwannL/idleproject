@@ -13,7 +13,7 @@ test('10.13 (8) : desk-hud.css et mobile-hud.css sont liés, et chaque règle re
   assert.match(html, /src\/ui\/mobile-hud\.css/);
   const desk = selectors(css('src/ui/desk-hud.css')).filter((s) => !/^(\d+%|from|to)$/.test(s));
   assert.ok(desk.length > 40);
-  for (const s of desk) assert.match(s, /^#app(#app)?(\.page-ui)?:not\(\.m-phone\)|^#app #combat-console|^#app#app\.hud-narrow/, `PC : ${s}`);
+  for (const s of desk) assert.match(s, /^#app(#app){0,2}(\.page-ui)?:not\(\.m-phone\)|^#app #combat-console|^#app(#app){1,2}\.hud-narrow/, `PC : ${s}`);
   const mob = selectors(css('src/ui/mobile-hud.css'));
   assert.ok(mob.length > 40);
   for (const s of mob) assert.match(s, /^#app(#app)?\.m-phone/, `téléphone : ${s}`);

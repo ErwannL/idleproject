@@ -252,7 +252,7 @@ html.reduce-motion #app .bs-plot .bs-need { animation: none; }
 /* Carte en fenêtre moyenne : 60 % carte, 40 % fiche ; étiquettes lisibles. */
 @media (min-width: 900px) and (max-width: 1399px) {
   #app#app.page-ui:not(.page-narrow) .bs-pg { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) !important; }
-  #app .bs-plot .bs-tag { font-size: 11px !important; }
+  #app .bs-plot .bs-tag { font-size: 12px !important; }
 }
 /* v10.11 (4) : barre de vague 1400 px au plus, centrée, texte en 16 px. */
 @media (min-width: 1300px) {

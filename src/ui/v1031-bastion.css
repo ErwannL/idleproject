@@ -86,15 +86,15 @@ html.reduce-motion #app .bs-plot .bs-need { animation: none; }
 /* Téléphone : bandeau d'âge compact et carte un peu moins haute, pour que les trois rangées de bâtiments tiennent au-dessus du bouton « Voir mes compagnons ». */
 #app#app#app.m-phone .mt-bs .bs-age { padding: 3px 10px !important; margin-bottom: 4px; gap: 0 8px; }
 #app#app#app.m-phone .mt-bs .bs-age > b { font-size: 14px; }
-#app#app#app.m-phone .mt-bs .bs-age > span, #app#app#app.m-phone .mt-bs .bs-age > small { font-size: 11px; line-height: 1.2; margin-left: 0; }
+#app#app#app.m-phone .mt-bs .bs-age > span, #app#app#app.m-phone .mt-bs .bs-age > small { font-size: 12px; line-height: 1.2; margin-left: 0; }
 #app#app#app.m-phone .mt-bs .bs-village .bs-world { width: min(100%, 336px); margin: 0 auto; }
 /* Téléphone : noms de bâtiments un peu plus fins, « Enchantement » sur deux lignes : plus de nom coupé ni de chevauchement. */
-#app#app#app.m-phone .mt-bs .bs-plot .bs-tag .bs-nm { font-size: 11px; letter-spacing: -.5px; }
+#app#app#app.m-phone .mt-bs .bs-plot .bs-tag .bs-nm { font-size: 12px; letter-spacing: -.5px; }
 #app#app#app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-tag { width: 62px; max-width: 62px; white-space: normal; text-align: center; letter-spacing: -.3px; }
 #app#app#app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-nm { white-space: normal; line-height: 12px; overflow-wrap: anywhere; }
 #app#app#app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-tag { width: 64px; max-width: 64px; overflow: visible; white-space: normal; }
-#app#app#app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-nm { white-space: normal; font-size: 11px; letter-spacing: -.6px; line-height: 12px; hyphens: manual; }
-#app#app#app.m-phone .mt-bs .bs-plot .bs-nm { font-size: 10.5px; letter-spacing: -.6px; }
+#app#app#app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-nm { white-space: normal; font-size: 12px; letter-spacing: -.6px; line-height: 13px; hyphens: manual; }
+#app#app#app.m-phone .mt-bs .bs-plot .bs-nm { font-size: 12px; letter-spacing: -.6px; }
 #app#app#app.m-phone .mt-bs .bs-plot .bs-tag { overflow: visible; }
 #app#app#app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-chip-lv { right: auto; left: -6px; bottom: auto; top: 14%; }
 /* PC petit écran (1366 x 768) : la carte reste au-dessus du bouton « Voir mes compagnons ». */

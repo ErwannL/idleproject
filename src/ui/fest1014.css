@@ -729,7 +729,7 @@ html.reduce-motion #app .fest-hub * { animation: none !important; transition: no
 #app:not(.m-phone):has(.fest-hub) .stage-chest { visibility: hidden; pointer-events: none; }
 /* v10.31 (point F) : téléphone — les portes de la fête tiennent sur 3 colonnes, pour que la 2e rangée ne passe pas sous la barre « Entrer dans le grand événement ». */
 #app.m-phone .fest-page .fest-doors { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-#app.m-phone .fest-page .fest-door { padding: 6px 4px; gap: 1px; min-width: 0; }
+#app.m-phone .fest-page .fest-door { padding: 6px 4px; gap: 1px; min-width: 0; min-height: 112px; }
 #app.m-phone .fest-page .fest-door img { width: 36px; height: 36px; }
 #app.m-phone .fest-page .fest-door b { font-size: 13px; overflow-wrap: anywhere; }
-#app.m-phone .fest-page .fest-door small { font-size: 11px; overflow-wrap: anywhere; line-height: 1.15; }
+#app.m-phone .fest-page .fest-door small { font-size: 12px; overflow-wrap: anywhere; line-height: 1.15; }

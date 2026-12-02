@@ -23,7 +23,7 @@ test('Invocation : nom accessible au singulier pour un coût de 1 (« 1 ticket l
   s.ui.tour = 'done';
   for (const pool of ['limited', 'permanent', 'pet']) {
     const html = summon.render(uiWith({ summonPool: pool }), s);
-    const labels = [...html.matchAll(/aria-label="(×\d+ : [^"]+)"/g)].map((m) => m[1]);
+    const labels = [...html.matchAll(/aria-label="(?:Invoquer )?(×\d+ : [^"]+)"/g)].map((m) => m[1]);
     assert.ok(labels.length, `boutons ×1/×10 présents (${pool})`);
     for (const l of labels) assert.doesNotMatch(l, /^×\d+ : 1 \S+s\b/, `pas de pluriel après 1 : ${l}`);
   }

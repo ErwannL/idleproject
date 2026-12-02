@@ -2221,3 +2221,5 @@ PATTERNS.push(...patterns1028());
 import { EXACT_1031F, patterns1031F } from './en-1031.js';
 for (const [k, v] of Object.entries(EXACT_1031F)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
 PATTERNS.unshift(...patterns1031F(lookup));
+// v10.31.0 : ligne « rareté · titre » (Carnet du jour) : « rare · Tueur de boss » → « rare · Boss Slayer ».
+PATTERNS.unshift([/^(commun|rare|épique|légendaire) · ([^·]+)$/, (m) => { const r = lookup(m[1]); const x = lookup(m[2]); return x ? `${r ?? m[1]} · ${x}` : null; }]);
