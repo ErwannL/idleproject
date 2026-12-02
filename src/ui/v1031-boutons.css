@@ -31,9 +31,9 @@
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn:disabled {
   background: linear-gradient(180deg, #2a3150, #1c2240) !important; color: #c9d2ee !important; border: 2px solid #3d4a7e !important; box-shadow: none !important; opacity: 1 !important; filter: none !important; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn:disabled img { opacity: .6; }
-#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card:has(.cb-miss) { min-height: 68px; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card:has(.cb-miss) { min-height: 76px; }
 /* « il manque X » est DANS le bouton gris (deux lignes : prix, puis ce qui manque) ; le texte hors du bouton est caché (même texte, redondant) */
-#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .cost-missing { display: none; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .cost-missing { display: none !important; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn:disabled:has(.cb-miss) { flex-direction: column; gap: 1px; height: auto !important; min-height: 56px !important; padding: 4px 10px !important; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn .cb-top { display: inline-flex; align-items: center; gap: 5px; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn .cb-miss { display: block; max-width: 150px; font-size: 12px; font-weight: 800; line-height: 1.1; color: #ffb4b4; white-space: normal; overflow-wrap: anywhere; text-align: center; }
@@ -76,3 +76,16 @@
 /* Téléphone : la quantité choisie (×1 ×10 ×100 Max) n'est pas une action : bleu clair + bord or, pas de fond or (l'or = « Tout acheter » seul). */
 #app#app#app.m-phone #panel .chip-btn.active,
 #app#app#app.m-phone #panel .m-uphead .m-chip.on { background: linear-gradient(180deg, #34437c, #26305c) !important; border: 2px solid #f0b93f !important; color: #fff1c4 !important; box-shadow: none !important; }
+
+/* ---------- « Meilleur achat » (PC) : son prix est un vrai bouton, comme ceux des lignes (or, ▲, ≥ 44 px, pièce) ---------- */
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-bestbuy .cost-wrap .btn { position: relative; height: 48px !important; min-height: 48px !important; padding: 0 12px !important; gap: 5px; font-size: 15px !important; font-weight: 900; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; align-self: center; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-bestbuy .cost-wrap .btn img { display: inline-block !important; width: 20px !important; height: 20px !important; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-bestbuy .cost-wrap .btn:not(:disabled) {
+  background: linear-gradient(180deg, #8f6a1c 0%, #6f5114 100%) !important; color: #fff1c4 !important; border: 2px solid #f0b93f !important; box-shadow: 0 2px 0 #3a2808, 0 0 12px rgba(240, 185, 63, .45) !important; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-bestbuy .cost-wrap .btn:not(:disabled)::after { content: "▲"; position: absolute; top: -8px; left: -8px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 11px; line-height: 1; color: #06210f; background: #5dff8f; border: 2px solid #0b3a1c; box-shadow: 0 0 8px rgba(93, 255, 143, .8); }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-bestbuy .cost-wrap .btn:disabled { background: linear-gradient(180deg, #2a3150, #1c2240) !important; color: #c9d2ee !important; border: 2px solid #3d4a7e !important; box-shadow: none !important; opacity: 1 !important; filter: none !important; }
+
+/* Téléphone : « Choisir la meilleure équipe +N % » (verbe + gain) tient sur deux lignes dans le bouton doré, sans rien couper */
+#app#app#app.m-phone .gold-dock .mt-actions > .m-btn-gold,
+#app#app#app.m-phone .mt-comp > .mt-actions > .m-btn-gold { white-space: normal; text-align: center; line-height: 1.1; font-size: 14px; min-height: 48px; }

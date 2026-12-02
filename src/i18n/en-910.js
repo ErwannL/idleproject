@@ -33,7 +33,7 @@ export const EXACT_910 = {
   'À 5 étoiles, une aura de flammes à ses couleurs l\'entoure en combat.': 'At 5 stars, an aura of flames in its colours surrounds it in battle.',
   'Active ✓': 'Active ✓', 'Choisir': 'Choose', 'Transcendances': 'Transcendences', '(emplacement vide)': '(empty slot)', "Si tu l'équipes": 'If you equip it',
   'Sac plein : recycle, range au coffre ou réglez le recyclage automatique (Réglages du sac).': 'Bag full: recycle, store in the chest or set up auto-recycling (Bag settings).',
-  'Nouveau nom': 'New name', 'Langue · Language': 'Langue · Language', 'Débloquer au': 'Unlock at',
+  'Nouveau nom': 'New name', 'Langue · Language': 'Language', 'Débloquer au': 'Unlock at',
   'un clic · améliorés avec l\'or': 'one click · upgraded with gold', '(ou Q W E R T)': '(or Q W E R T)',
   'Ennemis :': 'Enemies:', ', puis le boss': ', then the boss', 'Espace': 'Space', 'Touche réservée': 'Reserved key',
   'Coffre, Renaissance, Hauts faits…': 'Chest, Rebirth, Achievements…', 'Page des versions': 'Releases page', 'Animations': 'Animations',

@@ -97,7 +97,7 @@ export function costButton({ action, cost, have, label = '', currency = 'gold', 
   const named = `${formatNumber(cost)} ${cost > 1 ? many : one}`;
   return `<span class="cost-wrap"><button class="btn ${cls} num" data-action="${action}" data-cost="${cost}" data-currency="${currency}" ${attrs}
     title="Coût : ${named}" aria-label="${escapeHtml(`${label.trim() ? `${label.trim()} : ` : ''}${named}`)}"
-    ${locked ? 'data-locked="1"' : ''} ${locked || have < cost ? 'disabled' : ''}>${missInside && !locked && have < cost ? `<span class="cb-top">${label}${iconHtml} ${formatNumber(cost)}</span><small class="cb-miss">il manque ${formatNumber(Math.ceil(cost - have))}</small>` : `${label}${iconHtml} ${formatNumber(cost)}`}</button><small class="cost-missing">${locked ? '' : missingText(cost, have, currency)}</small></span>`; // v10.31 (J) : « il manque X » DANS le bouton gris (prix des Améliorations sur PC)
+    ${locked ? 'data-locked="1"' : ''} ${locked || have < cost ? 'disabled' : ''}>${missInside && !locked && have < cost ? `<span class="cb-top">${label}${iconHtml} ${formatNumber(cost)}</span> <small class="cb-miss">il manque ${formatNumber(Math.ceil(cost - have))}</small>` : `${label}${iconHtml} ${formatNumber(cost)}`}</button><small class="cost-missing">${locked ? '' : missingText(cost, have, currency)}</small></span>`; // v10.31 (J) : « il manque X » DANS le bouton gris (prix des Améliorations sur PC)
 }
 
 export function progressBar(ratio, text = '', cls = '') {

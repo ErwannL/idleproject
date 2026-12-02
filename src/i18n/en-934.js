@@ -23,6 +23,7 @@ export const EXACT_934 = {
   "Gagner 3 étapes": "Clear 3 stages",
   "Vaincre 150 monstres": "Defeat 150 monsters",
   "Battre 2 boss": "Beat 2 bosses",
+  "Invoque un compagnon": "Summon a companion",
   "Coffre ouvert ✓": "Chest opened ✓",
   "Objectifs de session": "Session goals",
   "Conseil : une autre équipe ferait": "Tip: another team would deal",

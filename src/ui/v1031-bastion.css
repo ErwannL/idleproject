@@ -65,3 +65,57 @@ html.reduce-motion #app .bs-plot .bs-need { animation: none; }
   #app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-nm { white-space: normal; hyphens: manual; line-height: 13px; }
   #app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-chip-lv { right: auto; left: -6px; bottom: auto; top: 14%; }
 }
+
+/* v10.31 (O, 2e passe) PC : la carte gagne de la place (bandeau d'âge et bande des compagnons libres plus bas), étiquettes jamais coupées. */
+#app#app#app:not(.m-phone) .d-bs .bs-age { padding: 4px 14px !important; gap: 0 14px !important; }
+#app#app#app:not(.m-phone) .d-bs .bs-age > b { font-size: 16px; line-height: 1.15; }
+#app#app#app:not(.m-phone) .d-bs .bs-age > span, #app#app#app:not(.m-phone) .d-bs .bs-age > small { font-size: 13px; line-height: 1.15; }
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free { flex-direction: row !important; align-items: center; padding: 4px 14px !important; gap: 12px; }
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .d-bs-sub { flex: none; width: 120px; max-width: 120px; font-size: 14px; }
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free > :last-child { flex: 1 1 auto; min-width: 0; }
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-grid > * { width: 70px !important; }
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap { width: 70px; }
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap > small { font-size: 12px; }
+#app#app:not(.m-phone) .d-bs .bs-plot .bs-tag { padding: 0 3px; max-width: none; overflow: visible; }
+#app#app:not(.m-phone) .d-bs .bs-plot .bs-tag .bs-nm { overflow: visible; text-overflow: clip; }
+/* Téléphone : le message « Ton Bastion se met au travail » tient sur une ligne (titre + ×) et ne cache plus la carte. */
+#app#app#app.m-phone .bs-kick.bs-toast > span { display: none !important; }
+#app#app#app.m-phone .bs-kick.bs-toast { padding: 4px 8px !important; flex-wrap: nowrap; }
+#app#app#app.m-phone .bs-kick.bs-toast > b { flex: 1 1 auto; font-size: 13px !important; }
+#app#app#app.m-phone .bs-kick.bs-toast .bs-toast-x { width: 32px; height: 32px; }
+/* Téléphone : bandeau d'âge compact et carte un peu moins haute, pour que les trois rangées de bâtiments tiennent au-dessus du bouton « Voir mes compagnons ». */
+#app#app#app.m-phone .mt-bs .bs-age { padding: 3px 10px !important; margin-bottom: 4px; gap: 0 8px; }
+#app#app#app.m-phone .mt-bs .bs-age > b { font-size: 14px; }
+#app#app#app.m-phone .mt-bs .bs-age > span, #app#app#app.m-phone .mt-bs .bs-age > small { font-size: 11px; line-height: 1.2; margin-left: 0; }
+#app#app#app.m-phone .mt-bs .bs-village .bs-world { width: min(100%, 336px); margin: 0 auto; }
+/* Téléphone : noms de bâtiments un peu plus fins, « Enchantement » sur deux lignes : plus de nom coupé ni de chevauchement. */
+#app#app#app.m-phone .mt-bs .bs-plot .bs-tag .bs-nm { font-size: 11px; letter-spacing: -.5px; }
+#app#app#app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-tag { width: 62px; max-width: 62px; white-space: normal; text-align: center; letter-spacing: -.3px; }
+#app#app#app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-nm { white-space: normal; line-height: 12px; overflow-wrap: anywhere; }
+#app#app#app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-tag { width: 64px; max-width: 64px; overflow: visible; white-space: normal; }
+#app#app#app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-nm { white-space: normal; font-size: 11px; letter-spacing: -.6px; line-height: 12px; hyphens: manual; }
+#app#app#app.m-phone .mt-bs .bs-plot .bs-nm { font-size: 10.5px; letter-spacing: -.6px; }
+#app#app#app.m-phone .mt-bs .bs-plot .bs-tag { overflow: visible; }
+#app#app#app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-chip-lv { right: auto; left: -6px; bottom: auto; top: 14%; }
+/* PC petit écran (1366 x 768) : la carte reste au-dessus du bouton « Voir mes compagnons ». */
+@media (max-height: 800px) { #app#app#app:not(.m-phone) .d-bs .bs-village .bs-world { width: min(100%, 500px); } }
+
+/* v10.31 (O, 3e passe) Bâtiment verrouillé : pastille grise avec cadenas à la place du portrait / « + » (pas d'ouvrier possible), bâtiment grisé. */
+#app .bs-plot.locked .bs-lockb { position: absolute; right: -16%; top: -2%; z-index: 3; width: clamp(30px, 7.2cqi, 54px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  background: #4a4f5c; border: 2px solid #9aa0ad; box-shadow: 0 2px 0 rgba(0, 0, 0, .55); pointer-events: none; }
+#app .bs-plot.locked .bs-lockb img { width: 58%; height: 58%; object-fit: contain; image-rendering: pixelated; }
+#app.m-phone .mt-bs .bs-plot.locked .bs-lockb { right: -10px; top: -4px; width: 34px; height: 34px; }
+/* Grisé plus net pour tout bâtiment sans ouvrier. */
+#app .bs-plot.idle .bs-bimg { filter: grayscale(1) brightness(.55) contrast(.9); }
+#app .bs-plot.locked .bs-bimg { filter: grayscale(1) brightness(.5); }
+/* PC petit écran : carte plus compacte pour que la bande des compagnons libres reste au-dessus du bouton. */
+@media (max-height: 800px) {
+  #app#app#app:not(.m-phone) .d-bs .bs-village .bs-world { width: min(100%, 376px); }
+  #app#app#app:not(.m-phone) .d-bs .bs-age > span, #app#app#app:not(.m-phone) .d-bs .bs-age > small { display: none; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap > small { font-size: 11px; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free > button { white-space: normal !important; width: 104px; height: auto; min-height: 0; overflow: visible; font-size: 12px; line-height: 1.15; padding: 4px 6px; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free > button img { display: none; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .d-bs-sub { width: 150px; max-width: 150px; font-size: 13px; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free > .btn, #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free > button { flex: none; white-space: nowrap; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free { padding: 2px 14px !important; }
+}

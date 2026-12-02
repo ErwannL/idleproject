@@ -64,7 +64,7 @@ function banner(ui, state, sel, best = '', fBtn = '') {
   const power = computeHeroStats(state).combatPower ?? 0;
   // v10.31 (B) : « Ton équipe », la puissance, « Meilleure équipe » et « Filtrer » sont sur une ligne à part AU-DESSUS de la bannière
   // (plus posés sur le décor : les personnages ne les recouvrent plus).
-  const headRow = `<div class="dc-team-head"><span class="dc-team-lbl">Ton équipe</span>${best ? `<span class="dc-team-best" data-gold-top>${best}</span>` : ''}<span class="dc-team-pw" title="Puissance de combat du héros et de son équipe">⚔<span class="dc-pw-x"> Puissance d'équipe</span> <b>${e(formatNumber(power))}</b></span>`;
+  const headRow = `<div class="dc-team-head"><span class="dc-team-lbl">Ton équipe</span>${best ? `<span class="dc-team-best" data-gold-top>${best}</span>` : ''}<span class="dc-team-pw" title="Puissance de combat du héros et de son équipe">⚔${phone ? '<span class="dc-pw-x"> Puissance d\'équipe</span>' : ''} <b>${e(formatNumber(power))}</b></span>`;
   const units = `<div class="dc-units">${hero}${ordered.map((c) => unit(c, 'ally')).join('')}${Array.from({ length: free }, () => empty('Libre')).join('')}${petSlots.join('')}</div>`;
   if (phone) return `<section class="dc-team" style="${bgd.style}" aria-label="Ton équipe">${headRow}</div>\n    ${units}</section>`;
   return `${headRow}${fBtn}</div>\n    <section class="dc-team" style="${bgd.style}" aria-label="Ton équipe">${units}</section>`;
@@ -180,9 +180,9 @@ export function deskCompanions(ui, state, ctx) {
   const canUp = state.companions.equipped.some((id) => companionUpgradeCost(state, id) <= state.gold);
   const ls = (state.loadouts ?? []).slice(0, 3);
   const presets = ls.map((l, i) => (l.team ? mBtn(l.name, { action: 'apply-build', value: i, cls: 'dc-preset' }) : mBtn('+ Enregistrer', { action: 'save-loadout', value: i, cls: 'dc-preset' }))).join('');
-  const bestBtn = adv ? (best ? (gold === 'best' ? mBtnGold : mBtn)(`Meilleure équipe (+${Math.round(adv.gain * 100)} %)`, { action: 'apply-team', icon: 'icon_upgrade', cls: 'dc-best' })
+  const bestBtn = adv ? (best ? (gold === 'best' ? mBtnGold : mBtn)(`Équiper la meilleure équipe (+${Math.round(adv.gain * 100)} %)`, { action: 'apply-team', icon: 'icon_upgrade', cls: 'dc-best' })
     : mBtn('Meilleure équipe en place', { disabled: true, cls: 'dc-best' })) : '';
-  const upBtn = state.companions.equipped.length ? mBtn("Améliorer l'équipe", { action: 'upgrade-team', icon: 'icon_upgrade', disabled: !canUp, cls: 'dc-preset' }) : '';
+  const upBtn = state.companions.equipped.length ? (gold === 'summon' && owned && canUp ? mBtnGold : mBtn)("Améliorer l'équipe", { action: 'upgrade-team', icon: 'icon_upgrade', disabled: !canUp, cls: 'dc-preset' }) : '';
   const nAllies = Object.keys(state.companions.owned).filter((id) => ctx.allies.some((c) => c.id === id)).length;
   const nPets = Object.keys(state.companions.owned).filter((id) => ctx.pets.some((c) => c.id === id)).length;
   const elChip = ([k, x]) => mChip(x.icon, { action: 'comp-filter', value: `el|${k}`, on: ui.view.compEl === k, attrs: `aria-label="${e(x.name)}" title="${e(x.name)}"` });

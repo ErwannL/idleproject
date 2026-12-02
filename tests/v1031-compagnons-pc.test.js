@@ -33,3 +33,25 @@ test('deux colonnes dès 700 px de cadre (1116 px de fenêtre) et conseils visib
   assert.match(css, /min-width: 700px\) and \(max-width: 779px\)/);
   assert.match(css, /max-height: 820px\)\s*\{[^}]*dc-tips \{ display: block/s);
 });
+
+test('PC : le mot « Puissance d\'équipe » n\'est plus caché dans la page (seul le téléphone le garde)', () => {
+  assert.match(js, /\$\{phone \? '<span class="dc-pw-x">/);
+});
+
+test('PC : « Filtrer » reste sur la même rangée que « Ton équipe » à ~1116 px (pas de retour à la ligne)', () => {
+  assert.match(css, /min-width: 700px\) and \(max-width: 779px\)\s*\{[^}]*dc-team-head \{ flex-wrap: nowrap/s);
+});
+
+test('PC : le dessin d\'un personnage ne recouvre pas son libellé « Avant / Arrière »', () => {
+  assert.match(css, /dc-u-btn \{ clip-path: inset\(-12px -12px 0 -12px\)/);
+});
+
+test('téléphone inchangé : toutes les règles de pc1031-compagnons.css sont réservées au PC, et le téléphone ne passe pas par companions-desk.js', () => {
+  const body = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const sels = [...body.matchAll(/(?:^|[{}])\s*([^{}@]+)\{/g)].map((m) => m[1].trim()).filter(Boolean);
+  assert.ok(sels.length > 5);
+  for (const s of sels) for (const one of s.split(/,(?![^(]*\))/)) assert.match(one, /:not\(\.m-phone\)/, one);
+  const comp = readFileSync('src/ui/panels/companions.js', 'utf8');
+  assert.match(comp, /if \(phone\) \{[\s\S]*?return deskCompanions\(/);
+  assert.equal((comp.match(/deskCompanions\(/g) ?? []).length, 1);
+});

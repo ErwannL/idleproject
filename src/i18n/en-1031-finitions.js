@@ -4,6 +4,8 @@ let LK = () => null;
 const d = (s) => String(s).replace(/(\d),(\d)/g, '$1.$2'); // virgule décimale → point
 const t = (s) => LK(s) ?? s;
 export const EXACT_1031 = {
+  'Un objet meilleur que celui porté': 'An item better than the one worn',
+  'Ton compagnon devient plus fort': 'Your companion gets stronger',
   'Mots du Bastion :': 'Bastion words:',
   'Chantier': 'Build job',
   'Recherche': 'Research',

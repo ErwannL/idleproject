@@ -33,7 +33,7 @@ function payButtons(state, pool, currency) {
     const many = currency === 'gems' ? 'gemmes' : WALLET[currency].short.toLowerCase();
     const name = cost(n) > 1 ? many : many.replace(/s\b/g, '');
     return `<button class="btn btn-gold" data-action="summon" data-value="${n}" data-currency="${currency}" data-pool="${pool}" ${ok ? '' : 'disabled'}
-      aria-label="${escapeHtml(`×${n} : ${cost(n)} ${name}`)}"><span class="vt-x">×${n}</span> ${ico} ${formatNumber(cost(n))}</button>`;
+      aria-label="${escapeHtml(`Invoquer ×${n} : ${cost(n)} ${name}`)}"><span class="vt-x">Invoquer ×${n}</span> ${ico} ${formatNumber(cost(n))}</button>`;
   };
   return `<div class="summon-buttons">${b(1)}${b(10)}</div>${payWhy(state, pool, currency)}`;
 }
@@ -212,7 +212,7 @@ function mPay(state, pool, currency, gold) {
     const name = cost(n) > 1 ? many : many.replace(/s\b/g, '');
     const big = gold && n === (canPay(state, pool, 10, currency) ? 10 : 1); // v10.31 (J) : le doré est le plus gros achat possible
     return `<button type="button" class="${big ? 'm-btn-gold' : 'm-btn'} m-sum" data-action="summon" data-value="${n}" data-currency="${currency}" data-pool="${pool}" ${ok ? '' : 'disabled'}
-      aria-label="${escapeHtml(`×${n} : ${cost(n)} ${name}`)}"><b class="m-sum-x">×${n}</b>${ico}<span class="m-sum-n">${formatNumber(cost(n))}</span></button>`;
+      aria-label="${escapeHtml(`×${n} : ${cost(n)} ${name}`)}"><b class="m-sum-x">${big ? 'Invoquer ' : ''}×${n}</b>${ico}<span class="m-sum-n">${formatNumber(cost(n))}</span></button>`;
   };
   // v10.23 (A1) : la rangée des tickets reste dans la carte, juste sous les gemmes (data-nodock : pas de pied doré épinglé ;
   // data-gold-top : son bouton doré est voulu à cette place, contrôle « doré en bas » des audits, comme « Équiper le meilleur »).

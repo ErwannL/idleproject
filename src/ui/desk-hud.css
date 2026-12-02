@@ -302,3 +302,6 @@
 
 /* v10.14.1 : la Prime du Héraut ne chevauche plus la colonne de gauche sur un PC étroit. */
 @media (max-width: 1250px) { #app:not(.m-phone):not(.hud-narrow) #hud106 #hq-bounty { width: 380px; margin-left: -150px; } }
+/* v10.31 (point F) : PC — le dernier message du fil passe à la ligne au lieu de défiler (une phrase traduite plus longue ne se coupe plus). */
+#app#app#app:not(.m-phone) #combat-console #news, #app#app#app:not(.m-phone) #combat-console #news.flash, #app#app#app:not(.m-phone).hud-narrow #combat-console #news { height: auto !important; min-height: 30px; padding-top: 3px; padding-bottom: 3px; white-space: normal !important; overflow: visible !important; max-width: 100%; box-sizing: border-box; }
+#app#app#app:not(.m-phone) #combat-console #news-text, #app#app#app:not(.m-phone) #combat-console #news-text .mq-in, #app#app#app:not(.m-phone).hud-narrow #combat-console #news-text { white-space: normal !important; display: inline !important; transform: none !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.2; overflow-wrap: anywhere; }

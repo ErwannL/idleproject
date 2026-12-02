@@ -63,13 +63,13 @@
   #app#app#app#app:not(.m-phone) .dc-frame .dc-presets button.m-btn { font-size: 13px; padding: 0 4px; }
 }
 @container mframe (min-width: 700px) and (max-width: 779px) {
-  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head { gap: 3px; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head { gap: 3px; flex-wrap: wrap; }
   #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-lbl { font-size: 13px; }
-  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-pw { font-size: 11px; padding: 2px 4px; }
-  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-best { min-width: 0; flex: 1 1 0; }
-  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold { padding: 0 4px !important; width: 100%; }
-  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold, #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold * { font-size: 11px !important; letter-spacing: 0 !important; white-space: nowrap; }
-  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-fbtn { font-size: 12px !important; padding: 0 5px !important; gap: 3px; width: auto !important; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-pw, #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-pw b { font-size: 12px; padding: 2px 4px; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-best { min-width: max-content; flex: 1 1 auto; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold { padding: 0 6px !important; width: auto; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold, #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold * { font-size: 13px !important; letter-spacing: 0 !important; white-space: nowrap; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-fbtn { font-size: 13px !important; padding: 0 6px !important; gap: 3px; width: auto !important; }
   #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-fbtn svg { width: 13px; height: 13px; }
 }
 @container mframe (min-width: 700px) and (max-width: 779px) {
@@ -82,6 +82,20 @@
   #app#app#app#app:not(.m-phone) .dc-frame .dc-main { gap: 4px; }
   #app#app#app#app:not(.m-phone) .dc-frame .dc-team-head { min-height: 32px; }
   #app#app#app#app:not(.m-phone) .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold, #app#app#app#app:not(.m-phone) .dc-frame .dc-team-head > .dc-fbtn { height: 30px; min-height: 30px; }
-  #app#app#app#app:not(.m-phone) .dc-frame .dc-u.empty .dc-u-btn { width: 46px; height: 46px; }
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-u.empty .dc-u-btn { width: 36px; height: 36px; font-size: 20px; }
   #app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid { padding-top: 6px; }
 }
+
+/* v10.31 (B, tentative 5) : fenêtre ~1116 px : « Ton équipe », « Meilleure équipe », la puissance et « Filtrer » tiennent sur UNE rangée (colonne de ~390 px) */
+@container mframe (min-width: 700px) and (max-width: 779px) {
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head { flex-wrap: nowrap; gap: 3px; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-lbl { font-size: 12px; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-pw, #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-pw b { font-size: 12px; padding: 2px 3px; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-best { flex: 1 1 auto; min-width: 0; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold, #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold * { font-size: 12px !important; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold { padding: 0 4px !important; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-fbtn { font-size: 12px !important; padding: 0 4px !important; }
+}
+/* v10.31 (B, tentative 5) : le dessin d'un personnage reste dans sa case (il ne recouvre plus « Avant » / « Arrière ») */
+#app#app#app#app:not(.m-phone) .dc-frame .dc-u-btn { clip-path: inset(-12px -12px 0 -12px); }
+#app#app#app#app:not(.m-phone) .dc-frame .dc-u-btn > :is(img, canvas) { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }

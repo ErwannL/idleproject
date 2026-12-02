@@ -235,7 +235,7 @@ function plot(ui, state, def, now) {
   const art = `<img class="px bs-bimg" src="${buildingArt(state, def)}" alt="" draggable="false">`;
   if (!access.available) {
     // v10.31 (O) : la carte ne montre que « cadenas + nom » ; la condition (étape, âge, bâtiment) est dans le titre et la fiche : plus de cartes qui se chevauchent.
-    return `<div class="bs-plot locked" style="${style}" data-building="${def.id}" title="${escapeHtml(`${def.name} : ${access.reason}`)}" aria-label="${escapeHtml(`${def.name} : ${access.reason}`)}">${art}
+    return `<div class="bs-plot locked" style="${style}" data-building="${def.id}" title="${escapeHtml(`${def.name} : ${access.reason}`)}" aria-label="${escapeHtml(`${def.name} : ${access.reason}`)}">${art}<span class="bs-lockb" aria-hidden="true">${img('icon_lock')}</span>
       ${PHONE ? `<i class="bs-lockic" aria-hidden="true">${img('icon_lock')}</i><span class="bs-tag lock"><span class="bs-nm">${escapeHtml(shortName(def))}</span></span>` : (DESK ? `<span class="bs-tag lock"><span class="bs-nm">${img('icon_lock')}${escapeHtml(shortName(def))}</span></span>` : `<span class="bs-tag lock">${img('icon_lock')}${escapeHtml(shortReason(access.reason))}</span>`)}</div>`;
   }
   const b = bastionOf(state);

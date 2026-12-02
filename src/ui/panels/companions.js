@@ -314,7 +314,7 @@ export default {
       const presetsOpen = ui.view.mPresets === '1';
       const ls = (state.loadouts ?? []).slice(0, 3);
       // Un seul bouton doré : « Meilleure équipe (+N %) » quand le conseil existe ; sinon « Améliorer l'équipe » s'il y a de quoi payer.
-      const bestBtn = best ? mBtnGold(`Meilleure équipe +${Math.round(adv.gain * 100)} %`, { action: 'apply-team', icon: 'icon_upgrade' }) : ''; // v10.28.0 D : texte court (téléphone), 2 boutons côte à côte
+      const bestBtn = best ? mBtnGold(`Choisir la meilleure équipe +${Math.round(adv.gain * 100)} %`, { action: 'apply-team', icon: 'icon_upgrade' }) : ''; // v10.28.0 D : texte court (téléphone), 2 boutons côte à côte
       const upBtn = state.companions.equipped.length ? (best || !canUp ? mBtn("Améliorer l'équipe", { action: 'upgrade-team', icon: 'icon_upgrade', disabled: !canUp }) : mBtnGold("Améliorer l'équipe", { action: 'upgrade-team', icon: 'icon_upgrade' })) : '';
       const filters = `<div class="mt-filters">${mModes([{ id: 'ally', label: `Compagnons ${nOwn(allies)}`, action: 'comp-tab', value: 'ally' }, { id: 'pet', label: `Familiers ${nOwn(pets)}`, action: 'comp-tab', value: 'pet' }], tab)}
         ${(() => { const cr = tab === 'ally' ? ui.view.compRole : null; return cr ? mBtn(`${cr.startsWith('!') ? `Sans ${ROLES[cr.slice(1)]?.label ?? ''}` : `${ROLES[cr]?.label ?? cr}s`} ✕`, { action: 'comp-filter', value: 'role|all', cls: 'mt-filter on mt-role', attrs: 'aria-label="Retirer le filtre de rôle"' }) : ''; })() /* v10.27.0 (D) : filtre posé par « Préparer l'équipe » */}
