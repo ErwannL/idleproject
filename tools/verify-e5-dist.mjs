@@ -1,0 +1,22 @@
+// v10.31 E5 : démarre le jeu compilé (dist/web) et vérifie qu'il démarre sans erreur et charge les animations à l'Arène.
+import { createRequire } from 'node:module';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join } from 'node:path';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const root = 'dist/web', out = process.argv[2] ?? '/tmp/e5dist';
+const srv = createServer(async (q, r) => { try { let p = new URL(q.url, 'http://x').pathname; if (p.endsWith('/')) p += 'index.html'; r.writeHead(200, { 'Content-Type': T[extname(p)] ?? 'application/octet-stream' }).end(await readFile(join(root, p))); } catch { r.writeHead(404).end(); } }).listen(0);
+const url = `http://localhost:${srv.address().port}/`;
+const fixture = await readFile('tests/fixtures/endgame.json', 'utf8');
+const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true }); const page = await ctx.newPage();
+const errs = [], extras = []; page.on('pageerror', (e) => errs.push(e.message)); page.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+page.on('response', (r) => { if (/art-anim(-allies)?-extra\.js/.test(r.url())) extras.push(r.url().split('/').pop() + ':' + r.status()); });
+await page.addInitScript((s) => localStorage.setItem('idle-rpg.save', s), fixture);
+await page.goto(url); await page.waitForFunction(() => window.__idle?.ui, null, { timeout: 60000 });
+await page.evaluate(() => document.querySelectorAll('.prologue2, #boot, .tour').forEach((e) => e.remove()));
+await page.evaluate(() => { __idle.ui.openTab('arena'); }); await page.waitForTimeout(500);
+await page.evaluate(() => { __idle.state.arena.cards.best = 9; __idle.ui.closePanel(); __idle.ui.arenaFight(10); });
+await page.waitForSelector('.arena-map .am-canvas', { timeout: 15000 }); await page.waitForTimeout(4000);
+await page.screenshot({ path: `${out}/dist-arene.png` });
+console.log('extras', extras, 'erreurs', JSON.stringify(errs)); await b.close(); srv.close();

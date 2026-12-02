@@ -172,7 +172,7 @@ export const patterns103Equip = (lookup = () => null) => { LK = lookup; return [
   [/^Porté par (.+)$/, (m) => `${t(m[1])} 착용 중`],
   [/^tu as (.+)$/, (m) => `보유 ${d(m[1])}`],
   [/^il manque (.+)$/, (m) => `${d(m[1])} 부족`],
-  [/^([\d,. KMBTQa-z×⁰¹²³⁴⁵⁶⁷⁸⁹]+) éclat$/, (m) => `조각 ${d(m[1])}`],
+  [/^([\d,. KMBTSQNODa-z×⁰¹²³⁴⁵⁶⁷⁸⁹]+) éclat$/, (m) => `조각 ${d(m[1])}`],
   [/^Au-delà de \+(\d+) : le Bastion ouvre à l'étape (\d+)$/, (m) => `+${m[1]} 이상: 요새는 스테이지 ${m[2]}에 열립니다`],
   [/^Au-delà de \+(\d+) : Forge du Bastion niveau (\d+) requise ›$/, (m) => `+${m[1]} 이상: 요새 대장간 레벨 ${m[2]} 필요 ›`],
   [/^max \+(\d+)$/, (m) => `최대 +${m[1]}`],

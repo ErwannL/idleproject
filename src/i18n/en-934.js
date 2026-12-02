@@ -1,4 +1,5 @@
 // v9.3.4 : anglais de la refonte de l'interface (popup des compagnons, vocabulaire unifié). Branché à la fin de ./en.js.
+import { num } from './engine.js';
 export const EXACT_934 = {
   // v9.3.9
   "Gel": "Frost",
@@ -527,8 +528,8 @@ export const patterns934 = (lookup = () => null) => { LK = lookup; return [
   [new RegExp("^· rage dans (\\d+) s$"), (m) => `· rage in ${m[1]} s`],
   [new RegExp("^Vague (\\d+)/(\\d+)$"), (m) => `Wave ${m[1]}/${m[2]}`],
   [new RegExp("^Prochain : (.+) à l'étape (.+)$"), (m) => `Next: ${L(m[1])} at stage ${m[2]}`],
-  [new RegExp("^Puissance \\+([\\d\\s.,]+[KMBT]?)$"), (m) => `Power +${m[1]}`],
-  [new RegExp("^Coffre : \\+(.+) or$"), (m) => `Chest: +${m[1]} gold`],
+  [new RegExp("^Puissance \\+([\\d\\s.,]+(?:K|M|B|T|Qa|Qi|Sx|Sp|Oc|No|Dc|[a-z]{2})?)$"), (m) => `Power +${m[1]}`],
+  [new RegExp("^Coffre : \\+(.+) or$"), (m) => `Chest: +${num(m[1])} gold`],
   [new RegExp("^Pour : (.+)$"), (m) => `For: ${L(m[1])}`],
   [new RegExp("^Puissance ([+−-]?[\\d\\s.,]+[KMB]?)$"), (m) => `Power ${m[1]}`],
   [new RegExp("^Pendant (\\d+) s, recharge (\\d+) min\\.$"), (m) => `For ${m[1]} s, cooldown ${m[2]} min.`],

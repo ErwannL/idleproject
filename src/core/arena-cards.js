@@ -55,6 +55,7 @@ function foe(n, el, mult, rng, name, rule) {
 export function enemyRole(id) {
   const e = ENEMIES[id];
   if (!e) return 'Soldat';
+  if (/^sea_/.test(e.sprite) && e.flyHeight) return 'Nageur'; // créature marine : elle nage, elle ne vole pas
   if (e.flyHeight) return 'Volant';
   if (e.range >= 24) return /archer/.test(e.sprite) ? 'Tireur' : 'Sorcier';
   if (/slime/.test(e.sprite)) return 'Mou';

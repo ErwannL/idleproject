@@ -11,7 +11,7 @@ export const EXACT_929_STAB = {
 const ENV_NAMES = 'Pénombre|Éclats de cristal|Soif|Froid mordant|Malédiction|Boue|Rafales|Lave|Distorsion|Pression|Corruption';
 const kept = (lookup, x) => (lookup(`Conservé : ${x}`) ?? x).replace(/^유지: /, '');
 export const patterns929Stab = (lookup) => [
-  [/^×(\d+) : ([\d\s.,]+[KMBT]?) (gemmes?|tickets? (?:limités?|permanents?|familiers?))$/, (m) => `×${m[1]}: ${CUR[m[3]] ?? m[3]} ${m[2]}`],
+  [/^×(\d+) : ([\d\s.,]+(?:K|M|B|T|Qa|Qi|Sx|Sp|Oc|No|Dc|[a-z]{2})?) (gemmes?|tickets? (?:limités?|permanents?|familiers?))$/, (m) => `×${m[1]}: ${CUR[m[3]] ?? m[3]} ${m[2]}`],
   // Singulier (« 1 fragment ») : les motifs existants ne prenaient que le pluriel.
   [/^Il manque 1 (fragment|gemme|éclat|Étoile)$/, (m) => `${WORD[m[1]]} 1 부족`],
   [/^Coût : 1 (fragment|gemme|éclat|Étoile)$/, (m) => `비용: ${WORD[m[1]]} 1`],

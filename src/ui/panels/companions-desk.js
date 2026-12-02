@@ -124,7 +124,7 @@ function sheet(ui, state, sel, ctx) {
   const skills = sk.map(([k, name, art2, desc, l]) => `<button type="button" class="dc-skill k-${k}${ui.view.skillPop === k ? ' on' : ''}" data-action="skill-pop" data-value="${k}" aria-expanded="${ui.view.skillPop === k}">
       <span class="dc-skill-ic">${art2}<i class="dc-skill-lv">Nv ${l}</i></span><b>${e(name)}</b><small>${e(desc)}</small></button>`).join('');
   // La bulle de la compétence touchée : son bouton « Améliorer » devient sombre (l'unique bouton doré est ailleurs).
-  const bubble = skillBubble(ui, state, sel, own, Boolean(owned)).replace('class="btn btn-gold"', 'class="btn btn-primary"');
+  const bubble = skillBubble(ui, state, sel, own, Boolean(owned));  // v10.31 (J) : le bouton « Améliorer » de la bulle est l'unique doré quand une compétence est ouverte
   const story = ui.view.unitTab === 'story';
   const aw = sel.kind === 'ally' ? `<div class="dc-awake${awake ? ' on' : ''}">${awake ? `✦ Éveillé · sort « ${e(awakenedSkill(sel.id).name)} »` : `Éveil au niveau ${AWAKEN_LEVEL} : sort « ${e(awakenedSkill(sel.id).name)} »`}</div>` : '';
 
@@ -145,7 +145,7 @@ function sheet(ui, state, sel, ctx) {
   } else if (equipped) {
     main = mBtn("Retirer de l'équipe", { action: 'toggle-companion', value: sel.id });
   } else {
-    main = mBtnGold("Mettre dans l'équipe", full ? { action: 'ask-replace', value: sel.id } : { action: 'toggle-companion', value: sel.id });
+    main = (ui.view.skillPop ? mBtn : mBtnGold)("Mettre dans l'équipe", full ? { action: 'ask-replace', value: sel.id } : { action: 'toggle-companion', value: sel.id });
   }
   // « Qui remplacer ? » : les compagnons de l'équipe, en portraits.
   const replace = owned && full && ui.view.replaceFor === sel.id
@@ -163,7 +163,7 @@ function sheet(ui, state, sel, ctx) {
       <span class="dc-stars big" aria-label="${copies} copies sur ${COMPANION_RULES.maxCopies}">${'★'.repeat(owned ? copies - 1 : 0)}<i>${'★'.repeat(owned ? dupMax - (copies - 1) : dupMax)}</i></span></div>
     <div class="dc-tags">${pill(`r-${sel.rarity}`, rarityLabel(sel.rarity))}${pill('el', `${ELEMENTS[el]?.icon ?? ''} ${e(ELEMENTS[el]?.name ?? '')}`, `--ec:${ELEMENTS[el]?.color ?? '#5a6a90'}`)}${role ? pill('role', `${img(ROLES[role].icon)} ${e(ROLES[role].label)}`, `--rc:${ROLES[role].color}`) : ''}</div>
     <div class="dc-st3"><span><img class="px" src="${icon(f.main[0])}" alt=""><b>${e(f.main[2])}</b><small>${e(f.main[1])}</small></span><span><img class="px" src="${icon('icon_heart')}" alt=""><b>${e(f.life)}</b><small>Vie (Arène)</small></span><span><img class="px" src="${icon('icon_bolt')}" alt=""><b>${e(f.speed)}</b><small>Vitesse</small></span></div>
-    ${inner}${replace}${up}${main}${second}</aside>`;
+    ${inner}${replace}${up}<div class="dc-foot">${main}${second}</div></aside>`;
 }
 
 // ctx : { sel, tab ('ally'|'pet'), list, tips (fn → HTML des conseils), tipsExtra, adv (conseil d'équipe), selOwned }

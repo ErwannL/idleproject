@@ -199,6 +199,7 @@ import { MENUS, SUB_LABELS, SUB_SHORT, TAB_LEAD, navPath, hostMenu, badgeText } 
 import { explainDisabled } from './why-off.js'; // v10.16 (B5)
 import { ELEMENTS, zoneElement } from '../core/elements.js'; // v9.3.1 : types
 import { syncPage } from './page.js'; // v10.4 (partie 1) : pages plein écran
+import { withPrimary } from './primary-action.js'; // v10.31 (J) : un bouton doré d'action principale par écran
 import { dockGold, fillDock, footDock } from './gold-dock.js'; // v10.17.1 (6) : bouton doré principal en bas du cadre
 
 export { MENUS };
@@ -3450,7 +3451,7 @@ export class UI {
         : BANNER[this.tab] ? `assets/ui/art98/${BANNER[this.tab]}.png` : BANNER101[this.tab] ? `assets/ui/art101/${BANNER101[this.tab]}.png` : null);
     const lead = TAB_LEAD[this.tab] ? `<p class="tab-lead">${escapeHtml(TAB_LEAD[this.tab])}</p>` : '';
     const banner = pageOn ? '' : src ? `<div class="art-banner-wrap"><img class="px art-banner" src="${src}" loading="lazy" alt="" aria-hidden="true">${lead}</div>` : lead;
-    const html = dockGold(lexify(help + banner + this.introCard(this.tab, state) + panel.render(this, state)), Boolean(this.root?.classList.contains('m-phone'))); // v9.7.1 (lot 5) : lexique ; v10.17.1 (6) : bouton doré en bas du cadre
+    const html = dockGold(withPrimary(lexify(help + banner + this.introCard(this.tab, state) + panel.render(this, state)), { tab: this.tab, view: this.view, phone: Boolean(this.root?.classList.contains('m-phone')) }), Boolean(this.root?.classList.contains('m-phone'))); // v9.7.1 (lot 5) : lexique ; v10.17.1 (6) : bouton doré en bas du cadre
     if (this.morphTab === this.tab && body.firstChild) morph(body, html);
     else body.innerHTML = html;
     this.morphTab = this.tab;

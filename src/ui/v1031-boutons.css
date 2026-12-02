@@ -1,0 +1,78 @@
+/* v10.31.0 (J) : boutons d'action visibles. Les prix des Améliorations sont de vrais boutons : or quand on peut acheter
+   (avec une flèche verte et une lueur), gris foncé avec « il manque X » sinon. ≥ 44 px de haut, pièce d'or visible. */
+
+/* Les prix achetables sont en or foncé (bronze doré, bord or, lueur, flèche verte) : le seul bouton or vif de l'écran est « Tout acheter » (action principale). */
+
+/* ---------- TÉLÉPHONE ---------- */
+#app#app.m-phone .m-uprow { grid-template-columns: 48px minmax(0, 1fr) 108px; height: 92px; }
+#app#app.m-phone .m-uprow .m-buy { position: relative; width: 108px; height: 76px; overflow: visible; gap: 1px; border-radius: 14px; }
+#app#app#app.m-phone #panel .m-uprow .m-buy.ok {
+  background: linear-gradient(180deg, #8f6a1c 0%, #6f5114 100%) !important; border: 2px solid #f0b93f !important; color: #fff1c4 !important; border-radius: 14px !important; box-shadow: 0 2px 0 #3a2808, 0 0 12px rgba(240, 185, 63, .45); }
+#app#app#app.m-phone #panel .m-uprow .m-buy.ok small, #app#app#app.m-phone #panel .m-uprow .m-buy.ok .m-cost { color: #fff1c4 !important; }
+#app#app.m-phone .m-uprow .m-buy.ok::after { content: "▲"; position: absolute; top: -9px; right: -5px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 12px; line-height: 1; color: #06210f; background: #5dff8f; border: 2px solid #0b3a1c; box-shadow: 0 0 8px rgba(93, 255, 143, .8); }
+#app#app#app.m-phone #panel .m-uprow .m-buy:disabled { background: linear-gradient(180deg, #2a3150, #1c2240) !important; border: 2px solid #3d4a7e !important; color: #c9d2ee !important; border-radius: 14px !important; box-shadow: none; opacity: 1; filter: none; }
+#app#app.m-phone .m-uprow .m-buy:disabled .m-cost { color: #c9d2ee; }
+#app#app.m-phone .m-uprow .m-buy:disabled .m-cost-ico img { opacity: .6; }
+#app#app.m-phone .m-uprow .m-buy .m-cost { font-size: 14px; max-width: 98px; }
+#app#app.m-phone .m-uprow .m-buy .m-cost .m-cost-n { max-width: 70px; }
+#app#app.m-phone .m-uprow .m-buy .m-miss { display: block; max-width: 98px; overflow-wrap: anywhere; white-space: normal; text-align: center; font-size: 11px; font-weight: 800; line-height: 1.1; color: #ffb4b4 !important; }
+
+/* ---------- PC ---------- */
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card { min-height: 58px; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy { position: relative; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn { height: 46px !important; min-height: 46px !important; padding: 0 10px !important; gap: 5px; font-size: 15px !important; font-weight: 900; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; letter-spacing: 0; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn img { display: inline-block !important; width: 20px !important; height: 20px !important; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn:not(:disabled) {
+  background: linear-gradient(180deg, #8f6a1c 0%, #6f5114 100%) !important; color: #fff1c4 !important; border: 2px solid #f0b93f !important; box-shadow: 0 2px 0 #3a2808, 0 0 12px rgba(240, 185, 63, .45) !important; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn:not(:disabled)::after { content: "▲"; position: absolute; top: -8px; left: -8px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 11px; line-height: 1; color: #06210f; background: #5dff8f; border: 2px solid #0b3a1c; box-shadow: 0 0 8px rgba(93, 255, 143, .8); }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn { position: relative; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn:disabled {
+  background: linear-gradient(180deg, #2a3150, #1c2240) !important; color: #c9d2ee !important; border: 2px solid #3d4a7e !important; box-shadow: none !important; opacity: 1 !important; filter: none !important; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn:disabled img { opacity: .6; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card:has(.cb-miss) { min-height: 68px; }
+/* « il manque X » est DANS le bouton gris (deux lignes : prix, puis ce qui manque) ; le texte hors du bouton est caché (même texte, redondant) */
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .cost-missing { display: none; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn:disabled:has(.cb-miss) { flex-direction: column; gap: 1px; height: auto !important; min-height: 56px !important; padding: 4px 10px !important; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn .cb-top { display: inline-flex; align-items: center; gap: 5px; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn .cb-miss { display: block; max-width: 150px; font-size: 12px; font-weight: 800; line-height: 1.1; color: #ffb4b4; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+
+/* ---------- Fiche compagnon : « Améliorer » (compétence) = le bouton doré, coût dedans ---------- */
+#app#app#app .up-bubble .btn.btn-gold[data-action="skill-up"] { display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: center; gap: 8px; font-size: 17px !important; font-weight: 900; box-sizing: border-box; }
+#app#app#app .up-bubble .btn.btn-gold[data-action="skill-up"]:disabled { opacity: 1; filter: saturate(.85) brightness(.92); cursor: not-allowed; }
+#app#app#app .up-bubble .btn.btn-gold[data-action="skill-up"] img { width: 22px; height: 22px; }
+#app#app#app .up-bubble .up-why { margin: 6px 0 2px; font-size: 13px; font-weight: 800; color: #ffb4b4; }
+
+/* ---------- Donjons : « Entrer » du donjon conseillé = l'unique bouton doré de l'écran ---------- */
+#app#app#app.m-phone #panel .m-btn.dgm-enter.dgm-rec { background: linear-gradient(180deg, #ffe08a 0%, #f0b93f 55%, #c8892a 100%) !important; border: 2px solid #fff0b8 !important; color: #2a1a05 !important; box-shadow: 0 2px 0 #7a5214, 0 0 12px rgba(255, 214, 90, .5); }
+#app#app#app:not(.m-phone) #panel .m-btn.dgm-enter.dgm-rec { background: linear-gradient(180deg, #ffe08a 0%, #f0b93f 55%, #c8892a 100%) !important; border: 2px solid #fff0b8 !important; color: #2a1a05 !important; box-shadow: 0 2px 0 #7a5214, 0 0 12px rgba(255, 214, 90, .5); }
+
+/* ---------- Pied doré grisé : la ligne « pourquoi » juste au-dessus du bouton (téléphone) ---------- */
+#app#app.m-phone #panel-foot .gold-dock:has(> .dock-why) { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+#app#app.m-phone #panel-foot .gold-dock .dock-why { flex: 0 0 100%; width: 100%; box-sizing: border-box; margin: 0 0 6px; padding: 0 4px; font-size: 13px; line-height: 1.25; font-weight: 800; color: #ffd0d0; text-align: center; }
+
+/* PC étroit (≤ 1500 px) : bouton un peu plus serré mais ≥ 44 px */
+@media (max-width: 1500px) {
+  #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn { padding: 0 7px !important; font-size: 14px !important; gap: 3px; }
+  #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn img { width: 18px !important; height: 18px !important; }
+}
+
+/* ---------- Bouton doré « mène à ce qui débloque » (primary-action.js) : ligne de raison au-dessus, PC aussi ---------- */
+#app#app:not(.m-phone) .gold-dock .dock-why { margin: 0 0 6px; font-size: 14px; font-weight: 800; color: #ffd0d0; text-align: center; }
+#app#app:not(.m-phone) .gold-dock .primary-go { min-height: 48px; }
+
+/* PC : quand la bulle d'une compétence est ouverte, la colonne de droite (≈ 600 px) ne peut pas tout montrer : on range le dessin et les pastilles
+   pour que « Améliorer » (doré, dans la bulle) et « Mettre dans l'équipe » (second) soient atteignables ensemble en défilant. */
+#app#app#app:not(.m-phone) .dc-frame .dc-sheet:has(.up-bubble) > .dc-art,
+#app#app#app:not(.m-phone) .dc-frame .dc-sheet:has(.up-bubble) > .dc-tags,
+#app#app#app:not(.m-phone) .dc-frame .dc-sheet:has(.up-bubble) > .dc-awake,
+#app#app#app:not(.m-phone) .dc-frame .dc-sheet:has(.up-bubble) > .dc-st3 { display: none !important; }
+#app#app#app:not(.m-phone) #panel .dc-frame .dc-sheet:has(.up-bubble) > .dc-up.dc-prog { display: none !important; }
+/* « Mettre dans l'équipe » / « Retirer » + la rangée du bas restent collés au bas de la fiche : toujours visibles en entier, même si la fiche défile */
+#app#app#app:not(.m-phone) .dc-frame .dc-sheet > .dc-foot { display: flex; flex-direction: column; gap: 8px; }
+#app#app#app:not(.m-phone) .dc-frame .dc-sheet:has(.up-bubble) > .dc-foot { position: sticky; bottom: -1px; z-index: 2; background: #121a36; padding-top: 6px; box-shadow: 0 -8px 8px #121a36; }
+
+/* Téléphone : la quantité choisie (×1 ×10 ×100 Max) n'est pas une action : bleu clair + bord or, pas de fond or (l'or = « Tout acheter » seul). */
+#app#app#app.m-phone #panel .chip-btn.active,
+#app#app#app.m-phone #panel .m-uphead .m-chip.on { background: linear-gradient(180deg, #34437c, #26305c) !important; border: 2px solid #f0b93f !important; color: #fff1c4 !important; box-shadow: none !important; }

@@ -189,18 +189,19 @@ function companionSheet(ui, state, sel, owned, equipped, upgradeLine) {
     const kind = teamKind(sel);
     const full = !equipped && kind === 'ally' && equippedOfKind(state, 'ally').length >= teamSlotsOf(state).ally;
     const away = isAway(state, sel.id);
-    const placeGold = !equipped && !away; // l'or va à « Mettre dans l'équipe » tant que le compagnon n'est pas dans l'équipe
+    const skillOpen = Boolean(ui.view.skillPop); // v10.31 (J) : bulle de compétence ouverte = « Améliorer » (dans la bulle) devient l'unique doré
+    const placeGold = !equipped && !away && !skillOpen; // l'or va à « Mettre dans l'équipe » tant que le compagnon n'est pas dans l'équipe
     const run = away ? state.expeditions.slots.find((x) => x?.companionId === sel.id) : null;
     const front = kind === 'ally' && equipped && frontCompanion(state) !== sel.id ? mBtn('Mettre au rang avant', { action: 'set-front', value: sel.id }) : '';
     // v10.13.1 : un seul bouton doré. « Mettre dans l'équipe » quand le compagnon n'y est pas ; sinon « Améliorer ».
     const place = away ? mBtn(`En expédition : ${expeditionType(run.type).label}${expeditionDone(run) ? ' (terminée)' : ''}`, { action: 'open-tab', value: 'expeditions' })
       : full ? (placeGold ? mBtnGold : mBtn)("Mettre dans l'équipe", { action: 'ask-replace', value: sel.id })
-        : equipped ? mBtn("Retirer de l'équipe", { action: 'toggle-companion', value: sel.id }) : mBtnGold("Mettre dans l'équipe", { action: 'toggle-companion', value: sel.id });
+        : equipped ? mBtn("Retirer de l'équipe", { action: 'toggle-companion', value: sel.id }) : (skillOpen ? mBtn : mBtnGold)("Mettre dans l'équipe", { action: 'toggle-companion', value: sel.id });
     const gearBtn = equipped && kind === 'ally' ? mBtn('Objets portés ›', { action: 'gear-for', value: sel.id }) : '';
     const replace = full && ui.view.replaceFor === sel.id
       ? `<div class="m-card mt-replace"><b>Qui remplacer ?</b>${mGrid(equippedOfKind(state, 'ally').map((c) => mTile({ name: c.name, rarity: c.rarity }, { size: 56, action: 'replace-companion', value: `${sel.id}|${c.id}`, src: icon(c.sprite, 1), pips: false, label: c.name })), 4)}${mBtn('Annuler', { action: 'ask-replace', value: '' })}</div>` : '';
     const cost = companionUpgradeCost(state, sel.id);
-    const upBtn = placeGold ? mBtn : mBtnGold;
+    const upBtn = placeGold || skillOpen ? mBtn : mBtnGold;
     // v10.27.0 (F) : niveau d'équipe expliqué + ce qui reste (étoiles, éveil, compétences).
     const pg = companionProgress(state, sel.id);
     const up = maxed ? `<div class="mt-max mt-prog" title="${escapeHtml(pg.team.tip)}"><b>${escapeHtml(pg.team.text)}</b><small>Pour progresser : ★ ${pg.stars}/${pg.maxStars}${pg.awakenable ? ` · éveil ${pg.awakened ? '✓' : 'à faire'}` : ''} · compétences ${pg.skillDone}/${pg.skillMax}</small></div>`

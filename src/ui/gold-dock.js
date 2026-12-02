@@ -3,6 +3,7 @@
 // en a une, dans un pied `.gold-dock` ajouté à la fin du cadre ; ce pied est épinglé en bas de la fenêtre pendant le défilement
 // (position: sticky, src/ui/finitions10171.css) et prend toute la largeur sur téléphone. Les fiches (.m-sheet), les fenêtres
 // d'unité, les colonnes de détail du PC et les scènes en surimpression gardent leur propre pied.
+import { disabledReason } from './why-off.js';
 const GOLD = '.m-btn-gold, .btn-gold';
 const KEEP = '.m-sheet, .unit-pop, .gold-dock, [data-nodock], [class*="dock"], .de-det, .de-actions, .m-modes, .m-tabs, [role="dialog"], [class*="overlay"], [class*="story"], [class*="intro"], .em-actions, .panel-help-card';
 const BTN = 'button, a, .m-btn, .btn';
@@ -25,6 +26,7 @@ export function dockGold(html, phone = true) {
   const dock = document.createElement('div');
   dock.className = 'gold-dock';
   dock.appendChild(group);
+  if (gold.dataset.whyLine) { const line = document.createElement('p'); line.className = 'dock-why'; line.setAttribute('role', 'note'); line.textContent = gold.dataset.whyLine; dock.prepend(line); } // v10.31 (J)
   frame.appendChild(dock);
   return tpl.innerHTML;
 }
@@ -50,5 +52,14 @@ export function footDock(panel, body) {
   if (!foot) { foot = document.createElement('div'); foot.id = 'panel-foot'; panel.appendChild(foot); }
   const dock = body.querySelector(':is(.m-frame, .mp-frame) > .gold-dock');
   foot.replaceChildren(...(dock ? [dock] : []));
+  // v10.31 (J) : si le bouton doré du pied est grisé, une ligne dit pourquoi, juste au-dessus du bouton (raison déjà écrite dans l'écran, sinon déduite).
+  const off = dock?.querySelector('button:disabled, [aria-disabled="true"]');
+  if (off) {
+    const said = [...body.querySelectorAll('.why-off, .why-auto, .cost-missing, .m-note.bad, .fg-now')].map((x) => (x.textContent ?? '').replace(/\s*Où en trouver.*$/, '').trim()).find((t) => /manque|faut|plein|rien|pas assez|aucun|déjà|max/i.test(t));
+    const why = off.dataset.why || said || disabledReason({ text: off.textContent ?? '', cls: off.className, title: off.getAttribute('title') ?? '' });
+    const line = document.createElement('p');
+    line.className = 'dock-why'; line.setAttribute('role', 'note'); line.textContent = why;
+    dock.prepend(line);
+  }
   foot.hidden = !dock;
 }

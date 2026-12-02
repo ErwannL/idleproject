@@ -1,39 +1,26 @@
-// v10.31 E5 : mesure du volume de JS chargé au démarrage et du temps jusqu'à window.__idle.ui (téléphone simulé, CPU x4).
-// Usage : node tools/measure-e5.mjs [--dir dist/web] [--runs 2] [--tag avant]
+// v10.31 E5 : mesure le volume de JS chargé et le temps de démarrage (téléphone 412x915 DPR 2.625, CPU ralenti x4).
+// Usage : node tools/measure-e5.mjs <racine du jeu> [essais]
+import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
-const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
-const { startServer } = await import(ROOT + '/tools/serve.mjs');
-const { chromium } = createRequire(ROOT + '/package.json')('playwright');
-const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const runs = Number(arg('--runs', 2)), tag = arg('--tag', 'mesure');
-let server;
-if (arg('--dir', null)) { // dossier compilé : petit serveur statique dédié
-  const { createServer } = await import('node:http'); const { readFile } = await import('node:fs/promises'); const { extname, join } = await import('node:path');
-  const base = resolve(ROOT, arg('--dir')); const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
-  server = createServer(async (q, s) => { try { let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html'; const b = await readFile(join(base, p)); s.writeHead(200, { 'Content-Type': T[extname(p)] ?? 'application/octet-stream' }).end(b); } catch { s.writeHead(404).end(); } }).listen(0);
-  await new Promise((r) => server.once('listening', r));
-} else server = await startServer(0);
+import { pathToFileURL } from 'node:url';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const root = resolve(process.argv[2] ?? '.'); const runs = Number(process.argv[3] ?? 2);
+const { startServer } = await import(pathToFileURL(`${root}/tools/serve.mjs`).href);
+const fixture = await readFile('tests/fixtures/endgame.json', 'utf8');
+const server = await startServer(0); const url = `http://localhost:${server.address().port}/`;
 const browser = await chromium.launch();
-const res = [];
-for (let r = 0; r < runs; r++) {
+for (let i = 0; i < runs; i++) {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true });
-  const page = await ctx.newPage(); const errors = []; const files = new Map(); let uiAt = null;
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  page.on('response', async (resp) => { try { const u = resp.url(); if (!/\.js(\?|$)/.test(u)) return; const b = await resp.body(); files.set(u.replace(/^.*\/src\//, 'src/'), { bytes: b.length, t: Date.now(), early: uiAt === null }); } catch {} });
-  const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  const t0 = Date.now();
-  await page.goto(`http://localhost:${server.address().port}/`);
-  await page.waitForFunction(() => window.__idle?.ui, null, { timeout: 180000, polling: 50 });
-  uiAt = Date.now(); const ms = uiAt - t0;
-  await new Promise((s) => setTimeout(s, 150));
-  const atUi = [...files.entries()].filter(([, v]) => v.t <= uiAt + 150);
+  const page = await ctx.newPage(); const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  let bytes = 0, n = 0, late = 0; let ready = false; const errs = []; const big = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  page.on('response', async (r) => { if (!/\.js(\?|$)/.test(r.url())) return; try { const b = (await r.body()).length; if (!ready) { bytes += b; n++; if (b > 500000) big.push(`${r.url().split('/').pop()}=${(b / 1e6).toFixed(2)}`); } else late += b; } catch {} });
+  await page.addInitScript((s) => localStorage.setItem('idle-rpg.save', s), fixture);
+  const t0 = Date.now(); await page.goto(url);
+  await page.waitForFunction(() => window.__idle?.ui, null, { timeout: 120000 }); const t = Date.now() - t0; ready = true;
   await page.waitForTimeout(12000);
-  const mb = (l) => l.reduce((a, [, v]) => a + v.bytes, 0) / 1048576;
-  const big = atUi.filter(([, v]) => v.bytes > 500000).map(([k, v]) => `${k} ${(v.bytes / 1048576).toFixed(2)}`);
-  res.push({ ms, mbAtUi: +mb(atUi).toFixed(2), mbAfter12s: +mb([...files.entries()]).toFixed(2), filesAtUi: atUi.length, big, errors });
+  console.log(`essai ${i + 1} : ui prêt ${(t / 1000).toFixed(2)} s ; JS au démarrage ${(bytes / 1e6).toFixed(2)} Mo (${n} fichiers) ; JS chargé ensuite (12 s) ${(late / 1e6).toFixed(2)} Mo ; gros : ${big.join(' ')} ; erreurs ${errs.length}`);
   await ctx.close();
 }
-console.log(tag, JSON.stringify(res, null, 1));
 await browser.close(); server.close();

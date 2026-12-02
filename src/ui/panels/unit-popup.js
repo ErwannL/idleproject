@@ -93,7 +93,7 @@ export function skillBubble(ui, state, c, own, mine) {
   return `<div class="up-bubble" role="dialog" aria-label="Détail de la compétence">${orders}
       <div class="row-between"><b>Nv ${lv} / ${cap}</b><button class="btn tiny" data-action="skill-pop" data-value="" aria-label="Fermer">✕</button></div>
       <p>${now}</p>${next ? `<p class="up-next">Niveau suivant : ${next}</p>` : ''}
-      ${locks.map((l) => `<p class="up-lock">🔒 ${l}</p>`).join('')}${btn}</div>`;
+      ${locks.map((l) => `<p class="up-lock">🔒 ${l}</p>`).join('')}${btn}${mine && cost && !canAfford(state, cost) ? `<p class="up-why">${escapeHtml(lackText(state, cost))} : pas encore possible.</p>` : ''}</div>`;
 }
 
 export function historyTab(state, c) { // v10.13 : aussi dans la fiche PC (companions-desk.js)

@@ -2217,3 +2217,7 @@ PATTERNS.push(...patterns1024Quests());
 import { EXACT_1028, patterns1028 } from './en-1028.js';
 for (const [k, v] of Object.entries(EXACT_1028)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
 PATTERNS.push(...patterns1028());
+// v10.31 (point F) : phrases restées en français et grands nombres (./en-1031.js) ; motifs en tête de liste.
+import { EXACT_1031F, patterns1031F } from './en-1031.js';
+for (const [k, v] of Object.entries(EXACT_1031F)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+PATTERNS.unshift(...patterns1031F(lookup));

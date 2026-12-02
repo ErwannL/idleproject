@@ -13,7 +13,7 @@ export const EXACT_1020 = {
   'Équipement rapide · toute l\'équipe': '빠른 장착 · 팀 전체',
   'Aucun point à répartir': '분배할 포인트 없음',
   'Garde au moins une attaque sur la barre': '바에 공격을 하나 이상 남겨 두세요',
-  'Peu utile : moins de 0,5 % de puissance, pas dans « Tout acheter »': '효과 적음: 전투력 0.5% 미만, « 모두 구매 »에서 제외',
+  'Peu utile : moins de 0,5 % de puissance, pas dans « Tout acheter »': '효과 적음: 전투력 0.5% 미만, 「모두 구매」에서 제외',
 };
 
 export const patterns1020 = (lookup) => [

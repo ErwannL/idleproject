@@ -1,4 +1,5 @@
 // v9.3.4 : coréen de la refonte de l'interface (popup des compagnons, vocabulaire unifié). Branché à la fin de ./ko.js.
+import { num } from './engine.js';
 export const EXACT_934 = {
   // v9.3.9
   "Gel": "빙결",
@@ -527,8 +528,8 @@ export const patterns934 = (lookup = () => null) => { LK = lookup; return [
   [new RegExp("^· rage dans (\\d+) s$"), (m) => `· ${m[1]}초 후 분노`],
   [new RegExp("^Vague (\\d+)/(\\d+)$"), (m) => `웨이브 ${m[1]}/${m[2]}`],
   [new RegExp("^Prochain : (.+) à l'étape (.+)$"), (m) => `다음: ${m[2]} 스테이지에서 ${L(m[1])}`],
-  [new RegExp("^Puissance \\+([\\d\\s.,]+[KMBT]?)$"), (m) => `전투력 +${m[1]}`],
-  [new RegExp("^Coffre : \\+(.+) or$"), (m) => `상자: 골드 +${m[1]}`],
+  [new RegExp("^Puissance \\+([\\d\\s.,]+(?:K|M|B|T|Qa|Qi|Sx|Sp|Oc|No|Dc|[a-z]{2})?)$"), (m) => `전투력 +${m[1]}`],
+  [new RegExp("^Coffre : \\+(.+) or$"), (m) => `상자: 골드 +${num(m[1])}`],
   [new RegExp("^Pour : (.+)$"), (m) => `대상: ${L(m[1])}`],
   [new RegExp("^Puissance ([+−-]?[\\d\\s.,]+[KMB]?)$"), (m) => `전투력 ${m[1]}`],
   [new RegExp("^Pendant (\\d+) s, recharge (\\d+) min\\.$"), (m) => `${m[1]}초 동안, 재사용 ${m[2]}분.`],

@@ -644,7 +644,7 @@ export const PATTERNS_919 = [
   P('Débloqué à l\'étape @.', '스테이지 $1에서 해금.'), P('Une case par rareté :', '등급마다 한 칸:'), P('Une case par rareté : @ —', '등급마다 한 칸: %1 —'), P('@. Se rencontre : @.', '%1. 출현: %2.'), P('# fois', '$1회'),
   P('Vaincs un monstre porteur de cette mutation.', '이 변이를 가진 몬스터를 처치하세요.'), P('Le monstre @.', '몬스터: %1.'), P('Objet ancestral de @ (# % par victoire).', '%1의 유물 아이템 (승리마다 $2%).'),
   P('@ @. S\'obtient par l\'Invocation.', '%1 %2. 소환으로 얻어요.'), P('Encyclopédie complétée à #', '도감 완성도 $1'), P('Place # libre : aucun compagnon disponible (ceux de l\'équipe ne partent pas).', '$1번 자리 비어 있음: 보낼 동료가 없어요 (팀 동료는 못 가요).'),
-  P('Durée, place #', '시간, $1번 자리'), P('Compagnon à envoyer, place #', '보낼 동료, $1번 자리'), P('encore @', '&1 남음'), P('Acheter @', '구매 $1'), P('# prêt~s', '$1개 준비됨'),
+  P('Durée, place #', '시간, $1번 자리'), P('Compagnon à envoyer, place #', '보낼 동료, $1번 자리'), P('encore @', '&1 남음'), P('Acheter @', '구매 %1'), P('# prêt~s', '$1개 준비됨'),
   P('# point~s', '$1포인트'), P('Recharge # s · lancement automatique', '쿨타임 $1초 · 자동 사용'), P('# % des dégâts × #/s', '공격력의 $1% × 초당 $2회'), P('@ pendant # s', '%1 ($2초)'), P('· @ pendant # s', '· %1 ($2초)'),
   P('Recharge # min', '쿨타임 $1분'), P('Améliorer @ (@)', '%1 강화 ($2)'), P('@, niveau #', '%1, Lv.$2'), P(', toutes les # s.', ', $1초마다.'), P('Actif @', '활성 &1'), P('Recharge @', '쿨타임 &1'),
   P(', recharge # min.', ', 쿨타임 $1분.'), P('# % de la campagne', '캠페인의 $1%'), P('· obtenu @', '· 보유 $1'), P('Passif à #★ :', '$1★ 패시브:'),

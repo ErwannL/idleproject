@@ -26,7 +26,7 @@ function splitTop(s, sep) {
 
 const HAS_LETTER = /\p{L}/u;
 // v9.1.9 : grands nombres « 232,3 ai » (unités aa…zz après un chiffre).
-const UNITS = /\b(?:K|M|B|T|Qa|Qi|s|m|XP)\b|(?<=\d )[a-z]{2}\b/g;
+const UNITS = /\b(?:K|M|B|T|Qa|Qi|Sx|Sp|Oc|No|Dc|s|m|XP)\b|(?<=\d )[a-z]{2}\b/g;
 // Texte sans mot à traduire : nombres, symboles, unités.
 const isNeutral = (s) => !HAS_LETTER.test(s.replace(UNITS, ''));
 const neutral = (s) => num(s).replace(/(\d) %/g, '$1%');
@@ -107,7 +107,8 @@ export function createTranslator(exact, patterns) {
     const s = String(text ?? '').replace(/\s+/g, ' ').trim();
     if (!s) return String(text ?? '');
     const r = lookup(s);
-    return r === null ? String(text) : r;
+    // v10.31 : virgule décimale restée dans un nombre à unité (« 1,9 Sx », « 3,5 ab », « 23,1% ») → point.
+    return r === null ? String(text) : r.replace(/(\d),(\d{1,2})(?=%| (?:K|M|B|T|Qa|Qi|Sx|Sp|Oc|No|Dc|[a-z]{2})(?![\p{L}\d]))/gu, '$1.$2');
   }
   return { lookup, translate };
 }

@@ -8,7 +8,7 @@ const ENV_NAMES = 'Pénombre|Éclats de cristal|Soif|Froid mordant|Malédiction|
 const kept = (lookup, x) => (lookup(`Conservé : ${x}`) ?? `Kept: ${x}`).replace(/^Kept: /, '').replace(/(\d),(\d)/g, '$1.$2');
 export const patterns929Stab = (lookup) => [
   // Nom accessible des boutons d'invocation (panneau Invocation) : « ×10 : 10 tickets limités ».
-  [/^×(\d+) : ([\d\s.,]+[KMBT]?) (gemmes?|tickets? (?:limités?|permanents?|familiers?))$/, (m) => `×${m[1]}: ${m[2]} ${CUR[m[3]] ?? m[3]}`],
+  [/^×(\d+) : ([\d\s.,]+(?:K|M|B|T|Qa|Qi|Sx|Sp|Oc|No|Dc|[a-z]{2})?) (gemmes?|tickets? (?:limités?|permanents?|familiers?))$/, (m) => `×${m[1]}: ${m[2]} ${CUR[m[3]] ?? m[3]}`],
   // Pastille d'environnement sans signe (« Pénombre : 12 % de ratés ») : le motif v9.2.1 exigeait + ou −.
   [new RegExp(`^(${ENV_NAMES}) : ([\\d,]+) % de ratés$`), (m) => { const w = lookup(m[1]); return w === null ? null : `${w}: ${m[2].replace(',', '.')}% misses`; }],
   // Défaite en donjon : « or » restait en français dans le butin gardé.

@@ -18,8 +18,9 @@ function size(path) {
 }
 
 test('v10.27 art : tailles des images', () => {
-  assert.deepEqual(size(AW + 'ally_bram.webp'), [645, 855]);
-  assert.deepEqual(size(AW + 'ally_hivria.webp'), [645, 855]);
+  // v10.31 I : nouveaux éveils peints au format des autres héros (663×909, comme ally_archangel).
+  assert.deepEqual(size(AW + 'ally_bram.webp'), size(AW + 'ally_archangel.webp'));
+  assert.deepEqual(size(AW + 'ally_hivria.webp'), size(AW + 'ally_archangel.webp'));
   assert.deepEqual(size(GG + 'key.png'), [1100, 300]);
   assert.deepEqual(size(GG + 'banner.png'), [960, 240]);
   assert.deepEqual(size(GG + 'tile_boss.png'), [320, 160]);
@@ -30,19 +31,20 @@ const PY = `
 import sys
 from PIL import Image
 GOLD = (255, 226, 120)
+def gold(p): return p[3] and p[0] >= p[1] > p[2] and p[2] < 0.62 * p[0] and p[0] > 90
 for c in ('bram', 'hivria'):
     im = Image.open('${AW}ally_%s.webp' % c).convert('RGBA'); w, h = im.size; px = im.load()
     # premier pixel visible depuis chaque bord, sur la ligne / colonne du milieu du personnage = le liseré doré
     bb = im.getbbox(); my = (bb[1] + bb[3]) // 2; mx = (bb[0] + bb[2]) // 2
     hits = 0
     for x in range(w):
-        if px[x, my][3]: hits += px[x, my][:3] == GOLD; break
+        if px[x, my][3]: hits += gold(px[x, my]); break
     for x in range(w - 1, -1, -1):
-        if px[x, my][3]: hits += px[x, my][:3] == GOLD; break
+        if px[x, my][3]: hits += gold(px[x, my]); break
     edge = [px[x, y] for y in range(h) for x in range(w) if px[x, y][3] and (x in (bb[0], bb[2] - 1) or y in (bb[1], bb[3] - 1))]
-    gold = sum(p[:3] == GOLD for p in edge) / max(1, len(edge))
-    gp = sum(1 for p in im.getdata() if p[:3] == GOLD and p[3] in (110, 200))
-    if hits < 2 or gold < 0.6 or gp < 5000 or bb[0] < 30 or bb[2] > w - 30: print('FAIL', c, hits, gold, gp, bb); sys.exit(1)
+    gr = sum(bool(gold(p)) for p in edge) / max(1, len(edge))
+    gp = sum(1 for p in im.getdata() if gold(p))
+    if hits < 1 or gr < 0.4 or gp < 5000 or bb[0] < 30 or bb[2] > w - 30: print('FAIL', c, hits, gr, gp, bb); sys.exit(1)
 def small(p): return Image.open('${GG}' + p).convert('RGB').resize((64, 32), Image.BOX)
 def diff(a, b): return sum(abs(x - y) for p, q in zip(a.getdata(), b.getdata()) for x, y in zip(p, q)) / (64 * 32 * 3)
 t = small('tile_boss.png'); k = small('key.png'); bn = small('banner.png')

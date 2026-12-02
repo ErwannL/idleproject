@@ -174,7 +174,7 @@ export const patterns103Equip = (lookup = () => null) => { LK = lookup; return [
   [/^Porté par (.+)$/, (m) => `Worn by ${t(m[1])}`],
   [/^tu as (.+)$/, (m) => `you have ${d(m[1])}`],
   [/^il manque (.+)$/, (m) => `${d(m[1])} missing`],
-  [/^([\d,. KMBTQa-z×⁰¹²³⁴⁵⁶⁷⁸⁹]+) éclat$/, (m) => `${d(m[1])} shard`],
+  [/^([\d,. KMBTSQNODa-z×⁰¹²³⁴⁵⁶⁷⁸⁹]+) éclat$/, (m) => `${d(m[1])} shard`],
   [/^Au-delà de \+(\d+) : le Bastion ouvre à l'étape (\d+)$/, (m) => `Beyond +${m[1]}: the Bastion opens at stage ${m[2]}`],
   [/^Au-delà de \+(\d+) : Forge du Bastion niveau (\d+) requise ›$/, (m) => `Beyond +${m[1]}: Bastion Forge level ${m[2]} required ›`],
   [/^max \+(\d+)$/, (m) => `max +${m[1]}`],

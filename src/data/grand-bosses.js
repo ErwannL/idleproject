@@ -419,11 +419,26 @@ const eventAnims = () => {
   out.rise = { ...g.rise };
   return out;
 };
-const eventBoss = ({ id, element, elementName, name, title, lore, color, scale, box, beam, colossal = false, kit, phase66, phase33, drawn = false, art = {} }) => {
+// v10.31 (H) : `art.pad` [dx, dy] : l'ancienne case de 256 px est posée à ce point d'une case plus grande (`art.cell`) ; Narvalorn :
+// cases de 320 px, ancienne case à (32, 16), pour que corne, iceberg et queue ne soient plus coupés au bord. Tous les repères
+// (box, head, mouth, hand, crest, marks : px de l'image) sont écrits dans l'ancienne case de 256 px et décalés ici d'autant ;
+// `foot` (ligne du sol) aussi, `unit` reste celui de la case de 256 px : même taille à l'écran qu'avant.
+const shiftPt = (p, d) => (Array.isArray(p) ? p.map((v, i) => v + d[i % 2]) : p);
+const shiftArt = (art, d) => {
+  if (!d) return art;
+  const out = { ...art };
+  for (const k of ['box', 'head', 'mouth', 'mouth3', 'hand', 'hand3', 'crest']) if (art[k]) out[k] = shiftPt(art[k], d);
+  if (art.box) out.box = [art.box[0] + d[0], art.box[1] + d[1], art.box[2], art.box[3]];
+  if (art.marks) out.marks = Object.fromEntries(Object.entries(art.marks).map(([k, v]) => [k, shiftPt(v, d)]));
+  return out;
+};
+const eventBoss = ({ id, element, elementName, name, title, lore, color, scale, box, beam, colossal = false, kit, phase66, phase33, drawn = false, art: art0 = {} }) => {
+  const pad = art0.pad ?? null, cell = art0.cell ?? EVENT_BOSS_FRAME;
+  const art = shiftArt(art0, pad);
   const dir = drawn ? `assets/world-boss/${id}` : `assets/world-boss/${id}/silhouette`;
   const fight = { ...COLOSSUS_FIGHT, name, seconds: 60, ...titanKit([...kit, phase66, phase33]) };
   fight.phases = fight.phases.map((p, k) => ({ ...p, at: k === 0 ? 0.66 : 0.33 }));
-  const frame = drawn ? EVENT_BOSS_FRAME : 128;
+  const frame = drawn ? cell : 128;
   const sil = { box: art.silBox ?? [4, 8, 120, 114] };
   const look = drawn ? art : sil;
   return {
@@ -431,7 +446,7 @@ const eventBoss = ({ id, element, elementName, name, title, lore, color, scale, 
     zone: EVENT_ZONE[id],
     attacks: kit.map(([aid, aname, text]) => ({ id: aid, name: aname, text })),
     phases: { 66: { id: phase66[0], name: phase66[1], text: phase66[2] }, 33: { id: phase33[0], name: phase33[1], text: phase33[2] } },
-    art: { dir, prefix: `${id}_`, frame, foot: frame - 6, scale, unit: 128 / frame, box: look.box, shadow: Math.round(look.box[2] * 0.4), debris: null, silhouette: !drawn,
+    art: { dir, prefix: `${id}_`, frame, foot: drawn ? EVENT_BOSS_FRAME - 6 + (pad?.[1] ?? 0) : frame - 6, scale, unit: 128 / (drawn ? EVENT_BOSS_FRAME : frame), box: look.box, shadow: Math.round(look.box[2] * 0.4), debris: null, silhouette: !drawn,
       ...(colossal ? { colossal: true } : {}),
       anims: drawn ? eventAnims() : { idle: { n: 8, fps: 8, loop: true }, attack: { n: 9, fps: 16 }, hurt: { n: 6, fps: 16 } },
       eyes: drawn ? { beam: Array(13).fill([...art.mouth, ...art.mouth]), beam3: Array(13).fill([...(art.mouth3 ?? art.mouth), ...(art.mouth3 ?? art.mouth)]) } : { beam: [] },
@@ -455,7 +470,7 @@ const DRAWN = { frost_colossus: true, ash_king: true, sylvan_abomination: true, 
 export const EVENT_BOSSES = [
   eventBoss({ id: 'frost_colossus', element: 'blue', elementName: 'Eau', name: 'Narvalorn', title: 'la Baleine-Banquise', color: '#7ec8ff', scale: 2.2, colossal: true, drawn: DRAWN.frost_colossus,
     lore: 'Baleine colossale qui jaillit de la banquise, corne de narval en cristal, un iceberg et un village gelé sur le dos.',
-    beam: ['#7ec8ff', '#d8f2ff'], art: { box: [10, 18, 236, 232], head: [60, 108], mouth: [138, 98], hand: [16, 22], throwAs: 'charge',
+    beam: ['#7ec8ff', '#d8f2ff'], art: { pad: [32, 16], cell: 320, box: [10, 18, 236, 232], head: [60, 108], mouth: [138, 98], hand: [16, 22], throwAs: 'charge',
       // v10.27.0 (C) : repères mesurés sur les planches (tools/shot-1027-boss.mjs) : pointe de la corne, pivot de la charge
       // (bas du corps, côté droit), évent (image 6 de `beam`), impact de la queue (image 6 d'`attack`), bord de l'iceberg, gueule.
       marks: { horn: [12, 24], hornBase: [100, 92], pivot: [214, 250], blowhole: [120, 84], tail: [30, 236], iceberg: [158, 98], mouth: [36, 130] } }, kit: [

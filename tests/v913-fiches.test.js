@@ -119,7 +119,7 @@ test('v10.13 (lot 6) : Compagnons PC — fiche toujours visible (pas de fenêtre
   assert.ok(!html.includes('<select') && !html.includes('gear-team'), 'pas de liste déroulante, pas de « Équiper toute l\'équipe »');
   const bubble = companions.render(uiWith({ companionSel: c.id, skillPop: 'active' }), s);
   assert.ok(bubble.includes('class="up-bubble"') && bubble.includes('data-action="skill-up"'));
-  assert.ok(!/btn btn-gold/.test(bubble), 'le bouton de la bulle n\'est pas doré');
+  assert.ok(/btn btn-gold" data-action="skill-up"/.test(bubble), 'v10.31 (J) : « Améliorer » de la bulle est le bouton doré, avec le coût');
   assert.ok(html.includes('data-action="comp-tab"') && html.includes('class="dc-card') && html.includes('class="dc-team"'));
   assert.ok(!/niv\. \d+ · \d★/.test(html), 'plus de « niv. 10 · 2★ » sur les cartes');
   assert.ok((html.match(/class="m-btn-gold/g) ?? []).length <= 1, 'un seul bouton doré');

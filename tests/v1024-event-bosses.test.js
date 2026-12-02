@@ -11,19 +11,19 @@ test('les 4 boss sont dessinés : 12 planches de 256 px, une rangée, ready, san
   for (const b of EVENT_BOSSES) {
     assert.equal(b.ready, true, b.id);
     assert.equal(b.colossal, true);
-    assert.equal(b.art.frame, 256);
+    assert.equal(b.art.frame, b.id === 'frost_colossus' ? 320 : 256); // v10.31 (H) : Narvalorn en cases de 320 px
     assert.equal(b.art.unit, 0.5);
     assert.ok(!b.art.silhouette && !existsSync(`assets/world-boss/${b.id}/silhouette`));
     for (const a of EVENT_BOSS_SHEETS) {
       const file = `assets/world-boss/${b.id}/${b.id}_${a}.png`;
       const png = readFileSync(file);
-      assert.equal(png.readUInt32BE(16), 256 * b.art.anims[a].n, file);
-      assert.equal(png.readUInt32BE(20), 256, file);
+      assert.equal(png.readUInt32BE(16), b.art.frame * b.art.anims[a].n, file);
+      assert.equal(png.readUInt32BE(20), b.art.frame, file);
     }
     assert.equal(b.art.eyes.beam.length, 13);
     assert.equal(b.art.eyes.beam[0].length, 4);
     const [bx, by, bw, bh] = b.art.box;
-    assert.ok(bx >= 0 && by >= 0 && bx + bw <= 256 && by + bh <= 256, `${b.id} : box dans l'image`);
+    assert.ok(bx >= 0 && by >= 0 && bx + bw <= b.art.frame && by + bh <= b.art.frame, `${b.id} : box dans l'image`);
   }
 });
 
@@ -31,10 +31,10 @@ test('cadrage colossal : tête dans la scène, jamais devant le héros, deux tie
   for (const b of EVENT_BOSSES) {
     for (const phone of [false, true]) {
       const k0 = 1.21 * b.art.scale * b.art.unit;
-      const { x, k } = fitColossal({ k: k0, box: b.art.box, head: b.art.head, sceneRight: 600, sceneLeft: phone ? -100 : 0, heroRight: 140, groundY: 300, foot: 250, phone, top: 10 });
+      const { x, k } = fitColossal({ k: k0, box: b.art.box, head: b.art.head, sceneRight: 600, sceneLeft: phone ? -100 : 0, heroRight: 140, groundY: 300, foot: b.art.foot, phone, top: 10 });
       assert.ok(k <= k0 + 1e-9 && k > 0.3, `${b.id} : zoom ${k}`);
       assert.ok(x + b.art.box[0] * k >= 140 - 1, `${b.id} : corps après le héros`);
-      const headY = 300 - (250 - b.art.head[1]) * k;
+      const headY = 300 - (b.art.foot - b.art.head[1]) * k;
       assert.ok(headY >= 10 - 1, `${b.id} : tête sous le haut`);
       assert.ok(x + b.art.head[0] * k <= 600, `${b.id} : tête dans la largeur`);
       if (phone) assert.ok(x + b.art.box[0] * k >= -100 + 700 / 3 - 1, 'téléphone : deux tiers droits');

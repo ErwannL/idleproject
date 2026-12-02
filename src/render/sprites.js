@@ -41,7 +41,7 @@ let enemyExtraP = null;
 export function loadEnemyExtra() {
   return (enemyExtraP ??= (typeof window === 'undefined' ? Promise.resolve(null) : import('./art-anim-extra.js'))
     .then((m) => {
-      if (!m) return false;
+      if (!m) return null;
       for (const [k, v] of Object.entries(m.ANIM_ART)) if (!SPRITES[k]) SPRITES[k] = { ...v, rows: v.rows.map(expandRow), pal: m.ANIM_PALS[v.pr] };
       return m.ENEMY_ANIMS;
     })

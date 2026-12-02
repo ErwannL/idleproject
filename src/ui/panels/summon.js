@@ -210,7 +210,7 @@ function mPay(state, pool, currency, gold) {
     const ok = canPay(state, pool, n, currency);
     const many = currency === 'gems' ? 'gemmes' : WALLET[currency].short.toLowerCase();
     const name = cost(n) > 1 ? many : many.replace(/s\b/g, '');
-    const big = gold && n === 10;
+    const big = gold && n === (canPay(state, pool, 10, currency) ? 10 : 1); // v10.31 (J) : le doré est le plus gros achat possible
     return `<button type="button" class="${big ? 'm-btn-gold' : 'm-btn'} m-sum" data-action="summon" data-value="${n}" data-currency="${currency}" data-pool="${pool}" ${ok ? '' : 'disabled'}
       aria-label="${escapeHtml(`×${n} : ${cost(n)} ${name}`)}"><b class="m-sum-x">×${n}</b>${ico}<span class="m-sum-n">${formatNumber(cost(n))}</span></button>`;
   };

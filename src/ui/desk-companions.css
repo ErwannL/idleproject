@@ -160,3 +160,10 @@
   #app:not(.m-phone) .dc-pw-x { display: none; }
   #app:not(.m-phone) .dc-team-lbl { font-size: 20px; }
 }
+/* v10.31 (I) : l'artwork de la fiche (PC) tient en entier dans son cadre, quelle que soit la hauteur du cadre (plus de rognage) */
+#app#app#app#app:not(.m-phone) .dc-art { min-height: 118px; }
+#app#app#app#app:not(.m-phone) .dc-frame .dc-sheet { gap: 5px; padding: 9px 12px; }
+#app#app#app#app:not(.m-phone) .dc-frame .dc-sheet .dc-st3 > span { padding: 4px; }
+#app#app#app#app:not(.m-phone) .dc-frame .dc-sheet .dc-sk > * { padding-top: 4px; padding-bottom: 4px; }
+#app#app#app#app:not(.m-phone) .dc-art-in { min-height: 0; padding-top: 6px; overflow: hidden; }
+#app#app#app#app:not(.m-phone) .dc-art-in img.dc-art-img { height: 100%; width: auto; min-height: 0; max-height: 100%; max-width: 100%; object-fit: contain; object-position: 50% 100%; }
