@@ -111,11 +111,50 @@ html.reduce-motion #app .bs-plot .bs-need { animation: none; }
 /* PC petit écran : carte plus compacte pour que la bande des compagnons libres reste au-dessus du bouton. */
 @media (max-height: 800px) {
   #app#app#app:not(.m-phone) .d-bs .bs-village .bs-world { width: min(100%, 376px); }
-  #app#app#app:not(.m-phone) .d-bs .bs-age > span, #app#app#app:not(.m-phone) .d-bs .bs-age > small { display: none; }
   #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap > small { font-size: 12px; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
   #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free > button { white-space: normal !important; width: 104px; height: auto; min-height: 0; overflow: visible; font-size: 12px; line-height: 1.15; padding: 4px 6px; }
   #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free > button img { display: none; }
   #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .d-bs-sub { width: 150px; max-width: 150px; font-size: 13px; }
   #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free > .btn, #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free > button { flex: none; white-space: nowrap; }
   #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free { padding: 2px 14px !important; }
+}
+
+/* v10.31 (PC, 1366 x 768 et 1920 x 1080) : la page du Bastion ne défile plus. La carte prend toute la hauteur qui reste (entière, assez
+   large pour que « Expéditions / Enchantement / Ménagerie » ne se touchent pas), les compagnons libres sont une bande basse, la fiche
+   de droite défile seule (bord du bas fondu, rien n'est coupé net) et ne passe jamais sous « Voir mes compagnons ». */
+@media (min-width: 1300px) {
+  #app#app#app:not(.m-phone) #panel .m-frame.d-bs.d-bs-map { display: flex !important; flex-direction: column; overflow: hidden !important; }
+  #app#app#app:not(.m-phone) #panel .m-frame.d-bs.d-bs-map > * { flex: none; }
+  #app#app#app:not(.m-phone) #panel .m-frame.d-bs.d-bs-map > .d-bs-cols { flex: 1 1 0 !important; min-height: 0 !important; align-items: stretch; margin-bottom: 8px; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-left { display: flex !important; flex-direction: column; min-height: 0; overflow: hidden; gap: 6px; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-left > * { flex: none; margin-bottom: 0 !important; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-left > .bs-village { flex: 1 1 0 !important; min-height: 0 !important; height: auto !important; display: flex; justify-content: center; align-items: flex-start; overflow: hidden !important; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-left > .bs-village > .bs-world { height: 100% !important; width: auto !important; max-width: 100%; aspect-ratio: 384 / 216; }
+  /* bandeau d'âge sur une seule ligne */
+  #app#app#app:not(.m-phone) .d-bs .bs-age { display: flex !important; grid-template: none !important; flex-wrap: nowrap; align-items: center; white-space: nowrap; overflow: hidden; padding: 3px 12px !important; gap: 0 10px !important; animation: none; }
+  #app#app#app:not(.m-phone) .d-bs .bs-age.fresh::before { display: none; }
+  #app#app#app:not(.m-phone) .d-bs .bs-age > * { white-space: nowrap; flex: none; }
+  #app#app#app:not(.m-phone) .d-bs .bs-age > b { font-size: 16px; line-height: 1.2; }
+  #app#app#app:not(.m-phone) .d-bs .bs-age > span { display: inline; font-size: 12px; line-height: 1.2; }
+  #app#app#app:not(.m-phone) .d-bs .bs-age > small { display: inline; margin-left: auto; font-size: 12px; line-height: 1.2; }
+  /* bande des compagnons libres : une rangée basse, tuiles un peu réduites, jamais coupée */
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free { display: flex !important; flex-direction: row !important; flex-wrap: nowrap; align-items: center; gap: 12px; max-height: none; padding: 4px 14px !important; overflow: hidden; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free > * { flex: none; width: auto !important; margin: 0 !important; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free > :last-child { flex: 1 1 auto; min-width: 0; overflow: auto hidden; scrollbar-width: none; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-grid { zoom: 1; padding: 0 2px 2px; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tile { width: 48px; height: 48px; }
+  /* fiche de droite : défile seule, bord du bas fondu (le dernier contenu a de la marge pour rester net) */
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-side { min-height: 0 !important; max-height: 100%; overflow: hidden auto !important; scrollbar-width: none !important; padding-bottom: 30px; box-sizing: border-box;
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent); }
+}
+@media (min-width: 1300px) and (max-height: 820px) {
+  #app#app#app:not(.m-phone) .d-bs .bs-age > small { display: none; }
+  /* étiquettes de bâtiments plus serrées : « Enchantement » et « Ménagerie » ne se touchent pas sur la petite carte */
+  #app#app#app:not(.m-phone) .d-bs .bs-plot .bs-tag { gap: 2px; padding: 1px 3px 1px 1px; letter-spacing: -.8px; }
+  #app#app#app:not(.m-phone) .d-bs .bs-plot .bs-tag .bs-lvl { min-width: 18px; height: 18px; font-size: 12px; }
+  #app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-hero { height: 150px; }
+  #app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-hero .bs-hero-b { width: 120px; height: 120px; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-grid { zoom: 1; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tile { width: 40px; height: 40px; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap > small { line-height: 1.1; }
 }
