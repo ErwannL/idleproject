@@ -105,5 +105,5 @@
 /* v10.31 (PC) Carte de Campagne : la carte des mondes est la plus grande possible mais tient ENTIÈRE au-dessus du bouton doré épinglé
    (sa largeur suit la hauteur de la fenêtre : 1366 x 768 ≈ 620 px, 1920 x 1080 ≈ 990 px), centrée ; le sélecteur de monde, les étoiles et
    les étapes défilent dessous. Plus de zoom réducteur. */
-#app#app#app:not(.m-phone) #panel .cb-frame > .cb-mapbox { zoom: 1; width: min(100%, 1100px, calc(118vh - 300px)); margin-left: auto; margin-right: auto; }
+#app#app#app:not(.m-phone) #panel .cb-frame > .cb-mapbox { zoom: 1; width: min(100%, 1100px, calc(118vh - 300px)); margin: 0 auto 36px; }
 #app#app#app:not(.m-phone) #panel .cb-frame > .cb-mapbox .mini-map { width: 100%; max-width: none; }

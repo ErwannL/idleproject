@@ -41,6 +41,7 @@ export const EXACT_1016_MENUS = {
   "Rien à récupérer pour l'instant": '아직 받을 것이 없습니다',
   "Pas assez de points pour l'instant": '아직 포인트가 부족합니다',
   "Pas disponible pour l'instant": '아직 사용할 수 없습니다',
+  "Plus de charge : bats ce boss pour en gagner une": '충전이 없습니다: 이 보스를 쓰러뜨려 하나 얻으세요',
 };
 const UNIT = { tickets: '티켓', ticket: '티켓', gemmes: '보석', gemme: '보석', 'éclats': '파편', 'éclat': '파편', "pièces d'or": '골드', "pièce d'or": '골드' };
 const d = (s) => String(s).replace(/(\d),(\d)/g, '$1.$2');

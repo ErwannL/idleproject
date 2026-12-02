@@ -41,6 +41,7 @@ export const EXACT_1016_MENUS = {
   "Rien à récupérer pour l'instant": 'Nothing to claim yet',
   "Pas assez de points pour l'instant": 'Not enough points yet',
   "Pas disponible pour l'instant": 'Not available yet',
+  "Plus de charge : bats ce boss pour en gagner une": 'No charges left: beat this boss to earn one',
 };
 const UNIT = { tickets: 'tickets', ticket: 'ticket', gemmes: 'gems', gemme: 'gem', 'éclats': 'shards', 'éclat': 'shard', "pièces d'or": 'gold coins', "pièce d'or": 'gold coin' };
 const d = (s) => String(s).replace(/(\d),(\d)/g, '$1.$2'); // virgule décimale → point
