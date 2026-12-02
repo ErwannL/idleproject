@@ -2943,6 +2943,10 @@ export class UI {
   layoutColumn() {
     const area = this.$('stage-area'), play = this.$('play');
     if (!area || !play || typeof getComputedStyle === 'undefined') return;
+    // v10.32 : une page couvre le combat (téléphone) : rien à ranger sous le sol. Avant : relu à chaque image (clientHeight,
+    // getComputedStyle) → mise en page forcée à chaque image, la 1re cause des saccades dans les menus du téléphone.
+    if (this.root?.classList.contains('page-ui') && this.root.classList.contains('m-phone')) { this.columnDirty = true; return; }
+    this.columnDirty = false;
     placeBoostGroup(this); // v10.13.1 : téléphone seulement (« Boosts » dans la console)
     const bar = this.$('skill-bar'), seal = this.$('next-action'), hud = this.$('hud'), boost = this.$('boost-group');
     const later = this.$('next-later');

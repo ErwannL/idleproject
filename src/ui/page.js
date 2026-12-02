@@ -60,6 +60,11 @@ let mini = null;
 let ctx2d = null;
 let frames = 0;
 let lastCopyKey = '';
+let miniBox = null;
+function watchMini() {
+  const el = mini; miniBox = { el, w: Math.round(el.clientWidth), h: Math.round(el.clientHeight) };
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(([e]) => { if (miniBox?.el === el) { miniBox.w = Math.round(e.contentRect.width); miniBox.h = Math.round(e.contentRect.height); } }).observe(el);
+}
 
 // Recopie de la scène dans la mini-fenêtre, à chaque image, en « couvrant » (le centre de la scène, sans bandes).
 function copyFrame() {
@@ -68,7 +73,9 @@ function copyFrame() {
   const src = document.getElementById('scene');
   if (src?.width && src.height && mini.offsetParent !== null) {
     // v10.11 (6.1) : la bande du téléphone (pleine largeur, 120 px) a sa propre forme : le canvas suit sa boîte.
-    const bw = Math.round(mini.clientWidth), bh = Math.round(mini.clientHeight);
+    // v10.32 : taille lue par un ResizeObserver (avant : clientWidth/clientHeight à chaque image → mise en page forcée).
+    if (!miniBox || miniBox.el !== mini) watchMini();
+    const bw = miniBox.w, bh = miniBox.h;
     const r = document.getElementById('app')?.__ui?.renderer;
     // v10.18 (1) : téléphone (page étroite) — plus de seconde caméra : la bande recopie les pixels de la vraie scène, au même zoom
     // et à la même place horizontale (la scène garde sa taille derrière la page), coupée au-dessus des têtes.

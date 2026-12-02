@@ -31,6 +31,8 @@ export function primaryRule(tab, view = {}) {
 
 export function withPrimary(html, { tab, view = {}, phone = true } = {}) {
   if (typeof document === 'undefined') return html;
+  // v10.32 (PC) : l'Équipement a déjà ses actions (Améliorer, Équiper, Équipement rapide) : pas de « Trouver des objets » géant.
+  if (!phone && tab === 'inventory') return html;
   const rule = primaryRule(tab, view);
   if (!rule) return html;
   const tpl = document.createElement('template');

@@ -141,3 +141,8 @@
    (boutons secondaires à 15 px comme les autres : pas de style de bouton de plus). */
 #app#app#app#app:not(.m-phone) #panel .de-who .de-pcrow { flex-wrap: wrap; }
 #app#app#app#app:not(.m-phone) #panel .de-who .de-pcrow .m-btn { flex: 1 1 auto !important; }
+
+/* v10.32 (PC) : un bouton doré du pied garde une taille de bouton (il s'étirait sur 200 px de haut) */
+#app#app:not(.m-phone) #panel .gold-dock { align-items: center; }
+#app#app:not(.m-phone) #panel .gold-dock > .m-btn-gold { min-height: 56px; max-height: 72px; }
+#app#app:not(.m-phone) #panel .gold-dock > .btn-gold { min-height: 56px; max-height: 72px; }
