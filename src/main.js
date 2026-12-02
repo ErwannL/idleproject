@@ -412,12 +412,6 @@ const actions = {
     done(replaceCompanion(state, newId, oldId), 'Équipe modifiée');
   },
   upgradeCompanion(id) { done(upgradeCompanion(state, id)); },
-  // v9.3.5 : « Améliorer l'équipe » — toujours la montée la moins chère, tant que l'or suffit.
-  upgradeTeam() {
-    let n = 0;
-    for (let i = 0; i < 500; i++) { const c = companionToLevel(state); if (!c || !upgradeCompanion(state, c.id)) break; n += 1; }
-    done(n > 0, n ? `${n} niveau${n > 1 ? 'x' : ''} de compagnon` : null, '#7fe0a0');
-  },
   summon(count, currency, pool = 'ally') {
     // v9.1.3 : l'onglet Apparences passait 'hero' et recevait des compagnons (seuls 'pet' et 'ally' étaient reconnus).
     const results = summon(state, rng, count, currency, BALANCE, normalizePool(pool));

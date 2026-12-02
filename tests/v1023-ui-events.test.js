@@ -33,7 +33,8 @@ test('eventsMonth suit le cycle : grand (1-14), secondaire (15-28), échange (29
 test('textes du lot E traduits en anglais et en coréen (mêmes clés, motifs)', () => {
   assert.deepEqual(Object.keys(EN).sort(), Object.keys(KO).sort());
   const all = ['src/ui/fest-hub.js', 'src/ui/events-screen.js', 'src/ui/event-page.js'].map((f) => readFileSync(f, 'utf8')).join('\n');
-  for (const k of Object.keys(EN).filter((x) => x.length > 40)) assert.ok(all.includes(k) || all.includes(k.replace(/'/g, "\\'")), k);
+  const GONE = ["Étapes 10, 20 et 30 de l'Expédition, puis la boutique. Rien à payer."]; // blocs Bram retirés de l'accueil en 10.32.0 C
+  for (const k of Object.keys(EN).filter((x) => x.length > 40 && !GONE.includes(x))) assert.ok(all.includes(k) || all.includes(k.replace(/'/g, "\\'")), k);
   for (const P of [enP(), koP()]) {
     const tr = (s) => { for (const [re, fn] of P) { const m = re.exec(s); if (m) return fn(m); } return null; };
     assert.ok(tr('🔒 Débute dans 3 j 4 h'));

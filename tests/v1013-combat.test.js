@@ -127,7 +127,7 @@ test('10.13.1 (téléphone, § 7) → v10.18 (1) : la bande des onglets recopie 
   const p = src('src/ui/page.js'), css = src('src/ui/page.css');
   assert.doesNotMatch(p, /r\.renderMini\(/); // plus de petite caméra à ≈ 0,65 : le héros changeait de taille et de place
   assert.match(p, /classList\.contains\('page-narrow'\) && r\?\.scale\) \{\s*copyBand\(/);
-  assert.match(p, /ctx2d\.drawImage\(src, Math\.round\(ox \* px\), Math\.round\(top \* py\), pw, ph, 0, 0, pw, ph\)/); // même taille source et cible
+  assert.match(p, /ctx2d\.drawImage\(src, Math\.round\(ox \* px\), Math\.round\(top \* py\), Math\.round\(bw \* px\), Math\.round\(bh \* py\), 0, 0, pw, ph\)/); // v10.32 B : densité ≤ 2
   assert.match(p, /export const SCENE_TABS = new Set\(\);/); // l'Arène passe en page
   assert.match(css, /page-ui:not\(\.page-narrow\) #main-col \{ position: fixed/); // la scène n'est plus réduite au tiers sur téléphone
 });

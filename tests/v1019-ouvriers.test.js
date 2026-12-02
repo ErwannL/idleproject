@@ -132,7 +132,7 @@ test('interface : carte de l\'ouvrier, petites cartes, bandeau, option ; textes 
   const camp = src('src/ui/panels/camp.js');
   assert.match(camp, /vitesse de \$\{escapeHtml\(def\.the\)\}/);
   assert.match(camp, /Niveau \$\{b\.level\} \+\$\{b\.levelPct\} %/);
-  assert.match(camp, /en expédition' : 'en équipe'/);
+  assert.match(camp, /'expedition' \? 'Expédition' : 'Équipe'/); // v10.32 F : étiquettes
   assert.match(camp, /data-action="bastion-replace"/);
   assert.match(camp, /Remplacer automatiquement si un ouvrier part/);
   for (const f of ['src/i18n/en.js', 'src/i18n/ko.js']) assert.match(src(f), /1019-bastion\.js/);

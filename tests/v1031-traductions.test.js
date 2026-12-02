@@ -55,8 +55,9 @@ for (const [save, w, h] of [['endgame', 1920, 1080], ['new', 1920, 1080], ['endg
     await page.waitForTimeout(4000);
     await closeAll(page);
     const hits = new Map();
-    const collect = async (nom) => {
-      const textes = await page.evaluate(() => {
+    // v10.32 (G) : on attend que l'écran soit stable (deux lectures identiques à 500 ms d'écart) avant de juger le texte,
+    // sinon une phrase en cours de traduction ou de rendu fait échouer le test au hasard.
+    const lire = () => page.evaluate(() => {
         const out = [];
         const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         let n;
@@ -73,6 +74,16 @@ for (const [save, w, h] of [['endgame', 1920, 1080], ['new', 1920, 1080], ['endg
         for (const el of document.querySelectorAll('[title],[aria-label],[placeholder]')) for (const a of ['title', 'aria-label', 'placeholder']) { const t = el.getAttribute(a); if (t) out.push(t); }
         return out;
       });
+    const collect = async (nom) => {
+      await page.waitForTimeout(800);
+      let textes = await lire();
+      for (let i = 0; i < 6; i += 1) {
+        await page.waitForTimeout(500);
+        const suite = await lire();
+        const stable = suite.length === textes.length && suite.every((t, k) => t === textes[k]);
+        textes = suite;
+        if (stable) break;
+      }
       for (const t of textes) {
         if (WHITELIST.some((re) => re.test(t))) continue;
         if (FR_ACCENTS.test(t) || FR_WORDS.test(t)) {

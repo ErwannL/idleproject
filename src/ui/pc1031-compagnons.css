@@ -19,7 +19,7 @@
 @container mframe (min-width: 700px) and (max-width: 1179px) { #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-filters > .dc-tlv { display: none !important; } }
 /* une colonne : la ligne du haut est une vraie rangée (la rangée de la grille ne l'écrase plus) */
 @container mframe (max-width: 699px) { #app#app#app#app:not(.m-phone) .dc-frame > .dc-cols { grid-template-rows: none; } #app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid { min-height: 232px; } }
-/* colonne de 465 px : les 4 boutons du bas tiennent sans que « Enregistrer » ni « Améliorer l'équipe » soient coupés */
+/* colonne de 465 px : les 4 boutons du bas tiennent sans que « Enregistrer » ne soit coupé */
 @container mframe (min-width: 700px) and (max-width: 1179px) {
   #app#app#app#app:not(.m-phone) .dc-frame .dc-presets button.m-btn { font-size: 13px; padding: 0 4px; gap: 3px; }
   #app#app#app#app:not(.m-phone) .dc-frame .dc-presets button.m-btn img { display: none; }

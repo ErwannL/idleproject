@@ -118,18 +118,26 @@ export const BAND_GAME_PX = 90;
 export const bandHeight = (scale) => Math.max(140, Math.min(170, Math.round((BAND_GAME_PX + 8) * scale)));
 
 // v10.18 (1) : recopie 1:1 (même zoom, même x) de la scène dans la bande : le sol à 8 px de jeu du bas de la bande.
+// v10.32 (B2) : densité de recopie ≤ ×2 (avant : celle de l'écran, ×2,625 → ×3) et au plus 12 recopies par seconde.
+export const BAND_MAX_DENSITY = 2;
+export const BAND_MIN_GAP_MS = 1000 / 12;
+let lastBandAt = 0;
 function copyBand(src, r, app, bw, bh) {
+  const nowB = performance.now();
+  if (nowB - lastBandAt < BAND_MIN_GAP_MS - 1 && mini.width > 0 && mini.dataset.frames) { lastCopyKey = ''; return; }
   const want = bandHeight(r.scale);
   if (Math.abs(want - bh) > 1) app.style.setProperty('--pg-band-h', `${want}px`);
   const sr = src.getBoundingClientRect(), mr = mini.getBoundingClientRect();
   if (!sr.width || !sr.height) return;
   const px = src.width / sr.width, py = src.height / sr.height; // pixels de la toile par pixel CSS
-  const pw = Math.round(bw * px), ph = Math.round(bh * py);
+  const dn = Math.min(BAND_MAX_DENSITY, px); // pixels de la bande par pixel CSS
+  const pw = Math.round(bw * dn), ph = Math.round(bh * dn);
   if (mini.width !== pw || mini.height !== ph) { mini.width = pw; mini.height = ph; ctx2d = mini.getContext('2d', { alpha: false }); ctx2d.imageSmoothingEnabled = false; }
   const ox = mr.left - sr.left; // décalage CSS entre la bande et la scène (0 en principe)
   const top = (r.groundY + 8) * r.scale - bh; // haut de la bande, en px CSS dans la scène
   ctx2d.fillStyle = '#05070e'; ctx2d.fillRect(0, 0, pw, ph);
-  ctx2d.drawImage(src, Math.round(ox * px), Math.round(top * py), pw, ph, 0, 0, pw, ph);
+  ctx2d.drawImage(src, Math.round(ox * px), Math.round(top * py), Math.round(bw * px), Math.round(bh * py), 0, 0, pw, ph);
+  lastBandAt = nowB; mini.dataset.dens = dn.toFixed(2);
   frames += 1;
   mini.dataset.frames = String(frames);
   mini.dataset.ox = String(Math.round(sr.left - mr.left)); // héros dans la bande : mr.left + ox + heroScreenX

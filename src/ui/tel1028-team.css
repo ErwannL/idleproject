@@ -30,7 +30,7 @@
 #app.m-phone .mt-ucard .mt-art:has(> .mt-hd) { overflow: hidden; border-radius: 8px; }
 #app.m-phone .mt-ucard .mt-art:has(> .mt-hd) { position: relative; display: block; }
 #app#app.m-phone .mt-ucard .mt-art > img.mt-hd { position: absolute; left: 50%; top: -2%; transform: translateX(-50%); width: auto; max-width: none; height: 165%; max-height: none; image-rendering: pixelated; }
-/* « Meilleure équipe +N % » et « Améliorer l'équipe » côte à côte. */
+/* « Meilleure équipe +N % » (une seule action en haut). */
 #app#app#app.m-phone .mt-comp > .mt-actions:has(> :nth-child(2)) { display: grid; grid-template-columns: 1.15fr 1fr; gap: 6px; }
 #app#app#app.m-phone .mt-comp > .mt-actions > * { min-width: 0; min-height: 44px; margin: 0; padding-inline: 4px; white-space: nowrap; font-size: 13px; gap: 4px; }
 #app#app#app.m-phone .mt-actions:has(> :nth-child(2)) > * img { width: 20px; height: 20px; }

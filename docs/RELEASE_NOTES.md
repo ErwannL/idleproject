@@ -1,6 +1,30 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.31.0 — Démarrage plus léger, Expédition comme le jeu principal, boutons clairs
+## Ascendrya v10.32.0 — Moins de saccades sur téléphone, accueil de l'événement en grand, Améliorations PC rangées
+
+- **Équipement PC** : plus de bouton doré géant « Trouver des objets » (il disait aussi à tort « Aucun objet à équiper »). Sur PC, le bouton doré du bas fait entre 56 et 72 px de haut sur tous les écrans.
+- **Téléphone, saccades** : la mise en page n'est plus recalculée à chaque image quand un menu couvre le combat, la ligne de quête ne se replace que quand la taille change, et la petite bande du combat est recopiée moins finement (densité 2 au lieu de 2,6) et au plus 10 fois par seconde.
+- **Accueil de l'événement** : les 6 vignettes sont en 2 colonnes et deux fois plus grandes sur téléphone (environ 190 × 150 px), avec le dessin entier et le titre posé dessus. Les blocs « Obtenir Bram » et « Bram au max » passent dans Missions › Histoire ; sur l'accueil il reste l'étiquette « Héros gratuit : Bram ». Nouvelle illustration de l'Expédition : la route enneigée vers le palais de glace.
+- **Améliorations PC** : rangées de même hauteur, boutons de prix centrés et de même largeur, pastille ▲ dans le bouton, « Il manque » en bouton gris de même forme.
+- **Compagnons** : le bouton « Améliorer l'équipe » est retiré (PC et téléphone). On améliore un compagnon dans sa fiche, avec le bouton doré « Améliorer ».
+- **Bastion › Ouvriers** : sous la barre d'XP, « +1 XP par minute de travail · niveau N dans X min », et un « ? » qui explique le bonus (+2 % de vitesse par niveau, jusqu'au niveau 10). Les compagnons déjà au travail ailleurs sont grisés avec le nom du bâtiment ; ceux en équipe ou en expédition ont leur étiquette. Les ouvriers des anciennes sauvegardes gardent leur niveau 10.
+- **Petits défauts** : « Récupérer » de l'Encyclopédie gris quand il n'y a rien à récupérer, marge en bas des Statistiques pour voir la 3e rangée, test de traduction anglaise rendu stable.
+
+**Mesures téléphone** (412 × 915, processeur ralenti ×4, rendu sans carte graphique, médiane de 7 passages) :
+
+| Écran | images/s avant → après | pire image avant → après | images > 50 ms avant → après |
+|---|---|---|---|
+| Combat | 18,7 → 18,8 | 133 → 167 ms | 40,6 → 41,0 |
+| Équipement | 18,2 → 21,8 | 233 → 217 ms | 37,1 → 35,7 |
+| Améliorations | 20,4 → 22,6 | 217 → 233 ms | 34,1 → 30,6 |
+| Compagnons | 25,3 → 21,8 | 200 → 233 ms | 35,1 → 33,4 |
+| Bastion | 13,6 → 17,1 | 300 → 233 ms | 36,6 → 41,3 |
+| Événement | 23,1 → 24,9 | 183 → 217 ms | 35,3 → 35,6 |
+
+Au total un peu plus d'images par seconde (119 → 127 sur les 6 écrans). Les pires images bougent de ±30 ms, ce qui reste dans le bruit de notre navigateur de test sans carte graphique. Un essai sur un vrai téléphone reste à faire.
+
+<details>
+<summary>Ascendrya v10.31.0 — Démarrage plus léger, Expédition comme le jeu principal, boutons clairs</summary>
 
 - **Démarrage et fluidité** : près de 9 Mo de code en moins au lancement (les animations de l'Arène, des invocations et du World Boss se chargent quand on en a besoin). Le combat derrière un menu ouvert se dessine moins souvent sans s'arrêter, le cache des dessins est borné, le sol et le conseil d'équipe ne sont plus recalculés à chaque image.
 - **Sauvegarde plus sûre** : une sauvegarde abîmée est mise de côté au lieu d'être perdue, avec un message clair.
@@ -11,6 +35,8 @@
 - **Écrans** : Compagnons sur PC mieux rangé, Boutique › Skins qui montre le vrai skin, noms des adversaires de l'Arène qui correspondent à leur dessin, nouveaux portraits de Bram et Hivria, corne de Narvalorn entière dans toutes ses animations.
 - **Traductions** : anglais et coréen complétés, grands nombres (Sx, Qa, aa…) bien écrits.
 - **Site** : plus d'erreurs quand une langue se charge mal, et les erreurs des extensions de navigateur ne sont plus comptées.
+
+</details>
 
 <details><summary>Ascendrya v10.29.0 — Téléphone lisible pour un débutant</summary>
 

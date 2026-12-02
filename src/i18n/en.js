@@ -2223,3 +2223,7 @@ for (const [k, v] of Object.entries(EXACT_1031F)) if (!Object.hasOwn(EXACT, k)) 
 PATTERNS.unshift(...patterns1031F(lookup));
 // v10.31.0 : ligne « rareté · titre » (Carnet du jour) : « rare · Tueur de boss » → « rare · Boss Slayer ».
 PATTERNS.unshift([/^(commun|rare|épique|légendaire) · ([^·]+)$/, (m) => { const r = lookup(m[1]); const x = lookup(m[2]); return x ? `${r ?? m[1]} · ${x}` : null; }]);
+// v10.32 (G) : XP d'ouvrier et étiquette « équipe / expédition » (./en-1032-g.js) ; motifs en tête de liste.
+import { EXACT_1032G, patterns1032G } from './en-1032-g.js';
+for (const [k, v] of Object.entries(EXACT_1032G)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+PATTERNS.unshift(...patterns1032G(lookup));

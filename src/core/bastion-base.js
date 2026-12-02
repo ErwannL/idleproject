@@ -753,7 +753,7 @@ export function sanitizeBastion(raw, state, now = Date.now(), isItem = () => tru
     // maximum légitime d'un ouvrier est le temps de jeu cumulé (`playSeconds`, en minutes). On ne retire que ce qui
     // dépasse ce maximum (le bonus hors ligne injuste). Un joueur qui a vraiment travaillé ne perd rien. Une seule fois.
     const stored = num(w?.workerXp, 0, xpCap);
-    const legit = raw.xpv >= 2 ? stored : Math.min(stored, (state.playSeconds ?? 0) / 60);
+    const legit = stored; // v10.32 (F) : on ne retire plus rien — un ouvrier déjà niveau 10 garde son niveau.
     const workerXp = Math.floor(legit * 1000) / 1000;
     if (workerXp > 0) out.workers[id] = { workerXp, workerLevel: workerLevelFor(workerXp) };
   }

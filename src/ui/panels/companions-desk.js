@@ -153,7 +153,7 @@ function sheet(ui, state, sel, ctx) {
   const cost = owned && !maxed ? companionUpgradeCost(state, sel.id) : 0;
   const up = !owned ? '' : maxed
     ? progressBlock(prog)
-    : `<div class="dc-up">${mCost('coin', state.gold, cost, { fmt: formatNumber })}${mBtn('Améliorer', { action: 'upgrade-companion', value: sel.id, icon: 'icon_upgrade', disabled: state.gold < cost, attrs: `data-cost="${cost}" data-currency="gold"` })}</div>`;
+    : `<div class="dc-up">${mCost('coin', state.gold, cost, { fmt: formatNumber })}${(ctx.gold !== 'sheet' && !ui.view.skillPop ? mBtnGold : mBtn)('Améliorer', { action: 'upgrade-companion', value: sel.id, icon: 'icon_upgrade', disabled: state.gold < cost, attrs: `data-cost="${cost}" data-currency="gold"` })}</div>`;
   const second = `<div class="dc-pair">${owned && sel.kind === 'ally' ? mBtn('Objets portés ›', { action: 'gear-for', value: sel.id }) : ''}${mBtn(story ? 'Compétences' : 'Histoire', { action: 'unit-tab', value: story ? 'skills' : 'story' })}</div>`;
   // v10.27.0 (F) : au niveau max, l'éveil est dans « Pour progresser » (sort dans l'info-bulle) : la ligne d'éveil n'est plus répétée.
   const inner = story ? `<div class="dc-story">${historyTab(state, sel)}</div>` : `<div class="dc-sk">${skills}</div>${bubble}${maxed && prog ? '' : aw}`;
@@ -177,12 +177,10 @@ export function deskCompanions(ui, state, ctx) {
   const selWantsGold = Boolean(owned) && !equipped && !isAway(state, sel.id);
   const best = adv && !adv.same && adv.gain >= 0.03;
   const gold = selWantsGold ? 'sheet' : best ? 'best' : 'summon';
-  const canUp = state.companions.equipped.some((id) => companionUpgradeCost(state, id) <= state.gold);
   const ls = (state.loadouts ?? []).slice(0, 3);
   const presets = ls.map((l, i) => (l.team ? mBtn(l.name, { action: 'apply-build', value: i, cls: 'dc-preset' }) : mBtn('+ Enregistrer', { action: 'save-loadout', value: i, cls: 'dc-preset' }))).join('');
   const bestBtn = adv ? (best ? (gold === 'best' ? mBtnGold : mBtn)(`Équiper la meilleure équipe (+${Math.round(adv.gain * 100)} %)`, { action: 'apply-team', icon: 'icon_upgrade', cls: 'dc-best' })
     : mBtn('Meilleure équipe en place', { disabled: true, cls: 'dc-best' })) : '';
-  const upBtn = state.companions.equipped.length ? (gold === 'summon' && owned && canUp ? mBtnGold : mBtn)("Améliorer l'équipe", { action: 'upgrade-team', icon: 'icon_upgrade', disabled: !canUp, cls: 'dc-preset' }) : '';
   const nAllies = Object.keys(state.companions.owned).filter((id) => ctx.allies.some((c) => c.id === id)).length;
   const nPets = Object.keys(state.companions.owned).filter((id) => ctx.pets.some((c) => c.id === id)).length;
   const elChip = ([k, x]) => mChip(x.icon, { action: 'comp-filter', value: `el|${k}`, on: ui.view.compEl === k, attrs: `aria-label="${e(x.name)}" title="${e(x.name)}"` });
@@ -215,13 +213,13 @@ export function deskCompanions(ui, state, ctx) {
   // v10.30 (PC) : la ligne de cadenas « À découvrir » est retirée (elle n'apprenait rien).
   const locks = '';
   const grid = shown.length ? `<div class="dc-grid">${got.map((c) => card(state, c, sel)).join('')}${locks}</div>` : '<p class="dc-note">Aucun compagnon ne correspond à ces filtres.</p>';
-  // v10.20 (partie 5) : « Meilleure équipe » dans l'en-tête de « Ton équipe » ; les équipes enregistrées et « Améliorer l'équipe »
+  // v10.20 (partie 5) : « Meilleure équipe » dans l'en-tête de « Ton équipe » ; les équipes enregistrées
   // en une ligne de petits boutons sous la grille (qui défile dans son cadre).
   const tl = teamLevelInfo(state, tab === 'pet' ? 'pet' : 'ally'); // v10.27.0 (F) : niveau d'équipe expliqué
   const tline = `<span class="dc-tlv" title="${e(tl.tip)}">${img('icon_xp')} <b>${e(tl.text)}</b> <i class="dc-help" aria-hidden="true">?</i></span>`;
   const main = `${banner(ui, state, sel, bestBtn, phone ? '' : fBtn)}
     ${modes.replace('<span class="dc-sep"></span>', `${tline}<span class="dc-sep"></span>`)}${grid}
-    <div class="dc-presets">${presets}${upBtn}</div>
+    <div class="dc-presets">${presets}</div>
     ${fold(ui, 'team-tips', 'Conseils : synergies et liens', tips, { extra: tipsExtra, cls: 'dc-tips' })}`;
   return `<div class="m-frame dc-frame">${mTitle('icon_paw', 'Compagnons', true)}<div class="d-cols2 dc-cols"><div class="dc-main">${main}</div>${sheet(ui, state, sel, { gold })}</div></div>`;
 }

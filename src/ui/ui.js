@@ -1213,7 +1213,6 @@ export class UI {
       case 'toggle-companion': a.toggleCompanion(value); break;
       case 'summon-place': this.closeModal(); if (!this.state.companions.equipped.includes(value)) a.toggleCompanion(value); if (this.state.companions.equipped.includes(value)) this.toast('Placé dans l\'équipe !', '#7fe0a0'); break;
       case 'upgrade-companion': a.upgradeCompanion(value); break;
-      case 'upgrade-team': a.upgradeTeam(); break; // v9.3.5
       case 'buy-best': if (this.view.buyAllArmed) { this.state.ui.buyAllOk = true; this.view.buyAllArmed = false; } a.buyBest(); break; // v9.3.5
       case 'buy-all-arm': local(() => { v.buyAllArmed = true; }); break; // v9.9 (K15)
       case 'distribute-skills': a.distributeSkills(); break; // v9.3.8 (3a)

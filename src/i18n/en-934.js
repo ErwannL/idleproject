@@ -346,7 +346,6 @@ export const EXACT_934 = {
   "Profil": "Profile",
   "+1 copie": "+1 copy",
   "NOUVEAU": "NEW",
-  "Améliorer l'équipe": "Upgrade the team",
   "Compagnons": "Companions",
   "Combat": "Combat",
   "La barre jaune te dit toujours quoi faire. Une pastille rouge = une récompense à récupérer.": "The yellow bar always tells you what to do. A red badge = a reward to collect.",

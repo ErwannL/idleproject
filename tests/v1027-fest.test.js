@@ -130,10 +130,10 @@ test('B4 : les 3 régions en entier (PC : fiche de combat à droite ; hauteurs p
   assert.ok(/#app#app\.m-phone \.fest-hub \.fh-stage \{ height: 112px; \}/.test(tel));
 });
 
-test('B5 : tuile « Expédition » = les 3 régions avec le chemin', () => {
+test('B5 (remplacé en 10.32.0 C) : tuile « Expédition » = un vrai dessin de scène, plus le collage des 3 régions', () => {
   const ev = read('src/ui/event-page.js');
-  assert.ok(/ev-exp-prev/.test(ev) && /ev-exp-road/.test(ev) && /ev-exp-me/.test(ev));
-  assert.ok(/R\.slice\(0, 3\)\.map\(\(u\) => `<i style="background-image:url\(\$\{u\}\)"><\/i>`\)/.test(ev));
+  assert.ok(!/ev-exp-prev|ev-exp-road/.test(ev));
+  assert.ok(/t-\$\{id\}\$\{art \? ' drawn'/.test(ev) || /const art = T\[id\]/.test(ev));
 });
 
 test('D : aperçu d\'un défi = chiffres du combat ; un familier ne casse pas « Mages seulement »', () => {

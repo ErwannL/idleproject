@@ -7,7 +7,7 @@
 // fest-survival (C-3), fest-exp-side challenges (C-1), fest-exp-chest (C-1), fest-boss14-tier (C-2), fest-survival claim (C-3).
 import { grandBoss } from '../data/grand-bosses.js';
 import { festMissions, festRecord, festTotalStages } from '../core/fest.js';
-import { freeHeroMax, freeHeroProgress, revealInfo } from '../core/event-heroes.js';
+import { revealInfo } from '../core/event-heroes.js';
 import { expeditionStatus } from '../core/event-expedition.js';
 import { eventBossStatus } from '../core/event-boss.js';
 import { survivalStatus } from '../core/event-survival.js';
@@ -39,34 +39,12 @@ const badge = (n) => (n > 0 ? `<i class="ev-badge num" aria-label="${n} à récu
 function heroCard(id, kind) {
   if (!id) return `<span class="ev-pc ${kind} todo"><b>Personnage à venir</b></span>`;
   const info = revealInfo(id);
-  const tag = kind === 'free' ? `<i class="ev-tag green">Héros gratuit<br>${escapeHtml(unitName(id))} · Épique</i>` : `<i class="ev-tag red">Invocation limitée<br>${escapeHtml(unitName(id))} · Légendaire</i>`;
+  if (kind === 'free') { // v10.32.0 C : l'étiquette « Héros gratuit : Bram » ouvre sa fiche (compétences) ; les blocs Bram de l'accueil sont retirés
+    const view = escapeHtml(JSON.stringify({ companionSel: id, sheetOpen: 'companion', unitTab: 'skills' }));
+    return `<span class="ev-pc ${kind}">${unitArt(id, 'ev-pc-img')}${info?.portraitTodo ? '<em>Portrait à faire</em>' : ''}<button type="button" class="ev-tag green ev-free-tag" data-action="open-tab" data-value="companions" data-view='${view}'>Héros gratuit : ${escapeHtml(unitName(id))}</button></span>`;
+  }
+  const tag = `<i class="ev-tag red">Invocation limitée<br>${escapeHtml(unitName(id))} · Légendaire</i>`;
   return `<span class="ev-pc ${kind}">${unitArt(id, 'ev-pc-img')}${info?.portraitTodo ? '<em>Portrait à faire</em>' : ''}${tag}</span>`;
-}
-
-function freeBar(p) {
-  if (!p) return '';
-  const pos = (i) => (i / (p.steps.length - 1)) * 100;
-  let fill = 0;
-  p.steps.forEach((s, i) => { if (s.got) fill = pos(i); });
-  const dots = p.steps.map((s, i) => `<span class="ev-fb-step${s.got ? ' on' : ''}" style="left:${pos(i)}%"><small class="num">${s.at === 'shop' ? 'Boutique' : `Étape ${s.at}`}</small><i></i><small>${i === 0 ? escapeHtml(p.name) : '+1 copie'}</small></span>`).join('');
-  return `<section class="ev-box ev-free"><b class="ev-h2 green">Obtenir ${escapeHtml(p.name)} (gratuit) · ${p.got}/${p.total}</b>
-    <small>Étapes 10, 20 et 30 de l'Expédition, puis la boutique. Rien à payer.</small>
-    <div class="ev-fb" role="progressbar" aria-valuenow="${p.got}" aria-valuemin="0" aria-valuemax="${p.total}"><i class="ev-fb-fill" style="width:${fill}%"></i>${dots}</div></section>`;
-}
-
-// v10.28.0 C : carte « <héros gratuit> au max » : 3 jauges (ce que le joueur possède / coût des 3 compétences au niveau 10),
-// les exemplaires reçus de l'événement, et un bouton vers sa fiche (onglet Compétences).
-const MAX_RES = { grimoire: ['Grimoires', 'icon_grimoire'], ascension: ['Pierres', 'icon_ascension'], mastery: ['Essences', 'icon_mastery'] };
-export function maxCard(p) {
-  if (!p) return '';
-  const bars = p.res.map((r) => {
-    const pct = r.need ? Math.min(100, Math.round((r.have / r.need) * 100)) : 100;
-    return `<span class="ev-mx-r${r.have >= r.need ? ' ok' : ''}">${img(MAX_RES[r.key][1])}<small>${MAX_RES[r.key][0]}</small><i class="ev-mx-bar" role="progressbar" aria-valuenow="${Math.min(r.have, r.need)}" aria-valuemin="0" aria-valuemax="${r.need}"><i style="width:${pct}%"></i></i><b class="num">${r.need ? `${formatNumber(r.have)}/${formatNumber(r.need)}` : '✓'}</b></span>`;
-  }).join('');
-  return `<section class="ev-box ev-max"><b class="ev-h2 green">${escapeHtml(p.name)} au max</b>
-    <small>${p.done ? 'Ses 3 compétences sont au niveau 10.' : 'Possédé / restant pour ses 3 compétences au niveau 10. L\'événement donne tout.'}</small>
-    <span class="ev-mx">${bars}<span class="ev-mx-r cp">${img('icon_summon')}<small>Exemplaires</small><b class="num">${p.copies.got}/${p.copies.total}</b></span></span>
-    <button type="button" class="m-btn ev-btn ev-mx-go" data-action="open-tab" data-value="companions" data-view='${escapeHtml(JSON.stringify({ companionSel: p.id, sheetOpen: 'companion', unitTab: 'skills' }))}'>Améliorer ${escapeHtml(p.name)} ›</button></section>`;
 }
 
 // v10.25.0 (B3) : calendrier des 4 semaines du mois (PC). Données réelles : dates du grand événement et du secondaire
@@ -113,26 +91,8 @@ export function eventPageHtml(state, f, { pc = false, light = null } = {}) {
   const ch = safe(() => challengeStatus(state, now));
   // v10.24 lot 4 : 6 tuiles illustrées (art.tiles, PixelLab) ; sans dessin, l'icône du jeu comme avant.
   const T = f.art?.tiles ?? {};
-  // v10.27.0 (B5) : tuile Expédition = aperçu des 3 régions de la Carte (leurs dessins) avec le chemin et la position du héros.
-  const expPreview = () => {
-    const R = f.art?.regions;
-    if (!Array.isArray(R) || R.length < 3) return null;
-    const total = festTotalStages();
-    const at = Math.min(total, rec.cleared + 1);
-    // chemin en lacet : bande 1 de gauche à droite, bande 2 de droite à gauche, bande 3 de gauche à droite
-    const pt = (n) => { const i = n - 1; const band = Math.floor(i / 10); const k = (i % 10) / 9; const x = 8 + (band % 2 ? 1 - k : k) * 84; return [x, band * 33.3 + 21 + Math.sin(i * 0.9) * 5]; };
-    const path = Array.from({ length: total }, (_, i) => pt(i + 1)).map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
-    const done = rec.cleared > 0 ? Array.from({ length: rec.cleared }, (_, i) => pt(i + 1)).map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ') : '';
-    const [hx, hy] = pt(at);
-    return `<span class="ev-tile-art ev-exp-prev" aria-hidden="true">${R.slice(0, 3).map((u) => `<i style="background-image:url(${u})"></i>`).join('')}
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="ev-exp-road" d="${path}"/>${done ? `<path class="ev-exp-done" d="${done}"/>` : ''}</svg>
-      <b class="ev-exp-me" style="left:${hx.toFixed(1)}%;top:${hy.toFixed(1)}%"></b></span>`;
-  };
   const tile = (id, label, icon, sub, attrs, n) => {
     const art = T[id];
-    const prev = id === 'adventure' ? expPreview() : null;
-    if (prev) return `<button type="button" class="ev-tile t-${id} drawn" ${attrs}>${prev}
-      <span class="ev-tile-txt"><b>${label}</b><small>${sub}</small></span>${badge(n)}</button>`;
     return `<button type="button" class="ev-tile t-${id}${art ? ' drawn' : ''}" ${attrs}>${art ? `<span class="ev-tile-art" style="background-image:url(${art})"></span>` : icon}
       <span class="ev-tile-txt"><b>${label}</b><small>${sub}</small></span>${badge(n)}</button>`;
   };
@@ -159,8 +119,6 @@ export function eventPageHtml(state, f, { pc = false, light = null } = {}) {
       </section>
       <section class="ev-tiles">${tiles}</section>
       <section class="ev-foot">
-        ${freeBar(safe(() => freeHeroProgress(state, now)))}
-        ${maxCard(safe(() => freeHeroMax(state, now)))}
         <section class="ev-box ev-summon"><b class="ev-h2">${escapeHtml(unitName(feat))}${featInfo?.title ? `, ${escapeHtml(featInfo.title)}` : ''}</b>
           <small>Bannière limitée · garantie et pitié habituelles</small>
           <button type="button" class="m-btn ev-btn ev-rw-btn" data-action="event-page-rewards">${img('icon_chest')}<b>Récompenses</b>${badge(c.rewards)}</button>

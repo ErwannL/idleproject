@@ -62,7 +62,7 @@
   #app#app#app:not(.m-phone) .dc-frame .dc-pw-x { display: none; }
   #app#app#app:not(.m-phone) .dc-team-best > .m-btn-gold img { display: none; }
 }
-/* Équipes enregistrées et « Améliorer l'équipe » : une ligne de petits boutons sous la grille */
+/* Équipes enregistrées : une ligne de petits boutons sous la grille */
 #app#app#app:not(.m-phone) .dc-frame .dc-presets { flex-wrap: nowrap; gap: 6px; }
 #app#app#app:not(.m-phone) .dc-frame .dc-presets button.m-btn { flex: 1 1 auto; min-width: 0; height: 40px; min-height: 40px; padding: 0 10px; gap: 4px; }
 #app#app#app:not(.m-phone) .dc-frame .dc-presets button.m-btn span { white-space: nowrap; }

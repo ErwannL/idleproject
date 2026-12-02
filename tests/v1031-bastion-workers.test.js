@@ -30,19 +30,19 @@ test('une nuit entière hors ligne ne monte plus un ouvrier au niveau 10', () =>
   assert.equal(workerInfo(s, 'squire').workerXp, 0, 'sans poste : rien');
 });
 
-test('migration : seule l\'XP au-dessus du temps de jeu est retirée ; le travail réel est gardé ; une seule fois', () => {
+test('migration (v10.32 F) : une vieille sauvegarde garde le niveau de ses ouvriers, rien n\'est retiré', () => {
   const s = opened();
-  s.playSeconds = 200 * 60; // 200 min de jeu : maximum légitime = 200 XP
+  s.playSeconds = 200 * 60;
   s.bastion.workers = { dwarf: { workerXp: 550, workerLevel: 10 }, ranger: { workerXp: 100, workerLevel: 4 } };
   delete s.bastion.xpv;
   const once = sanitizeState(JSON.parse(JSON.stringify(s)), BALANCE, T0 + 1000);
   assert.equal(once.bastion.xpv, 2);
-  assert.equal(workerInfo(once, 'dwarf').workerXp, 200, 'plafonné au temps de jeu');
-  assert.equal(workerInfo(once, 'dwarf').workerLevel, 5);
-  assert.equal(workerInfo(once, 'ranger').workerXp, 100, 'XP réellement travaillée : intacte');
+  assert.equal(workerInfo(once, 'dwarf').workerLevel, 10);
+  assert.equal(workerInfo(once, 'dwarf').workerXp, 550);
+  assert.equal(workerInfo(once, 'ranger').workerXp, 100);
   assert.equal(workerInfo(once, 'ranger').workerLevel, 4);
   const twice = sanitizeState(JSON.parse(JSON.stringify(once)), BALANCE, T0 + 2000);
-  assert.equal(workerInfo(twice, 'dwarf').workerXp, 200, 'pas de seconde réduction');
+  assert.equal(workerInfo(twice, 'dwarf').workerLevel, 10);
 });
 
 import { readFileSync, existsSync } from 'node:fs';

@@ -81,7 +81,7 @@ body:has(#app.m-phone) #tuto-layer .tuto-text { white-space: normal; overflow: v
 
 /* 10. (A) Forge › Recycler : l'illustration ne prend plus la moitié de l'écran (on voit au moins 3 rangées d'objets). */
 #app#app#app.m-phone .m-fg-art { max-height: 56px; width: auto; max-width: 100%; display: block; margin: 0 auto 4px; object-fit: contain; }
-/* Barre du bas à 2 boutons (« Meilleure équipe +234 % » + « Améliorer l'équipe », « Tout récupérer » + « Voir ») : textes sur
+/* Barre du bas à 2 boutons (« Meilleure équipe +234 % », « Tout récupérer » + « Voir ») : textes sur
    une ligne, entiers. */
 #app#app#app.m-phone #panel > #panel-foot > .gold-dock > * { flex: 1 1 0; min-width: 0; white-space: nowrap; }
 #app#app#app.m-phone #panel > #panel-foot > .gold-dock:has(> :nth-child(2)) > :is(.m-btn, .m-btn-gold, .btn) { font-size: 14px !important; padding-inline: 6px !important; gap: 4px; }

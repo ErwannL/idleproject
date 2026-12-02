@@ -6,6 +6,7 @@ import { currentFest, festMissions, festPath, festRecord, festShop, riftCoins, r
 import { COMPANIONS } from '../data/companions.js';
 import { UNITS } from '../data/banners.js'; // v10.24 lot 4bis : portraits de l'histoire
 import { liveNow } from '../core/live.js';
+import { freeHeroMax, freeHeroProgress } from '../core/event-heroes.js'; // v10.32.0 C : progression et « au max » du héros gratuit (retirés de l'accueil)
 import { stageLabel } from '../core/combat.js';
 import { escapeHtml, formatNumber, img, rewardIcons } from './common.js';
 import { festCoin, festGive, unitArt, unitName } from './panels/event.js';
@@ -227,7 +228,7 @@ export function missionsTab(state, f) {
   // Petite fête (jours 15 à 28) : on ouvre sur Semaine 2 tant qu'on n'a rien choisi d'autre qui ait des missions.
   let tab = mView.tab;
   if (!m[tab]?.length && !(tab === 'week2' && m.week2Opens)) tab = 'daily';
-  if (tab === 'story') return storyTab(f, m, M_TABS.map((t) => missionNav(m, t, tab)).join('')); // v10.24 lot 4bis
+  if (tab === 'story') return storyTab(f, m, M_TABS.map((t) => missionNav(m, t, tab)).join(''), state); // v10.24 lot 4bis
   const list = m[tab] ?? [];
   const ready = list.filter((x) => x.ready);
   const solo = ready.length === 1 ? ready[0].id : null;
@@ -271,7 +272,35 @@ function storyCard(f, q, solo) {
     <span class="fh-mission-body"><b>${escapeHtml(q.title)}</b><small>${escapeHtml(q.label)}</small>${q.locked ? '' : `<span class="fh-bar"><i style="width:${pct}%"></i><small class="num">${formatNumber(q.p)} / ${formatNumber(q.n)}</small></span>`}
       <span class="fh-mission-gift">${festCoin(f)}<b class="num">+${q.coins}</b>${q.give ? festGive(q.give) : ''}${copy}</span></span>${btn}</div>`;
 }
-function storyTab(f, m, nav) {
+// v10.32.0 C : les deux blocs du héros gratuit (ex-accueil) vivent ici, dans Missions > Histoire.
+const MAX_RES = { grimoire: ['Grimoires', 'icon_grimoire'], ascension: ['Pierres', 'icon_ascension'], mastery: ['Essences', 'icon_mastery'] };
+function heroBlocks(state) {
+  const sf = (fn) => { try { return fn(); } catch { return null; } };
+  const p = sf(() => freeHeroProgress(state, liveNow()));
+  const x = sf(() => freeHeroMax(state, liveNow()));
+  let out = '';
+  if (p) {
+    const pos = (i) => (i / (p.steps.length - 1)) * 100;
+    let fill = 0;
+    p.steps.forEach((st, i) => { if (st.got) fill = pos(i); });
+    const dots = p.steps.map((st, i) => `<span class="ev-fb-step${st.got ? ' on' : ''}" style="left:${pos(i)}%"><small class="num">${st.at === 'shop' ? 'Boutique' : `Étape ${st.at}`}</small><i></i><small>${i === 0 ? escapeHtml(p.name) : '+1 copie'}</small></span>`).join('');
+    out += `<section class="fh-card ev-free"><b class="fh-h green">Obtenir ${escapeHtml(p.name)} (gratuit) · ${p.got}/${p.total}</b>
+      <small>Étapes 10, 20 et 30 de l'Expédition, puis la boutique. Rien à payer.</small>
+      <div class="ev-fb" role="progressbar" aria-valuenow="${p.got}" aria-valuemin="0" aria-valuemax="${p.total}"><i class="ev-fb-fill" style="width:${fill}%"></i>${dots}</div></section>`;
+  }
+  if (x) {
+    const bars = x.res.map((r) => {
+      const pct = r.need ? Math.min(100, Math.round((r.have / r.need) * 100)) : 100;
+      return `<span class="ev-mx-r${r.have >= r.need ? ' ok' : ''}">${img(MAX_RES[r.key][1])}<small>${MAX_RES[r.key][0]}</small><i class="ev-mx-bar" role="progressbar" aria-valuenow="${Math.min(r.have, r.need)}" aria-valuemin="0" aria-valuemax="${r.need}"><i style="width:${pct}%"></i></i><b class="num">${r.need ? `${formatNumber(r.have)}/${formatNumber(r.need)}` : '✓'}</b></span>`;
+    }).join('');
+    out += `<section class="fh-card ev-max"><b class="fh-h green">${escapeHtml(x.name)} au max</b>
+      <small>${x.done ? 'Ses 3 compétences sont au niveau 10.' : 'Possédé / restant pour ses 3 compétences au niveau 10. L\'événement donne tout.'}</small>
+      <span class="ev-mx">${bars}<span class="ev-mx-r cp">${img('icon_summon')}<small>Exemplaires</small><b class="num">${x.copies.got}/${x.copies.total}</b></span></span>
+      <button type="button" class="m-btn ev-mx-go" data-action="open-tab" data-value="companions" data-view='${escapeHtml(JSON.stringify({ companionSel: x.id, sheetOpen: 'companion', unitTab: 'skills' }))}'>Améliorer ${escapeHtml(x.name)} ›</button></section>`;
+  }
+  return out;
+}
+function storyTab(f, m, nav, state) {
   const list = m.story;
   const ready = list.filter((x) => x.ready);
   const solo = ready.length === 1 ? ready[0].id : null;
@@ -281,7 +310,7 @@ function storyTab(f, m, nav) {
   const bubble = today ? `<section class="fh-card fh-story-day"><b class="fh-h">${img('icon_book')} Jour ${today.day} · ${escapeHtml(today.title)}</b>${storyBubbles(today)}</section>` : '';
   return `<nav class="fh-mtabs" aria-label="Onglets des missions">${nav}</nav>
     <div class="fh-banner">${img('icon_book')}<span>${left}</span>${ready.length > 1 ? `<button type="button" class="m-btn-gold" data-action="fest-mission-all" data-value="story">Tout récupérer (${ready.length})</button>` : ''}</div>
-    ${bubble}<section class="fh-mlist">${list.map((q) => storyCard(f, q, solo === q.id)).join('')}</section>`;
+    ${state ? heroBlocks(state) : ''}${bubble}<section class="fh-mlist">${list.map((q) => storyCard(f, q, solo === q.id)).join('')}</section>`;
 }
 // fin v10.24 lot 4bis
 

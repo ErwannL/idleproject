@@ -566,3 +566,7 @@ PATTERNS.push(...patterns1028());
 import { EXACT_1031F, patterns1031F } from './ko-1031.js';
 for (const [k, v] of Object.entries(EXACT_1031F)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
 PATTERNS.unshift(...patterns1031F(lookup));
+// v10.32 (G) : XP d'ouvrier et étiquette « équipe / expédition » (./ko-1032-g.js) ; motifs en tête de liste.
+import { EXACT_1032G, patterns1032G } from './ko-1032-g.js';
+for (const [k, v] of Object.entries(EXACT_1032G)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+PATTERNS.unshift(...patterns1032G(lookup));

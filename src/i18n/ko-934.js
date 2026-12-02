@@ -345,7 +345,6 @@ export const EXACT_934 = {
   "Profil": "프로필",
   "+1 copie": "+1 사본",
   "NOUVEAU": "신규",
-  "Améliorer l'équipe": "팀 강화",
   "Compagnons": "동료",
   "Combat": "전투",
   "La barre jaune te dit toujours quoi faire. Une pastille rouge = une récompense à récupérer.": "노란 막대가 항상 할 일을 알려줘요. 빨간 표시 = 받을 보상.",

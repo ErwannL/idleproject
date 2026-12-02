@@ -17,12 +17,13 @@ import {
   buildingDef, buildingLevel, canBuild, researchDef, canOrder, canResearch, forgePerks, orderChances, orderCost, orderLabel, orderRemaining, orderSlots, orderTierOpen,
   ordersReady, productionFactor, productionOf, researchCost, researchRemaining, researchSlots, researchStatus, stockOf, tradeLeft,
   tradeOf, tradeOffer, workerBonus, workerBuilding, workerOf, workerSlots, workersPlaced,
-  autoReplaceOn, bestFreeWorker, busyWorkers, departedFrom, workerProgress, workerSpeedText, // v10.19 (1) : niveaux d'ouvrier, départ signalé
+  autoReplaceOn, bestFreeWorker, busyWorkers, departedFrom, workerInfo, workerProgress, workerSpeedText, // v10.19 (1) : niveaux d'ouvrier, départ signalé
 } from '../../core/bastion.js';
 import { placedLine, tipSeen } from '../../core/bastion-start.js';
 import { companionById } from '../../core/companions.js';
 import { LOOT_BAG_MAX } from '../../core/inventory.js';
 import { formatDuration } from '../../core/format.js';
+import { XP_HELP, shortBuilding, xpRateLine } from '../worker-xp-info.js'; // v10.32 (F)
 import { rarityById } from '../../core/loot.js';
 import { REVENGE_STEPS, revengeLevel } from '../../core/revenge.js';
 import { totalStars } from '../../core/world-stars.js';
@@ -647,16 +648,16 @@ function workerCard(state, c, buildingId, best = false, busy = null) {
   const at = workerBuilding(state, c.id);
   const here = at === buildingId;
   const trade = tradeOf(c.id);
-  const tag = busy ? (busy === 'expedition' ? 'en expédition' : 'en équipe') : '';
-  const title = `${c.name} · ${TRADES[trade]?.label ?? ''} · Niv. ${bonus.level} · +${bonus.totalPct} % de vitesse${at && !here ? ` (${buildingDef(at).name})` : ''}${tag ? ` · ${tag}` : ''}`;
+  const tag = busy ? (busy === 'expedition' ? 'Expédition' : 'Équipe') : (at && !here ? shortBuilding(buildingDef(at).name) : ''); // v10.32 (F)
+  const title = `${c.name} · ${TRADES[trade]?.label ?? ''} · Niv. ${bonus.level} · +${bonus.totalPct} % de vitesse${at && !here ? ` (${buildingDef(at).name})` : ''}${tag ? ` · ${busy ? tag.toLowerCase() : `au travail : ${buildingDef(at).name}`}` : ''}`;
   const pic = `<span class="bs-wpic">${companionStill(c)}</span><img class="px bs-wtrade" src="${tradeArt(trade)}" alt="">${best ? '<i class="bs-wbest" title="Meilleur choix">★</i>' : ''}<small class="bs-wname">${escapeHtml(c.name.split(/\s+/)[0])}</small>`;
   if (busy) return `<span class="bs-wcard off r-${c.rarity}" role="img" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}">${pic}<small class="bs-wlv">Niv. ${bonus.level}</small><b class="bs-wtag">${tag}</b></span>`;
   return `<button class="bs-wcard r-${c.rarity}${here ? ' here' : ''}${bonus.match ? ' match' : ''}${at && !here ? ' busy' : ''}" data-action="bastion-worker" data-value="${buildingId}|${here ? '' : c.id}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}">
-      ${pic}<small class="bs-wlv">Niv. ${bonus.level}</small><b class="bs-wbonus">+${bonus.totalPct} %</b></button>`;
+      ${pic}<small class="bs-wlv">Niv. ${bonus.level}</small>${tag ? `<b class="bs-wtag">${escapeHtml(tag)}</b>` : `<b class="bs-wbonus">+${bonus.totalPct} %</b>`}</button>`;
 }
 
 // v10.19 (1) : la carte de l'ouvrier en place — métier et niveau, barre d'XP, ce que fait son bonus, puis le détail.
-function workerNow(state, c, def) {
+function workerNow(state, c, def, ui) {
   const b = workerBonus(state, c.id, def.id);
   const p = workerProgress(state, c.id);
   const pct = p.max ? 100 : Math.max(0, Math.min(100, ((p.xp - p.from) / Math.max(1, p.to - p.from)) * 100));
@@ -664,7 +665,9 @@ function workerNow(state, c, def) {
   return `<div class="bs-worker-now r-${c.rarity}"><span class="bs-wpic big">${companionStill(c)}</span>
       <span class="grow"><b>${escapeHtml(c.name)}</b><span class="bs-wline"><img class="px bs-tradeico" src="${tradeArt(tradeOf(c.id))}" alt="">${escapeHtml(TRADES[tradeOf(c.id)]?.label ?? '')} · Niv. ${b.level}</span>
       <span class="bs-wxp" role="progressbar" aria-label="Expérience d'ouvrier" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct.toFixed(1)}%"></i></span>
-      <small class="bs-wxpt num">${p.max ? `${p.xp} XP · niveau maximal` : `${p.xp} / ${p.to} XP`}</small></span></div>
+      <small class="bs-wxpt num">${p.max ? `${p.xp} XP · niveau maximal` : `${p.xp} / ${p.to} XP`}</small>
+      <span class="bs-wrate"><small>${escapeHtml(xpRateLine(workerInfo(state, c.id)))}</small><button type="button" class="bs-whelp" data-action="bastion-xphelp" aria-expanded="${ui?.view?.bastionXpHelp ? 'true' : 'false'}" aria-label="Comment monte un ouvrier ?">?</button></span></span></div>
+    ${ui?.view?.bastionXpHelp ? `<div class="bs-wrate-help" role="note">${escapeHtml(XP_HELP)}</div>` : ''}
     <div class="bs-wspeed"><b class="good">+${b.totalPct} % vitesse de ${escapeHtml(def.the)}</b><small>(${escapeHtml(workerSpeedText(def.id))})</small></div>
     <div class="bs-wparts">${parts.map((x) => `<span>${escapeHtml(x)}</span>`).join('')}</div>`;
 }
@@ -694,7 +697,7 @@ function workerBlock(ui, state, def) {
   const all = [...list.map((x) => [x, null]), ...busy.map((x) => [x.c, x.why])];
   const shown = more ? all : all.slice(0, all.length > room + 1 ? room : room + 1);
   const trade = Object.entries(TRADES).find(([, t]) => t.building === def.id)?.[0];
-  const head = c ? workerNow(state, c, def)
+  const head = c ? workerNow(state, c, def, ui)
     : `${departedBanner(state, def)}<div class="bs-idle-box" role="status"><b>Ce bâtiment est à l'arrêt : choisis un ouvrier</b><span>Touche un portrait ci-dessous pour le poser ici ↓</span>${(state.ui.hints ?? []).includes('bastion-worker') ? '' : '<small class="bs-idle-tip">Pose un compagnon : sans ouvrier, rien n\'avance.</small>'}</div>`;
   const grid = full && !list.some((x) => workerBuilding(state, x.id))
     ? `<p class="muted">Places prises (${workerSlots(state)})</p>`
@@ -895,6 +898,19 @@ function ageSheet(ui, state) {
     { id: 'bs-announce', icon: 'tab_expeditions', back: 'bastion-age-ok', close: 'bastion-age-ok' });
 }
 
+// v10.32 (F) : portraits de « Compagnons libres » : les libres en couleur, puis ceux déjà pris, grisés (45 %) avec leur étiquette
+// (nom du bâtiment, « Équipe » ou « Expédition »).
+function freeTiles(state, size) {
+  const one = (c, tag) => {
+    const t = mTile({ name: c.name, rarity: c.rarity }, { size, pips: false, src: companionStill(c).match(/src="([^"]+)"/)?.[1], label: c.name.split(/\s+/)[0] });
+    return tag ? t.replace('<span class="m-tilewrap">', '<span class="m-tilewrap bs-ghost">').replace(/<\/span>$/, `<small class="bs-gtag">${escapeHtml(tag)}</small></span>`) : t;
+  };
+  const work = availableWorkers(state);
+  return [...work.filter((c) => !workerBuilding(state, c.id)).map((c) => one(c, '')),
+    ...work.filter((c) => workerBuilding(state, c.id)).map((c) => one(c, shortBuilding(buildingDef(workerBuilding(state, c.id)).name))),
+    ...busyWorkers(state).map((x) => one(x.c, x.why === 'expedition' ? 'Expédition' : 'Équipe'))];
+}
+
 // Onglet « Ouvriers » : les bâtiments avec leur ouvrier, puis les compagnons libres et « Poser au mieux ».
 function workersView(state) {
   const rows = BUILDINGS.filter((d) => !d.existing && buildingAccess(state, d.id).available).map((d) => {
@@ -909,7 +925,7 @@ function workersView(state) {
   const free = availableWorkers(state).filter((c) => !workerBuilding(state, c.id));
   const need = BUILDINGS.find((d) => !d.existing && buildingAccess(state, d.id).available && !workerOf(state, d.id));
   const slotsLeft = need && workersPlaced(state) < workerSlots(state);
-  const tiles = free.map((c) => mTile({ name: c.name, rarity: c.rarity }, { size: 56, pips: false, src: companionStill(c).match(/src="([^"]+)"/)?.[1], label: c.name.split(/\s+/)[0] }));
+  const tiles = freeTiles(state, 56);
   const idle = `<div class="m-card mt-free"><div class="mt-sub">Compagnons libres (${free.length})</div>${tiles.length ? mGrid(tiles, 5) : '<small class="muted">Aucun compagnon libre</small>'}</div>`;
   return `${slotsLeft && free.length ? mBtnGold('Poser au mieux', { action: 'bastion-autoplace', icon: 'icon_upgrade' }) : ''}${idle}${rows}`;
 }
@@ -962,7 +978,7 @@ function deskFree(state, gold) {
   const free = availableWorkers(state).filter((c) => !workerBuilding(state, c.id));
   const need = BUILDINGS.find((d) => !d.existing && buildingAccess(state, d.id).available && !workerOf(state, d.id));
   const slotsLeft = need && workersPlaced(state) < workerSlots(state);
-  const tiles = free.map((c) => mTile({ name: c.name, rarity: c.rarity }, { size: 56, pips: false, src: companionStill(c).match(/src="([^"]+)"/)?.[1], label: c.name.split(/\s+/)[0] }));
+  const tiles = freeTiles(state, 56);
   const auto = slotsLeft && free.length ? (gold ? mBtnGold('Poser au mieux', { action: 'bastion-autoplace', icon: 'icon_upgrade' }) : mBtn('Poser au mieux', { action: 'bastion-autoplace', icon: 'icon_upgrade' })) : '';
   return `<div class="m-card d-bs-free"><div class="d-bs-sub">Compagnons libres (${free.length})${slotsLeft && free.length ? ' : pose-les dans tes bâtiments' : ''}</div>${tiles.length ? mGrid(tiles, 7) : '<small class="muted">Aucun compagnon libre</small>'}${auto}</div>`;
 }
@@ -1056,6 +1072,7 @@ export function bastionAction(ui, action, value) {
     case 'bastion-view': v.bastionView = value; if (value === 'research') v.bastionRes = null; redraw(); break;
     case 'bastion-pick': v.bastionSel = value; redraw(); break;
     case 'bastion-more': v.bastionMore = value; redraw(); break;
+    case 'bastion-xphelp': v.bastionXpHelp = !v.bastionXpHelp; redraw(); break; // v10.32 (F)
     case 'bastion-tip': a.bastion('tip', value); break;
     case 'bastion-kick-ok': v.bastionKick = null; redraw(); break;
     case 'bastion-age-ok': v.bastionAgeNew = null; redraw(); break; // v10.12 : « Continuer » de la fiche « Nouvel âge »

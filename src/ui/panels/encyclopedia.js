@@ -547,7 +547,7 @@ function encPhone(ui, state, phone = true) {
   if (def?.milestones) {
     const st = sectionStatus(state, sec);
     const goal = st.next ?? st.total;
-    const right = st.next === null ? '<span class="mp-ok" role="img" aria-label="Paliers obtenus">✔</span>' : mBtn('Récupérer', { action: 'claim-collection', value: sec, disabled: !st.ready, cls: `auto${st.ready ? ' ready' : ''}`, attrs: `aria-label="Récupérer : ${esc(rewardText(st.reward, formatNumber))}"` });
+    const right = st.next === null ? '<span class="mp-ok" role="img" aria-label="Paliers obtenus">✔</span>' : (st.ready && !next?.ready ? mBtnGold : mBtn)('Récupérer', { action: 'claim-collection', value: sec, disabled: !st.ready, cls: `auto${st.ready ? ' ready' : ''}`, attrs: `aria-label="Récupérer : ${esc(rewardText(st.reward, formatNumber))}"` });
     ms = mpRow({ icon: img(def.icon), title: `Récompense ${Math.min(st.claimed + 1, def.milestones.length)}/${def.milestones.length}`, sub: st.next === null ? '' : `<div class="mp-rw">${rewardIcons(st.reward)}</div>`, bar: Math.min(1, st.found / Math.max(1, goal)), n: `${st.found}/${goal}`, right, cls: st.ready ? 'ready' : '' });
   }
   const found = progress.sections.find((x) => x.id === sec);

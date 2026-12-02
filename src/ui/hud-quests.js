@@ -243,6 +243,25 @@ export class HudQuests {
   // droite) ; sur téléphone, sur toute la largeur. Renvoie le nombre d'icônes (64 px + écart) qui tiennent.
   placeRow() {
     const area = this.root.parentElement;
+    // v10.32 (B1) : téléphone — aucune lecture de mise en page (getBoundingClientRect) : la largeur vient d'un ResizeObserver,
+    // la rangée ne se repose que si cette largeur change (ou après un nouveau départ). Rangée de 4, pleine largeur.
+    if (this.mphone && area) {
+      if (this._rowArea !== area) {
+        this._rowArea = area; this._rowW = area.clientWidth; this._rowKey = '';
+        this._rowRO?.disconnect();
+        if (typeof ResizeObserver !== 'undefined') { this._rowRO = new ResizeObserver(([e]) => { this._rowW = Math.round(e.contentRect.width); }); this._rowRO.observe(area); }
+      }
+      const AWm = this._rowW;
+      if (!AWm) return 4;
+      const keyM = `${AWm}`;
+      if (this._rowKey !== keyM) {
+        this._rowKey = keyM;
+        const stm = this.events.style, Wm = `${Math.max(80, AWm - 12)}px`;
+        if (stm.left !== '6px') stm.left = '6px';
+        if (stm.maxWidth !== Wm) stm.maxWidth = Wm;
+      }
+      return 4;
+    }
     const A = area?.getBoundingClientRect();
     if (!A?.width) return 4;
     // v10.11 : tout en px CSS de la scène (l'interface peut être zoomée : rectangles d'écran ÷ k).
