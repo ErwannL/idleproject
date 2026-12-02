@@ -58,7 +58,7 @@ html.reduce-motion #app .bs-plot .bs-need { animation: none; }
 #app .bs-plot .bs-tag .bs-why2 { display: none; }
 #app.m-phone .mt-bs .bs-plot .bs-tag { letter-spacing: -.7px; padding: 0 1px; border-width: 1px; }
 /* PC : étiquettes un peu plus fines pour que « Enchantement » et « Ménagerie » ne se touchent pas. */
-#app#app:not(.m-phone) .d-bs .bs-plot .bs-tag { font-size: 11px !important; letter-spacing: -.2px; }
+#app#app:not(.m-phone) .d-bs .bs-plot .bs-tag { font-size: 12px !important; letter-spacing: -.4px; }
 /* Petit téléphone (360) : « Enchantement » se coupe en deux lignes (Enchan-tement), la pastille de niveau passe en haut à gauche. */
 @media (max-width: 400px) {
   #app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-tag { width: 62px; max-width: 62px; white-space: normal; text-align: center; letter-spacing: -.3px; }
@@ -112,7 +112,7 @@ html.reduce-motion #app .bs-plot .bs-need { animation: none; }
 @media (max-height: 800px) {
   #app#app#app:not(.m-phone) .d-bs .bs-village .bs-world { width: min(100%, 376px); }
   #app#app#app:not(.m-phone) .d-bs .bs-age > span, #app#app#app:not(.m-phone) .d-bs .bs-age > small { display: none; }
-  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap > small { font-size: 11px; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap > small { font-size: 12px; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
   #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free > button { white-space: normal !important; width: 104px; height: auto; min-height: 0; overflow: visible; font-size: 12px; line-height: 1.15; padding: 4px 6px; }
   #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free > button img { display: none; }
   #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .d-bs-sub { width: 150px; max-width: 150px; font-size: 13px; }

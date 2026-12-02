@@ -89,3 +89,8 @@
 /* Téléphone : « Choisir la meilleure équipe +N % » (verbe + gain) tient sur deux lignes dans le bouton doré, sans rien couper */
 #app#app#app.m-phone .gold-dock .mt-actions > .m-btn-gold,
 #app#app#app.m-phone .mt-comp > .mt-actions > .m-btn-gold { white-space: normal; text-align: center; line-height: 1.1; font-size: 14px; min-height: 48px; }
+
+/* v10.31 (audit PC) Carte de Campagne : le cadre est en colonne flex (bouton doré épinglé) : la carte garde sa largeur d'avant (jusqu'à 760 px)
+   au lieu de se réduire à 240 px, et les pastilles de mondes ne se chevauchent plus. */
+#app#app:not(.m-phone) #panel .cb-frame > .cb-mapbox { width: 100%; }
+#app#app:not(.m-phone) #panel .cb-frame > .cb-picker { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; }
