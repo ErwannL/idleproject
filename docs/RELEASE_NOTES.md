@@ -1,6 +1,18 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.29.0 — Téléphone lisible pour un débutant
+## Ascendrya v10.31.0 — Démarrage plus léger, Expédition comme le jeu principal, boutons clairs
+
+- **Démarrage et fluidité** : près de 9 Mo de code en moins au lancement (les animations de l'Arène, des invocations et du World Boss se chargent quand on en a besoin). Le combat derrière un menu ouvert se dessine moins souvent sans s'arrêter, le cache des dessins est borné, le sol et le conseil d'équipe ne sont plus recalculés à chaque image.
+- **Sauvegarde plus sûre** : une sauvegarde abîmée est mise de côté au lieu d'être perdue, avec un message clair.
+- **Expédition** : elle se joue comme le jeu principal, avec l'équipe qui avance, des vagues de monstres et un gardien plus grand toutes les 10 étapes, dans les 3 mondes de glace.
+- **Événement** : la Survie se joue sur une vraie carte avec des monstres des deux côtés, la Brèche montre chaque adversaire et tes bénédictions, et chaque Défi a sa propre illustration.
+- **Bastion** : la carte ressemble à un village (chemins, herbe, eau), chaque bâtiment montre son ouvrier ou un « + » rouge, et les ouvriers montent de niveau en travaillant au lieu d'être tous au niveau 10.
+- **Boutons** : les prix des Améliorations sont de vrais boutons (dorés si achetables, sinon « il manque X »), un seul bouton doré par écran pour l'action principale, et une ligne explique quand une action est impossible.
+- **Écrans** : Compagnons sur PC mieux rangé, Boutique › Skins qui montre le vrai skin, noms des adversaires de l'Arène qui correspondent à leur dessin, nouveaux portraits de Bram et Hivria, corne de Narvalorn entière dans toutes ses animations.
+- **Traductions** : anglais et coréen complétés, grands nombres (Sx, Qa, aa…) bien écrits.
+- **Site** : plus d'erreurs quand une langue se charge mal, et les erreurs des extensions de navigateur ne sont plus comptées.
+
+<details><summary>Ascendrya v10.29.0 — Téléphone lisible pour un débutant</summary>
 
 - **Le bouton doré ne cache plus rien** : sur téléphone, le bouton principal (Tout acheter, Recycler, Améliorer, Renaître…) a sa propre barre en bas de l'écran. La liste s'arrête au-dessus, donc plus aucun texte n'est caché dessous. La barre est plus basse sur les petits téléphones, et les écrans à deux boutons gardent leurs textes entiers. Améliorations n'a plus de trou vide, et l'illustration de Forge › Recycler est réduite.
 - **Fiche d'un objet** : toutes les lignes de statistiques sont lisibles, sans petite boîte qui défile ni dernière ligne effacée. C'est toute la fiche qui défile.
@@ -8,6 +20,8 @@
 - **Premiers pas** : le premier objet donne de vrais Dégâts, et sa fiche dit simplement « Ton premier objet : équipe-le ! ». Le doigt du tutoriel montre bien le bouton « Équiper ». La bulle « Invoque ton premier compagnon » n'est plus recouverte.
 - **Encadrés** : plus aucun texte de moins de 12 px. Le titre de l'Arène et celui de Compétences sont recentrés. Les cartes de l'Arène affichent leurs PV et leur attaque proprement. Les rangées de puces (Forge › Fabriquer, Statistiques) passent à la ligne ou défilent avec un fondu, et les onglets de la Boutique tiennent dans la largeur.
 - Rien ne change sur PC.
+
+</details>
 
 <details><summary>Ascendrya v10.28.0 — Narvalorn fluide sur téléphone, Expédition en 3 mondes continus, Bram au max</summary>
 
