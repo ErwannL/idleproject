@@ -302,7 +302,7 @@ export async function runAudit(argv) {
     }
   }
   await app.close();
-  if (btnStyles.size > MAX_BTN_STYLES) report.push({ game: '*', size: '*', tab: '(boutons)', view: '(boutons)', skipped: null, issues: [...btnStyles].map(([k, v]) => ({ check: 13, msg: `${k} — ${v}` })) });
+  if (btnStyles.size > MAX_BTN_STYLES || process.env.BTN_DUMP) report.push({ game: '*', size: '*', tab: '(boutons)', view: '(boutons)', skipped: null, issues: [...btnStyles].map(([k, v]) => ({ check: 13, msg: `${k} — ${v}` })) });
   if (!quiet) console.log(`Styles de bouton : ${btnStyles.size} (au plus ${MAX_BTN_STYLES})`);
   return { report, out, shots, btnStyles: btnStyles.size };
 }
