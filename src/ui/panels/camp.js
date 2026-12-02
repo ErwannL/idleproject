@@ -247,7 +247,7 @@ function plot(ui, state, def, now) {
   if (slot?.build) {
     const f = slot.worker ? productionFactor(state, def.id) : 0;
     const r = buildRemaining(state, def.id);
-    job = `<span class="bs-job">${jobBar(slot.build, f, now, 'build')}${Number.isFinite(r) ? `<span class="bs-time" data-bt-short="1" data-bt-end="${Math.round(now + r)}">${PHONE ? shortTime(formatDuration(r / 1000)) : formatDuration(r / 1000)}</span>` : `<span class="bs-time bad">${PHONE ? 'pause' : 'en pause'}</span>`}</span>`;
+    job = `<span class="bs-job">${jobBar(slot.build, f, now, 'build')}${Number.isFinite(r) ? `<span class="bs-time" data-bt-short="1" data-bt-tiny="1" data-bt-end="${Math.round(now + r)}">${shortTime(formatDuration(r / 1000))}</span>` : `<span class="bs-time bad">${PHONE ? 'pause' : 'en pause'}</span>`}</span>`;
   } else if (def.id === 'forge' && b.orders.some((o) => !o.ready)) {
     const o = b.orders.find((x) => !x.ready);
     job = `<span class="bs-job work">${jobBar(o, productionFactor(state, 'forge'), now, 'work')}</span>`;

@@ -107,3 +107,37 @@
    les étapes défilent dessous. Plus de zoom réducteur. */
 #app#app#app:not(.m-phone) #panel .cb-frame > .cb-mapbox { zoom: 1; width: min(100%, 1100px, calc(118vh - 300px)); margin: 0 auto 36px; }
 #app#app#app:not(.m-phone) #panel .cb-frame > .cb-mapbox .mini-map { width: 100%; max-width: none; }
+
+/* v10.31 (PC, barre dorée) 1. Améliorations en fenêtre basse (≤ 820 px, ex. 1366 x 768) : « Gagner plus » tient ENTIER (Butin d'or et Savoir côte à côte,
+   Renaissance en bande dessous : texte + « Renaître · +50 % »), au lieu d'être coupé net par le bas du cadre. Titres de groupe un peu plus bas. */
+@media (max-height: 820px) {
+  #app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 { gap: 4px; }
+  #app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 .upg-group-head { height: 26px !important; }
+  #app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 { row-gap: 6px !important; }
+  #app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn > .upg-list > .upg-card { grid-column: auto; }
+  #app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn > .upg-list > .upg-rebirth { grid-column: 1 / -1; grid-row: auto; flex-direction: row !important; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 10px !important; }
+  #app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth > .btn { width: auto; flex: none; min-width: 150px; }
+  #app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth .upg-rb-head { flex: 1 1 auto; font-size: 12px !important; line-height: 1.15 !important; }
+}
+
+/* v10.31 (PC, barre dorée) 3. Carte de Campagne en fenêtre basse : la carte garde ≥ 650 px de large (comme sur main) et reste ENTIÈRE au-dessus de la barre :
+   l'en-tête du monde est resserré (≈ 15 px) et la marge sous la carte réduite ; le sélecteur de monde, ×1 ×2 ×3, les statuts et les étapes défilent dessous. */
+@media (max-height: 820px) {
+  #app#app#app#app:not(.m-phone) #panel .cb-frame > .cb-head { padding-top: 10px; padding-bottom: 10px; margin-bottom: 4px; }
+  #app#app#app#app:not(.m-phone) #panel .cb-frame > .cb-head .cb-sub { margin-bottom: 3px; }
+  #app#app#app#app:not(.m-phone) #panel .cb-frame > .cb-mapbox { width: min(100%, 1100px, calc(118vh - 256px)); margin-bottom: 14px; }
+}
+
+/* v10.31 (PC) 4. Pastille de gain « +10,7 K % » des tuiles (inventaire) : 12 px au minimum. */
+#app#app#app:not(.m-phone) #panel .m-gain { font-size: 12px !important; }
+
+/* v10.31 (PC, barre dorée) Inventaire en fenêtre basse : la barre dorée prend ≈ 60 px au pied du cadre ; la colonne du héros (portrait, emplacements, statistiques,
+   « Équipement rapide · Ensembles · Toute l'équipe ») ne tient plus entière : elle défile (barre fine) au lieu d'être coupée net sous la barre. */
+@media (max-height: 820px) {
+  #app#app#app:not(.m-phone) #panel .de-cols > .de-who { overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: rgba(240, 185, 63, .45) transparent; padding-bottom: 6px; }
+}
+
+/* v10.31 (PC) La rangée « Équipement rapide · Ensembles · Toute l'équipe » (colonne du héros, ≈ 330 px) passe à la ligne au lieu de couper ses libellés
+   (boutons secondaires à 15 px comme les autres : pas de style de bouton de plus). */
+#app#app#app#app:not(.m-phone) #panel .de-who .de-pcrow { flex-wrap: wrap; }
+#app#app#app#app:not(.m-phone) #panel .de-who .de-pcrow .m-btn { flex: 1 1 auto !important; }

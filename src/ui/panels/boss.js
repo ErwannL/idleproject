@@ -137,7 +137,7 @@ function bossDetail(ui, state, bossId) {
 
 // ---------- v10.12 : fiche du boss sur téléphone, en kit (cartes, lignes .m-stat, puces, un seul bouton doré) ----------
 // Mêmes actions que sur PC : rechallenge, take-power, keep-power, reroll, toggle-power, claim-mastery ; la règle du changement est dans un repli « ? ».
-function bossDetailPhone(ui, state, bossId) {
+function bossDetailPhone(ui, state, bossId, pc = false) {
   const boss = BOSSES[bossId];
   const entry = state.powers[bossId];
   const dungeon = bossDungeon(bossId);
@@ -180,6 +180,7 @@ function bossDetailPhone(ui, state, bossId) {
       ${mBtnGold('Prendre le nouveau', { action: 'take-power', attrs: `data-boss="${bossId}"` })}<div class="mp-gap"></div>${mBtn('Conserver le pouvoir actuel', { action: 'keep-power', attrs: `data-boss="${bossId}"` })}`
     : `${powerCard(current, 'Pouvoir actuel')}
       ${mBtnGold(`Changer le pouvoir (${charges}/${maxC})`, { action: 'reroll', attrs: `data-boss="${bossId}"${charges < 1 ? ' data-why="Plus de charge : bats ce boss pour en gagner une"' : ''}`, disabled: charges < 1 })}
+      ${pc && charges < 1 ? '<small class="why-off boss-why" role="note">Plus de charge : bats ce boss pour en gagner une</small>' : ''}
       <div class="mp-gap"></div>${mpBtns([fight('Réaffronter', false), mBtn(active ? 'Actif ✓' : 'Activer', { action: 'toggle-power', attrs: `data-boss="${bossId}"`, cls: active ? 'ready' : '' })])}
       ${mpFold(ui, 'boss-pity', 'Règles du changement', `<div class="m-card"><div class="mp-note">${charges ? '' : 'Réaffronte ce boss : 1 charge par victoire. '}${pityText}</div></div>`)}`;
   const tiers = BALANCE.mastery;
@@ -224,7 +225,7 @@ function bossPhone(ui, state, phone = true) {
       ${mpFold(ui, 'boss-families', 'Bonus de famille', `<div class="m-card"><div class="mp-note">2 pouvoirs de la même famille = effets +${POWER_RULES.synergy.bonusPct} %.</div></div>`, synergies.length ? `<span class="good">${synergies.join(', ')}</span>` : '')}`, { close: 'close-sheet', back: 'close-sheet', id: 'boss-sheet' }) : '';
   // PC : la fiche du boss choisi reste affichée sous la grille (plus de fenêtre à ouvrir) ; téléphone : fiche en feuille.
   const families = mpFold(ui, 'boss-families', 'Bonus de famille', `<div class="m-card"><div class="mp-note">2 pouvoirs de la même famille = effets +${POWER_RULES.synergy.bonusPct} %.</div></div>`, synergies.length ? `<span class="good">${synergies.join(', ')}</span>` : '');
-  if (!phone) return mpFrame('icon_boss', 'Boss', `${head}${mGrid(tiles, 4)}<div class="mp-sub">${entry ? escapeHtml(BOSSES[sel].name) : '???'}</div><div class="mp-detail">${bossDetailPhone(ui, state, sel)}${families}</div>`);
+  if (!phone) return mpFrame('icon_boss', 'Boss', `${head}${mGrid(tiles, 6)}<div class="mp-sub">${entry ? escapeHtml(BOSSES[sel].name) : '???'}</div><div class="mp-detail">${bossDetailPhone(ui, state, sel, true)}${families}</div>`);
   return `${mpFrame('icon_boss', 'Boss', `${head}${mGrid(tiles, 3)}`, true, open)}${sheet}`;
 }
 

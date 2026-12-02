@@ -158,3 +158,35 @@ html.reduce-motion #app .bs-plot .bs-need { animation: none; }
   #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tile { width: 40px; height: 40px; }
   #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap > small { line-height: 1.1; }
 }
+
+/* v10.31 (PC, lot Bastion, passe finale) Ouvriers : même mise en page que la carte. La liste des ouvriers s'arrête au-dessus du pied doré
+   « Voir mes compagnons » et défile seule ; la fiche de droite aussi. Plus de ligne cachée sous la barre. */
+@media (min-width: 1300px) {
+  #app#app#app:not(.m-phone) #panel .m-frame.d-bs.d-bs-workers { display: flex !important; flex-direction: column; overflow: hidden !important; }
+  #app#app#app:not(.m-phone) #panel .m-frame.d-bs.d-bs-workers > * { flex: none; }
+  #app#app#app:not(.m-phone) #panel .m-frame.d-bs.d-bs-workers > .d-bs-cols { flex: 1 1 0 !important; min-height: 0 !important; align-items: stretch; margin-bottom: 8px; grid-template-rows: minmax(0, 1fr); }
+  #app#app#app:not(.m-phone) #panel .d-bs-workers .d-bs-left { display: flex !important; flex-direction: column; min-height: 0; overflow: hidden; gap: 8px; }
+  #app#app#app:not(.m-phone) #panel .d-bs-workers .d-bs-left > * { flex: none; margin-bottom: 0 !important; }
+  #app#app#app:not(.m-phone) #panel .d-bs-workers .d-bs-left > .d-bs-rows { flex: 1 1 0 !important; min-height: 0; overflow: hidden auto; padding: 0 6px 24px 0; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, #f2c14e 45%, transparent) transparent;
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent); }
+  #app#app#app:not(.m-phone) #panel .d-bs-workers .d-bs-left > .d-bs-free { flex-direction: row !important; align-items: center; gap: 12px; padding: 4px 14px !important; overflow: hidden; }
+  #app#app#app:not(.m-phone) #panel .d-bs-workers .d-bs-side { min-height: 0 !important; max-height: 100%; overflow: hidden auto !important; scrollbar-width: none !important; padding-bottom: 30px; box-sizing: border-box;
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent); }
+}
+
+/* v10.31 (PC, lot Bastion, passe finale) Recherches : la page défile dans son cadre ; on le voit (barre fine dorée toujours là, bord du bas fondu)
+   et le bas de la fiche (ouvriers, bouton doré) reste entier une fois défilé jusqu'en bas. */
+#app#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel#panel #panel-body > .m-frame.rs-frame { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, #f2c14e 55%, transparent) transparent; padding-bottom: 4px;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 20px), transparent); }
+#app#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel#panel #panel-body > .m-frame.rs-frame::-webkit-scrollbar-thumb { background: color-mix(in srgb, #f2c14e 55%, transparent); }
+#app#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel#panel #panel-body > .m-frame.rs-frame > :last-child:not(.gold-dock) { margin-bottom: 30px; }
+/* ouvriers en poste : noms entiers (« Enchantement », « Observatoire ») sur 5 colonnes */
+#app#app:not(.m-phone) .rs-detail .rs-ws { gap: 5px; margin-bottom: 12px; }
+#app#app:not(.m-phone) .rs-detail .rs-w { padding: 6px 0; }
+#app#app:not(.m-phone) .rs-detail .rs-w b { font-size: 12px; letter-spacing: -.8px; white-space: nowrap; }
+#app#app:not(.m-phone) .rs-detail .rs-w .rs-wt { letter-spacing: -.3px; }
+/* petit écran : l'image de la fiche est plus basse, il reste plus de place pour les stats et les paliers */
+@media (max-height: 820px) {
+  #app#app:not(.m-phone) .rs-detail .rs-art { height: 130px; }
+  #app#app:not(.m-phone) .rs-detail .rs-art > img { width: 100px; height: 100px; }
+}

@@ -4543,3 +4543,7 @@ html.reduce-motion .howto-card, html.reduce-motion .learn-card { animation: none
 /* v10.9 (7 ter) : objet meilleur qui attend — pastille verte sur le bouton Héros. */
 .badge-better { position: absolute; top: -4px; left: -4px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 8px; background: #2fbf5a; color: #fff; font: 900 10px/16px system-ui, sans-serif; font-style: normal; text-align: center; box-shadow: 0 0 0 2px #0b1120; pointer-events: none; }
 .badge-better.hidden { display: none; }
+
+/* v10.31 boss PC : la raison du bouton « Changer le pouvoir » grisé s'écrit juste sous lui (en clair), pas en bandeau sur la fiche */
+#app#app#app:not(.m-phone) .mp-detail > .boss-why { display: block; margin: 6px 0 0; text-align: center; font-size: 14px; font-weight: 800; color: #ffd0d0; }
+#app#app#app:not(.m-phone) #panel:has(.mp-detail > .boss-why) .gold-dock > .dock-why { display: none; }
