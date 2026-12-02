@@ -8,7 +8,9 @@ import { allOffers, offerContent, offerState, paymentReady, spendTiers } from '.
 import { incomeReport } from '../../core/income.js';
 import { heroById } from '../../core/heroes.js';
 import { themeById, themeSwatches } from '../themes.js';
-import { escapeHtml, formatNumber, gem, img } from '../common.js';
+import { escapeHtml, formatNumber, gem, img, hdArt } from '../common.js';
+import { HD_PX } from '../../data/hd-px.js';
+import { HD_REAL } from '../../data/hd-real.js';
 import { walletAmount } from '../../core/wallet.js';
 import { mTitle } from '../mobile-kit.js';
 
@@ -43,6 +45,15 @@ function buyButton(offer, st) {
 // v10.6 (P2) : une image de 128 px par offre (PixelLab), à la place des icônes de 32 px.
 const OFFER_ART = new Set(['sub_blessing', 'sub_pass', 'sub_premium', 'pack_discovery', 'pack_heroic', 'pack_legendary', 'pack_collection']);
 
+// v10.31 (C) : chaque carte Skins montre le dessin du VRAI skin (illustration du héros, vignette) ; sans dessin : case « Dessin à faire »
+// avec le nom, jamais une image commune ou inventée.
+export function skinArt(offer) {
+  const h = heroById(offer.skins?.[0]);
+  const id = h ? (h.skin ?? `hero_${h.id}`) : null;
+  if (h && id && (HD_PX.has(id) || HD_REAL.has(id))) return `<div class="shop-skin-art" data-skin="${escapeHtml(h.id)}">${hdArt(h, 'look-hd shop-skin-hd')}</div>`;
+  return `<div class="shop-skin-art shop-skin-todo" data-skin="${escapeHtml(offer.skins?.[0] ?? '')}"><span>Dessin à faire</span><b>${escapeHtml(offer.name)}</b></div>`;
+}
+
 function offerCard(ui, state, offer) {
   const st = offerState(state, offer);
   const give = offerContent(state, offer);
@@ -53,7 +64,7 @@ function offerCard(ui, state, offer) {
   const skinPrev = (offer.skins ?? []).length ? `<button class="btn tiny" data-action="look-preview" data-value="${offer.skins[0]}">Aperçu</button>` : '';
   const swatch = offer.cat === 'themes' ? `<span class="theme-swatches">${themeSwatches(offer.themes[0]).map((c) => `<i style="background:${c}"></i>`).join('')}</span>` : '';
   return `<div class="shop-card${st.owned ? ' owned' : ''}">
-    ${OFFER_ART.has(offer.id) ? `<img class="px shop-art106" src="assets/ui/art106/shop_${offer.id}.png" alt="">` : offer.cat === 'gems' ? '<img class="px shop-art106" src="assets/ui/art106/shop_gems.png" alt="">' : shopIcon(offer.icon, false, 'shop-big')}
+    ${offer.cat === 'skins' ? skinArt(offer) : OFFER_ART.has(offer.id) ? `<img class="px shop-art106" src="assets/ui/art106/shop_${offer.id}.png" alt="">` : offer.cat === 'gems' ? '<img class="px shop-art106" src="assets/ui/art106/shop_gems.png" alt="">' : shopIcon(offer.icon, false, 'shop-big')}
     <div class="shop-name">${escapeHtml(offer.name)}</div>
     ${tierName ? `<div class="muted shop-tier">${escapeHtml(tierName)}</div>` : ''}
     ${Object.keys(give).length ? `<div class="shop-content">${contentLine(give)}</div>` : ''}
@@ -104,7 +115,7 @@ function mOfferCard(ui, state, offer) {
   const st = offerState(state, offer);
   const give = offerContent(state, offer);
   const tierName = offer.cat === 'skins' ? SKIN_TIERS[offer.tier]?.name : offer.cat === 'themes' ? THEME_TIERS[offer.tier]?.name : null;
-  const art = OFFER_ART.has(offer.id) ? `<img class="px" src="assets/ui/art106/shop_${offer.id}.png" alt="">` : offer.cat === 'gems' ? '<img class="px" src="assets/ui/art106/shop_gems.png" alt="">' : shopIcon(offer.icon, false, 'shop-big');
+  const art = offer.cat === 'skins' ? skinArt(offer) : OFFER_ART.has(offer.id) ? `<img class="px" src="assets/ui/art106/shop_${offer.id}.png" alt="">` : offer.cat === 'gems' ? '<img class="px" src="assets/ui/art106/shop_gems.png" alt="">' : shopIcon(offer.icon, false, 'shop-big');
   const cosm = [...(offer.skins ?? []).map((id) => heroById(id)?.name), ...(offer.themes ?? []).map((id) => `Thème ${themeById(id).name}`)].filter(Boolean);
   const badges = [
     offer.price === 0 ? '<span class="m-badge free">Gratuit</span>' : '',

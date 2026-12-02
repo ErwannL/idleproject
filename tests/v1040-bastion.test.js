@@ -199,5 +199,5 @@ test('illustrations : chaque image référencée par le Bastion existe sur le di
     for (const [m] of text.matchAll(/assets\/ui\/art104\/[\w-]+\.png/g)) assert.ok(has(m), m);
   }
   // Le Bastion n'utilise plus les dessins faits par script (art103/b_*, tool_*).
-  assert.doesNotMatch(src, /art103/);
+  assert.doesNotMatch(src, /art103(?!1)/);
 });

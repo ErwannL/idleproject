@@ -34,14 +34,19 @@ for (const [key, name] of Object.entries(ENEMY_BASES ?? {})) {
   SPRITES[key] = SPRITES[name];
   delete SPRITES[`${key}_b`]; delete SPRITES[`${key}_atk`];
 }
-// v9.7.1 (lot C) : compétences, annonces et secondes attaques des ennemis, chargées à la demande après le démarrage.
-export const enemyExtraReady = (typeof window === 'undefined' ? Promise.resolve(null) : import('./art-anim-extra.js'))
-  .then((m) => {
-    if (!m) return false;
-    for (const [k, v] of Object.entries(m.ANIM_ART)) if (!SPRITES[k]) SPRITES[k] = { ...v, rows: v.rows.map(expandRow), pal: m.ANIM_PALS[v.pr] };
-    return m.ENEMY_ANIMS;
-  })
-  .catch(() => false);
+// v9.7.1 (lot C) : compétences, annonces et secondes attaques des ennemis. v10.31 (E5) : chargées À LA DEMANDE
+// (import dynamique, ~6 Mo) : plus au démarrage mais à l'ouverture de l'Arène, d'une bannière, du World Boss…
+// ou, au plus tard, quand le jeu est au repos (src/render/anim-lazy.js). Sans elles : sprite fixe / dissolution.
+let enemyExtraP = null;
+export function loadEnemyExtra() {
+  return (enemyExtraP ??= (typeof window === 'undefined' ? Promise.resolve(null) : import('./art-anim-extra.js'))
+    .then((m) => {
+      if (!m) return false;
+      for (const [k, v] of Object.entries(m.ANIM_ART)) if (!SPRITES[k]) SPRITES[k] = { ...v, rows: v.rows.map(expandRow), pal: m.ANIM_PALS[v.pr] };
+      return m.ENEMY_ANIMS;
+    })
+    .catch(() => { enemyExtraP = null; return false; }));
+}
 
 export function normalizeRows(rows) {
   const width = Math.max(...rows.map((r) => r.length));

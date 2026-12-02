@@ -4,10 +4,13 @@ import { itemBase } from '../core/loot.js';
 import { BASE_PALETTE, FONT, FONT_BIG, HERO_FOOT, SPRITES, normalizeRows, rotateRowsCW } from './sprites.js';
 import './ally-anim.js'; // v9.2.3 : images PixelLab des alliés ajoutées aux SPRITES
 import { KNIGHT_HEAD } from './knight-gear.js';
+import { LruCache, SPRITE_CACHE_MAX } from './lru.js';
 // v9.2.9 : toiles de travail relues par getImageData : mémoire côté processeur (avertissement Chrome « willReadFrequently »).
 const RF = { willReadFrequently: true };
 
-const cache = new Map();
+// v10.31 E2 : cache borné (~600 entrées, éviction des moins récemment utilisées).
+const cache = new LruCache(SPRITE_CACHE_MAX);
+export function spriteCacheStats() { return { size: cache.size, max: cache.max }; }
 
 function createCanvas(width, height) {
   const canvas = document.createElement('canvas');
@@ -54,9 +57,16 @@ function mirrored(source) {
 
 // options : colors (remplacements de palette), rotate (quarts de tour horaires, true = 1),
 // tint {color, alpha}, flash, flip (miroir horizontal)
+// Clé stable : mêmes remplacements de palette = même clé, quel que soit l'ordre des propriétés.
+function colorsKey(colors) {
+  if (!colors) return '';
+  return Object.keys(colors).sort().map((k) => `${k}:${colors[k]}`).join(',');
+}
 export function spriteCanvas(name, options = {}) {
-  const { colors = null, rotate = false, tint = null, flash = false, flip = false } = options;
-  const key = `${name}|${colors ? JSON.stringify(colors) : ''}|${rotate}|${tint ? tint.color + tint.alpha : ''}|${flash}|${flip}`;
+  const { colors = null, rotate = false, flash = false, flip = false } = options;
+  // Opacité de teinte arrondie au 1/20 : un fondu ne crée plus une toile par valeur.
+  const tint = options.tint ? { ...options.tint, alpha: Math.round(options.tint.alpha * 20) / 20 } : null;
+  const key = `${name}|${colorsKey(colors)}|${rotate}|${tint ? tint.color + tint.alpha : ''}|${flash}|${flip}`;
   let canvas = cache.get(key);
   if (canvas) return canvas;
 

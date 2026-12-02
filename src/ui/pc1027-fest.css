@@ -152,3 +152,7 @@
 #app:not(.m-phone) .ev1023 .ev-exp-road { fill: none; stroke: #f3d27a; stroke-width: 2.5px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; opacity: .9; }
 #app:not(.m-phone) .ev1023 .ev-exp-done { fill: none; stroke: #5be37d; stroke-width: 3.5px; vector-effect: non-scaling-stroke; }
 #app:not(.m-phone) .ev1023 .ev-exp-me { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #ffd23f; border: 2px solid #3a2f12; box-shadow: 0 0 0 3px rgba(255,210,63,.35), 0 0 10px #ffd23f; }
+/* v10.31.0 (L) : illustration propre à chaque défi (nette, sans flou) ; le cadenas d'un défi fermé devient une petite pastille. */
+#app:not(.m-phone) .fest-hub .fd-pic.fd-art { background-size: cover; background-position: center; place-items: end start; image-rendering: pixelated; }
+#app:not(.m-phone) .fest-hub .fd-pic.fd-art .fd-lock { width: 34px; height: 34px; margin: 6px; }
+#app:not(.m-phone) .fest-hub .fd-pic.fd-art .fd-lock img { width: 18px; height: 18px; }

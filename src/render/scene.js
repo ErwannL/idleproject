@@ -17,8 +17,8 @@ import { animBoxes, animStride, anchorOffset, boxOf, groundLegs, QUADRUPEDS as L
 import { BREATH_START, CAST_RELEASE, breathSafeAnims, drawBreath, drawOrbGlow, headMouth, powerOf, powerPointsOf } from './enemy-fx.js'; // v9.2.3
 import { HERO_HEIGHT, sizeFactor, visibleSize } from '../data/enemy-sizes.js'; // v9.2.3 : table d'échelle (v9.2.4 : taille visible)
 import { ENEMY_ANIMS } from './art-anim.js'; // v9.2.3 : bat, harpy, skeleton dessinés image par image
-import { enemyExtraReady } from './sprites.js'; // v9.7.1 (lot C) : animations chargées à la demande
-enemyExtraReady.then((extra) => { if (extra) for (const [k, v] of Object.entries(extra)) Object.assign((ENEMY_ANIMS[k] ??= {}), v); });
+import { ensureAnimExtras, onEnemyExtra } from './anim-lazy.js'; // v9.7.1 (lot C) : animations chargées à la demande (v10.31 : E5)
+onEnemyExtra((extra) => { if (extra) for (const [k, v] of Object.entries(extra)) Object.assign((ENEMY_ANIMS[k] ??= {}), v); });
 import { ARRIVE_SECONDS_BY_MODE, arrivalPose, arrivalProgress } from './arrival.js'; // v9.2.2 : arrivée des ennemis
 import { arrivalFor, WINGED_LANDERS } from '../data/arrivals.js';
 import { drawArrivalFx } from './arrival-fx.js'; // v9.2.2 : sol qui se fend, portail
@@ -1226,26 +1226,81 @@ export class SceneRenderer {
       const y = l.anchor === 'top' ? l.y : G + l.y;
       this.drawLayer(ctx, layer(l.file), scroll * l.factor + this.time * (l.drift ?? 0), y);
     }
-    if (!front) this.fillEarth(ctx); // v9.7.1 : la terre du monde sous le sol (plus de bande sombre vide)
+    if (!front) this.fillEarth(ctx, bg, scroll); // v9.7.1 : la terre du monde sous le sol (plus de bande sombre vide)
     if (!front && zone.underwater) drawOceanBack(this, ctx, scroll); // v9.2.0 : rayons, poissons de fond, kelp
     if (front) this.drawAmbient(ctx, zone, scroll, true);
     if (front && zone.underwater) drawOceanFront(this, ctx, scroll, this.dt ?? 0); // caustiques, bulles, voile bleu
   }
 
   // v9.7.1 : recopie la bande de sol (pierres, herbe) vers le bas, assombrie avec la profondeur.
-  fillEarth(ctx) {
+  // v10.31 (E6) : la terre de chaque calque est dessinée une fois dans une image en mémoire (la bande répétée vers le bas),
+  // refaite seulement si la taille ou la zone change. Le défilement ne fait que reposer ces images : on ne relit plus la toile de la scène
+  // et rien n'est recomposé à chaque image.
+  fillEarth(ctx, bg, scroll = 0) {
     const k = this.k ?? 1;
-    const top = (this.groundY + 4) * k, band = (GROUND_DEPTH - 6) * k, bottom = this.height * k;
+    const top = Math.round((this.groundY + 4) * k), band = Math.round((GROUND_DEPTH - 6) * k), bottom = this.height * k;
     if (bottom - (top + band) < 2 || band <= 0) return;
+    const tf = ctx.getTransform(); // la secousse de boss déplace la terre (horizontalement), comme avant
+    const earth = this.earthSlices(bg, scroll, k, top, band, bottom, Math.round(tf.f));
+    if (!earth) return;
+    const cw = this.canvas.width, y0 = top + band;
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    for (let y = top + band; y < bottom; y += band) ctx.drawImage(this.canvas, 0, top, this.canvas.width, band, 0, y, this.canvas.width, band);
-    const g = ctx.createLinearGradient(0, top + band, 0, bottom);
+    ctx.fillStyle = bg.ground;
+    ctx.fillRect(0, y0, cw, bottom - y0);
+    const ex = Math.round(tf.e), yy = y0;
+    for (const p of earth) {
+      const w = p.sl.width;
+      let x = -Math.round(p.off * k) + ex;
+      x = ((x % w) - w) % w; // premier pas à gauche de l'écran
+      for (; x < cw; x += w) ctx.drawImage(p.sl, x, yy);
+    }
+    const g = ctx.createLinearGradient(0, y0, 0, bottom);
     g.addColorStop(0, 'rgba(10,8,6,0.35)');
     g.addColorStop(1, 'rgba(10,8,6,0.75)');
     ctx.fillStyle = g;
-    ctx.fillRect(0, top + band, this.canvas.width, bottom - top - band);
+    ctx.fillRect(0, y0, cw, bottom - y0);
     ctx.restore();
+  }
+
+  // Images de terre par calque (bande répétée vers le bas) : clé = taille + zone seulement, jamais le défilement.
+  earthSlices(bg, scroll, k, top, band, bottom, fy = 0) {
+    const cw = this.canvas.width;
+    const G = this.groundY, y0 = G + 4, y1 = G + 4 + (GROUND_DEPTH - 6);
+    const eh = bottom - (top + band);
+    const c = this._strip ?? (this._strip = new Map());
+    let e = c.get(this.canvas);
+    if (!e) { e = { skey: '', slices: new Map() }; c.set(this.canvas, e); if (c.size > 4) c.delete(c.keys().next().value); }
+    const skey = `${bg.ground}|${cw}|${k}|${top}|${band}|${this.width}|${eh}`;
+    if (e.skey !== skey) { e.slices.clear(); e.skey = skey; e.rebuilds = (e.rebuilds ?? 0) + 1; }
+    const parts = [];
+    for (const l of bg.layers) {
+      if (l.front) continue;
+      const img = layer(l.file);
+      if (!img) continue;
+      const y = Math.round(l.anchor === 'top' ? l.y : G + l.y);
+      if (y >= y1 + 2 || y + img.height <= y0 - 2) continue; // ne touche pas la bande
+      const sk = `${img.src}@${y}|${fy}`; // fy : secousse de boss (quelques valeurs seulement, 0 le reste du temps)
+      if (e.slices.size > 80) e.slices.clear();
+      let sl = e.slices.get(sk);
+      if (!sl) {
+        sl = document.createElement('canvas');
+        sl.width = Math.max(1, Math.round(img.width * k)); sl.height = eh;
+        const x = sl.getContext('2d', RF);
+        x.imageSmoothingEnabled = false;
+        for (let i = 0; i * band < eh; i++) {
+          x.save();
+          x.beginPath(); x.rect(0, i * band, sl.width, band); x.clip();
+          x.setTransform(k, 0, 0, k, 0, i * band - top + fy);
+          x.drawImage(img, 0, y);
+          x.restore();
+        }
+        e.slices.set(sk, sl);
+        e.composes = (e.composes ?? 0) + 1;
+      }
+      parts.push({ sl, off: this.snap(scroll * l.factor + this.time * (l.drift ?? 0)) % img.width });
+    }
+    return parts;
   }
 
   // Particules d'ambiance : positions calculées à partir du temps (aucun état à garder).

@@ -1,0 +1,67 @@
+/* v10.31.0 (O) : Bastion. Le décor est un village (herbe, chemins, rivière, mare) ; chaque bâtiment montre le portrait de
+   son ouvrier ou un « + » rouge ; sans ouvrier, il est un peu grisé ; les compagnons libres en bas se voient mieux. */
+
+/* Plus de cadre doré de cour : un liseré de bois autour du village. */
+#app .bs-village .bs-world { border-color: #4a3a1c; background: #5a9a3e; }
+
+/* Portrait de l'ouvrier : pastille ronde (liseré à la couleur de sa rareté) en haut à droite du bâtiment. */
+#app .bs-plot .bs-wport { position: absolute; right: -16%; top: -2%; z-index: 3; width: clamp(30px, 7.2cqi, 54px); aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+  background: #1a2238; border: 2px solid #e8b64a; box-shadow: 0 2px 0 rgba(0, 0, 0, .55); pointer-events: none; display: block; }
+#app .bs-plot .bs-wport img.still { display: block; width: 130%; height: 130%; margin: -6% 0 0 -15%; object-fit: cover; object-position: 50% 14%; image-rendering: pixelated; }
+#app .bs-plot .bs-wport.r-epic { border-color: #b46cf0; }
+#app .bs-plot .bs-wport.r-rare { border-color: #5aa9f0; }
+#app .bs-plot .bs-wport.r-legendary { border-color: #ffb13b; }
+
+/* Bâtiment sans ouvrier : « + » rouge à la même place, bâtiment un peu grisé. */
+#app .bs-plot .bs-need { position: absolute; right: -16%; top: -2%; left: auto; z-index: 3; width: clamp(30px, 7.2cqi, 54px); height: auto; aspect-ratio: 1; border-radius: 50%;
+  background: #d62b2b; border: 2px solid #fff; color: #fff; display: grid; place-items: center; box-shadow: 0 2px 6px #0009; animation: bs-need-pulse 1.6s ease-in-out infinite; }
+#app .bs-plot .bs-need > b { margin: 0; font-size: clamp(20px, 5cqi, 38px); font-weight: 900; line-height: 1; transform: translateY(-1px); }
+#app .bs-plot .bs-need i { display: none; }
+#app .bs-plot.idle .bs-bimg { filter: grayscale(.85) brightness(.7); }
+#app .bs-plot.idle:hover .bs-bimg, #app .bs-plot.idle.sel .bs-bimg { filter: grayscale(.3) brightness(.95) drop-shadow(0 0 3px #ffe08a); }
+#app .bs-plot .bs-lvl.need { background: #d62b2b; color: #fff; }
+#app.m-phone .mt-bs .bs-plot .bs-pill { background: #d62b2b; }
+#app.m-phone .mt-bs .bs-plot .bs-need { right: -10px; top: -4px; width: 34px; height: 34px; }
+#app.m-phone .mt-bs .bs-plot .bs-wport { right: -10px; top: -4px; width: 34px; height: 34px; }
+#app.m-phone .mt-bs .bs-plot .bs-need > b { font-size: 20px; }
+html.reduce-motion #app .bs-plot .bs-need { animation: none; }
+
+/* Le petit ouvrier animé reste devant le bâtiment mais ne cache plus le portrait. */
+
+/* PC : compagnons libres en bas, plus grands et sur une seule rangée défilante, jamais coupés. */
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free { max-height: none; min-height: 0; padding: 6px 16px !important; overflow: visible;
+  background: linear-gradient(180deg, #2c2540, #1d1830); border: 2px solid #e8b64a; box-shadow: 0 0 0 1px #000 inset; }
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .d-bs-sub { font-size: 16px; font-weight: 800; color: #ffe08a; max-width: 150px; white-space: normal; line-height: 1.2; }
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free > :last-child { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-grid { display: flex; flex-wrap: nowrap; gap: 4px; align-items: flex-start; padding: 4px 2px 8px; }
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap { flex: none; width: 92px; }
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap > small { font-size: 12px; font-weight: 700; color: #fff; text-align: center; }
+/* PC : le minuteur d'un chantier se range à gauche du portrait. */
+#app:not(.m-phone) .bs-plot:has(.bs-wport) .bs-job { left: -12%; right: 26%; }
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free { flex-direction: column !important; align-items: stretch; gap: 2px; }
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .d-bs-sub { max-width: none; }
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free > :last-child { flex: none; overflow-x: auto; }
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-grid { gap: 2px !important; grid-template-columns: none !important; }
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-grid > * { flex: none; width: 88px !important; min-width: 0; }
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free > .m-grid { width: 100% !important; }
+/* Téléphone : compagnons libres mieux visibles (cadre doré, titre doré, noms de 12 px). */
+#app.m-phone .mt-free { border: 2px solid #e8b64a; background: linear-gradient(180deg, #2c2540, #1d1830); }
+#app.m-phone .mt-free .mt-sub { color: #ffe08a; font-size: 15px; font-weight: 800; }
+#app.m-phone .mt-free .m-tilewrap > small { font-size: 12px !important; font-weight: 700; color: #fff; }
+#app.m-phone .mt-free .m-grid { --cols: 4 !important; }
+#app.m-phone .mt-bs .bs-plot .bs-pill { display: none; }
+
+/* Carte propre : un bâtiment verrouillé n'affiche que son nom (la condition est dans son titre) ; le bouton « + Envoyer / + Ouvrier »
+   double déjà le « + » rouge : il disparaît de l'étiquette pour que les noms ne se chevauchent plus. */
+#app .bs-plot .bs-tag .bs-lvl.need { display: none; }
+#app .bs-plot .bs-tag.stack { flex-direction: row; }
+#app .bs-plot .bs-tag .bs-why2 { display: none; }
+#app.m-phone .mt-bs .bs-plot .bs-tag { letter-spacing: -.7px; padding: 0 1px; border-width: 1px; }
+/* PC : étiquettes un peu plus fines pour que « Enchantement » et « Ménagerie » ne se touchent pas. */
+#app#app:not(.m-phone) .d-bs .bs-plot .bs-tag { font-size: 11px !important; letter-spacing: -.2px; }
+/* Petit téléphone (360) : « Enchantement » se coupe en deux lignes (Enchan-tement), la pastille de niveau passe en haut à gauche. */
+@media (max-width: 400px) {
+  #app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-tag { width: 62px; max-width: 62px; white-space: normal; text-align: center; letter-spacing: -.3px; }
+  #app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-nm { white-space: normal; hyphens: manual; line-height: 13px; }
+  #app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-chip-lv { right: auto; left: -6px; bottom: auto; top: 14%; }
+}

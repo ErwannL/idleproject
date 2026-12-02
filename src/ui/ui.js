@@ -167,7 +167,8 @@ import { openEventBoss } from './event-boss.js'; // v10.23 lot C-2 : World Boss 
 // v10.23 lot E : écran Événements et page du grand événement
 import { closeEventsScreen, openEventPage, openEventsScreen, renderEventsScreen } from './events-screen.js';
 import { currentFest } from '../core/fest.js'; // v10.24.3 : onglet Événement → page du grand événement
-import { riftFoes, showFight, survivalFoes } from './fight-show.js'; // v10.24.4 : combats visibles (Brèche, Survie)
+import { riftFoes, showFight } from './fight-show.js';
+import { playSurvivalFight } from './survival-arena.js'; // v10.31 M : Survie sur une vraie carte // v10.24.4 : combats visibles (Brèche, Survie)
 import { survivalStatus } from '../core/event-survival.js'; // v10.24.4
 import { rewardsHtml as eventRewardsHtml } from './event-page.js';
 // fin v10.23 lot E
@@ -1395,11 +1396,14 @@ export class UI {
         if (op === 'start') a.survivalStart(arg);
         else if (op === 'fight') { // v10.24.4 : le combat de la vague se voit (ui/fight-show.js)
           if (this.root?.querySelector('.fs-overlay')) break;
-          const unit = UNITS.find((u) => u.id === survivalStatus(this.state)?.run?.unit);
+          const run0 = survivalStatus(this.state)?.run;
+          const unit = UNITS.find((u) => u.id === run0?.unit);
+          const maxLives = run0?.max ?? 3;
           const r = a.survivalFight(true);
           if (!r || r.error) break;
-          showFight(this, { title: `Survie · vague ${r.wave}`, sub: unit ? unit.name : '', allies: [unit?.sprite ?? 'hero_idle'], foes: survivalFoes(r.wave),
-            foeName: `${r.wave % 10 === 0 ? 'Alpha des loups-garous' : 'Loups-garous'} · vague ${r.wave}`, dealt: r.dealt, hp: r.hp, won: r.won, loseText: `−1 vie (${Math.max(0, r.lives ?? 0)} restante${(r.lives ?? 0) > 1 ? 's' : ''})`, accent: currentFest()?.accent },
+          const livesBefore = r.won ? (run0?.hp ?? maxLives) : Math.max(0, (r.lives ?? 0) + 1);
+          playSurvivalFight(this, { unit: { sprite: unit?.sprite ?? 'hero_idle', name: unit?.name ?? 'Compagnon' }, wave: r.wave, maxWave: survivalStatus(this.state)?.maxWave ?? 70, hp: livesBefore, max: maxLives,
+            lives: r.lives, dealt: r.dealt, hpWave: r.hp, won: r.won, loseText: `−1 vie (${Math.max(0, r.lives ?? 0)} restante${(r.lives ?? 0) > 1 ? 's' : ''})`, accent: currentFest()?.accent },
           () => { if (r.toast) this.toast(...r.toast); if (r.end) survivalEnd(this, r.end); this.invalidate(); });
         }
         else if (op === 'pick') a.survivalPick(arg);

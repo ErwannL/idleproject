@@ -40,17 +40,17 @@ test('XP gagnée en 10 min de travail, hors ligne compris (plafond de la product
   assert.equal(Math.round(workerInfo(s, 'dwarf').workerXp), 10);
   // Un compagnon sans poste ne gagne rien.
   assert.equal(workerInfo(s, 'squire').workerXp, 0);
-  // Absence de 30 h : comptée jusqu'au plafond hors ligne (12 h de base = 720 min), et l'XP s'arrête au niveau 10.
+  // v10.31 (O) : une absence de 30 h ne compte que 8 h à 1 XP pour 4 minutes = 120 XP (niveau 4), plus le niveau 10 d'une nuit.
   const o = opened();
   assignWorker(o, 'forge', 'dwarf', T0);
   bastionTick(o, T0 + 30 * HOUR);
-  assert.equal(BALANCE.offline.capHours * 60 >= 550, true);
-  assert.equal(workerInfo(o, 'dwarf').workerLevel, 10);
-  assert.equal(workerInfo(o, 'dwarf').workerXp, 550);
-  const short = opened();
-  assignWorker(short, 'forge', 'dwarf', T0);
-  bastionTick(short, T0 + 100 * MIN);
-  assert.equal(workerInfo(short, 'dwarf').workerLevel, 4);
+  assert.equal(workerInfo(o, 'dwarf').workerXp, 120);
+  assert.equal(workerInfo(o, 'dwarf').workerLevel, 4);
+  // Présent : 1 XP par minute, jusqu'au niveau 10 (550 XP).
+  const live = opened();
+  assignWorker(live, 'forge', 'dwarf', T0);
+  for (let m = 1; m <= 1100; m++) bastionTick(live, T0 + m * 30_000);
+  assert.equal(workerInfo(live, 'dwarf').workerLevel, 10);
 });
 
 test('niveau 4 donne +8 % ; la carte : Métier +20 %, Rareté +5 %, Niveau 4 +8 % = +33 % de vitesse de la Forge', () => {

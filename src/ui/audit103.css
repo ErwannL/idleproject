@@ -70,3 +70,10 @@ html.reduce-motion .am-cards.am-deal .am-card::after { animation: none; opacity:
 @media (min-width: 900px) {
   #panel-subtabs:has(.subtab:nth-of-type(6)) .subtab span { font-size: 11px; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; hyphens: auto; }
 }
+
+/* v10.31 (D) : « Rôle : … » sur une seule ligne dans les cartes adverses */
+#app.m-phone .pcard .pc-role.pc-sub { white-space: nowrap; font-size: 9px; letter-spacing: -0.2px; }
+#app:not(.m-phone) .pcard .pc-role.pc-sub { white-space: nowrap; }
+/* v10.31 (D) : le dessin d'une carte ne passe plus sous le nom (deux lignes) */
+#app.m-phone .pcard .pc-pic, #app:not(.m-phone) .pcard .pc-pic { overflow: hidden; }
+#app.m-phone .pcard .pc-pic > *, #app:not(.m-phone) .pcard .pc-pic > * { max-height: 100%; min-height: 0; }

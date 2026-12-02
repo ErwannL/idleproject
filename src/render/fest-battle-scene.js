@@ -16,6 +16,7 @@ import { COMPANIONS } from '../data/companions.js';
 import { Rng } from '../core/rng.js';
 import { createCombat, enemyStats, step } from '../core/combat.js';
 import { computeHeroStats } from '../core/stats.js';
+import { ensureAnimExtras } from './anim-lazy.js';
 
 export const STEP = 1 / 60;
 // Un gardien qui tombe au premier coup reste au moins ce temps à l'écran (le temps d'un échange de coups) ; le chrono
@@ -23,7 +24,7 @@ export const STEP = 1 / 60;
 export const MIN_SHOW = 2.4;
 // Pause après la chute du gardien (le héros fête la victoire) avant le bilan.
 export const OUTRO = 1.1;
-export const PRELUDE_EACH = 0.45;
+export const PRELUDE_EACH = 0.8; // v10.31 K : la vague se bat visiblement (0,8 s par monstre)
 
 // Gardiens : monstres ordinaires du monde de la fête, en rotation ; étapes 10, 20, 30 : ses boss de rang (mini, moyen, dur).
 export function festGuardian(zoneId, n, { boss = null } = {}) {
@@ -74,12 +75,12 @@ export class FestBattleSim {
     for (let i = 0; i < nWave; i++) {
       const t = types[i % types.length];
       const ws = enemyStats(Math.max(1, spec.level), t, false);
-      const m = { ...e, id: this.world.nextEnemyId++, type: t, boss: false, x: stop + 18 + i * 34, damage: Math.max(1, stats.maxHp * 0.02), speed: Math.max(18, ws.speed), attackInterval: ws.attackInterval, attackTimer: ws.attackInterval * (1 + i * 0.3), range: ws.range, festGuardian: false, festWave: true, summons: [] };
+      const m = { ...e, id: this.world.nextEnemyId++, type: t, boss: false, x: stop + 14 + i * 26, damage: Math.max(1, stats.maxHp * 0.02), speed: Math.max(18, ws.speed), attackInterval: ws.attackInterval, attackTimer: ws.attackInterval * (1 + i * 0.3), range: ws.range, festGuardian: false, festWave: true, summons: [] };
       m.prevX = m.x;
       this.world.enemies.push(m);
       this.wave.push(m);
     }
-    if (nWave) { e.x += 60 + nWave * 34; e.prevX = e.x; }
+    if (nWave) { e.x = Math.min(W.spawnX + 20, stop + 40 + nWave * 26); e.prevX = e.x; } // v10.31 K : le gardien reste à l'écran derrière sa vague (visible aussi sur téléphone)
     this.prelude = nWave * PRELUDE_EACH;
     this.preT = 0;
     this.world.enemies.push(e);
@@ -184,6 +185,7 @@ const SNOW_ZONE = ZONES.find((z) => z.id === 'mountains');
 export class FestBattleScene {
   // opts = { calm, art (url du décor), ground (part de la hauteur de l'image où posent les pieds), phone }
   constructor(canvas, sim, { calm = false, art = null, ground = 0.86, phone = false, world = null } = {}) {
+    ensureAnimExtras(); // v10.31 (E5) : animations supplémentaires chargées à l'ouverture de l'écran
     this.canvas = canvas;
     this.sim = sim;
     this.art = art;
@@ -193,6 +195,12 @@ export class FestBattleScene {
     this.r.calm = calm;
     this.r.groundLift = phone ? 0.84 : 0.88;
     this.r.zoom = phone ? 0.85 : 1;
+    // v10.31 K : les gardiens de rang (étapes 10, 20, 30) sont nettement plus grands que les monstres de la vague.
+    const rankK = { 'Mini-boss': 1.6, Boss: 1.8, 'Grand boss': 2 }[sim.spec?.rank] ?? 1;
+    if (rankK > 1) {
+      const look = this.r.enemyLook.bind(this.r);
+      this.r.enemyLook = (...a) => { const l = look(...a); return a[1] && a[0] === sim.spec.type ? { ...l, scale: l.scale * rankK } : l; };
+    }
     this.allyBeat = 0.5;
     this.scaleK = 1;
     this.shownDealt = 0;

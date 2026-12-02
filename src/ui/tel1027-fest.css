@@ -143,3 +143,7 @@ html.reduce-motion #app.m-phone .fb-star.on, html.reduce-motion #app.m-phone .fe
 #app.m-phone .ev1023 .ev-exp-road { fill: none; stroke: #f3d27a; stroke-width: 2px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; opacity: .9; }
 #app.m-phone .ev1023 .ev-exp-done { fill: none; stroke: #5be37d; stroke-width: 3px; vector-effect: non-scaling-stroke; }
 #app.m-phone .ev1023 .ev-exp-me { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #ffd23f; border: 2px solid #3a2f12; box-shadow: 0 0 8px #ffd23f; }
+/* v10.31.0 (L) : illustration propre à chaque défi ; cadenas en petite pastille. */
+#app.m-phone .fest-hub .fd-pic.fd-art { background-size: 100% auto; background-position: center; /* image entière, jamais rognée */ place-items: end start; padding-top: 0; image-rendering: pixelated; }
+#app.m-phone .fest-hub .fd-pic.fd-art .fd-lock { width: 26px; height: 26px; margin: 4px; }
+#app.m-phone .fest-hub .fd-pic.fd-art .fd-lock img { width: 14px; height: 14px; }

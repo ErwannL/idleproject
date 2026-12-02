@@ -8,6 +8,7 @@ import { calm, playOn, sprite } from './ui-vfx.js'; // v9.2.6 : portail, rayon e
 // v10.23 lot C-4 : révélation soignée d'un Légendaire (grande image, nom, titre, rôle, élément).
 import { revealInfo } from '../core/event-heroes.js';
 import { img } from './common.js';
+import { ensureAnimExtras } from '../render/anim-lazy.js'; // v10.31 (E5) : animations supplémentaires à la demande
 
 // v10.23 lot C-4 : grand panneau du premier héros Légendaire obtenu. Le sprite affiché est celui du combat ; s'il n'est que
 // provisoire (personnage du mois ou du Festival), le panneau le dit (« Portrait à faire ») : jamais un faux dessin.
@@ -41,6 +42,7 @@ function grade(r) {
 }
 
 export function playSummonReveal(results) {
+  ensureAnimExtras();
   // v8.9 : animation à chaque invocation (un clic la passe) — sauf pendant un clic maintenu (invocations en continu).
   if (!results?.length || document.body.classList.contains('hold-repeating')) return;
   document.querySelector('.summon-fx')?.remove();

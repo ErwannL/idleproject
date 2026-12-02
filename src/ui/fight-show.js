@@ -55,7 +55,7 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) { #app .fs-side img, #app .fs-stage.hit .fs-allies img { animation: none; } }
 `;
 let styled = false;
-function style() {
+export function style() {
   if (styled || typeof document === 'undefined') return;
   styled = true;
   const s = document.createElement('style');

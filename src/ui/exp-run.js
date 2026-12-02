@@ -138,7 +138,7 @@ export function openExpeditionRun(ui, hooks = {}) {
     if (s.error) return false;
     const fast = (starsOf(state)[n] ?? 0) >= 3;
     ctx.n = n; ctx.s = s; ctx.fast = fast; ctx.lag = 1;
-    ctx.sim = new FestBattleSim(state, { type: s.guardian.type, boss: s.guardian.boss, zone: s.zone, level: s.level, seconds: s.seconds, need: s.need, have: s.have, seed: (Date.now() + n) >>> 0, ...waveOf(s, n) });
+    ctx.sim = new FestBattleSim(state, { type: s.guardian.type, boss: s.guardian.boss, rank: s.guardian.boss ? s.guardian.rank : null, zone: s.zone, level: s.level, seconds: s.seconds, need: s.need, have: s.have, seed: (Date.now() + n) >>> 0, ...waveOf(s, n) });
     const wid = EXP_WORLDS[worldOf(n)]?.id ?? null;
     ctx.scene = new FestBattleScene(canvas, ctx.sim, { calm, art: s.art, ground: s.ground, phone, world: f.art?.regions ? wid : null });
     ctx.scene.walk = ctx.walk;

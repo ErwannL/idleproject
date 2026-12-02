@@ -148,10 +148,10 @@
 #app:not(.m-phone) .dc-replace .m-btn { margin-top: 10px; }
 
 /* ---------- Largeurs : le cadre décide (container query « mframe », px CSS) ---------- */
-@container mframe (min-width: 780px) and (max-width: 1179px) {
+@container mframe (min-width: 700px) and (max-width: 1179px) {
   #app:not(.m-phone) .dc-cols { grid-template-columns: minmax(0, 1fr) 410px; } /* fiche un peu plus étroite : la grille garde 6 colonnes */
 }
-@container mframe (max-width: 779px) { /* une colonne : bandeau, préréglages, FICHE, puis filtres et grille (la fiche reste en haut) */
+@container mframe (max-width: 699px) { /* une colonne : bandeau, préréglages, FICHE, puis filtres et grille (la fiche reste en haut) */
   #app:not(.m-phone) .dc-frame .dc-main { display: contents; }
   #app:not(.m-phone) .dc-team { order: 1; } #app:not(.m-phone) .dc-presets { order: 2; } #app:not(.m-phone) .dc-sheet { order: 3; }
   #app:not(.m-phone) .dc-filters { order: 4; } #app:not(.m-phone) .dc-grid, #app:not(.m-phone) .dc-note { order: 5; } #app:not(.m-phone) .dc-tips { order: 6; }

@@ -17,6 +17,7 @@ import { COMPANIONS } from '../data/companions.js'; // v9.7.1 (lot 7)
 import { TITAN_SKILLS, drawTitanBack, drawTitanFront, drawTitanOver, teamTransform } from './titan-skills.js'; // v10.16 : compétences des Titans
 import { AURORA_SKILLS, drawAuroraBack, drawAuroraFront } from './aurora-skills.js'; // v10.22 (3.3) : boss du Festival des Aurores
 import { EVENT_SKILLS, EVENT_SKILL_HITS, crystalBurst } from './event-boss-skills.js'; // v10.27.0 (C) : World Boss du mois
+import { ensureAnimExtras } from './anim-lazy.js';
 
 // Décalage à l'écran du boss géant (unités du monde de la simulation).
 const BOSS_OFFSET = 34;
@@ -140,6 +141,7 @@ export function fitColossal({ k, box, head, sceneRight, sceneLeft = 0, heroRight
 
 export class WorldBossScene {
   constructor(canvas, fight, { calm = false } = {}) {
+    ensureAnimExtras(); // v10.31 (E5) : animations supplémentaires chargées à l'ouverture de l'écran
     this.canvas = canvas;
     this.fight = fight;
     this.r = new SceneRenderer(canvas);

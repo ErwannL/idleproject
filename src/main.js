@@ -2194,6 +2194,8 @@ setInterval(tick, SIM_INTERVAL_MS);
 
 let lastFrame = performance.now();
 let coveredAt = 0; // v10.24.4 : dernière mise à jour du HUD sous un écran plein cadre
+// v10.31 (E1) : sous une page plein écran, seule la petite vignette est visible : 12 dessins/s suffisent (la simulation, elle, tourne à plein régime).
+const PAGE_SCENE_FPS = 12;
 let sceneDt = 0; // v10.4 : temps à rattraper par le dessin de la scène (une image sur deux pendant une page)
 function frame(ts) {
   const gap = ts - lastFrame;
@@ -2243,7 +2245,7 @@ function frame(ts) {
   // jamais, et la scène de campagne continuait d'être dessinée derrière lui.
   const covered = ui.arenaOpen || Boolean(ui.festHub || ui.events || document.querySelector('.wb-overlay'));
   sceneDt = covered ? 0 : sceneDt + dt;
-  if (!covered && (sceneDt >= 1 / 35 || !ui.root.classList.contains('page-ui'))) { renderer.render(state, world, sceneDt); sceneDt = 0; }
+  if (!covered && (sceneDt >= 1 / PAGE_SCENE_FPS || !ui.root.classList.contains('page-ui'))) { renderer.render(state, world, sceneDt); sceneDt = 0; }
   // v10.24.4 : sous un écran plein cadre, le HUD caché n'est remis à jour que 5 fois par seconde (avant : 60, une dizaine
   // d'éléments réécrits à chaque image) ; l'écran de la fête, lui, garde sa propre cadence (ui.update).
   // v10.24.4 (contrôle) : 1 fois par seconde au repos, 150 ms après un changement (ui.dirty) pour que l'écran réponde vite.

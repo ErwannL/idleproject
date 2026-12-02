@@ -64,7 +64,7 @@ export function emptyBastion(now = Date.now()) {
     stock: { mine: 0, training: 0, menagerie: 0 },
     trade: { day: '', used: 0 },
     news: [], notices: [], cards: [],
-    workers: {}, departed: {}, autoReplace: true, // v10.19 (1) : XP et niveau des ouvriers, départs signalés, remplacement auto
+    xpv: 2, workers: {}, departed: {}, autoReplace: true, // v10.31 : xpv = règle d'XP d'ouvrier (migration) ; v10.19 (1) : XP et niveau des ouvriers, départs signalés, remplacement auto
     kicked: 0, tips: [], away: null, // v10.4 (6) : démarrage fait, bulles vues, « Pendant ton absence » (core/bastion-start.js)
   };
 }
@@ -554,9 +554,14 @@ export function advance(state, now = Date.now(), { away: forcedAway = false } = 
     events.push({ type: kind, ref, text, away: wasAway });
     if (wasAway) pushNews(state, kind, ref, text, now);
   };
-  // v10.19 (1) : 1 XP par minute de travail pour chaque ouvrier en place (même plafond que la production hors ligne),
-  // compté à la fin : le niveau gagné ne rejoue pas sur le temps déjà passé.
-  const xpMinutes = Math.min(dt, (BALANCE.offline.capHours + (researchEffects(state).offlineHours ?? 0)) * HOUR) / MINUTE;
+  // v10.19 (1) : 1 XP par minute de travail pour chaque ouvrier en place. v10.31 (O) : CAUSE DU « TOUS NIVEAU 10 » : le
+  // temps d'absence comptait au même taux (24 h de plafond hors ligne = 1440 XP, alors que le niveau 10 n'en demande que
+  // 550) : une seule nuit hors ligne montait tous les ouvriers en place au maximum. Désormais, hors ligne : 1 XP pour
+  // 4 minutes (WORKER_RULES.awayXpShare) et au plus 8 h comptées (WORKER_RULES.awayXpHours) = 120 XP par absence ;
+  // le niveau 10 demande donc de vrais jours de travail.
+  const xpMinutes = wasAway
+    ? (Math.min(dt, WORKER_RULES.awayXpHours * HOUR) / MINUTE) * WORKER_RULES.awayXpShare
+    : dt / MINUTE;
   const workers = Object.values(b.buildings).map((s) => s.worker).filter(Boolean);
   // Production d'abord (au niveau d'avant les chantiers finis pendant l'absence).
   for (const id of Object.keys(PRODUCERS)) {
@@ -740,9 +745,16 @@ export function sanitizeBastion(raw, state, now = Date.now(), isItem = () => tru
   out.cards = (Array.isArray(raw.cards) ? raw.cards : []).filter((id) => buildingDef(id)).slice(0, BUILDINGS.length);
   // v10.19 (1) : XP d'ouvrier (migration : absente = niveau 1), départs signalés, remplacement automatique (oui par défaut).
   const xpCap = WORKER_RULES.levelXp[WORKER_RULES.levelXp.length - 1];
+  out.xpv = 2;
   for (const [id, w] of Object.entries(raw.workers && typeof raw.workers === 'object' ? raw.workers : {})) {
     if (!unit(id) || !state.companions?.owned?.[id]) continue;
-    const workerXp = num(w?.workerXp, 0, xpCap);
+    // v10.31 (O) : sauvegarde d'avant la correction (pas de `xpv`). Le travail en jeu comptait déjà 1 XP/min (juste) ;
+    // seule l'XP hors ligne était gonflée (jusqu'à 24 h d'un coup). On ne touche donc PAS à l'XP gagnée en jeu : le
+    // maximum légitime d'un ouvrier est le temps de jeu cumulé (`playSeconds`, en minutes). On ne retire que ce qui
+    // dépasse ce maximum (le bonus hors ligne injuste). Un joueur qui a vraiment travaillé ne perd rien. Une seule fois.
+    const stored = num(w?.workerXp, 0, xpCap);
+    const legit = raw.xpv >= 2 ? stored : Math.min(stored, (state.playSeconds ?? 0) / 60);
+    const workerXp = Math.floor(legit * 1000) / 1000;
     if (workerXp > 0) out.workers[id] = { workerXp, workerLevel: workerLevelFor(workerXp) };
   }
   for (const [id, d] of Object.entries(raw.departed && typeof raw.departed === 'object' ? raw.departed : {})) {

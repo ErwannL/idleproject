@@ -108,6 +108,7 @@ function shortReason(reason) {
 const SHORT_NAME = { forge: 'Forge', library: 'Bibliothèque', mine: 'Mine', training: 'Camp', trade: 'Marché', expeditions: 'Expéditions', // v10.16 (B3) : mots entiers, jamais de point d'abréviation
   enchant: 'Enchantement', menagerie: 'Ménagerie', observatory: 'Observatoire', runes: 'Runes', ascension: 'Ascension', wonder: 'Merveille' };
 const shortName = (def) => SHORT_NAME[def.id] ?? def.name;
+const phoneName = (def) => (def.id === 'enchant' ? 'Enchan\u00ADtement' : shortName(def)); // césure douce pour le très petit écran
 function shortTime(txt) {
   return String(txt).replace(/(\d+) h (\d+)( min)?/, '$1h$2').replace(/(\d+) min (\d+)( s)?/, '$1m$2').replace(/(\d+) min\b/, '$1m').replace(/(\d+) j (\d+) h/, '$1j$2h').replace(/(\d+) s\b/, '$1s');
 }
@@ -233,8 +234,9 @@ function plot(ui, state, def, now) {
   const style = `left:${p.x}%;top:${p.y}%;width:${p.w}%${p.tag ? `;--tagw:${(p.tag / p.w) * 100}%` : ''}`;
   const art = `<img class="px bs-bimg" src="${buildingArt(state, def)}" alt="" draggable="false">`;
   if (!access.available) {
+    // v10.31 (O) : la carte ne montre que « cadenas + nom » ; la condition (étape, âge, bâtiment) est dans le titre et la fiche : plus de cartes qui se chevauchent.
     return `<div class="bs-plot locked" style="${style}" data-building="${def.id}" title="${escapeHtml(`${def.name} : ${access.reason}`)}" aria-label="${escapeHtml(`${def.name} : ${access.reason}`)}">${art}
-      ${PHONE ? `<i class="bs-lockic" aria-hidden="true">${img('icon_lock')}</i><span class="bs-tag lock"><span class="bs-nm">${escapeHtml(shortName(def))}</span><small class="bs-why2">${escapeHtml(phoneReason(access.reason))}</small></span>` : (DESK ? `<span class="bs-tag lock stack"><span class="bs-nm">${img('icon_lock')}${escapeHtml(shortName(def))}</span><small class="bs-why2">${escapeHtml(phoneReason(access.reason))}</small></span>` : `<span class="bs-tag lock">${img('icon_lock')}${escapeHtml(shortReason(access.reason))}</span>`)}</div>`;
+      ${PHONE ? `<i class="bs-lockic" aria-hidden="true">${img('icon_lock')}</i><span class="bs-tag lock"><span class="bs-nm">${escapeHtml(shortName(def))}</span></span>` : (DESK ? `<span class="bs-tag lock"><span class="bs-nm">${img('icon_lock')}${escapeHtml(shortName(def))}</span></span>` : `<span class="bs-tag lock">${img('icon_lock')}${escapeHtml(shortReason(access.reason))}</span>`)}</div>`;
   }
   const b = bastionOf(state);
   const slot = b.buildings[def.id];
@@ -253,12 +255,14 @@ function plot(ui, state, def, now) {
     job = `<span class="bs-job work">${jobBar(b.research.active[0], productionFactor(state, 'library'), now, 'work')}</span>`;
   }
   const ready = (def.id === 'forge' && ordersReady(state).length) || (productionOf(state, def.id) && stockOf(state, def.id) >= productionOf(state, def.id).cap);
-  const missing = !def.existing && !w;
-  const lvTag = def.existing ? '' : missing ? '<b class="bs-lvl need">+ Ouvrier</b>' : `<b class="bs-lvl">${lv < 1 ? '0' : lv}</b>`;
+  // v10.31 (O) : les Expéditions n'ont pas d'ouvrier : portrait du compagnon parti en route, sinon « + » rouge.
+  const expC = def.existing ? (state.expeditions?.slots ?? []).map((r) => (r?.companionId ? companionById(r.companionId) : null)).find(Boolean) ?? null : null;
+  const missing = def.existing ? !expC : !w;
+  const lvTag = def.existing ? (missing ? '<b class="bs-lvl need">+ Envoyer</b>' : '') : missing ? '<b class="bs-lvl need">+ Ouvrier</b>' : `<b class="bs-lvl">${lv < 1 ? '0' : lv}</b>`;
   return `<button class="bs-plot${sel ? ' sel' : ''}${missing ? ' idle' : ''}" style="${style}" data-action="bastion-open" data-value="${def.id}" data-building="${def.id}" aria-label="${escapeHtml(def.name)}">
       ${art}${lv >= 1 && !slot?.build ? life(def.id) : ''}${c ? workerSprite(c, def) : ''}
-      ${missing ? '<span class="bs-need" title="Il manque un ouvrier : touche pour en poser un"><i aria-hidden="true">⛏</i><b>+</b></span>' : ''}${ready ? '<i class="bs-dot" aria-hidden="true"></i>' : ''}
-      ${PHONE ? `${missing ? '<b class="bs-lvl need bs-pill">+ Ouvrier</b>' : def.existing ? '' : `<b class="bs-lvl bs-chip-lv">${lv < 1 ? '0' : lv}</b>`}<span class="bs-tag"><span class="bs-nm">${escapeHtml(shortName(def))}</span></span>` : `<span class="bs-tag${DESK && missing ? ' stack' : ''}">${lvTag}${DESK ? `<span class="bs-nm">${escapeHtml(shortName(def))}</span>` : escapeHtml(def.name)}</span>`}${job}</button>`;
+      ${missing ? `<span class="bs-need" title="${def.existing ? 'Aucun compagnon en expédition : touche pour en envoyer un' : 'Il manque un ouvrier : touche pour en poser un'}"><b>+</b></span>` : ''}${(def.existing ? expC : c) ? `<span class="bs-wport r-${(def.existing ? expC : c).rarity}" title="${escapeHtml(`${(def.existing ? expC : c).name} ${def.existing ? 'est en expédition' : 'travaille ici'}`)}">${companionStill(def.existing ? expC : c)}</span>` : ''}${ready ? '<i class="bs-dot" aria-hidden="true"></i>' : ''}
+      ${PHONE ? `${missing ? `<b class="bs-lvl need bs-pill">${def.existing ? '+ Envoyer' : '+ Ouvrier'}</b>` : def.existing ? '' : `<b class="bs-lvl bs-chip-lv">${lv < 1 ? '0' : lv}</b>`}<span class="bs-tag"><span class="bs-nm">${escapeHtml(phoneName(def))}</span></span>` : `<span class="bs-tag${DESK && missing ? ' stack' : ''}">${lvTag}${DESK ? `<span class="bs-nm">${escapeHtml(shortName(def))}</span>` : escapeHtml(def.name)}</span>`}${job}</button>`;
 }
 
 function kickRibbon(ui) {
@@ -294,7 +298,7 @@ function ageRibbon(ui, state) {
 }
 function villageMap(ui, state, now, kick = true) {
   const age = bastionAge(state);
-  const ground = `assets/ui/art109/bastion_map_age${Math.min(5, Math.max(1, age))}.png`; // v10.9 : une cour à 12 dalles par âge
+  const ground = `assets/ui/art1031/bastion_village_age${Math.min(5, Math.max(1, age))}.png`; // v10.31 (O) : un vrai village (herbe, chemins, rivière, mare) par âge (v10.9 : cour à dalles)
   return `${ageRibbon(ui, state)}<div class="bs-village age-${age}"><div class="bs-world"><img class="px bs-ground" src="${ground}" alt="" draggable="false">
       ${BUILDINGS.filter((d) => !d.age || d.age <= age + 1).map((d) => plot(ui, state, d, now)).join('')}${PHONE || !kick ? '' : kickRibbon(ui)}</div>
       <div class="bs-zoom"><button type="button" data-zoom="in" aria-label="Zoomer">+</button><button type="button" data-zoom="out" aria-label="Dézoomer">−</button></div></div>`;
@@ -1122,7 +1126,7 @@ function workerHand(body) {
   const st = body.closest('#app')?.__ui?.state;
   if (!st?.ui || (st.ui.hints ?? []).includes('bastion-hand')) return;
   if (body.querySelector('.bs-kick, .bs-age-new') || document.querySelector('.bs-hand, #panel > .m-sheet')) return;
-  const target = body.querySelector('.bs-wcard:not(.here):not(.busy)') && body.querySelector('.bs-idle-box') ? body.querySelector('.bs-wcard:not(.here):not(.busy)') : body.querySelector('.bs-plot .bs-need');
+  const target = body.querySelector('.bs-wcard:not(.here):not(.busy)') && body.querySelector('.bs-idle-box') ? body.querySelector('.bs-wcard:not(.here):not(.busy)') : null; // v10.31 (O) : plus de main posée sur la carte (elle cachait les noms) : le « + » rouge qui pulse suffit
   if (!target) return;
   const r = target.getBoundingClientRect();
   if (!r.width) return;

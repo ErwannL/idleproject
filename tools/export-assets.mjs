@@ -1,6 +1,5 @@
 // Exporte les sprites (définis dans src/render/sprites.js) en fichiers PNG :
 //   assets/sprites/<nom>.png  (taille réelle)
-//   assets/spritesheet.png    (planche de prévisualisation ×4)
 //   assets/icon.png           (icône 128 px, favicon et fenêtre)
 //   build/icon.png            (icône 256 px de l'exécutable Windows)
 // Le rendu passe par le même code que le jeu, dans Chromium (Playwright).
@@ -36,30 +35,6 @@ const files = await page.evaluate(async () => {
     return { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
   };
   for (const name of Object.keys(SPRITES)) out[`sprites/${name}.png`] = toData(spriteCanvas(name));
-
-  // Planche : chaque sprite agrandi ×4 avec son nom.
-  const names = Object.keys(SPRITES);
-  const cell = { w: 120, h: 126 };
-  const cols = 8;
-  const sheet = document.createElement('canvas');
-  sheet.width = cols * cell.w;
-  sheet.height = Math.ceil(names.length / cols) * cell.h;
-  const ctx = sheet.getContext('2d');
-  ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = '#2b2238';
-  ctx.fillRect(0, 0, sheet.width, sheet.height);
-  ctx.font = '11px sans-serif';
-  names.forEach((name, i) => {
-    const img = spriteCanvas(name);
-    const b = opaqueBox(img);
-    const scale = Math.max(1, Math.min(4, Math.floor(96 / Math.max(b.w, b.h))));
-    const x = (i % cols) * cell.w;
-    const y = Math.floor(i / cols) * cell.h;
-    ctx.drawImage(img, b.x, b.y, b.w, b.h, x + Math.round((cell.w - b.w * scale) / 2), y + 6 + (96 - b.h * scale), b.w * scale, b.h * scale);
-    ctx.fillStyle = '#ece6f5';
-    ctx.fillText(name, x + 6, y + cell.h - 10);
-  });
-  out['spritesheet.png'] = toData(sheet);
 
   // Icône : héros équipé, agrandi.
   const gear = (id, rarity) => ({ ...ITEM_BASES.find((b) => b.id === id), baseId: id, rarity });

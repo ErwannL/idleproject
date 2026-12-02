@@ -38,6 +38,8 @@ export const WORKER_RULES = {
   levelXp: [30, 60, 100, 150, 210, 280, 360, 450, 550],
   levelPct: 2,
   maxLevel: 10,
+  awayXpShare: 0.25, // v10.31 (O) : hors ligne, 1 XP pour 4 minutes ...
+  awayXpHours: 8, // ... et au plus 8 h comptées par absence
 };
 
 // Bâtiments, dans l'ordre d'arrivée (un seul à l'ouverture, puis un par un). `stage` : étape record demandée ;

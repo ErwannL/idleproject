@@ -384,6 +384,7 @@ function challengeGauge(state, c) {
     <span class="fh-gauge-bar"><i style="width:${pct}%"></i></span>
     <em>${p.win ? '✓ Victoire assurée' : `✗ Il manque ${formatNumber(p.need - p.have)}`}</em></span>`;
 }
+const CHAL_ART = { mages_only: 'mages', no_healer: 'healer', sixty: 'sixty', frozen_boss: 'boss', blessed_run: 'blessed' };
 function challengesTab(state, f) {
   const st = challengeStatus(state);
   if (!st) return '<div class="fh-card">Les Défis ont lieu pendant le grand événement.</div>';
@@ -393,7 +394,9 @@ function challengesTab(state, f) {
   const cards = st.list.map((c) => {
     const g = guardianOf(f, c.stage, { boss: c.mods.some((m) => m.instantRage) ? 1 : c.seconds >= 60 ? 2 : null });
     const gold = c === first;
-    const pic = `<span class="fd-pic"${tile ? ` style="background-image:url(${tile})"` : ''}>${c.open ? guardianImg(g, 'fd-foe') : `<span class="fd-lock">${img('icon_lock')}</span>`}</span>`;
+    // v10.31.0 (L) : une illustration propre à chaque défi (PixelLab, assets/ui/art1024/2027-01/chal_*.png) ; fermé = même image, grisée.
+    const art = tile && CHAL_ART[c.id] ? tile.replace(/[^/]*$/, `chal_${CHAL_ART[c.id]}.png`) : null;
+    const pic = `<span class="fd-pic${art ? ' fd-art' : ''}"${art ? ` style="background-image:url(${art})"` : tile ? ` style="background-image:url(${tile})"` : ''}>${art ? (c.open ? '' : `<span class="fd-lock">${img('icon_lock')}</span>`) : c.open ? guardianImg(g, 'fd-foe') : `<span class="fd-lock">${img('icon_lock')}</span>`}</span>`;
     const mods = c.mods.map((m) => `<button type="button" class="fd-mod${m.good ? ' good' : ''}${m.id === 'noheal' ? ' no' : ''}" aria-label="${escapeHtml(`${m.name} : ${m.text}`)}">${img(MOD_ICON[m.id] ?? 'icon_alert')}<span class="fd-mod-name">${escapeHtml(m.name)}</span><span class="fd-tip" role="tooltip"><b>${escapeHtml(m.name)}</b>${escapeHtml(m.text)}</span></button>`).join('');
     const gift = `<span class="fd-gift"><small>Récompense</small><span class="fd-gift-row">${festGive(c.give)}<span class="shop-give">${festCoin(f)}<b class="num">${c.coins}</b></span></span></span>`;
     let act;

@@ -58,7 +58,10 @@ recolorUnits(ALLY_ANIMS);
 
 // v9.7.1 (lot B) : animations supplémentaires (repos, compétence, ultime, coup reçu, victoire) chargées à la demande,
 // après le démarrage : ajoutées à ALLY_ANIMS et aux SPRITES dès qu'elles arrivent (sinon : gestes d'avant).
-export const allyExtraReady = (typeof window === 'undefined' ? Promise.resolve(null) : import('./art-anim-allies-extra.js'))
+// v10.31 (E5) : import dynamique déclenché à la demande (loadAllyExtra), plus au démarrage (~2,7 Mo).
+let allyExtraP = null;
+export function loadAllyExtra() {
+  return (allyExtraP ??= (typeof window === 'undefined' ? Promise.resolve(null) : import('./art-anim-allies-extra.js'))
   .then((m) => {
     if (!m) return false;
     const frames = {};
@@ -75,7 +78,8 @@ export const allyExtraReady = (typeof window === 'undefined' ? Promise.resolve(n
     recolorUnits(ALLY_ANIMS); // v10.22 : Ysolde et Nouki suivent
     return true;
   })
-  .catch(() => false);
+  .catch(() => { allyExtraP = null; return false; }));
+}
 
 export { ALLY_ANIMS };
 

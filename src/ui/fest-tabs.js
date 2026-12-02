@@ -12,6 +12,8 @@ import { festCoin, festGive, unitArt, unitName } from './panels/event.js';
 import { walletIcon } from './panels/shop.js';
 import { reduceMotion } from './prefs.js';
 import { A1014, pickArt } from './fest-art.js';
+import { BOSSES, ENEMIES } from '../data/enemies.js'; // v10.31 N : noms des gardiens de la Brèche
+import { riftFoes } from './fight-show.js'; // v10.31 N : mêmes monstres que le combat montré
 
 const A106 = 'assets/ui/art106/';
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -54,14 +56,84 @@ const stoneList = (r, run, f) => {
   }).join('');
 };
 
+
+// ---- v10.31 N : qui affronte-t-on, qu'a-t-on pris, la faille ------------------------------------------------------
+// Monstres d'un palier regroupés par espèce : [{ sprite, name, count, boss }] (mêmes dessins que le combat montré).
+export function riftFoeGroups(floor, floors = FEST_RULES.rift.floors) {
+  const out = [];
+  for (const f of riftFoes(floor, floors)) {
+    const g = out.find((x) => x.sprite === f.sprite);
+    if (g) g.count += 1;
+    else out.push({ sprite: f.sprite, name: (BOSSES[f.sprite] ?? ENEMIES[f.sprite])?.name ?? 'Gardien du néant', count: 1, boss: !!f.boss });
+  }
+  return out;
+}
+const foeCard = (state, run, r, f) => {
+  const floor = run.floor;
+  const groups = riftFoeGroups(floor, r.floors);
+  const boss = groups.some((g) => g.boss);
+  const first = FEST_RULES.rift.firstClear[floor];
+  const got = r.firsts.includes(floor);
+  const el = entering(`rift-foe:${run.seed}:${floor}`, 900);
+  const cls = `fh-mob-card${boss ? ' boss' : ''}${el !== null ? ' fh-mob-in' : ''}`;
+  const style = el !== null ? ` style="--fh-in:-${el}ms"` : '';
+  const sprites = groups.map((g) => `<span class="fh-mob">${img(g.sprite, `fh-mob-img${g.boss ? ' boss' : ''}`, g.name)}${g.count > 1 ? `<i class="fh-mob-n num">×${g.count}</i>` : ''}</span>`).join('');
+  const names = groups.map((g) => `${g.count > 1 ? `${g.count} × ` : ''}${escapeHtml(g.name)}`).join(' · ');
+  const reward = first
+    ? `<span class="fh-mob-rw${got ? ' got' : ''}"><small>${boss ? 'Récompense du boss' : 'Récompense du palier'}${got ? ' (déjà reçue cette fête)' : ' (première fois)'}</small><span class="fh-mob-gifts">${festGive(first)}</span></span>`
+    : '';
+  const lvl = stageLabel(riftFloorLevel(state, floor));
+  return `<div class="${cls}"${style} aria-label="${boss ? 'Boss du palier' : 'Monstres du palier'} ${floor}">
+    <div class="fh-mob-art">${sprites}</div>
+    <div class="fh-mob-txt"><small class="fh-mob-tag">${boss ? `Palier ${floor} · BOSS FINAL` : `Palier ${floor} · tu affrontes`}</small><b class="fh-mob-name">${names}</b><small>niv. ${lvl}${boss ? ' · un seul ennemi, très résistant' : ` · ${groups.reduce((s, g) => s + g.count, 0)} monstres`}</small>${reward}</div></div>`;
+};
+// Bénédictions prises, avec l'effet de chacune.
+const blessPanel = (run) => {
+  const ids = run.blessings;
+  const body = ids.length
+    ? ids.map((id) => `<li class="fh-bl">${blessArt(id, 'fh-bl-ico')}<span><b>${escapeHtml(RIFT_BLESSINGS[id].name)}</b><small>${nb(RIFT_BLESSINGS[id].text)}</small></span></li>`).join('')
+    : '<li class="fh-bl none"><small>Aucune pour l\'instant : tu en choisis une après chaque victoire.</small></li>';
+  return `<div class="fh-bl-panel" aria-label="Bénédictions prises"><b class="fh-bl-h">Bénédictions prises <span class="num">(${ids.length})</span></b><ul class="fh-bl-list">${body}</ul></div>`;
+};
+const phoneNow = () => typeof document !== 'undefined' && !!document.getElementById('app')?.classList.contains('m-phone'); // v10.31 N : cadrage de la faille
+// La faille : une vraie crevasse (parois, lueur, fissure) avec un palier de roche par étage, qu'on monte du bas vers le haut.
+const riftChasm = (floors, at, phone) => {
+  // Deux cadrages : téléphone (haut et étroit), PC (large). Un palier de roche par étage, du bas vers le haut, en zigzag.
+  const W = phone ? 100 : 230, H = phone ? 150 : 100;
+  const lw = phone ? 34 : 34, step = (H - 22) / floors;
+  const ledges = Array.from({ length: floors }, (_, i) => {
+    const n = i + 1;
+    const y = H - 10 - i * step;
+    const x = phone ? (n % 2 ? 14 : 52) : (n % 2 ? W / 2 - 78 - i * 1.5 : W / 2 + 44 + i * 1.5);
+    const st = n < at ? 'done' : n === at ? 'cur' : 'off';
+    return `<g class="rc-ledge ${st}"><rect x="${x}" y="${y}" width="${lw}" height="4.4"/><rect x="${x}" y="${y}" width="${lw}" height="1.5" class="top"/><rect x="${x + 4}" y="${y + 4.4}" width="${lw - 8}" height="2.2" class="under"/></g>`;
+  }).join('');
+  const cx = W / 2;
+  const crack = [[0, 0], [5, 16], [-1, 30], [7, 48], [0, 66], [8, 84], [1, 104], [7, 124], [3, 150]].filter(([, y]) => y <= H + 50).map(([dx, y]) => [cx - 3 + dx, y * (H / 150)]);
+  const left = crack.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const right = [...crack].reverse().map(([x, y]) => `${(x + 6).toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const wall = (side, k, fill) => {
+    const pts = [[0, 0], [14, 0], [10, 20], [16, 44], [8, 66], [14, 92], [6, 116], [12, 150]].map(([x, y]) => [x * k, y * (H / 150)]);
+    const poly = pts.map(([x, y]) => `${side ? x.toFixed(1) : (W - x).toFixed(1)},${y.toFixed(1)}`).join(' ');
+    return `<polygon class="rc-wall ${fill}" points="${poly} ${side ? '0' : W},${H}"/>`;
+  };
+  const kf = phone ? 1 : 2.4;
+  const spikes = [[0.2, 4], [0.34, 3], [0.64, 5], [0.8, 3]].map(([fx, h]) => `<polygon class="rc-spike" points="${(fx * W - 3).toFixed(1)},0 ${(fx * W + 3).toFixed(1)},0 ${(fx * W).toFixed(1)},${h * 3}"/>`).join('');
+  return `<svg class="rc ${phone ? 'tall' : 'wide'}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
+    <defs><linearGradient id="rcsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0620"/><stop offset=".55" stop-color="#2a1160"/><stop offset="1" stop-color="#120a30"/></linearGradient>
+    <radialGradient id="rcglow" cx=".5" cy=".42" r=".5"><stop offset="0" stop-color="#d9a8ff" stop-opacity=".85"/><stop offset=".4" stop-color="#8d3bff" stop-opacity=".45"/><stop offset="1" stop-color="#4a1aa0" stop-opacity="0"/></radialGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#rcsky)"/><rect width="${W}" height="${H}" fill="url(#rcglow)"/>
+    <polygon class="rc-crack" points="${left} ${right}"/>
+    ${wall(true, kf * 1.7, 'far')}${wall(false, kf * 1.7, 'far')}${wall(true, kf, '')}${wall(false, kf, '')}${spikes}
+    <rect class="rc-floor" x="0" y="${H - 4}" width="${W}" height="4"/>${ledges}</svg>`;
+};
+
 export function riftTab(state, f) {
   const r = riftStatus(state);
   if (!r) return '';
   const run = r.run;
-  const bg = pickArt(`${A1014}fest_rift_bg.png`, null);
   const crystals = Array.from({ length: r.maxStock }, (_, i) => `<i class="fh-crystal${i < r.stock ? ' on' : ''}"></i>`).join('');
-  const owned = run?.blessings.length ? `<div class="fh-owned" aria-label="Bénédictions prises">${run.blessings.map((id) => `<span class="fh-chip">${blessArt(id)}${escapeHtml(RIFT_BLESSINGS[id].name)}</span>`).join('')}</div>` : '';
-  const side = `<aside class="fh-rcol"><ol class="fh-stones" aria-label="Les ${r.floors} paliers">${stoneList(r, run, f)}</ol>${owned}</aside>`;
+  const side = `<aside class="fh-rcol"><ol class="fh-stones" aria-label="Les ${r.floors} paliers">${stoneList(r, run, f)}</ol></aside>`;
   const head = `<div class="fh-rift-head"><b class="fh-h">Brèche de la fête</b><small>${r.floors} paliers · 1 bénédiction par victoire</small>
     <span class="fh-stock" aria-label="${r.stock} entrées sur ${r.maxStock}"><span class="fh-crystals">${crystals}</span><small>${r.perDay} par jour · record ${r.best}/${r.floors}</small></span></div>`;
   let main;
@@ -76,17 +148,17 @@ export function riftTab(state, f) {
       const b = RIFT_BLESSINGS[id];
       return `<button type="button" class="fh-bless${el !== null ? ' fh-flip' : ''}" ${el !== null ? `style="animation-delay:${i * 200 - el}ms"` : ''} data-action="rift-pick" data-value="${id}">${blessArt(id, 'fh-bless-ico')}<span><b>${escapeHtml(b.name)}</b><small>${nb(b.text)}</small></span></button>`;
     }).join('');
-    main = `${head}<div class="fh-offer-h"><b class="fh-h">Palier ${run.floor} franchi : choisis une bénédiction</b>${hearts(run.hearts, FEST_RULES.rift.hearts)}</div><div class="fh-bless-row">${cards}</div>
+    main = `${head}<div class="fh-offer-h"><b class="fh-h">Palier ${run.floor} franchi : choisis une bénédiction</b>${hearts(run.hearts, FEST_RULES.rift.hearts)}</div><div class="fh-bless-row">${cards}</div>${blessPanel(run)}
       <div class="fh-bigchips fh-state"><span class="fh-bigchip">${img('icon_damage')}<b class="num">dégâts ×${comma(riftDamageMult(run))}</b></span><span class="fh-bigchip">${img('icon_timer')}<b class="num">${riftSeconds(run)} s</b></span><span class="fh-bigchip">${festCoin(f)}<b class="num">+${formatNumber(run.coins)}</b></span></div>`;
   } else {
     const dmg = riftDamageMult(run);
-    main = `${head}<div class="fh-card fh-rift-fight"><span class="fh-rf-info"><b>Palier ${run.floor}/${r.floors}</b><small>Gardien niv. ${stageLabel(riftFloorLevel(state, run.floor))}</small>
+    main = `${head}${foeCard(state, run, r, f)}<div class="fh-card fh-rift-fight"><span class="fh-rf-info"><b>Palier ${run.floor}/${r.floors}</b><small>${riftFoeGroups(run.floor, r.floors).map((g) => (g.count > 1 ? g.count + ' × ' : '') + escapeHtml(g.name)).join(' · ')}</small>
         <span class="fh-bigchips"><span class="fh-bigchip">${img('icon_damage')}<b class="num">dégâts ×${comma(dmg)}</b></span><span class="fh-bigchip">${img('icon_timer')}<b class="num">${riftSeconds(run)} s</b></span></span>
         <small>Victoire : ${festCoin(f)} +${riftCoins(f, run, run.floor)} · gagné dans cette course : ${run.coins}</small></span>${hearts(run.hearts, FEST_RULES.rift.hearts)}
       <button type="button" class="m-btn" data-action="rift-quit-ask">${QUIT}</button>
-      <button type="button" class="m-btn-gold" data-action="rift-fight">${img('icon_damage')}<span>Combattre</span></button></div>`;
+      <button type="button" class="m-btn-gold" data-action="rift-fight">${img('icon_damage')}<span>Combattre</span></button></div>${blessPanel(run)}`;
   }
-  return `<div class="fh-rift${bg ? ' has-bg' : ''}"${bg ? ` style="background-image:url(${bg})"` : ''}>${side}<section class="fh-rmain">${main}</section></div>`;
+  return `<div class="fh-rift has-chasm">${riftChasm(r.floors, run ? run.floor : r.best + 1, phoneNow())}${side}<section class="fh-rmain">${main}</section></div>`;
 }
 
 // Quitter : confirmation (on garde la monnaie gagnée), puis la fenêtre de fin de course.

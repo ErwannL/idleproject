@@ -17,6 +17,7 @@ import { SPRITES } from './sprites.js';
 import { BOSS_MINIONS, BOSS_TRAITS, TRAITS } from '../core/boss-traits.js';
 import { WorldBossScene } from './world-boss-scene.js';
 import { COMPANION_ROLES } from '../data/synergies.js';
+import { ensureAnimExtras } from './anim-lazy.js';
 
 const W = BALANCE.world;
 export const ARENA_STEP = 1 / 60;
@@ -124,6 +125,7 @@ export function arenaMechanics(run) {
 export class ArenaScene {
   // run : résultat de playFloor (team = cartes alliées avec pos, setup.cards = cartes ennemies, events horodatés).
   constructor(canvas, run, real) {
+    ensureAnimExtras(); // v10.31 (E5) : animations supplémentaires chargées à l'ouverture de l'écran
     this.canvas = canvas;
     this.run = run;
     this.real = real;
@@ -586,6 +588,7 @@ export function bossBackIds(team) {
 }
 export class ArenaBossScene {
   constructor(canvas, fight, { calm = false } = {}) {
+    ensureAnimExtras(); // v10.31 (E5) : animations supplémentaires chargées à l'ouverture de l'écran
     this.kind = 'boss';
     this.canvas = canvas;
     this.fight = fight;

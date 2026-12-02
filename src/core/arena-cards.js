@@ -50,7 +50,20 @@ function foe(n, el, mult, rng, name, rule) {
 // v10.2 (1.2) : chaque carte ennemie EST un monstre de la campagne (monde de son élément) : son nom est celui du
 // monstre dessiné ; le rôle (Lancier, Mage…) passe en sous-titre. Boss d'étage : le boss du monde ; gardiens : leur nom
 // et leur propre illustration (assets/ui/art102/guardian_*.png).
-const ROLE_SUB = ['Gladiateur', 'Lancier', 'Arbalétrier', 'Mage noir', 'Brute', 'Assassin'];
+// v10.31 (D) : le rôle découle de la créature elle-même (portée, vitesse, vol, PV), jamais d'un tirage : un loup est un
+// « Chasseur », un gluant un « Rampant ». La ligne du bas s'écrit « Rôle : … » pour ne pas se confondre avec le nom.
+export function enemyRole(id) {
+  const e = ENEMIES[id];
+  if (!e) return 'Soldat';
+  if (e.flyHeight) return 'Volant';
+  if (e.range >= 24) return /archer/.test(e.sprite) ? 'Tireur' : 'Sorcier';
+  if (/slime/.test(e.sprite)) return 'Mou';
+  if (e.speed >= 28) return 'Fauve';
+  if (e.hp >= 40) return 'Brute';
+  if (/shield|armored/.test(e.sprite)) return 'Garde';
+  return 'Soldat';
+}
+export const enemyRoleLine = (id) => `Rôle : ${enemyRole(id)}`;
 // v10.3.1 : un étage de boss (10, 20, 30…) tourne sur les mondes de son élément au rythme des boss, pas des étages :
 // sinon tous tombaient sur le même monde (10, 20, 30… sont tous pairs et multiples de 5), donc sur le même boss.
 const zoneTurn = (f) => (isBossFloor(f) && !isGuardianFloor(f) ? Math.floor(f / 10) : f);
@@ -83,7 +96,7 @@ export function floorCards(f, cal = { hp: 1, atk: 1 }) {
   const cards = [];
   const base = { hp: cal.hp, atk: cal.atk, def: 1 };
   const m = (o) => ({ ...o, hp: o.hp * cal.hp, atk: o.atk * cal.atk });
-  const mob = (elc, slot, pos) => { const mo = monsterOf(elc, f, slot); return { ...foe(n, elc, base, rng, mo.name, rule), pos, enemyId: mo.id, sprite: mo.sprite, sub: ROLE_SUB[(f + slot) % ROLE_SUB.length] }; };
+  const mob = (elc, slot, pos) => { const mo = monsterOf(elc, f, slot); return { ...foe(n, elc, base, rng, mo.name, rule), pos, enemyId: mo.id, sprite: mo.sprite, sub: enemyRoleLine(mo.id) }; };
   if (isGuardianFloor(f)) {
     const gi = Math.min(A.guardians.length - 1, Math.floor(f / 25) - 1);
     cards.push({ ...foe(n, el, m({ hp: A.guardianHp, atk: A.guardianAtk, def: A.guardianDef, slow: 1.2 }), rng, A.guardians[gi], rule), pos: 1, guardian: true, boss: true, sprite: `file:assets/ui/art102/guardian_${gi}.png`, sub: 'Gardien' });

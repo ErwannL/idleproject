@@ -11,6 +11,7 @@ import {
 import { companionMultiplier, teamKind } from '../core/companions.js';
 import { stageLabel } from '../core/combat.js';
 import { escapeHtml, formatNumber, img } from './common.js';
+import { survivalMapHtml } from './survival-arena.js';
 import { festGive, unitArt, unitName } from './panels/event.js';
 
 const CSS = `
@@ -22,7 +23,7 @@ const CSS = `
   border: 2px solid rgba(255,255,255,.15); background: rgba(10,16,34,.75); color: inherit; font: inherit; cursor: pointer; min-width: 0; }
 #app .fest-hub .sv-unit.feat { border-color: var(--fh-accent, #c9a14a); }
 #app .fest-hub .sv-unit .fest-unit-art { width: 56px; height: 56px; object-fit: contain; }
-#app .fest-hub .sv-unit b { font-size: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#app .fest-hub .sv-unit b { font-size: 12px; max-width: 100%; line-height: 1.15; text-align: center; overflow-wrap: break-word; white-space: normal; hyphens: manual; }
 #app .fest-hub .sv-unit i { position: absolute; top: 2px; right: 4px; font-style: normal; font-weight: 700; color: #ffd76a; font-size: 12px; }
 #app .fest-hub .sv-unit:disabled { opacity: .45; cursor: default; }
 #app .fest-hub .sv-card { display: grid; gap: 8px; padding: 10px; border-radius: 12px; background: rgba(10,16,34,.8); }
@@ -41,10 +42,10 @@ const CSS = `
 #app:not(.m-phone) .fest-hub .sv { grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); align-items: start; }
 #app:not(.m-phone) .fest-hub .sv-head, #app:not(.m-phone) .fest-hub .sv-main { grid-column: 1; }
 #app:not(.m-phone) .fest-hub .sv-tiers { grid-column: 2; grid-row: 1 / span 2; }
-#app:not(.m-phone) .fest-hub .sv-units { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+#app:not(.m-phone) .fest-hub .sv-units { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
 #app:not(.m-phone) .fest-hub .sv-ups { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #app.m-phone .fest-hub .sv { grid-template-columns: minmax(0, 1fr); font-size: 14px; }
-#app.m-phone .fest-hub .sv-units { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#app.m-phone .fest-hub .sv-units { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #app.m-phone .fest-hub .sv-unit .fest-unit-art { width: 44px; height: 44px; }
 #app.m-phone .fest-hub .sv-ups { grid-template-columns: minmax(0, 1fr); }
 #app.m-phone .fest-hub .sv-row .m-btn, #app.m-phone .fest-hub .sv-row .m-btn-gold { flex: 1 1 0; min-height: 44px; }
@@ -76,7 +77,8 @@ function runView(state, st) {
   const feat = st.featured.includes(run.unit);
   const taken = run.upgrades.length ? `<div class="sv-taken" aria-label="Améliorations prises">${run.upgrades.map((id) => `<span>${escapeHtml(SURVIVAL_UPGRADES[id].name)}</span>`).join('')}</div>` : '';
   const stats = `<div class="sv-row"><span>${img('icon_damage')} dégâts ×${comma(survivalDamageMult(run))}${feat ? ' · ×2 du mois' : ''}</span><span>${img('icon_timer')} ${survivalSeconds(run)} s</span>${survivalArmor(run) ? `<span>${img('icon_defense')} vagues −${Math.round(survivalArmor(run) * 100)} %</span>` : ''}</div>`;
-  const who = `<div class="sv-row">${unitArt(run.unit)}<span><b>${escapeHtml(unitName(run.unit))}</b><br>${lives(run.hp, run.max)}</span></div>`;
+  const u = UNITS.find((x) => x.id === run.unit);
+  const who = `${survivalMapHtml({ sprite: u?.sprite ?? 'hero_idle', name: unitName(run.unit), wave: run.wave, maxWave: st.maxWave, hp: run.hp, max: run.max })}<div class="sv-row"><b>${escapeHtml(unitName(run.unit))}</b><span>${lives(run.hp, run.max)} ${run.hp} vie${run.hp > 1 ? 's' : ''}</span></div>`;
   if (run.offer) {
     const cards = run.offer.map((id) => `<button type="button" class="sv-up" data-action="fest-survival" data-value="pick|${id}"><b>${escapeHtml(SURVIVAL_UPGRADES[id].name)}</b><small>${escapeHtml(SURVIVAL_UPGRADES[id].text)}</small></button>`).join('');
     return `<div class="sv-card">${who}<b>Vague ${run.wave} repoussée : choisis une amélioration</b><div class="sv-ups">${cards}</div>${stats}${taken}</div>`;

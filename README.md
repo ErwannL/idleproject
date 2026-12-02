@@ -187,11 +187,9 @@ sombre, rampes de couleurs à décalage de teinte, lumière venant d'en haut à 
   attaque en 3 temps, sort, coup reçu, victoire ; chacune donne la main, la rotation de l'arme et le
   décalage de la tête et du buste), armure, casque, arme. Les calques d'équipement utilisent des
   caractères réservés remplacés par les couleurs de l'objet et de sa rareté ; le corps, celles du héros ;
-- `npm run export-assets` régénère `assets/sprites/*.png`, `assets/spritesheet.png` et l'icône
+- `npm run export-assets` régénère `assets/sprites/*.png` et l'icône
   (Playwright requis) ;
 - les animations (marche, attaque, coup reçu, mort, victoire, apparition) sont produites par le code.
-
-![Planche de sprites](assets/spritesheet.png)
 
 ## Tests
 

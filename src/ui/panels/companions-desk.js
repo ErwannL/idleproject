@@ -46,7 +46,8 @@ function worldBackground(state) {
   return { style, name: zone.name };
 }
 
-function banner(ui, state, sel, best = '') {
+function banner(ui, state, sel, best = '', fBtn = '') {
+  const phone = Boolean(ui.root?.classList?.contains('m-phone')); // téléphone : mise en page d'origine (la ligne du haut reste dans la bannière)
   const front = frontOf(state);
   const unit = (c, role) => {
     const rank = role === 'ally' ? (front === c.id ? '<span class="dc-rank front">Avant</span>' : `<button type="button" class="dc-rank" data-action="set-front" data-value="${c.id}" title="Mettre au rang avant">Arrière</button>`) : '<span class="dc-rank pet">Familier</span>';
@@ -61,8 +62,12 @@ function banner(ui, state, sel, best = '') {
   const petSlots = Array.from({ length: BALANCE.teamSlots.pet }, (_, i) => (pets[i] ? unit(pets[i], 'pet') : empty('Familier')));
   const bgd = worldBackground(state);
   const power = computeHeroStats(state).combatPower ?? 0;
-  return `<section class="dc-team" style="${bgd.style}" aria-label="Ton équipe"><div class="dc-team-head"><span class="dc-team-lbl">Ton équipe</span>${best ? `<span class="dc-team-best" data-gold-top>${best}</span>` : ''}<span class="dc-team-pw" title="Puissance de combat du héros et de son équipe">⚔<span class="dc-pw-x"> Puissance d'équipe</span> <b>${e(formatNumber(power))}</b></span></div>
-    <div class="dc-units">${hero}${ordered.map((c) => unit(c, 'ally')).join('')}${Array.from({ length: free }, () => empty('Libre')).join('')}${petSlots.join('')}</div></section>`;
+  // v10.31 (B) : « Ton équipe », la puissance, « Meilleure équipe » et « Filtrer » sont sur une ligne à part AU-DESSUS de la bannière
+  // (plus posés sur le décor : les personnages ne les recouvrent plus).
+  const headRow = `<div class="dc-team-head"><span class="dc-team-lbl">Ton équipe</span>${best ? `<span class="dc-team-best" data-gold-top>${best}</span>` : ''}<span class="dc-team-pw" title="Puissance de combat du héros et de son équipe">⚔<span class="dc-pw-x"> Puissance d'équipe</span> <b>${e(formatNumber(power))}</b></span>`;
+  const units = `<div class="dc-units">${hero}${ordered.map((c) => unit(c, 'ally')).join('')}${Array.from({ length: free }, () => empty('Libre')).join('')}${petSlots.join('')}</div>`;
+  if (phone) return `<section class="dc-team" style="${bgd.style}" aria-label="Ton équipe">${headRow}</div>\n    ${units}</section>`;
+  return `${headRow}${fBtn}</div>\n    <section class="dc-team" style="${bgd.style}" aria-label="Ton équipe">${units}</section>`;
 }
 
 function card(state, c, sel) {
@@ -165,6 +170,7 @@ function sheet(ui, state, sel, ctx) {
 const ICON_FILTER = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>';
 
 export function deskCompanions(ui, state, ctx) {
+  const phone = Boolean(ui.root?.classList?.contains('m-phone'));
   const { sel, tab, list, tips, tipsExtra, adv } = ctx;
   const owned = state.companions.owned[sel.id];
   const equipped = state.companions.equipped.includes(sel.id);
@@ -192,7 +198,7 @@ export function deskCompanions(ui, state, ctx) {
     <div class="m-chips"><span class="dc-flbl">Élément</span>${mChip('Tous', { action: 'comp-filter', value: 'el|all', on: !ui.view.compEl })}${Object.entries(ELEMENTS).map(elChip).join('')}</div>${tab === 'ally' ? `
     <div class="m-chips"><span class="dc-flbl">Rôle</span>${mChip('Tous', { action: 'comp-filter', value: 'role|all', on: !cr })}${Object.entries(ROLES).map(([k, x]) => mChip(`${x.label}s`, { action: 'comp-filter', value: `role|${k}`, on: cr === k })).join('')}</div>` : ''}</div>` : '';
   const modes = `<div class="m-chips dc-filters">${mChip(`Compagnons ${nAllies}`, { action: 'comp-tab', value: 'ally', on: tab === 'ally' })}${mChip(`Familiers ${nPets}`, { action: 'comp-tab', value: 'pet', on: tab === 'pet' })}
-    <span class="dc-sep"></span>${fBtn}</div>${fMenu}`;
+    <span class="dc-sep"></span>${phone ? fBtn : ''}</div>${fMenu}`;
   const shown = list.filter((c) => (!ui.view.compRar || c.rarity === ui.view.compRar) && (!ui.view.compEl || unitElement(c.id) === ui.view.compEl) && (!cr || (cr.startsWith('!') ? COMPANION_ROLES[c.id] !== cr.slice(1) : COMPANION_ROLES[c.id] === cr)));
   // v10.23 (A3) : les unités pas encore obtenues passent en petites cases cadenas sur une ligne à part (même action, même
   // libellé) : les deux rangées de cartes et la fiche tiennent dans la page, sans barre de défilement interne.
@@ -213,7 +219,7 @@ export function deskCompanions(ui, state, ctx) {
   // en une ligne de petits boutons sous la grille (qui défile dans son cadre).
   const tl = teamLevelInfo(state, tab === 'pet' ? 'pet' : 'ally'); // v10.27.0 (F) : niveau d'équipe expliqué
   const tline = `<span class="dc-tlv" title="${e(tl.tip)}">${img('icon_xp')} <b>${e(tl.text)}</b> <i class="dc-help" aria-hidden="true">?</i></span>`;
-  const main = `${banner(ui, state, sel, bestBtn)}
+  const main = `${banner(ui, state, sel, bestBtn, phone ? '' : fBtn)}
     ${modes.replace('<span class="dc-sep"></span>', `${tline}<span class="dc-sep"></span>`)}${grid}
     <div class="dc-presets">${presets}${upBtn}</div>
     ${fold(ui, 'team-tips', 'Conseils : synergies et liens', tips, { extra: tipsExtra, cls: 'dc-tips' })}`;

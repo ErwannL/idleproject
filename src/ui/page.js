@@ -59,6 +59,7 @@ let raf = 0;
 let mini = null;
 let ctx2d = null;
 let frames = 0;
+let lastCopyKey = '';
 
 // Recopie de la scène dans la mini-fenêtre, à chaque image, en « couvrant » (le centre de la scène, sans bandes).
 function copyFrame() {
@@ -72,6 +73,10 @@ function copyFrame() {
     // v10.18 (1) : téléphone (page étroite) — plus de seconde caméra : la bande recopie les pixels de la vraie scène, au même zoom
     // et à la même place horizontale (la scène garde sa taille derrière la page), coupée au-dessus des têtes.
     const app = document.getElementById('app');
+    // v10.31 (E1) : la scène n'est dessinée que ~12 fois/s sous une page : inutile de recopier plus souvent (même image, même boîte).
+    const copyKey = `${r?.frameNo ?? -1}|${bw}x${bh}`;
+    if (r && copyKey === lastCopyKey) { raf = requestAnimationFrame(copyFrame); return; }
+    lastCopyKey = copyKey;
     if (bw > 10 && bh > 10 && app?.classList.contains('page-narrow') && r?.scale) {
       copyBand(src, r, app, bw, bh);
       raf = requestAnimationFrame(copyFrame);
@@ -131,7 +136,7 @@ function ensureMini(root) {
   box.type = 'button';
   box.title = 'Retour au combat';
   box.setAttribute('aria-label', 'Retour au combat');
-  mini = document.createElement('canvas');
+  mini = document.createElement('canvas'); lastCopyKey = '';
   mini.width = 280; mini.height = 158;
   box.appendChild(mini);
   root.appendChild(box);

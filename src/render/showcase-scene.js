@@ -22,6 +22,7 @@ import { skillValue } from '../core/skills.js';
 import { heroById } from '../core/heroes.js';
 import { powerOf } from './enemy-fx.js';
 import { SceneRenderer, WORLD_SCALE } from './scene.js';
+import { ensureAnimExtras } from './anim-lazy.js';
 
 const W = BALANCE.world;
 const HERO_X = W.heroX * WORLD_SCALE; // même position que dans scene.js
@@ -183,6 +184,7 @@ export function showcaseClips(spec) {
 // --- Mini-scène --------------------------------------------------------------------------------------------------
 export class ShowcaseScene {
   constructor(canvas) {
+    ensureAnimExtras(); // v10.31 (E5) : animations supplémentaires chargées à l'ouverture de l'écran
     this.canvas = canvas;
     this.clips = [];
     this.index = 0;

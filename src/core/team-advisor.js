@@ -94,7 +94,10 @@ export function* bestTeamSteps(state, balance = BALANCE) {
 
 // ---- Conseil en cache (barre jaune, écran Équipe) ----
 let cache = { key: '', at: 0, value: null, job: null };
+export const adviceStats = { keyCalls: 0, jobs: 0 }; // v10.31 (E3) : compteurs de mesure
+let lastCheck = -Infinity, lastState = null;
 export function adviceKey(state) {
+  adviceStats.keyCalls++;
   const c = state.companions ?? {};
   return [state.stage, state.level, JSON.stringify(c.equipped), JSON.stringify(c.teamLevel),
     Object.entries(c.owned ?? {}).map(([id, o]) => `${id}:${o.stars}`).sort().join(','), Object.keys(state.expeditions?.slots ?? {}).length].join('|');
@@ -105,11 +108,16 @@ export function teamAdvice(state) {
 }
 // À appeler régulièrement (chaque image) : avance le calcul d'un pas ; relance au plus toutes les `every` secondes.
 export function tickTeamAdvice(state, now = Date.now(), every = 45, balance = BALANCE) {
-  const key = adviceKey(state);
+  // v10.31 (E3) : la clé (équipe, étoiles, niveau, étape) n'est recalculée qu'au plus une fois toutes les 2 s,
+  // et jamais pendant qu'un calcul est en cours.
   if (!cache.job) {
+    if (state === lastState && now >= lastCheck && now - lastCheck < 2000) return;
+    lastCheck = now; lastState = state;
+    const key = adviceKey(state);
     if (key === cache.key && now - cache.at < every * 1000) return;
     if (key === cache.key && cache.value) return;
     cache.job = { key, it: bestTeamSteps(clone(state), balance) };
+    adviceStats.jobs++;
   }
   const r = cache.job.it.next();
   if (r.done) { cache = { key: cache.job.key, at: now, value: r.value, job: null }; }
