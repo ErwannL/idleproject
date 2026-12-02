@@ -107,7 +107,7 @@ function bossDetail(ui, state, bossId) {
         <button class="btn btn-primary" data-action="keep-power" data-boss="${bossId}">Conserver le pouvoir actuel</button></div></div>`
     : `${powerBox(current, 'Pouvoir actuel')}
       <div class="detail-actions">
-        <button class="btn btn-gold num" data-action="reroll" data-boss="${bossId}" ${charges < 1 ? 'disabled' : ''}
+        <button class="btn btn-gold num" data-action="reroll" data-boss="${bossId}" ${charges < 1 ? 'disabled data-why="Plus de charge : bats ce boss pour en gagner une"' : ''}
           title="Une charge par changement ; 1 charge par nouvelle victoire sur ce boss">Changer le pouvoir (${charges}/${maxC})</button>
         ${rechallengeButton(state, bossId, '⚔ Réaffronter')}
         <button class="btn small${active ? ' btn-primary' : ''}" data-action="toggle-power" data-boss="${bossId}">${active ? 'Actif ✓' : 'Activer'}</button>
@@ -179,7 +179,7 @@ function bossDetailPhone(ui, state, bossId) {
     ? `${powerCard(current, 'Pouvoir actuel')}${powerCard(powerById(entry.pending), 'Nouveau pouvoir proposé')}
       ${mBtnGold('Prendre le nouveau', { action: 'take-power', attrs: `data-boss="${bossId}"` })}<div class="mp-gap"></div>${mBtn('Conserver le pouvoir actuel', { action: 'keep-power', attrs: `data-boss="${bossId}"` })}`
     : `${powerCard(current, 'Pouvoir actuel')}
-      ${mBtnGold(`Changer le pouvoir (${charges}/${maxC})`, { action: 'reroll', attrs: `data-boss="${bossId}"`, disabled: charges < 1 })}
+      ${mBtnGold(`Changer le pouvoir (${charges}/${maxC})`, { action: 'reroll', attrs: `data-boss="${bossId}"${charges < 1 ? ' data-why="Plus de charge : bats ce boss pour en gagner une"' : ''}`, disabled: charges < 1 })}
       <div class="mp-gap"></div>${mpBtns([fight('Réaffronter', false), mBtn(active ? 'Actif ✓' : 'Activer', { action: 'toggle-power', attrs: `data-boss="${bossId}"`, cls: active ? 'ready' : '' })])}
       ${mpFold(ui, 'boss-pity', 'Règles du changement', `<div class="m-card"><div class="mp-note">${charges ? '' : 'Réaffronte ce boss : 1 charge par victoire. '}${pityText}</div></div>`)}`;
   const tiers = BALANCE.mastery;
