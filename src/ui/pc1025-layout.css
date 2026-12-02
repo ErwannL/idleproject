@@ -35,7 +35,7 @@
   #app#app:not(.m-phone) #panel .ar-frame .ct-floor-card { padding-top: 6px !important; padding-bottom: 6px !important; }
   /* Objectifs : « Tout récupérer » en haut (sous le titre) : plus rien de coupé sous le bouton épinglé (« Ça dort »). */
   #app:not(.m-phone) #panel .mp-frame > .m-title { order: -2; }
-  #app:not(.m-phone) #panel .mp-frame > :is(.gold-dock, .mp-claimbar) { position: static !important; order: -1; margin-top: 0 !important; margin-bottom: 8px; }
+  #app:not(.m-phone) #panel .mp-frame:has(.mp-sleep) > :is(.gold-dock, .mp-claimbar) { position: static !important; order: -1; margin-top: 0 !important; margin-bottom: 8px; }
   /* Expéditions : l'image plus basse, la liste entière au-dessus de « Tout envoyer ». */
   #app:not(.m-phone) #panel .mt-exp > .mt-exp-head, #app:not(.m-phone) #panel .mt-exp > .mt-exp-head .exp-map { height: 140px !important; min-height: 0 !important; }
 }

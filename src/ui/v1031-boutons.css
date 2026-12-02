@@ -46,7 +46,7 @@
 
 /* ---------- Donjons : « Entrer » du donjon conseillé = l'unique bouton doré de l'écran ---------- */
 #app#app#app.m-phone #panel .m-btn.dgm-enter.dgm-rec { background: linear-gradient(180deg, #ffe08a 0%, #f0b93f 55%, #c8892a 100%) !important; border: 2px solid #fff0b8 !important; color: #2a1a05 !important; box-shadow: 0 2px 0 #7a5214, 0 0 12px rgba(255, 214, 90, .5); }
-#app#app#app:not(.m-phone) #panel .m-btn.dgm-enter.dgm-rec { background: linear-gradient(180deg, #ffe08a 0%, #f0b93f 55%, #c8892a 100%) !important; border: 2px solid #fff0b8 !important; color: #2a1a05 !important; box-shadow: 0 2px 0 #7a5214, 0 0 12px rgba(255, 214, 90, .5); }
+#app#app#app:not(.m-phone) #panel .m-btn.dgm-enter.dgm-rec { background: linear-gradient(180deg, #ffd45a, #e0a21f) !important; border: 2px solid #ffe7a0 !important; color: #2a1a05 !important; font-size: 18px !important; box-shadow: 0 2px 0 #7a5214, 0 0 12px rgba(255, 214, 90, .45) !important; }
 
 /* ---------- Pied doré grisé : la ligne « pourquoi » juste au-dessus du bouton (téléphone) ---------- */
 #app#app.m-phone #panel-foot .gold-dock:has(> .dock-why) { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
@@ -54,7 +54,7 @@
 
 /* PC étroit (≤ 1500 px) : bouton un peu plus serré mais ≥ 44 px */
 @media (max-width: 1500px) {
-  #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn { padding: 0 7px !important; font-size: 14px !important; gap: 3px; }
+  #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn { padding: 0 7px !important; font-size: 15px !important; gap: 3px; }
   #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-card .upg-buy .btn img { width: 18px !important; height: 18px !important; }
 }
 
@@ -94,3 +94,8 @@
    au lieu de se réduire à 240 px, et les pastilles de mondes ne se chevauchent plus. */
 #app#app:not(.m-phone) #panel .cb-frame > .cb-mapbox { width: 100%; }
 #app#app:not(.m-phone) #panel .cb-frame > .cb-picker { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; }
+
+/* v10.31 (audit PC, contrôle 13) : moins de styles de bouton. Secondaires à 15 px, doré à 18 px, « Jalons » en lien discret (13 px). */
+#app#app#app:not(.m-phone) #panel button.m-btn:not(.m-btn-gold):not(.mp-danger):not(.m-chip):not(.m-mode):not([role="tab"]):not(.dc-play):not(.dc-rank) { font-size: 15px !important; }
+#app#app#app:not(.m-phone) #panel .m-btn-gold.dc-best { font-size: 18px !important; white-space: normal; line-height: 1.15; }
+#app#app#app:not(.m-phone) #panel .sum-fest-line { background: transparent; border: 0; border-radius: 10px; font-size: 13px; }
