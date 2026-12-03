@@ -11,3 +11,10 @@
 #app#app#app#app.m-phone #panel #panel-subtabs:not(.m-many) .subtab { padding-left: 0 !important; padding-right: 0 !important; }
 #app#app#app#app.m-phone #panel #panel-subtabs .subtab span,
 #app#app#app#app.m-phone #panel #panel-subtabs .subtab.use-short .sub-short { font-size: 12px !important; letter-spacing: -.8px !important; white-space: nowrap; word-break: keep-all; hyphens: none; }
+
+/* Barre du bas (#tabs) : libellés 12 px, entiers, sur une ligne (« Invocation » compris). Chaque bouton prend au moins
+   la largeur de son mot ; la place restante se partage comme avant (Combat un peu plus large). */
+#app#app#app#app.m-phone #tabs { gap: 2px; padding-left: 4px; padding-right: 4px; }
+#app#app#app#app.m-phone #tabs > button { flex: 1 1 auto; width: auto !important; min-width: max-content; padding-left: 1px; padding-right: 1px; }
+#app#app#app#app.m-phone #tabs > button.menu-center { flex-grow: 1.35; }
+#app#app#app#app.m-phone #tabs > button > span { font-size: 12px !important; letter-spacing: -.5px !important; white-space: nowrap !important; word-break: keep-all; hyphens: none; overflow: visible !important; text-overflow: clip !important; max-width: none !important; transform: none !important; }

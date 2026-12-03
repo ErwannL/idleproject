@@ -23,3 +23,30 @@ test('tuiles de mode et rangée du haut : mot entier (nowrap, keep-all) et 12 px
   assert.match(sub, /font-size: 12px !important/); assert.match(sub, /white-space: nowrap/);
   for (const m of css.matchAll(/font-size:\s*([\d.]+)px/g)) assert.ok(Number(m[1]) >= 12, `police ${m[1]} px`);
 });
+
+test('barre du bas (#tabs) : libellés 12 px, une ligne, chaque bouton au moins aussi large que son mot', () => {
+  const span = rules.find((r) => r.includes('#tabs > button > span'));
+  assert.match(span, /font-size: 12px !important/); assert.match(span, /white-space: nowrap !important/);
+  const btn = rules.find((r) => /#tabs > button \{/.test(r + '}') || r.includes('#tabs > button {'));
+  assert.match(btn, /min-width: max-content/); assert.match(btn, /width: auto !important/);
+});
+
+// Rendu réel (Playwright) : taille ≥ 12 px et une seule ligne pour chaque libellé de la barre du bas, à 360 et 390.
+test('rendu : barre du bas à 360 et 390 — 12 px au moins, une ligne, rien ne dépasse', { timeout: 120000 }, async () => {
+  const { startApp, openGame } = await import('../tools/lib-1013.mjs');
+  const app = await startApp();
+  try {
+    for (const w of [360, 390]) {
+      const g = await openGame(app, 'endgame', w, 800);
+      const r = await g.page.evaluate(() => [...document.querySelectorAll('#tabs > button')].filter((b) => b.offsetWidth).map((b) => {
+        const s = b.querySelector('span'); const rg = document.createRange(); rg.selectNodeContents(s);
+        const lines = new Set([...rg.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size;
+        const bb = b.getBoundingClientRect(); const sb = rg.getBoundingClientRect();
+        return { t: s.textContent.trim(), fs: parseFloat(getComputedStyle(s).fontSize), lines, inside: sb.left >= bb.left - 0.5 && sb.right <= bb.right + 0.5 };
+      }));
+      await g.ctx.close();
+      assert.ok(r.length >= 5, `${w} : ${r.length} boutons`);
+      for (const x of r) { assert.ok(x.fs >= 12, `${w} ${x.t} ${x.fs}px`); assert.equal(x.lines, 1, `${w} ${x.t}`); assert.ok(x.inside, `${w} ${x.t} dépasse`); }
+    }
+  } finally { await app.close(); }
+});
