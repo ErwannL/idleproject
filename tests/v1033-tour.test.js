@@ -136,8 +136,9 @@ test('Reforger (PC et téléphone) : une carte grisée dit sa raison (lock-why),
 test('Forge › Fusionner (PC) : « Il faut 5 objets… » n\'est écrit qu\'une fois (carte), la grande zone dit seulement ce qui change', () => {
   const src = read('src/ui/panels/forge.js');
   const start = src.indexOf('function fuseBody'); const fn = src.slice(start, src.indexOf('const keyOf', start));
-  assert.doesNotMatch(fn, /Il faut \$\{count\}/);
-  assert.match(fn, /Ils deviennent 1 objet de la rareté au-dessus\./);
+  // v10.33.1 (fin) : la carte 3 se cache quand l'atelier est ouvert (et à 1366 elle est cachée par la hauteur) : la règle est dans la grande zone, une fois.
+  assert.match(fn, /Il faut \$\{count\} objets de la même place et de la même rareté\. Ils deviennent 1 objet de la rareté au-dessus\./);
+  assert.match(read('src/ui/v1033-fin-boutique.css'), /\.fg-step\.on\[data-value="fuse"\] \.fg-rule \{ display: none; \}/);
   for (const f of ['src/i18n/en-103-equip.js', 'src/i18n/ko-103-equip.js']) assert.match(read(f), /\^Ils deviennent 1 objet de la rareté au-dessus\\\.\$/, f);
 });
 

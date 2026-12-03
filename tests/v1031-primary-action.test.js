@@ -13,7 +13,7 @@ test('chaque écran sans action propre a un verbe et une destination', () => {
     assert.ok(r[1]);
   }
   assert.equal(primaryRule('forge', { forgeSeg: 'craft' })[0], 'Gagner des éclats');
-  assert.match(primaryRule('forge', { forgeSeg: 'fuse' })[3], /5 objets/);
+  assert.match(primaryRule('forge', { forgeSeg: 'fuse' })[3], /assez d'objets pareils/); // v10.33.1 (fin) : la règle « 5 objets… » est dans la carte, pas dans le pied
   assert.equal(primaryRule('upgrades'), null);
 });
 

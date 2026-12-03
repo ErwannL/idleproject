@@ -31,3 +31,14 @@ test('Événement : paliers du World Boss ≥ 12 px, boutons de la fiche sur deu
   assert.match(css, /\.ev-hero-band\.drawn \.ev-tag \{ font-size: 12px; \}/);
   assert.match(rd('index.html'), /src\/ui\/v1033-fin-combat\.css/);
 });
+
+test('Événement, téléphone : onglets de la fête défilent (aucun rogné), mots entiers (Missions, Survie), fiches PC larges', () => {
+  const css = rd('src/ui/v1033-fin-combat.css');
+  assert.match(css, /\.fest-hub \.fh-nav \{ overflow-x: auto;/);
+  assert.match(css, /\.fh-nav > \.fh-tab \{ flex: 0 0 auto; min-width: 64px;/);
+  assert.match(css, /\.fh-mtabs \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/);
+  assert.match(css, /\.fh-mtab b \{ overflow-wrap: normal;/);
+  assert.match(css, /\.sv-unit b \{ overflow-wrap: normal;/);
+  assert.match(css, /#modal-card:has\(\.eb14\), #app:not\(\.m-phone\) #modal-card:has\(\.ev-rw-page\) \{ width: min\(560px/);
+  assert.match(rd('src/ui/fest-hub.js'), /l'onglet actif reste entier à l'écran/);
+});

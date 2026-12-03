@@ -11,7 +11,7 @@
 #app .eb14 .detail-actions > .btn, #modal .eb14 .detail-actions > .btn { flex: 1 1 40%; min-width: 0; }
 #app .eb14 .detail-actions > .btn-gold, #modal .eb14 .detail-actions > .btn-gold { flex: 1 1 100%; }
 /* PC : la fiche du World Boss héritait de la carte de fenêtre étroite (380 px en 1366) : largeur lisible. */
-#app:not(.m-phone) #modal-card:has(.eb14) { width: min(560px, calc(100vw - 32px)); max-width: min(560px, calc(100vw - 32px)); }
+#app:not(.m-phone) #modal-card:has(.eb14), #app:not(.m-phone) #modal-card:has(.ev-rw-page) { width: min(560px, calc(100vw - 32px)); max-width: min(560px, calc(100vw - 32px)); }
 #app:not(.m-phone) #modal-card .eb14 { max-width: none; }
 /* Téléphone (360/390) : barre d'onglets de la fête — 6 onglets ne tiennent pas, « Boutique » sortait à droite et était rognée.
    La barre défile (onglets entiers, accrochés), l'onglet actif est ramené en vue par v1033-fin-combat (fest-hub.js). */
