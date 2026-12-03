@@ -130,3 +130,21 @@ test('téléphone 390/360 : la carte entière et la dernière ligne des Ouvriers
     }
   });
 });
+
+test('téléphone 412/390/360, carte AU REPOS (sans toucher) : la carte entière et toutes ses étiquettes au-dessus du pied doré', async () => {
+  await withApp(async (app) => {
+    for (const [w, h] of SIZES.filter(([x]) => x <= 600)) {
+      const g = await openBastion(app, w, h); await view(g.page, 'map'); await g.page.waitForTimeout(600);
+      const r = await g.page.evaluate(() => {
+        const dock = [...document.querySelectorAll('#panel .gold-dock')].find((d) => d.getBoundingClientRect().height > 0);
+        const limit = Math.min(dock ? dock.getBoundingClientRect().top : innerHeight, document.querySelector('.m-tabbar, #m-tabbar, nav')?.getBoundingClientRect().top ?? innerHeight);
+        const map = document.querySelector('#panel-body .bs-world').getBoundingClientRect();
+        const cut = [...document.querySelectorAll('#panel-body .bs-plot .bs-tag')].filter((t) => t.getBoundingClientRect().bottom > limit).map((t) => t.textContent.trim());
+        return { limit, mapBottom: map.bottom, cut };
+      });
+      assert.deepEqual(r.cut, [], `${w} : étiquettes sous le pied doré (bas ${r.limit})`);
+      assert.ok(r.mapBottom <= r.limit + 1, `${w} : bas de la carte ${r.mapBottom} sous ${r.limit}`);
+      await g.ctx.close();
+    }
+  });
+});

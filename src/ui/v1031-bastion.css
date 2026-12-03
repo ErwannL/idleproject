@@ -235,3 +235,5 @@ html.reduce-motion #app .bs-plot .bs-need { animation: none; }
   0%, 97% { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 32px), rgba(0, 0, 0, .15)); mask-image: linear-gradient(180deg, #000 calc(100% - 32px), rgba(0, 0, 0, .15)); }
   100% { -webkit-mask-image: none; mask-image: none; }
 }
+/* v10.33.1 (fin Bastion, téléphone) : de la place sous la carte pour que la page puisse la montrer entière au-dessus du pied doré. */
+#app#app#app.m-phone .mt-bs .bs-world { margin-bottom: 14px; }

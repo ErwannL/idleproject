@@ -1059,6 +1059,11 @@ function showWholeMap(ui, body) {
   if (body.__bsWhole) return;
   const map = body.querySelector('.bs-world'); if (!map || !map.getBoundingClientRect().height) return;
   body.__bsWhole = true;
+  // après la mise en page (taille de la carte ajustée, pied doré posé) : deux passages, sans jamais remonter la page
+  requestAnimationFrame(() => alignMap(body)); setTimeout(() => alignMap(body), 350);
+}
+function alignMap(body) {
+  const map = body.querySelector('.bs-world'); if (!map || !map.getBoundingClientRect().height) return;
   let sc = map.parentElement; while (sc && !(sc.scrollHeight > sc.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
   if (!sc) return;
   const dock = [...document.querySelectorAll('#panel .gold-dock')].find((d) => d.getBoundingClientRect().height > 0);

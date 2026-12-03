@@ -32,13 +32,48 @@ test('Événement : paliers du World Boss ≥ 12 px, boutons de la fiche sur deu
   assert.match(rd('index.html'), /src\/ui\/v1033-fin-combat\.css/);
 });
 
-test('Événement, téléphone : onglets de la fête défilent (aucun rogné), mots entiers (Missions, Survie), fiches PC larges', () => {
+test('Événement, téléphone : onglets de la fête sur 2 rangées (aucun rogné), mots entiers (Missions, Survie), fiches PC larges', () => {
   const css = rd('src/ui/v1033-fin-combat.css');
-  assert.match(css, /\.fest-hub \.fh-nav \{ overflow-x: auto;/);
-  assert.match(css, /\.fh-nav > \.fh-tab \{ flex: 0 0 auto; min-width: 64px;/);
+  assert.match(css, /\.fest-hub \.fh-nav \{ display: grid; grid-template-columns: repeat\(3/);
   assert.match(css, /\.fh-mtabs \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/);
   assert.match(css, /\.fh-mtab b \{ overflow-wrap: normal;/);
   assert.match(css, /\.sv-unit b \{ overflow-wrap: normal;/);
   assert.match(css, /#modal-card:has\(\.eb14\), #app:not\(\.m-phone\) #modal-card:has\(\.ev-rw-page\) \{ width: min\(560px/);
   assert.match(rd('src/ui/fest-hub.js'), /l'onglet actif reste entier à l'écran/);
+});
+
+// Rendu réel (Playwright) : barre d'onglets de la fête et Récompenses sur téléphone.
+test('téléphone 360/390 : chaque onglet de la fête entier dans la vue sans défiler ; 360 : aucune carte de Récompenses rognée', { timeout: 240000 }, async () => {
+  const { startApp, openGame } = await import('../tools/lib-1013.mjs');
+  const app = await startApp();
+  try {
+    for (const [w, h] of [[360, 800], [390, 844]]) {
+      const g = await openGame(app, 'endgame', w, h); const p = g.page;
+      await p.evaluate(() => __idle.ui.openTab('event', { eventDoors: true })); await p.waitForTimeout(900);
+      await p.evaluate(() => document.querySelector('[data-action="event-page-open"]')?.click()); await p.waitForTimeout(1100);
+      await p.evaluate(() => document.querySelector('.ev-tile.t-adventure')?.click()); await p.waitForTimeout(1100);
+      for (const t of ['adventure', 'boss', 'rift', 'survival', 'missions', 'shop']) {
+        await p.evaluate((v) => document.querySelector(`[data-action="fest-hub-tab"][data-value="${v}"]`)?.click(), t); await p.waitForTimeout(500);
+        const bad = await p.evaluate(() => { const nav = document.querySelector('.fest-hub .fh-nav'); if (!nav) return ['pas de barre'];
+          const out = []; if (nav.scrollWidth > nav.clientWidth + 1) out.push('la barre défile');
+          for (const e of nav.querySelectorAll('.fh-tab')) { const b = e.getBoundingClientRect(); const l = e.querySelector('b');
+            if (b.left < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 || b.top < 0) out.push(`${l.textContent} hors vue`);
+            if (parseFloat(getComputedStyle(l).fontSize) < 12) out.push(`${l.textContent} < 12 px`);
+            if (l.scrollWidth > l.clientWidth + 1 || l.getClientRects().length > 1) out.push(`${l.textContent} coupé`); }
+          return out; });
+        assert.deepEqual(bad, [], `${w} onglet ${t}`);
+      }
+      if (w === 360) {
+        await p.evaluate(() => { document.querySelector('.fh-close')?.click(); }); await p.waitForTimeout(500);
+        await p.evaluate(() => __idle.ui.openModal ? document.querySelector('[data-action="event-page-rewards"]')?.click() : null); await p.waitForTimeout(800);
+        if (!(await p.$('.ev-rw-page'))) { await p.evaluate(() => __idle.ui.openTab('event', { eventDoors: true })); await p.waitForTimeout(800); await p.evaluate(() => document.querySelector('[data-action="event-page-open"]')?.click()); await p.waitForTimeout(1000); await p.evaluate(() => document.querySelector('[data-action="event-page-rewards"]')?.click()); await p.waitForTimeout(800); }
+        const cut = await p.evaluate(() => [...document.querySelectorAll('.ev-rw-page .ev-rc, .ev-rw-page .ev-rk')].filter((c) => { const b = c.getBoundingClientRect(), r = c.parentElement.getBoundingClientRect();
+          if (b.right > r.right + 1 || b.left < r.left - 1 || b.right > innerWidth || c.scrollWidth > c.clientWidth + 1) return true;
+          return [...c.querySelectorAll('*')].some((k) => { const kb = k.getBoundingClientRect(); return kb.width && (kb.right > b.right + 1 || kb.left < b.left - 1); }); }).map((c) => c.textContent.trim().slice(0, 20)));
+        assert.ok(await p.$('.ev-rw-page'), 'Récompenses ouvert');
+        assert.deepEqual(cut, [], 'cartes de Récompenses rognées à 360');
+      }
+      await g.ctx.close();
+    }
+  } finally { await app.close(); }
 });
