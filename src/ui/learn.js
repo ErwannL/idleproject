@@ -31,6 +31,33 @@ export const LEARN = [
 
 const learned = (st) => (st.ui.learned ??= []);
 
+// v10.33 (A.2, C.2) : cadence des cartes « Nouveau » et des bulles de ressource.
+//  - au plus 1 par tranche de 2 étapes (état sauvegardé : state.ui.learnSlots), et jamais 2 dans la même minute ;
+//  - jamais pendant qu'un panneau, le coffre de butin, une fenêtre ou une autre carte est ouvert (PC : panneau et coffre de côté).
+export const LEARN_MIN_GAP_MS = 60000;
+const learnStage = (st) => st.records?.bestStage ?? st.maxStage ?? 1;
+export const learnSlot = (st) => Math.floor((Math.max(1, learnStage(st)) - 1) / 2);
+const clock = (ui) => (typeof ui?.learnClock === 'function' ? ui.learnClock() : Date.now());
+const visible = (e) => e.offsetParent !== null; // bulle visible seulement
+export function learnSlotFree(ui, st) {
+  if ((st.ui.learnSlots ?? []).includes(learnSlot(st))) return false;
+  return clock(ui) - (ui.learnAt ?? -Infinity) >= LEARN_MIN_GAP_MS;
+}
+export function claimLearnSlot(ui, st) {
+  const used = (st.ui.learnSlots ??= []);
+  used.push(learnSlot(st));
+  if (used.length > 40) used.splice(0, used.length - 40);
+  ui.learnAt = clock(ui);
+}
+// Un cadre est déjà à l'écran (ou va l'être) : la carte attend. `ui.root` n'existe pas dans les tests : alors comme un PC.
+export function learnBusy(ui) {
+  if (typeof document === 'undefined') return false;
+  if (ui.howtoOpen || document.querySelector('.learn-card, .howto-card, #prologue, #modal:not(.hidden), .tour, .cinematic, .wb-overlay')) return true;
+  const phone = Boolean(ui.root?.classList?.contains('m-phone'));
+  if (!phone && (ui.tab || ui.lootBag?.open || document.querySelector?.('#loot-sheet:not(.hidden)'))) return true; // C.2 : PC, panneau ou coffre ouvert
+  return [...(document.querySelectorAll?.('.res-bubble, .best-cards .best-card') ?? [])].some(visible);
+}
+
 export function showHowTo(ui, i = 0) {
   const host = ui.$('stage-area');
   if (!host) return;
@@ -54,8 +81,8 @@ export function maybeLearnCard(ui, st) {
   if (!st?.ui || ui.howtoOpen || typeof document === 'undefined') return;
   // v10.3 (audit 4.2) : la carte attend aussi qu'une bulle de ressource ou un « Nouvel objet » soit parti — sinon deux
   // messages à lire en même temps (relevé une fois en 12 minutes de partie neuve).
-  if (document.querySelector('.learn-card, .howto-card, #prologue, #modal:not(.hidden), .tour, .cinematic')) return;
-  if ([...document.querySelectorAll('.res-bubble, .best-cards .best-card')].some((e) => e.offsetParent !== null)) return; // bulle visible seulement
+  // v10.33 (C.2) : et qu'aucun panneau, coffre ou fenêtre ne soit ouvert (learnBusy).
+  if (learnBusy(ui)) return;
   if (st.unlocks?.legacy) return; // ancienne partie : tout est déjà connu
   const stage = st.records?.bestStage ?? st.maxStage ?? 1;
   // v10.7 (1) : joueurs touchés par l'ancien bug (liste remise à zéro à chaque chargement) : une partie avancée (plus de
@@ -67,9 +94,13 @@ export function maybeLearnCard(ui, st) {
   const ready = (x) => !x.tab || ui.tabVisible?.[x.tab] !== false;
   const L = LEARN.find((x) => x.id === ui.wantLearn && !learned(st).includes(x.id) && ready(x)) ?? LEARN.find((x) => stage >= x.stage && !learned(st).includes(x.id) && ready(x));
   if (!L) return;
-  learned(st).push(L.id);
+  // v10.33 (A.2) : 1 notion par tranche de 2 étapes, 1 minute d'écart ; « Nouveau : Forge » attend la fin de l'Invocation (C.3).
+  if (!learnSlotFree(ui, st)) return;
+  if (L.id === 'forge' && summonBusy(ui)) return;
   const host = ui.$('stage-area');
   if (!host) return;
+  learned(st).push(L.id);
+  claimLearnSlot(ui, st);
   const el = document.createElement('div');
   el.className = 'learn-card';
   el.innerHTML = `<img class="px" src="${L.art}" alt=""><div class="howto-body"><small>Nouveau</small><b>${escapeHtml(L.title)}</b>
@@ -87,6 +118,9 @@ export function maybeLearnCard(ui, st) {
   host.appendChild(el);
 }
 
+// C.3 : l'Invocation est à l'écran (panneau Invocation ou animation de tirage) : « Forge » attend le retour au combat ou Héros.
+const summonBusy = (ui) => ui.tab === 'summon' || (typeof document !== 'undefined' && Boolean(document.querySelector('.summon-fx')));
+
 // v10.1 (P1 §2.3) : quantité d'une ressource (même source que la carte de glossaire).
 export function resourceAmount(st, key) {
   if (key === 'tickets') return st?.wallet?.ticketLimited ?? 0;
@@ -98,17 +132,24 @@ export function resourceAmount(st, key) {
 export const RESOURCE_SYSTEM = { gems: 'summon', tickets: 'summon', shards: 'forge', keys: 'dungeons', grimoire: 'companion', ascension: 'companion', mastery: 'companion', fragments: 'talents' };
 export const resourceScreenOpen = (st, key) => !RESOURCE_SYSTEM[key] || isUnlocked(st, RESOURCE_SYSTEM[key])
   || (RESOURCE_SYSTEM[key] === 'summon' && menusGated(st) && menuOpen(st, 'summon')); // v10.19 (6.3) : l'Invocation s'ouvre à l'étape 7
+// v10.33 (A.2) : et la bulle attend que le joueur ait ouvert cet écran une première fois (state.ui.seenTabs) : plus en plein combat.
+export const RESOURCE_TABS = { gems: ['summon'], tickets: ['summon'], shards: ['forge'], keys: ['dungeons'], grimoire: ['companions', 'camp'], ascension: ['companions', 'camp'], mastery: ['companions', 'camp'], fragments: ['tree'] };
+export const resourceScreenSeen = (st, key) => !RESOURCE_TABS[key] || RESOURCE_TABS[key].some((t) => (st?.ui?.seenTabs ?? []).includes(t));
 // v10.20 (7.4) : « Nouveau : Gemmes » arrivait à 36 s de jeu : elle attend le premier boss vaincu.
 export const resourceBubbleReady = (st, key) => key !== 'gems' || (st?.records?.bossesDefeated ?? 0) >= 1;
 // Première fois qu'une ressource arrive (hors or, montré par le prologue) : une bulle, une seule fois par ressource.
 export function firstResourceBubble(ui, st) {
   if (!st?.ui || typeof document === 'undefined' || document.querySelector('.res-bubble, .howto-card, .learn-card, #prologue, .best-card, #tuto-layer .tuto-bubble')) return; // v10.2 (4.2) ; v10.11 (7) : jamais avec une bulle de tutoriel
   if (!firstWaveDone(st)) return; // v10.19 (6.4) : « Nouveau : Gemmes » attend la fin de la 1re vague
+  if (learnBusy(ui)) return; // v10.33 (C.2) : ni sur un panneau / coffre ouvert (PC), ni avec une autre carte
+  if (!learnSlotFree(ui, st)) return; // v10.33 (A.2) : 1 par tranche de 2 étapes, 1 minute d'écart
   const seen = (st.ui.seenRes ??= []);
   for (const key of Object.keys(RESOURCES)) {
     if (key === 'gold' || seen.includes(key) || !(resourceAmount(st, key) > 0) || !resourceScreenOpen(st, key) || !resourceBubbleReady(st, key)) continue; // v10.4 : en attente tant que l'écran est fermé
+    if (!resourceScreenSeen(st, key) && !st.unlocks?.legacy && (st.records?.bossesDefeated ?? 0) <= 30) continue; // v10.33 (A.2) : attend la 1re ouverture de l'écran
     seen.push(key);
     if (st.unlocks?.legacy || (st.records?.bossesDefeated ?? 0) > 30) continue; // partie avancée : déjà connu
+    claimLearnSlot(ui, st);
     const r = RESOURCES[key];
     const el = document.createElement('div');
     el.className = 'res-bubble'; el.dataset.gloss = key;

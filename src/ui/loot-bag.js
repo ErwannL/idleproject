@@ -86,11 +86,45 @@ export class LootBag {
     clearTimeout(this.sayT); this.sayT = setTimeout(() => b.classList.add('hidden'), ms);
   }
 
+  // v10.33 (C.1) : sur PC, le coffre ne s'ouvre jamais sur une fenêtre de côté (Invocation, etc.) ni sur une fenêtre ouverte :
+  // il attend qu'elle soit fermée (update() l'ouvre alors). Téléphone : inchangé.
+  windowOpen() {
+    if (this.ui.root?.classList?.contains('m-phone')) return false;
+    const m = document.getElementById('modal');
+    return Boolean(this.ui.tab) || Boolean(m && !m.classList.contains('hidden'));
+  }
+  // v10.33 (C.1, PC) : le volet du coffre s'arrête au-dessus du bandeau du bas : « Tout récupérer » et le bouton Butin restent lisibles.
+  clearDock() {
+    if (this.ui.root?.classList?.contains('m-phone')) { this.sheet.style.bottom = ''; return; }
+    const cc = document.getElementById('combat-console'), host = this.sheet.offsetParent ?? this.sheet.parentElement;
+    if (!cc || !host) return;
+    const gap = Math.round(host.getBoundingClientRect().bottom - cc.getBoundingClientRect().top);
+    this.sheet.style.bottom = gap > 0 ? `${gap + 8}px` : '';
+  }
+  // v10.33 (C) : petit message en haut de la scène (la ligne d'info du bandeau est trop étroite avec un panneau ouvert).
+  note(text) {
+    const host = document.getElementById('stage-area');
+    if (!host) { this.ui.toast?.(text); return; }
+    host.querySelector('.lb-note')?.remove();
+    const el = document.createElement('div');
+    el.className = 'lb-note';
+    el.setAttribute('role', 'status');
+    el.textContent = text;
+    host.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
   toggle(force) {
+    if ((force ?? !this.open) && !this.open && this.windowOpen()) {
+      if (this.available()) { this.pending = true; this.note('Le coffre de butin s\'ouvrira quand tu fermeras cette fenêtre.'); }
+      else if (force == null) this.note('Le coffre de butin est vide : les objets lâchés par les monstres y arrivent.');
+      return;
+    }
+    this.pending = false;
     this.open = force ?? !this.open;
-    if (this.open && !this.available()) { this.open = false; if (force == null) this.ui.toast?.('Le coffre de butin est vide : les objets lâchés par les monstres y arrivent.'); }
+    if (this.open && !this.available()) { this.open = false; if (force == null) this.note('Le coffre de butin est vide : les objets lâchés par les monstres y arrivent.'); }
     if (!this.open) { this.choices = {}; this.compareId = null; }
     this.sheet.classList.toggle('hidden', !this.open);
+    this.clearDock();
     this.btn.classList.toggle('active', this.open);
     this.btn.setAttribute('aria-expanded', String(this.open));
     this.render();
@@ -98,6 +132,10 @@ export class LootBag {
 
   // Appelée à chaque image : contenu du coffre (seulement s'il change), puis zone de toucher posée sur le coffre dessiné.
   update(state) {
+    // v10.33 (C.1) : une fenêtre s'ouvre pendant que le coffre est ouvert → il se referme et revient après elle ; en attente → il s'ouvre à sa fermeture.
+    if (this.open && this.windowOpen()) { this.toggle(false); this.pending = this.available(); }
+    else if (this.pending && !this.windowOpen()) this.toggle(true);
+    if (this.open) this.clearDock();
     const sum = state && lootBagOn(state) ? lootBagSummary(state) : { count: 0 };
     // v10.9 : plus de coffre dessiné dans la scène ; le bouton du bas est toujours là (sauf Arène, veille, coffre désactivé).
     const shown = Boolean(state && state.ui?.lootBag !== false && !this.ui.arenaOpen && !this.ui.sleeping);

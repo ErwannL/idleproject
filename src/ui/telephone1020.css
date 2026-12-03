@@ -81,4 +81,6 @@
    rangée même vide, pour que la page ne défile jamais « pour 69 px » selon le nombre d'objets du moment. */
 @media (max-height: 859px) {
   #app#app.m-phone #panel-body > .m-frame.em19 > .em-bag { min-height: 176px; box-sizing: border-box; }
+  /* v10.33 (A.3) : avant la Forge, le sac est petit : il ne garde pas la place de deux rangées, les 4 chiffres du héros restent au-dessus de la barre du bas */
+  #app#app.m-phone #panel-body > .m-frame.em19 > .em-bag.em-bag-early { min-height: 0; }
 }

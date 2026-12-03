@@ -59,7 +59,7 @@
 #app#app#app.m-phone #panel-body > .m-frame { padding-bottom: 14px; }
 
 /* 8. (C) Écran de combat. Compteurs des objectifs de session : icône + chiffre + un mot (ennemis, boss…). PC : sans le mot. */
-#app:not(.m-phone) #goals-pill .gp-w { display: none; }
+/* v10.33 (A.4) : PC aussi : le mot sous le chiffre (voir desk-hud.css, fin de fichier). */
 #app#app#app.m-phone #goals-pill .gp-w { display: block; font-size: 12px; line-height: 1; opacity: .85; font-weight: 600; }
 #app#app#app.m-phone #goals-pill { height: auto !important; }
 #app#app#app.m-phone #goals-pill > span { display: grid !important; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 3px; row-gap: 0; height: auto !important; padding-block: 2px; white-space: nowrap; }

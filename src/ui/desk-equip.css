@@ -447,3 +447,10 @@
 #app:not(.m-phone) .de-bag .m-chip[aria-pressed="true"], #app:not(.m-phone) .de-bag .m-chip.on, #app:not(.m-phone) .em-bag-head .m-chip.on { background: linear-gradient(180deg, #3a4a80, #222f5e); color: var(--m-text); border-color: var(--m-gold-hi); box-shadow: 0 0 0 1px var(--m-gold); }
 /* les statistiques qui ne tiennent pas sont masquées (equip-desk.js, fitDeskStats), jamais dessinées sous les modes */
 #app:not(.m-phone) .de-scroll { overflow: hidden; }
+
+/* v10.33.0 (A.4) : chiffres du héros avec leur mot (Dégâts, PV, Vitesse, Critique) ; stat qui baisse écrite en rouge sous « Équiper » */
+#app:not(.m-phone) .em-loss { margin: 6px 0 0; text-align: center; font-size: 14px; font-weight: 800; color: var(--m-ko); line-height: 1.25; }
+#app:not(.m-phone) .em-loss { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; }
+
+/* v10.33 (A.4) : « Puissance … · presque pareille » : une seule ligne de texte, jamais cassée lettre par lettre */
+#app#app:not(.m-phone) .em-ba.em-ba-flat { display: block; font-size: 15px; font-weight: 800; color: var(--m-text-dim, #b8c2e0); overflow-wrap: anywhere; }

@@ -78,7 +78,7 @@ function phoneTask(t) {
   const label = { 'quick-hunt': 'Chasser', 'wheel-open': 'Tourner', 'rift-open': 'Combattre' }[t.action] ?? 'Y aller';
   const go = t.done ? '<span class="mp-ok" role="img" aria-label="Accompli">✓</span>'
     : t.action ? mBtn(label, { action: t.action, cls: 'auto' }) : mBtn(label, { action: 'open-tab', value: t.tab, cls: 'auto' });
-  return mpRow({ icon: img(t.icon), title: esc(t.title), bar: pct, n: `${t.n}/${t.target}`, right: go, cls: `${t.done ? 'done' : ''}${t.dormant ? ' dormant' : ''}`, attrs: `data-db="${esc(t.id)}" title="${esc(t.text)}"` });
+  return mpRow({ icon: img(t.icon), title: esc(t.title), bar: t.done ? 1 : pct, n: `${t.n}/${t.target}`, right: go, cls: `${t.done ? 'done' : ''}${t.dormant ? ' dormant' : ''}`, attrs: `data-db="${esc(t.id)}" title="${esc(t.text)}"` });
 }
 
 function phoneView(ui, state, day, goldFree = true) {
@@ -110,7 +110,7 @@ function nowCard(ui, state) {
   if (q) {
     const go = q.ready ? mBtn('Récupérer', { action: 'chronicle-claim', cls: 'auto ready' }) : mBtn('Y aller', { action: 'open-tab', value: 'campaign', cls: 'auto' });
     return mpRow({ icon: `<img class="px" src="assets/ui/art106/hud_quest_chapter_${q.chapter}.png" alt="">`, title: esc(q.title),
-      sub: `<small class="obj-kicker">Chemin du héros · Ch. ${q.chapter}</small><div class="mp-rw">${rewardIcons(q.reward)}</div>`, bar: q.progress, right: go, cls: `obj-now${q.ready ? ' ready' : ''}` });
+      sub: `<small class="obj-kicker">Chemin du héros · Ch. ${q.chapter}</small><div class="mp-rw">${rewardIcons(q.reward)}</div>`, bar: q.ready ? 1 : q.progress, right: go, cls: `obj-now${q.ready ? ' ready' : ''}` });
   }
   const n = ui.next;
   return mpRow({ icon: img('icon_star'), title: esc(n?.label ?? n?.text ?? 'Avance sur la Carte : bats le prochain boss.'), cls: 'obj-now',

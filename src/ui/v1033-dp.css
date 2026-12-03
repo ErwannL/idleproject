@@ -1,0 +1,64 @@
+/* v10.33.0 (DP : D.2, D.3, D.6, D.7 — PC seulement) */
+
+/* D.2 — Barre du bas, PC : la gemme sous « Plus » (récompense la plus proche) devient une petite pastille de coin ; elle ne cache plus le mot. */
+#app:not(.m-phone) #tabs button[data-menu="goals"] { position: relative; }
+#app:not(.m-phone) #tabs button[data-menu="goals"] .menu-reward { position: absolute; top: 3px; right: 3px; left: auto; bottom: auto; display: inline-flex; align-items: center; gap: 2px; height: 18px; padding: 0 6px 0 3px; border-radius: 9px;
+  background: rgba(11, 17, 32, 0.92); border: 1px solid #c9a24a; font: 800 12px/16px system-ui, sans-serif; color: #ffe27a; pointer-events: none; z-index: 3; white-space: nowrap; }
+#app:not(.m-phone) #tabs button[data-menu="goals"] .menu-reward:empty { display: none; }
+#app#app:not(.m-phone) #tabs button[data-menu="goals"] .menu-reward img { width: 14px !important; height: 14px !important; max-width: none; min-width: 0; margin: 0; vertical-align: 0; flex: none; }
+#app:not(.m-phone) #tabs button[data-menu="goals"] .menu-reward .rw-icons, #app:not(.m-phone) #tabs button[data-menu="goals"] .menu-reward .rw { display: inline-flex; align-items: center; gap: 2px; }
+
+/* D.3 — PC › Améliorations (complète v1032-ameliorations.css) : toutes les rangées ont la même hauteur dans les 3 groupes, sans trou ;
+   Renaissance entière (texte du bouton sur 2 lignes) ; bande de l'atelier moitié moins haute. */
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-strike > .upg-list { justify-content: flex-start !important; gap: 3px !important; flex: none !important; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-strike { align-self: start; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn > .upg-list > .upg-rebirth { flex-direction: row !important; align-items: center; height: auto; box-sizing: border-box; min-height: var(--upg-r); max-height: none; overflow: visible; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth > .btn { width: auto !important; min-width: 150px !important; max-width: 62% !important; flex: 1 1 150px; height: auto !important; min-height: calc(var(--upg-r) - 12px) !important; padding: 3px 8px !important; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; font-size: 13px; line-height: 1.15; text-align: center; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth .upg-rb-head { flex: 0 1 auto; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth .upg-rb-head > div > .muted { display: none; }
+#app#app#app:not(.m-phone) #panel .d-upg .d-topline .d-topart { height: 36px; }
+/* cadre du haut (dégâts/s + achats) un peu plus bas de 10 px : la Renaissance ne touche plus le bas du cadre en 1366×768 */
+#app#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-top { padding: 3px 10px !important; min-height: 0; }
+#app#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-top .upg-buyall-row :is(.chip-btn, .btn) { height: 36px; min-height: 36px; }
+
+/* D.6 — PC › Bastion › Ouvrier, aucun compagnon libre : message + 2 boutons entiers ; les portraits grisés (déjà dans « Compagnons libres ») sont retirés d'ici, la photo du bâtiment rétrécit. */
+#app#app#app:not(.m-phone) .d-bs-side .bs-idle-none { display: grid; gap: 6px; margin: 6px 0; padding: 8px 12px 10px; border-radius: 10px; border: 2px solid #f08a24; background: #3a2410; color: #ffe0c0; }
+#app#app#app:not(.m-phone) .d-bs-side .bs-idle-none > b { font-size: 14px; line-height: 1.25; color: #ffb36b; }
+#app#app#app:not(.m-phone) .d-bs-side .bs-idle-none > span { font-size: 14px; line-height: 1.3; color: #fff3d8; }
+#app#app#app:not(.m-phone) .d-bs-side .bs-idle-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; }
+#app#app#app:not(.m-phone) .d-bs-side .bs-idle-btns .btn { min-height: 40px; padding: 0 10px; font-size: 15px; font-weight: 800; white-space: nowrap; }
+#app#app#app:not(.m-phone) .d-bs-side:has(.bs-idle-none) .bs-wgrid { display: none; }
+#app#app#app:not(.m-phone) .d-bs-side:has(.bs-idle-none) .bs-hero { height: 96px; min-height: 0; }
+#app#app#app:not(.m-phone) .d-bs-side:has(.bs-idle-none) .bs-hero .bs-hero-b { height: 70px; }
+#app#app#app:not(.m-phone) .d-bs-side:has(.bs-idle-none) .bs-hero .bs-shead { bottom: 4px; }
+
+/* D.7 — Tour › Défi de la semaine : le dessin de la Tour à la place de la bannière de l'Arène ; règles écrites en mots à côté des icônes. */
+.tw-art { height: 104px; margin: 0 0 8px; border-radius: 12px; border: 2px solid rgba(201, 161, 74, .55); background: #141a3a center 0 / auto 100% no-repeat; background-image: linear-gradient(90deg, #141a3a, transparent 30%, transparent 70%, #141a3a); image-rendering: pixelated; }
+.cb-rules-words { display: grid; gap: 4px; justify-items: start; }
+.cb-ruleword { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cb-ruleword > span:last-child { font-size: 14px; line-height: 1.2; color: var(--m-text, #fff); font-weight: 700; }
+.cb-rules-words .cb-more { font-size: 13px; }
+#app#app.m-phone .cb-rules-words { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: 4px; width: 100%; }
+#app#app.m-phone .cb-rules-words .cb-ruleword { display: flex; align-items: center; gap: 8px; width: 100%; }
+#app#app.m-phone .cb-rules-words .cb-ruleword > span:last-child { flex: 1 1 auto; min-width: 0; font-size: 13px; overflow-wrap: normal; }
+#app#app.m-phone .cb-rules-words .cb-rule { flex: none; width: 36px; height: 36px; min-width: 36px; }
+#app#app.m-phone .cb-rules-words .cb-more { font-size: 13px; white-space: nowrap; margin: 0; }
+#app#app.m-phone .cb-tower:has(.cb-rules-words) { height: auto !important; max-height: none !important; padding-block: 10px; align-items: center; }
+#app#app.m-phone .cb-tower:has(.cb-rules-words) .cb-tower-in { overflow: visible; height: auto; }
+/* v10.33.0 (D.6) : fenêtre basse (1366x768) : tout le bloc « Ouvrier » tient sans défiler, la case « Remplacer automatiquement » comprise. */
+@media (max-height: 1100px) {
+  #app#app#app:not(.m-phone) .d-bs-side .bs-idle-none { gap: 3px; margin: 3px 0; padding: 5px 10px 7px; }
+  #app#app#app:not(.m-phone) .d-bs-side .bs-idle-none > span { font-size: 13px; line-height: 1.25; }
+  #app#app#app:not(.m-phone) .d-bs-side .bs-idle-btns .btn { min-height: 34px; font-size: 14px; }
+  #app#app#app:not(.m-phone) .d-bs-side:has(.bs-idle-none) .bs-autorep { min-height: 30px; margin-top: 2px; }
+}
+/* v10.33.0 (D.6) : PC bas (1366x768), aucun compagnon libre : le titre « Ouvrier » est déjà dit par le cadre orange : la ligne de coût en bas du panneau n'est plus coupée au repos. */
+@media (max-height: 800px) {
+  #app#app#app:not(.m-phone) .d-bs-side:has(.bs-idle-none) .bs-wblock > .bs-block-title { display: none; }
+  #app#app#app:not(.m-phone) .d-bs-side:has(.bs-idle-none) .bs-wblock { padding-top: 2px; }
+  #app#app#app.page-ui:not(.m-phone):not(.page-narrow) .d-bs-side:has(.bs-idle-none) .bs-go { position: static; margin: 0; padding: 4px 0 0; background: none; border: 0; }
+}
+/* v10.33.0 (D.6) : colonne de droite du Bastion qui défile (1366x768) : un léger fondu en bas montre qu'il y a une suite, au lieu d'une ligne coupée net. */
+@media (max-height: 800px) {
+  #app#app#app.page-ui:not(.m-phone):not(.page-narrow) .d-bs-side:is(:has(.bs-idle-none), :has(.bs-wgrid))::after { content: ''; display: block; position: sticky; bottom: 0; height: 26px; margin-top: -26px; background: linear-gradient(rgba(13, 20, 38, 0), #0d1426 85%); pointer-events: none; z-index: 5; }
+}

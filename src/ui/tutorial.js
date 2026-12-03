@@ -69,7 +69,7 @@ const isNav = (sel) => sel.startsWith('#tabs') || sel.startsWith('[data-sub');
 const shownOn = new Map();
 export function pickStep(state, root, full, panelOpen = false, screen = panelOpen ? 'panel' : 'scene', advice = null) {
   // Rien pendant le prologue, le tutoriel, une fenêtre ou une animation (fenêtres en file, une seule à la fois).
-  if (typeof document !== 'undefined' && document.querySelector('#prologue, .tour, .cinematic, .wb-overlay, .fest-hub, .summon-fx, #modal:not(.hidden), #loot-sheet:not(.hidden), .howto-card, .learn-card')) return null;
+  if (typeof document !== 'undefined' && document.querySelector('#prologue, .tour, .cinematic, .wb-overlay, .fest-hub, .summon-fx, #modal:not(.hidden), #loot-sheet:not(.hidden), .howto-card, .learn-card, .road-bubble')) return null; // v10.33 (B.1) : une seule carte à la fois
   const already = shownOn.get(screen);
   for (const st of TUTO_STEPS) {
     if (has(state, st.id) || !st.when(state, full)) continue;
@@ -222,4 +222,22 @@ export function updateTutorial(state, root, full, panelOpen = false, translate =
       bubble.classList.add('tuto-down');
     }
   }
+  placeAboveConsole(bubble, step, panelOpen, Z, innerHeight);
+}
+
+// v10.33 (B.5) : téléphone (et PC si elle tombe sur la console), scène : la bulle « Nouveau : … » + OK ne couvre jamais Avancer, Boosts ni les attaques (tout est dans la
+// console du bas) : elle se pose juste au-dessus de la console, à gauche, sur le sol de la scène ; le doigt, lui, montre le bouton.
+function placeAboveConsole(bubble, step, panelOpen, Z, innerHeight) {
+  if (panelOpen) return;
+  const cc = document.getElementById('combat-console');
+  const c0 = cc?.getBoundingClientRect();
+  if (!c0 || c0.height < 20 || c0.top / Z < innerHeight / 2) return;
+  const phone = Boolean(document.getElementById('app')?.classList.contains('m-phone'));
+  const b0 = bubble.getBoundingClientRect();
+  const touches = b0.bottom > c0.top && b0.top < c0.bottom && b0.right > c0.left && b0.left < c0.right;
+  if (!phone && !touches) return; // PC : seulement si elle tombe sur la console
+  bubble.style.left = '8px';
+  bubble.style.top = '';
+  bubble.style.bottom = `${Math.round(innerHeight - c0.top / Z + 6)}px`;
+  bubble.classList.remove('tuto-down'); // plus de flèche vers le bas : elle montrait la console, pas le menu
 }

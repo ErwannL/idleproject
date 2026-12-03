@@ -24,16 +24,20 @@ const GO = {
 const NOTE = '.why-off, .why-auto, .cost-missing, .m-note.bad, .fg-now';
 const KEEP = '.m-sheet, .unit-pop, [role="dialog"], .upg-buy, .m-uprow, .upg-card';
 
-export function primaryRule(tab, view = {}) {
+// v10.33 (A.3) : tant qu'aucun donjon n'est ouvert, la Carte n'a rien à proposer d'autre que d'avancer : « Avancer » (le héros reprend la route,
+// la fenêtre se ferme ; si l'avance automatique est coupée, c'est l'action « advance »). « Voir les donjons » arrive avec l'onglet Donjons.
+export const ADVANCE_RULE = ['Avancer', 'campaign', null, '', 'close-panel'];
+export function primaryRule(tab, view = {}, opts = {}) {
+  if (tab === 'campaign' && opts.dungeonsOpen === false) return opts.autoAdvance === false ? [...ADVANCE_RULE.slice(0, 4), 'advance'] : ADVANCE_RULE;
   if (tab === 'forge') return GO[view.forgeSeg === 'craft' ? 'forgeCraft' : view.forgeSeg === 'fuse' ? 'forgeFuse' : 'forge'];
   return GO[tab] ?? null;
 }
 
-export function withPrimary(html, { tab, view = {}, phone = true } = {}) {
+export function withPrimary(html, { tab, view = {}, phone = true, dungeonsOpen = true, autoAdvance = true } = {}) {
   if (typeof document === 'undefined') return html;
   // v10.32 (PC) : l'Équipement a déjà ses actions (Améliorer, Équiper, Équipement rapide) : pas de « Trouver des objets » géant.
   if (!phone && tab === 'inventory') return html;
-  const rule = primaryRule(tab, view);
+  const rule = primaryRule(tab, view, { dungeonsOpen, autoAdvance });
   if (!rule) return html;
   const tpl = document.createElement('template');
   tpl.innerHTML = html;
@@ -42,7 +46,7 @@ export function withPrimary(html, { tab, view = {}, phone = true } = {}) {
   const golds = [...tpl.content.querySelectorAll('.m-btn-gold, .btn-gold')].filter((g) => !g.closest(KEEP));
   if (golds.some((g) => !g.disabled && g.getAttribute('aria-disabled') !== 'true')) return html; // déjà un doré actif
   // Doré grisé : il perd son doré (le doré est réservé à ce qu'on peut faire), la raison monte au-dessus du nouveau bouton.
-  const [label, go, view2, dflt] = rule;
+  const [label, go, view2, dflt, act] = rule;
   let why = '';
   for (const g of golds) {
     const near = [g.nextElementSibling, g.parentElement?.nextElementSibling, g.closest('.m-card, .card')?.querySelector(NOTE)].find((n) => n?.matches?.(NOTE) || n?.querySelector?.(NOTE));
@@ -54,11 +58,11 @@ export function withPrimary(html, { tab, view = {}, phone = true } = {}) {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = `${phone ? 'm-btn m-btn-gold' : 'btn btn-gold'} primary-go`;
-  b.dataset.action = 'open-tab';
-  b.dataset.value = go;
+  b.dataset.action = act ?? 'open-tab';
+  if (!act) b.dataset.value = go;
   if (view2) b.dataset.view = JSON.stringify(view2);
   if (why) b.dataset.whyLine = why;
-  b.textContent = `${label} ›`;
+  b.textContent = act ? label : `${label} ›`;
   frame.appendChild(b);
   return tpl.innerHTML;
 }

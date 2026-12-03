@@ -146,7 +146,14 @@ function carnetHtml(c, phone, mphone) {
 // libre (entre la carte de zone et les boosts) ; le reste passe dans « + », qui déplie une seconde rangée.
 const SHORT = { market: 'Marché', rift: 'Faille', wheel: 'Roue', arena: 'Arène', bastion: 'Bastion', chest: 'Coffre', bounty: 'Prime' };
 export const shortName = (x) => x.short ?? SHORT[x.id] ?? x.name; // v10.14 : « Fête » pendant les Fêtes du mois
+// v10.33 (B.2) : une seule pastille rouge chiffrée dans la rangée (la plus utile : l'icône « chaude », sinon la première prête,
+// sinon la première avec un badge) ; les autres passent en petit point discret (même information, sans crier).
+export function loudDot(items) {
+  const withBadge = items.filter((x) => x.badge);
+  return withBadge.find((x) => x.hot) ?? withBadge.find((x) => x.ready) ?? withBadge[0] ?? null;
+}
 function columnHtml(items, max, expanded) {
+  const loud = loudDot(items);
   const cut = items.length > max ? Math.max(1, max - 1) : items.length;
   const shown = expanded ? items : items.slice(0, cut);
   const more = items.length > cut ? `<button class="hq-ev hq-more" data-action="hq-more" aria-label="Plus d'événements" aria-expanded="${expanded}"><span class="hq-ev-art"><span class="hq-more-sign">${expanded ? '−' : '+'}</span></span><i class="hq-ev-timer empty">·</i><small>${expanded ? 'Moins' : `${items.length - cut} de plus`}</small></button>` : '';
@@ -155,7 +162,7 @@ function columnHtml(items, max, expanded) {
   return shown.map((x) => `<button class="hq-ev${x.hot ? ' hot' : ''}${x.ready ? ' ready' : ''}" data-hq="${x.id}" data-action="${x.action}" ${x.value ? `data-value="${x.value}"` : ''} title="${escapeHtml(x.title ?? x.name)}">
       <span class="hq-ev-art"><img class="px" src="${x.art}" alt=""></span>
       <i class="hq-ev-timer${x.timer ? '' : ' empty'}">${escapeHtml(x.timer || '·')}</i>
-      ${x.badge ? `<b class="hq-dot">${x.badge > 9 ? '9+' : x.badge}</b>` : ''}<small>${escapeHtml(shortName(x))}</small></button>`).join('') + more;
+      ${x.badge ? (x === loud ? `<b class="hq-dot">${x.badge > 9 ? '9+' : x.badge}</b>` : '<b class="hq-dot quiet" aria-hidden="true"></b>') : ''}<small>${escapeHtml(shortName(x))}</small></button>`).join('') + more;
 }
 function bountyHtml(b) {
   return `<span class="hb-frame"></span><img class="px hb-boss" src="assets/ui/art102/${BOSS_ART[b.dungeon] ?? 'boss_frost_wyrm'}.png" alt="">

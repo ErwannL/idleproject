@@ -289,3 +289,21 @@
 #app.m-phone .em19 .em-bag-tabs .m-chip { padding: 0 8px; gap: 4px; font-size: 12px; }
 #app.m-phone .em19 button.m-btn.em-ico-btn { width: 40px; min-width: 40px; }
 @media (max-width: 380px) { #app.m-phone .em19 .em-bag-tabs .m-chip > img { display: none; } } /* 360 px : « Sac » et « Réserve » tiennent à côté du filtre et du tri */
+
+/* v10.33.0 (A.4) : stat qui baisse, en rouge sous « Équiper » */
+#app.m-phone .em-loss { margin: 6px 0 0; text-align: center; font-size: 14px; font-weight: 800; color: var(--m-ko); line-height: 1.25; }
+/* v10.33.0 (A.4) : panneau « Équiper » à la hauteur de son contenu (au plus 262 px) : la ligne rouge sous « Équiper » ne passe plus sous la barre du bas */
+#app.m-phone #eq-sheet .em-panel.em-panel-equip { height: auto; max-height: 340px; min-height: 0; }
+#app.m-phone #eq-sheet .em-panel.em-panel-equip > .m-btn-gold { margin-top: 6px; }
+@media (max-height: 820px) { #app.m-phone #eq-sheet .em-panel.em-panel-equip { max-height: 330px; } }
+/* Beaucoup de lignes « avant » » après » : elles défilent, « Équiper » et la ligne rouge restent toujours visibles en bas du panneau */
+#app.m-phone #eq-sheet .em-panel.em-panel-equip > .m-btn-gold { position: sticky; bottom: 0; z-index: 2; }
+#app.m-phone #eq-sheet .em-panel.em-panel-equip:has(> .em-loss) > .m-btn-gold { bottom: 26px; }
+#app.m-phone #eq-sheet .em-panel.em-panel-equip > .em-loss { position: sticky; bottom: 0; z-index: 2; margin: 0; padding: 4px 0 0; background: #0f1730; flex: none; }
+#app.m-phone #eq-sheet .em-dock:has(> .em-panel-equip) { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+#app.m-phone #eq-sheet .em-dock:has(> .em-panel-equip) > .m-modes { flex: none; }
+#app.m-phone #eq-sheet .em-dock > .em-panel.em-panel-equip { flex: 0 1 auto; min-height: 110px; }
+/* La fiche d'objet tient dans la fenêtre : le corps rétrécit, les statistiques défilent, le dock (modes + « Équiper » + ligne rouge) reste visible */
+#app.m-phone #eq-sheet:has(.em-sheet-scroll) > .m-sheet-body { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+#app.m-phone #eq-sheet .em-sheet-scroll { flex: 1 1 0 !important; min-height: 96px !important; overflow-y: auto !important; overflow-x: hidden !important; padding-bottom: 6px !important; }
+#app.m-phone .em-loss { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; }

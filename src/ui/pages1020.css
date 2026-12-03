@@ -85,7 +85,7 @@
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-who .de-slots .m-tilewrap { gap: 2px; font-size: 12px; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-who .m-stats2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-who .m-stats2 .m-stat { min-height: 0; height: 34px; padding: 2px 8px; display: flex; align-items: center; gap: 6px; }
-#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-who .m-stats2 .m-stat :is(.m-k) { display: none; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-who .m-stats2 .m-stat :is(.m-k) { display: block; flex: 0 1 auto; font-size: 13px; white-space: nowrap; } /* v10.33 (A.4) : le mot du chiffre (Dégâts, PV, Vitesse, Critique) */
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-who .m-stats2 .m-stat img { width: 18px; height: 18px; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-who .m-stats2 .m-stat .m-v { font-size: 14px; margin-left: auto; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-who .m-stats2 .m-stat:nth-child(n + 5) { display: none; }
@@ -115,9 +115,9 @@
 /* « à la place de … » : tableau court sur 2 colonnes (Dégâts/s, Vie, Vitesse, Critique). */
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-det .de-cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 4px 10px; margin: 0; padding: 6px 8px; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-det .de-cmp > * { margin: 0 !important; min-height: 0 !important; padding: 2px 4px !important; font-size: 13px; }
-#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-det .de-cmp > .em-ba { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 0 4px; align-items: baseline; }
-#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-det .de-cmp > .em-ba > .em-ba-k { grid-column: 1 / -1; font-size: 12px; color: var(--m-soft); }
-#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-det .de-cmp > .em-ba > :not(.em-ba-k) { font-size: 13px; overflow-wrap: anywhere; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-det .de-cmp > .em-ba { display: flex; flex-wrap: wrap; gap: 0 4px; align-items: baseline; }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-det .de-cmp > .em-ba > .em-ba-k { flex: 1 0 100%; font-size: 12px; color: var(--m-soft); }
+#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-det .de-cmp > .em-ba > :not(.em-ba-k) { font-size: 13px; white-space: nowrap; } /* v10.33 : un chiffre n'est jamais cassé ; c'est le « b » entier qui passe à la ligne */
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-det .de-panel { display: flex; flex-flow: row wrap; align-items: center; gap: 8px; padding: 8px; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-det .de-panel > * { flex: 1 1 100%; min-width: 0; }
 #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-det .de-panel > :is(.em-lvlup, .m-costs) { flex: 1 1 0; justify-content: center; order: -1; }
@@ -243,3 +243,10 @@
 #app#app#app:not(.m-phone) #panel .de-who .de-whos .em-who.on { box-shadow: 0 0 0 3px #f5c542; }
 #app#app#app:not(.m-phone) #panel .de-who .eq-art ~ .eq-live { display: none !important; }
 #app#app#app:not(.m-phone) #panel .de-who .de-slots .m-grid { justify-content: center; grid-template-columns: repeat(3, 60px); }
+
+/* v10.33.0 (A.3/A.4) : 1366 × 768, colonne du héros : les 3 boutons du bas (Équipement rapide, Ensembles, Toute l'équipe) ne sont plus coupés par le cadre */
+@media (max-height: 800px) {
+  #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-who { gap: 4px; }
+  #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-who .de-slots .m-tile.s96 { --m-s: 52px; }
+  #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .de-who .m-stats2 .m-stat { height: 32px; }
+}

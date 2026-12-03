@@ -341,7 +341,7 @@ test('fiche d\'objet : coût pièce par pièce (cases vertes / rouges), bandeau 
   for (const t of ['Équipement rapide', 'Étoiles', 'Compétences']) assert.ok(unit.includes(`<span>${t}`), t);
   for (const t of ['Attaque', 'PV', 'Défense', 'Recharge']) assert.ok(unit.includes(`<span class="m-k">${t}</span>`), t);
   const hero = inventoryPanel.render(uiWith(), e);
-  assert.ok(!hero.includes('data-value="stars"') && hero.includes('Dégâts/s') && hero.includes('Critique'), 'héros : pas de bouton Étoiles');
+  assert.ok(!hero.includes('data-value="stars"') && hero.includes('>Dégâts<') && hero.includes('Critique'), 'héros : pas de bouton Étoiles');
 });
 
 test('glossaire et phrase de la Forge', () => {

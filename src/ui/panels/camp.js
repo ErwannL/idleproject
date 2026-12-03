@@ -109,7 +109,7 @@ function shortReason(reason) {
 const SHORT_NAME = { forge: 'Forge', library: 'Bibliothèque', mine: 'Mine', training: 'Camp', trade: 'Marché', expeditions: 'Expéditions', // v10.16 (B3) : mots entiers, jamais de point d'abréviation
   enchant: 'Enchantement', menagerie: 'Ménagerie', observatory: 'Observatoire', runes: 'Runes', ascension: 'Ascension', wonder: 'Merveille' };
 const shortName = (def) => SHORT_NAME[def.id] ?? def.name;
-const phoneName = (def) => (def.id === 'enchant' ? 'Enchan\u00ADtement' : shortName(def)); // césure douce pour le très petit écran
+const phoneName = (def) => shortName(def); // v10.33.0 (D.9) : le nom reste entier (plus de césure « Enchan-tement »)
 function shortTime(txt) {
   return String(txt).replace(/(\d+) h (\d+)( min)?/, '$1h$2').replace(/(\d+) min (\d+)( s)?/, '$1m$2').replace(/(\d+) min\b/, '$1m').replace(/(\d+) j (\d+) h/, '$1j$2h').replace(/(\d+) s\b/, '$1s');
 }
@@ -698,11 +698,13 @@ function workerBlock(ui, state, def) {
   const shown = more ? all : all.slice(0, all.length > room + 1 ? room : room + 1);
   const trade = Object.entries(TRADES).find(([, t]) => t.building === def.id)?.[0];
   const head = c ? workerNow(state, c, def, ui)
-    : `${departedBanner(state, def)}<div class="bs-idle-box" role="status"><b>Ce bâtiment est à l'arrêt : choisis un ouvrier</b><span>Touche un portrait ci-dessous pour le poser ici ↓</span>${(state.ui.hints ?? []).includes('bastion-worker') ? '' : '<small class="bs-idle-tip">Pose un compagnon : sans ouvrier, rien n\'avance.</small>'}</div>`;
+    : !PHONE && !list.length // v10.33.0 (D.6) : aucun compagnon libre : on le dit, avec deux boutons (PC)
+      ? `${departedBanner(state, def)}<div class="bs-idle-box bs-idle-none" role="status"><b>Ce bâtiment est à l'arrêt : il lui faut un ouvrier</b><span>Tous tes compagnons sont dans l'équipe. Retire-en un de l'équipe, ou invoque un nouveau compagnon.</span><div class="bs-idle-btns"><button type="button" class="btn" data-action="open-tab" data-value="companions">Mon équipe</button><button type="button" class="btn" data-action="open-tab" data-value="summon">Invoquer</button></div></div>`
+      : `${departedBanner(state, def)}<div class="bs-idle-box" role="status"><b>Ce bâtiment est à l'arrêt : choisis un ouvrier</b><span>Touche un portrait ci-dessous pour le poser ici ↓</span>${(state.ui.hints ?? []).includes('bastion-worker') ? '' : '<small class="bs-idle-tip">Pose un compagnon : sans ouvrier, rien n\'avance.</small>'}</div>`;
   const grid = full && !list.some((x) => workerBuilding(state, x.id))
     ? `<p class="muted">Places prises (${workerSlots(state)})</p>`
     : all.length ? `<div class="bs-wgrid">${shown.map(([x, why]) => workerCard(state, x, def.id, x.id === bestId, why)).join('')}${all.length > shown.length ? `<button class="bs-wmore" data-action="bastion-more" data-value="${def.id}">+${all.length - shown.length}</button>` : ''}</div>`
-      : '<p class="muted">Aucun compagnon libre</p>';
+      : (!PHONE && !c ? '' : '<p class="muted">Aucun compagnon libre</p>'); // v10.33.0 (D.6) : sur PC le cadre orange le dit déjà
   return `<div class="bs-block bs-wblock"><div class="bs-block-title">Ouvrier${trade ? ` <img class="px bs-tradeico" src="${tradeArt(trade)}" alt="" title="Métier conseillé : ${escapeHtml(TRADES[trade].label)} (+${WORKER_RULES.tradeBonusPct} %)">` : ''}</div>${head}${grid}${autoReplaceRow(state)}</div>`;
 }
 

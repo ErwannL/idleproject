@@ -570,3 +570,6 @@ PATTERNS.unshift(...patterns1031F(lookup));
 import { EXACT_1032G, patterns1032G } from './ko-1032-g.js';
 for (const [k, v] of Object.entries(EXACT_1032G)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
 PATTERNS.unshift(...patterns1032G(lookup));
+// v10.33 (AC) : carte 1/3 du tutoriel, coffre de butin en attente (./ko-1033-ac.js).
+import { EXACT_1033AC } from './ko-1033-ac.js';
+for (const [k, v] of Object.entries(EXACT_1033AC)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;

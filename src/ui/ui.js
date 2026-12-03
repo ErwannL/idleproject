@@ -199,6 +199,7 @@ import { MENUS, SUB_LABELS, SUB_SHORT, TAB_LEAD, navPath, hostMenu, badgeText } 
 import { explainDisabled } from './why-off.js'; // v10.16 (B5)
 import { ELEMENTS, zoneElement } from '../core/elements.js'; // v9.3.1 : types
 import { syncPage } from './page.js'; // v10.4 (partie 1) : pages plein écran
+import { newsShown, otherCardOpen } from './news-line.js'; // v10.33 (B.3, B.1)
 import { withPrimary } from './primary-action.js'; // v10.31 (J) : un bouton doré d'action principale par écran
 import { dockGold, fillDock, footDock } from './gold-dock.js'; // v10.17.1 (6) : bouton doré principal en bas du cadre
 
@@ -287,8 +288,9 @@ function formatMult(n) {
   return n >= 1000 ? formatNumber(n) : n.toFixed(1).replace('.', ',');
 }
 
-function boostText(b) {
-  const parts = [`×${formatMult(b.gold)}`];
+// v10.33 (A.4) : PC, le badge dit ce qu'il multiplie vraiment : l'or et l'XP (les mêmes facteurs), ou l'or seul si une bénédiction les sépare.
+function boostText(b, word = false) {
+  const parts = [`${word ? (Math.abs(b.gold - b.xp) < 0.005 ? 'Or et XP ' : 'Or ') : ''}×${formatMult(b.gold)}`];
   if (b.secondsLeft > 0) parts.push(boostDuration(b.secondsLeft));
   else if (b.weekend) parts.push('Week-end');
   return parts.join(' · ');
@@ -975,6 +977,7 @@ export class UI {
     this.tab = tab;
     this.view.bulkArmed = false;
     this.newTabs.delete(tab);
+    this.clearNewsLine(tab); // v10.33 (B.3)
     this.$('panel').classList.remove('hidden');
     this.root.classList.add('panel-open');
     this.syncMPhone();
@@ -2083,15 +2086,22 @@ export class UI {
   // Fil d'actualité : un seul message affiché par image (le dernier) — avant, chaque butin forçait un
   // recalcul de mise en page (des centaines par seconde à grande vitesse).
   // Un message d'action (toast) n'est pas écrasé par le butin de la même image.
-  news(text, color = null, priority = 0) {
+  news(text, color = null, priority = 0, tab = null) {
     if (this.pendingNews && this.pendingNews[2] > priority) return;
-    this.pendingNews = [text, color, priority];
+    this.pendingNews = [text, color, priority, tab];
+  }
+
+  // v10.33 (B.3) : la ligne d'info s'efface seule (NEWS_TTL_MS) ; « Nouvel onglet : … » dès que cet onglet a été ouvert.
+  clearNewsLine(openedTab = null) {
+    if (!this.newsEntry) return;
+    if (!newsShown(this.newsEntry, { now: performance.now(), openedTab })) { this.newsEntry = null; this.$('news')?.classList.add('empty'); }
   }
 
   flushNews() {
-    if (!this.pendingNews) return;
-    const [text, color] = this.pendingNews;
+    if (!this.pendingNews) { this.clearNewsLine(); return; }
+    const [text, color, , tab] = this.pendingNews;
     this.pendingNews = null;
+    this.newsEntry = { tab, at: performance.now() };
     const el = this.$('news-text');
     el.textContent = text;
     el.style.color = color ?? '';
@@ -2516,7 +2526,7 @@ export class UI {
       btn.style.setProperty('--cd', active > 0 ? 0 : cd / rush.cooldown);
       btn.querySelector('.rush-time').textContent = active > 0 ? `${Math.ceil(active)}` : cd > 0 ? (cd >= 60 ? `${Math.ceil(cd / 60)}m` : `${Math.ceil(cd)}`) : '';
     }
-    if (boostOn) this.setText('boost', boostText(boost));
+    if (boostOn) this.setText('boost', boostText(boost, !this.root?.classList.contains('m-phone')));
   }
 
   // Compétences sur la scène : elles se lancent TOUTES SEULES ; le cadran montre leur recharge, un clic ouvre leur
@@ -2687,7 +2697,8 @@ export class UI {
     if (!q) return;
     const modal = typeof document !== 'undefined' && document.getElementById('modal');
     const panelOpen = Boolean(this.tab) || Boolean(modal && !modal.classList.contains('hidden'));
-    const { stop, start } = q.tick(Date.now(), { panelOpen, bossFight: Boolean(this.bossFight) }); // v10.20 (7.1)
+    const cardOpen = typeof document !== 'undefined' && Boolean(document.querySelector('.learn-card, .howto-card, .res-bubble, .best-card, .tour, .road-bubble, .beh-card, #tuto-layer .tuto-bubble')); // v10.33 (B.6, B.1) : le moment fort attend toute carte d'info
+    const { stop, start } = q.tick(Date.now(), { panelOpen, bossFight: Boolean(this.bossFight), cardOpen }); // v10.20 (7.1)
     if (stop?.cine) stopCinematic();
     if (stop?.box) stop.box.remove();
     if (start?.kind === 'danger') showBossWarning(start.plan);
@@ -2806,8 +2817,12 @@ export class UI {
   // v10.13 (9) : le conseil du Sceau pour un candidat donné (mini-quête, mentor) — une seule fonction, lue par le Sceau comme par le doigt.
   resolveSeal(n, st) {
     const q = st && currentQuest(st);
+    // v10.33.0 (D.4) : une récompense qui attend depuis plus d'une minute garde le Sceau sur « Récupérer » (rien ne passe devant).
+    const waitingN = (this.nctx?.claims ?? []).filter((c) => !c.blocked).length;
+    if (waitingN) this.claimSince ??= Date.now(); else this.claimSince = null;
+    const longWait = waitingN > 0 && n?.id === 'claim' && Date.now() - this.claimSince > 60000;
     // v10.1 (P1) : une consigne de quête mise de côté (revenue 3 fois) ne repasse pas devant pendant 10 minutes.
-    if (q && !((this.sealAside?.quest ?? 0) > Date.now())) {
+    if (q && !longWait && !((this.sealAside?.quest ?? 0) > Date.now())) {
       // v9.10 (4) : une mini-quête en cours passe avant « Tout récupérer » ; « Équipe un objet » équipe d'un appui.
       const steps = questSteps(st, q);
       const i = steps.findIndex((x) => !x.done);
@@ -2828,7 +2843,7 @@ export class UI {
     }
     // v9.9 (K2/K4) : plus de progrès depuis 10 minutes → la première carte du Conseil du mentor.
     const stalled = st && ((st.playSeconds ?? 0) - (st.recordAt ?? st.playSeconds ?? 0) > 600 || (st.playSeconds ?? 0) - (st.ui?.wallAt ?? -1e9) < 1800);
-    if (stalled && n && ['goal', 'advance', 'claim', 'rebirth'].includes(n.id)) {
+    if (stalled && n && !longWait && ['goal', 'advance', 'claim', 'rebirth'].includes(n.id)) {
       const t = sealMentorTip(st, (st.ui.mentorSummon ??= {})); // v10.19 (6.2) : « compagnon de Feu » au plus une fois / 10 min, 2 fois sans effet au plus
       if (t) n = { id: 'mentor', text: t.text, tab: t.tab, view: t.view, point: t.point };
     }
@@ -2897,6 +2912,22 @@ export class UI {
     const mini = (st.ui.sealMiniUntil ?? 0) > (st.playSeconds ?? 0) && n.id !== 'quest';
     btn.classList.toggle('na-mini', mini);
     btn.dataset.short = sealShort(n);
+    this.fitSeal(btn, n); // v10.33 (B.4)
+  }
+
+  // v10.33 (B.4) : le conseil du gros bouton n'est jamais coupé : 2 lignes au plus ; si le texte ne tient pas, le bouton garde
+  // un mot court (« Conseil ») et le texte entier passe dans l'infobulle / le « ? » (title, aria-label).
+  fitSeal(btn, n) {
+    const t = this.$('next-action-text');
+    if (!t || btn.classList.contains('hidden')) return;
+    const now = performance.now();
+    const key = `${n.text}|${btn.clientWidth}`;
+    if (this.sealFit?.key === key || now - (this.sealFit?.at ?? 0) < 400) return;
+    this.sealFit = { key, at: now };
+    const put = (x) => { if (t.textContent !== x) t.textContent = x; };
+    put(n.text);
+    const over = () => t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1;
+    if (over() && !sealShort(n).startsWith('›')) { put(sealShort(n).replace(/^\S+\s/, '')); btn.title = n.text; btn.setAttribute('aria-label', n.text); } else { btn.removeAttribute('title'); btn.removeAttribute('aria-label'); }
   }
 
   // Un Sceau qui change sans avoir été touché compte comme ignoré ; 3 fois → réduit 1 heure.
@@ -3193,6 +3224,8 @@ export class UI {
     const host = this.$('stage-area');
     if (!b || !host) return;
     host.querySelector('.beh-card')?.remove();
+    // v10.33 (B.1) : la carte d'un comportement attend que la rencontre de route (ou une autre carte) soit passée.
+    if (otherCardOpen(document) || this.announcer?.current?.kind === 'moment') { clearTimeout(this.behWait); this.behWait = setTimeout(() => this.showBehaviorCard(id, parried), 2500); return; }
     const el = document.createElement('div');
     el.className = 'beh-card';
     el.style.setProperty('--bc', b.color);
@@ -3388,7 +3421,7 @@ export class UI {
         this.newTabs.add(tab);
         const menuBtn = this.root.querySelector(`#tabs button[data-menu="${MENUS.find((m) => m.tabs.includes(tab))?.id}"]`);
         setTimeout(() => uiFx.unlockFx(menuBtn), 0); // v9.2.6 : après l'affichage du bouton
-        this.news(`Nouvel onglet : ${navPath(tab)}`, '#7fe0a0', 1);
+        this.news(`Nouvel onglet : ${navPath(tab)}`, '#7fe0a0', 1, tab);
         this.celebrate(`menu-${tab}`, 'Nouveau !', navPath(tab)); // v9.3.8
       }
       this.tabVisible[tab] = show;
@@ -3454,7 +3487,7 @@ export class UI {
         : BANNER[this.tab] ? `assets/ui/art98/${BANNER[this.tab]}.png` : BANNER101[this.tab] ? `assets/ui/art101/${BANNER101[this.tab]}.png` : null);
     const lead = TAB_LEAD[this.tab] ? `<p class="tab-lead">${escapeHtml(TAB_LEAD[this.tab])}</p>` : '';
     const banner = pageOn ? '' : src ? `<div class="art-banner-wrap"><img class="px art-banner" src="${src}" loading="lazy" alt="" aria-hidden="true">${lead}</div>` : lead;
-    const html = dockGold(withPrimary(lexify(help + banner + this.introCard(this.tab, state) + panel.render(this, state)), { tab: this.tab, view: this.view, phone: Boolean(this.root?.classList.contains('m-phone')) }), Boolean(this.root?.classList.contains('m-phone'))); // v9.7.1 (lot 5) : lexique ; v10.17.1 (6) : bouton doré en bas du cadre
+    const html = dockGold(withPrimary(lexify(help + banner + this.introCard(this.tab, state) + panel.render(this, state)), { tab: this.tab, view: this.view, phone: Boolean(this.root?.classList.contains('m-phone')), dungeonsOpen: this.tabVisible.dungeons !== false, autoAdvance: state.autoAdvance !== false }), Boolean(this.root?.classList.contains('m-phone'))); // v9.7.1 (lot 5) : lexique ; v10.17.1 (6) : bouton doré en bas du cadre
     if (this.morphTab === this.tab && body.firstChild) morph(body, html);
     else body.innerHTML = html;
     this.morphTab = this.tab;
@@ -3793,7 +3826,8 @@ export class UI {
     if (!host) return;
     // v10.2 (4.2) : un seul message à lire à la fois — pendant une carte de déblocage, une bulle de ressource ou une
     // autre carte d'objet, celle-ci attend son tour (la plus récente remplace les plus anciennes en attente).
-    if (document.querySelector('.learn-card, .howto-card, .res-bubble, .best-cards .best-card')) {
+    // v10.33 (B.6, C) : aussi pendant une scène « Lien » (.cinematic), et sur PC pendant un panneau ou le coffre de butin.
+    if (document.querySelector('.learn-card, .howto-card, .res-bubble, .best-cards .best-card, .cinematic') || (!this.root?.classList?.contains('m-phone') && (this.tab || this.lootBag?.open))) {
       this.bestQueue = [item, unitId];
       clearTimeout(this.bestQueueT);
       this.bestQueueT = setTimeout(() => { const q = this.bestQueue; this.bestQueue = null; if (q) this.bestItemCard(...q); }, 2500);
@@ -3857,6 +3891,9 @@ export class UI {
     if (!e || typeof document === 'undefined') return;
     const host = this.$('stage-area');
     if (!host || host.querySelector('.road-bubble')) return;
+    // v10.33 (B.1) : une seule carte d'info sur la scène : la rencontre attend son tour (autre carte, bulle du tutoriel, fenêtre).
+    // (main.js rappelle showEncounter à chaque image tant que la rencontre est ouverte : pas de minuteur ici.)
+    if (otherCardOpen(document) || this.announcer?.current?.kind === 'moment') return; // et pas pendant un « Moment fort » (3 s)
     const el = document.createElement('div');
     el.className = 'road-bubble';
     el.innerHTML = `<div class="rb-head">${img(e.icon)}<div><b>${escapeHtml(e.title)}</b><span>${escapeHtml(e.text)}</span></div></div>

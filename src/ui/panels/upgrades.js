@@ -65,7 +65,14 @@ function effect(key, cur, next) {
 
 // v9.9 (K14) : Renaissance toujours en vue, dernière ligne des Améliorations, avec son gain sur le bouton ; grisée avec la
 // raison tant qu'elle n'est pas rentable.
+// v10.33 (A.3) : tant qu'elle ne sert à rien, la ligne n'est pas là : elle apparaît au boss du monde 1 (étape 10 passée ou premier boss
+// battu) ou dès l'étape où la Renaissance est possible. Une fois vue, une partie la garde (records.bestStage ne redescend pas).
+export function rebirthShown(state) {
+  const best = Math.max(state.maxStage ?? 1, state.records?.bestStage ?? 1);
+  return best > 10 || (state.records?.bossesDefeated ?? 0) >= 1 || best >= REBIRTH.minStage || canRebirth(state);
+}
 function rebirthRow(state, gold = true) {
+  if (!rebirthShown(state)) return '';
   const gainPct = Math.round((PRESTIGE.rebirthMultiplier ** rebirthGain(state) - 1) * 100);
   const ok = canRebirth(state) && !rebirthBlocked(state) && rebirthWorth(state);
   const why = !canRebirth(state) ? (state.maxStage < REBIRTH.minStage ? `Rentable à l'étape ${stageLabel(REBIRTH.minStage)}` : 'Termine la mini-quête « Renaissance »')
@@ -271,7 +278,7 @@ export default {
       const rbGain = Math.round((PRESTIGE.rebirthMultiplier ** rebirthGain(state) - 1) * 100);
       const rbOk = canRebirth(state) && !rebirthBlocked(state) && rebirthWorth(state);
       const rbWhy = !canRebirth(state) ? (state.maxStage < REBIRTH.minStage ? `Rentable à l'étape ${stageLabel(REBIRTH.minStage)}` : 'Termine la mini-quête « Renaissance »') : rebirthBlocked(state) ?? (rebirthWorth(state) ? '' : 'Rentable un peu plus loin');
-      const rebirth = fam?.id === 'earn' || fams.length === 1 ? `<div class="m-card m-uprebirth"><div class="m-rb-t">${img('icon_star')}<b>Renaissance</b><small>+${rbGain} % dégâts, PV et or, pour toujours</small></div>${mBtn(rbOk ? `Renaître · +${rbGain} %` : rbWhy, { action: 'rebirth', disabled: !rbOk })}</div>` : '';
+      const rebirth = rebirthShown(state) && (fam?.id === 'earn' || fams.length === 1) ? `<div class="m-card m-uprebirth"><div class="m-rb-t">${img('icon_star')}<b>Renaissance</b><small>+${rbGain} % dégâts, PV et or, pour toujours</small></div>${mBtn(rbOk ? `Renaître · +${rbGain} %` : rbWhy, { action: 'rebirth', disabled: !rbOk })}</div>` : '';
       return `<div class="m-frame m-hero m-up">${mTitle('icon_upgrade', 'Améliorations', true)}${head}${modes}
         <div class="m-uplist">${list || '<p class="m-note">Tout est au maximum ✓</p>'}</div>${rebirth}
         ${beginner ? '<p class="m-note">D\'autres améliorations s\'ouvrent au fil des boss.</p>' : nextUp ? `<p class="m-note">Prochaine ligne : ${escapeHtml(nextUp.label)}, dans 2 boss</p>` : ''}</div>`;

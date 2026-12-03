@@ -219,6 +219,31 @@ function mPay(state, pool, currency, gold) {
   return `<div class="m-sum-row${gold ? ' main' : ''}" data-nodock data-gold-top>${one(1)}${one(10)}</div>${payWhy(state, pool, currency)}`;
 }
 
+// v10.33.0 (D.1) : TÉLÉPHONE seulement. Un seul bouton par tirage : il prend les tickets d'abord, puis les gemmes.
+// « Invoquer ×1 · 1 ticket » ou « Invoquer ×1 · 150 💎 » (2 lignes dans le bouton). Les deux boutons tiennent sur une rangée.
+export function payChoice(state, pool, n) {
+  const t = TICKET[pool];
+  if (canPay(state, pool, n, t)) return t;
+  if (pool !== 'pet' && canPay(state, pool, n, 'gems')) return 'gems';
+  return t;
+}
+function mPayOne(state, pool) {
+  const pick = (n) => payChoice(state, pool, n);
+  const maxN = [10, 1].find((n) => canPay(state, pool, n, pick(n))) ?? 1;
+  const one = (n) => {
+    const cur = pick(n);
+    const ok = canPay(state, pool, n, cur);
+    const cost = summonCost(n, cur, BALANCE);
+    const unit = cur === 'gems' ? (cost > 1 ? 'gemmes' : 'gemme') : (cost > 1 ? 'tickets' : 'ticket');
+    const ico = cur === 'gems' ? gem() : walletIcon(cur);
+    return `<button type="button" class="${n === maxN ? 'm-btn-gold' : 'm-btn'} m-sum m-sum-one" data-action="summon" data-value="${n}" data-currency="${cur}" data-pool="${pool}" ${ok ? '' : 'disabled'}
+      aria-label="${escapeHtml(`Invoquer ×${n} · ${cost} ${unit}`)}"><b class="m-sum-x">Invoquer ×${n}</b><span class="m-sum-p">${ico}<span class="m-sum-n">${formatNumber(cost)}</span><small>${cur === 'gems' ? '' : escapeHtml(unit)}</small></span></button>`;
+  };
+  const bad = [1, 10].find((n) => !canPay(state, pool, n, pick(n)));
+  const why = bad ? payWhy(state, pool, TICKET[pool]) : '';
+  return `<div class="m-sum-row main one" data-nodock data-gold-top>${one(1)}${one(10)}</div>${why}`;
+}
+
 // v10.16 (B5) : sous les boutons ×1 / ×10, pourquoi celui qui est grisé l'est (« Il te manque 9 tickets ») et où en trouver.
 export function payWhy(state, pool, currency) {
   const n = [1, 10].find((k) => !canPay(state, pool, k, currency));
@@ -275,7 +300,7 @@ function phoneView(ui, state, desk = false) {
     <b>${PHONE_POOL_NAME[pool]}</b><span class="eco-chip">${walletIcon(tab.cur)}<b class="num">${formatNumber(walletAmount(state, tab.cur))}</b></span><span class="grow"></span>
     <button type="button" class="m-q${open ? ' on' : ''}" data-action="summon-odds" data-value="${pool}" aria-expanded="${open}" aria-label="Règles et probabilités">?</button></div>`;
   const gauge = `<div class="m-sum-gauge" title="Légendaire garanti dans ${left} invocations"><span class="vt-bar"><i style="width:${Math.round((100 * g.ssr) / BANNERS[pool].hard)}%"></i></span>${img('icon_chest')}<b class="num">${left}</b></div>`;
-  const pay = pool === 'pet' ? mPay(state, pool, 'ticketPet', true) : `${mPay(state, pool, 'gems', false)}${mPay(state, pool, TICKET[pool], true)}`;
+  const pay = !desk ? mPayOne(state, pool) : pool === 'pet' ? mPay(state, pool, 'ticketPet', true) : `${mPay(state, pool, 'gems', false)}${mPay(state, pool, TICKET[pool], true)}`;
   // v10.14.2 (B9) : téléphone, sous les boutons : « Taux » en pastilles de rareté, puis la pitié en barre (remplace la petite jauge du haut).
   const bn = BANNERS[pool];
   const rate = (cls, label, v, d) => `<span class="m-sum-rate ${cls}"><i></i>${label} <b class="num">${pct(v, d)}</b></span>`;

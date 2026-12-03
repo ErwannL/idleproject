@@ -1853,6 +1853,7 @@ function autoBuild(enc) {
 function preparationCheck(enc) {
   if (state.dungeon || state.tower || state.challenge || state.worldRun || navigator.webdriver || state.ui.prep === false) return;
   if ((state.records?.bossesDefeated ?? 0) < 3 || !Object.keys(state.companions.owned).length) return; // après les premières minutes
+  if (Math.max(state.maxStage ?? 1, state.records?.bestStage ?? 1) < 25) return; // v10.33 (A.2) : la Préparation (éléments, +50 %) n'arrive pas avant l'étape 25
   const zi = enc.zoneIndex;
   const bossStage = stageInZone(state.stage) === BALANCE.stages.stagesPerZone;
   const hint = bossStage ? `prep-boss-${zi}` : `prep-${zi}`;
@@ -1962,11 +1963,16 @@ function highlight(id, title, line, { quiet = false } = {}) {
   save();
 }
 // v9.7.1 (lot 6) : premier jeu ensemble de deux compagnons liés — courte scène (deux répliques), une seule fois.
+// v10.33 (B.6) : la scène « Lien » attend que « Bon retour » (fenêtre ou cinématique), les cartes, bulles et panneaux soient
+// fermés ; pendant la scène (.cinematic), cartes « Nouveau », bulles et cartes d'objet attendent à leur tour.
+const bondBusy = () => !document.getElementById('modal').classList.contains('hidden') || Boolean(ui.tab || ui.howtoOpen || document.querySelector('.learn-card, .howto-card, .res-bubble, .best-card, .tour, .cinematic, .summon-fx, #prologue, .wb-overlay'));
 function highlightBond(b) {
   const seen = state.ui.hints ?? [];
   if (seen.includes(`bond-${b.id}`)) return;
+  if (bondBusy()) return; // pas marquée vue : elle revient à la seconde suivante
   state.ui.hints = [...seen, `bond-${b.id}`].slice(-150);
   playCinematic({ kicker: 'Lien', title: b.name, line: b.scene.join('  ') });
+  [...document.querySelectorAll('#stage-area > .cinematic')].pop()?.classList.add('cine-lien');
   save();
 }
 // v9.7.1 (lot 3) : partie neuve → systèmes ouverts par mini-quêtes (une ancienne partie garde tout ce qui était ouvert).
@@ -2019,7 +2025,7 @@ setInterval(() => {
   if (state.unlocks && !state.unlocks.legacy && wheelShown(state)) highlight('element-wheel', 'Nouvel élément : l\'Eau', 'Feu > Nature > Eau > Feu : +50 % contre le bon élément. La roue est dans Équipement.');
   // v10.1 (P1 §2.1) : « Comment jouer » (3 cartes, une seule fois, partie neuve), puis les cartes de déblocage.
   if (!navigator.webdriver || location.search.includes('learn')) {
-    if (!state.unlocks?.legacy && !(state.ui.hints ?? []).includes('howto') && (state.records?.bossesDefeated ?? 0) < 1 && !ui.howtoOpen && !document.querySelector('#prologue, .cinematic')) showHowTo(ui);
+    if (!state.unlocks?.legacy && !(state.ui.hints ?? []).includes('howto') && (state.records?.bossesDefeated ?? 0) < 1 && !ui.howtoOpen && !document.querySelector('#prologue, .cinematic, .tour, #modal:not(.hidden)')) showHowTo(ui); // v10.33 : pas pendant la visite guidée ni une fenêtre
     else maybeLearnCard(ui, state);
     maybeBastionCard(ui, state); // v10.3 (partie 10) : une carte par bâtiment qui arrive
   }

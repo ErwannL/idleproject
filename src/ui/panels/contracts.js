@@ -214,7 +214,7 @@ const GOAL_ART = { stages: 'stages', kills: 'kills', bosses: 'bosses', bossesDef
 function mRow({ icon: ic, label, progress, target, reward, done, claimed, action, value, sub = '' }) {
   const right = claimed ? '<span class="mp-ok" role="img" aria-label="Fait">✔</span>'
     : mBtn('Récupérer', { action, value, disabled: !done, cls: `auto${done ? ' ready' : ''}`, attrs: `aria-label="Récupérer : ${esc(rewardText(reward, formatNumber))}"` });
-  return mpRow({ icon: img(ic), title: `${sub}${esc(label)}`, sub: reward ? `<div class="mp-rw">${rewardIcons(reward)}</div>` : '', bar: Math.min(1, (claimed ? target : progress) / Math.max(1, target)), n: `${formatNumber(claimed ? target : progress)}/${formatNumber(target)}`, right, cls: claimed ? 'done' : done ? 'ready' : '' });
+  return mpRow({ icon: img(ic), title: `${sub}${esc(label)}`, sub: reward ? `<div class="mp-rw">${rewardIcons(reward)}</div>` : '', bar: Math.min(1, (claimed || done ? target : progress) / Math.max(1, target)), n: `${formatNumber(claimed ? target : progress)}/${formatNumber(target)}`, right, cls: claimed ? 'done' : done ? 'ready' : '' });
 }
 function mPeriod(state, period) {
   const run = state.missions[period.id];

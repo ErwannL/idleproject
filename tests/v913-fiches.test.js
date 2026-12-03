@@ -63,6 +63,8 @@ test('v10.3 : fiche d\'objet toujours visible — part de puissance, niveau d\'o
 
 test('Équipement : 6 places, filtres en boutons à icône (sans liste), Équipement rapide seulement s\'il sert', () => {
   const s = createNewState(NOW);
+  s.maxStage = 10; s.records.bestStage = 10; // v10.33 : filtres et Équipement rapide arrivent avec la Forge (étape 10)
+  s.unlocks = { legacy: true };
   let html = inventory.render(uiWith(), s);
   assert.equal((html.match(/data-action="eq-slot"/g) ?? []).length, 6, '6 places pour le héros');
   assert.ok(html.includes('class="m-frame de"') && html.includes('Équipement rapide · toute l&#39;équipe') && html.includes('data-action="gear-team"'));

@@ -59,6 +59,9 @@ export const isPhoneView = (ui) => Boolean(ui?.root?.classList?.contains('m-phon
 export const pill = (cls, text, extra = '') => `<span class="em-pill ${cls}"${extra}>${e(text)}</span>`;
 const AFFIX_ICONS = { critChance: 'icon_crit', lifesteal: 'icon_lifesteal', thorns: 'icon_shield', goldPct: 'icon_gold', damageVsBossPct: 'icon_boss', damageVsNormalPct: 'icon_skull', regenPct: 'icon_regen', dropChance: 'icon_chest' };
 export const affixIcon = (type) => img(AFFIX_ICONS[type] ?? 'icon_star'); // l'icône de l'effet spécial (fiche d'objet du téléphone)
+// v10.33 (A.3) : avant la Forge (étape 10), l'Équipement se réduit à : le héros, ses 6 cases, le sac et « Équiper ». Améliorer, Reforger,
+// Ensembles, Équipement rapide, « Toute l'équipe » et les filtres arrivent avec la Forge.
+export const forgeOn = (state) => invFeatureOpen(state, 'forge');
 export const rarPill = (rarity) => pill(`r-${rarity}`, rarityLabel(rarity));
 export const ratio = (a, b) => (b > 0 ? Math.max(0, Math.min(1, a / b)) : 0);
 // Coût sans « tu as » (la place manque dans une ligne) : vert si on peut payer, rouge sinon.
@@ -72,26 +75,27 @@ export const ba = (label, a, b, good = true) => `<div class="em-ba"><span class=
 // =====================================================================================================================
 export function phoneView(ui, state, ctx) {
   const v = ui.view;
-  const c = { ...ctx, open: v.sheetOpen === 'item', look: heroById(state.heroes?.active) };
-  const modes = c.unit
+  const early = !forgeOn(state);
+  const c = { ...ctx, open: v.sheetOpen === 'item', look: heroById(state.heroes?.active), early, tab: early && ['up', 'reforge', 'sets'].includes(ctx.tab) ? 'gear' : ctx.tab };
+  const modes = (c.unit
     ? [['gear', 'Équipement', 'icon_gear'], ['up', 'Améliorer', 'icon_upgrade'], ['stars', 'Étoiles', 'icon_star'], ['skills', 'Compétences', 'skill_quick']]
-    : [['gear', 'Équipement', 'icon_gear'], ['up', 'Améliorer', 'icon_upgrade'], ['reforge', 'Reforger', 'icon_anvil'], ['sets', 'Sets', 'icon_book']];
+    : [['gear', 'Équipement', 'icon_gear'], ['up', 'Améliorer', 'icon_upgrade'], ['reforge', 'Reforger', 'icon_anvil'], ['sets', 'Sets', 'icon_book']]).filter(([id]) => !early || (c.unit && id !== 'up' && id !== 'gear'));
   const upDot = ctx.unit ? Object.values(unitGear(state, ctx.unit.id)).some((it) => it && gearUpgradePreview(state, it, skillKillGold(state)).canPay)
     : Object.values(state.equipment).some((it) => it && upgradePreview(state, it).canPay);
-  const modeBar = mModes(modes.map(([id, label, ic]) => ({ id, label, icon: ic, action: 'eq-tab', value: id, badge: id === 'up' && upDot })), ctx.tab);
+  const modeBar = modes.length ? mModes(modes.map(([id, label, ic]) => ({ id, label, icon: ic, action: 'eq-tab', value: id, badge: id === 'up' && upDot })), c.tab) : '';
   let content;
-  if (ctx.tab === 'up') content = upgradeList(ui, state, c);
-  else if (ctx.tab === 'reforge') content = reforgeList(ui, state, c);
-  else if (ctx.tab === 'sets') content = setsList(state);
-  else if (ctx.tab === 'stars') content = starsPanel(state, c);
-  else if (ctx.tab === 'skills') content = skillsPanel(ui, state, c);
+  if (c.tab === 'up') content = upgradeList(ui, state, c);
+  else if (c.tab === 'reforge') content = reforgeList(ui, state, c);
+  else if (c.tab === 'sets') content = setsList(state);
+  else if (c.tab === 'stars') content = starsPanel(state, c);
+  else if (c.tab === 'skills') content = skillsPanel(ui, state, c);
   else content = bagCard(ui, state, c);
   let sheet = '';
   if (c.open) sheet = sheetFor(ui, state, c);
   if (v.bagMenu) sheet += filterSheet(ui, state, c);
   // v10.19 (3) : tout sur un écran : modes en haut, avatars de 44 px, une ligne pour le personnage, 6 places sur une rangée,
   // « Équiper le meilleur (N) », puis le Sac (ou le mode choisi) et les stats en 2 colonnes. Le haut du Sac se voit sans défiler.
-  return `<div class="m-frame em em19">${mTitle('icon_gear', 'Équipement', true)}${modeBar}${resourceChips(state, c)}${whoRow(state, c)}${charLine(state, c)}${slotTiles(state, c)}${bestButton(state, c)}${content}${statsBlock(state, c)}</div>${sheet}`;
+  return `<div class="m-frame em em19">${mTitle('icon_gear', 'Équipement', true)}${modeBar}${early && !c.unit ? '' : resourceChips(state, c)}${whoRow(state, c)}${charLine(state, c)}${slotTiles(state, c)}${bestButton(state, c)}${content}${statsBlock(state, c)}</div>${sheet}`;
 }
 
 // Après le rendu : le personnage choisi se centre dans la rangée ; un glissé sur l'en-tête de la fiche passe à la place voisine.
@@ -139,6 +143,8 @@ function whoRow(state, ctx) {
   const arrow = (dir) => (ids.length > 1
     ? `<button type="button" class="em-arrow ${dir < 0 ? 'prev' : 'next'}" data-action="gear-who" data-value="${ids[(i + dir + ids.length) % ids.length]}" aria-label="${dir < 0 ? 'Personnage précédent' : 'Personnage suivant'}">${dir < 0 ? '‹' : '›'}</button>` : '<span></span>');
   const one = (id, name, art, rarity, todo) => `<button type="button" class="em-who r-${rarity}${ctx.who === id ? ' on' : ''}" data-action="gear-who" data-value="${e(id)}" aria-pressed="${ctx.who === id}" aria-label="${e(name)}" title="${e(name)}">${art}${todo ? '<i class="m-bang" aria-label="Une amélioration est possible">!</i>' : ''}</button>`;
+  // v10.33 (A.3) : avant la Forge, un seul perso (le héros) : la rangée de choix de perso ne sert à rien, on l'enlève
+  if (ctx.early && ids.length <= 1) return '';
   const list = [one('hero', 'Héros', animCanvas('hero', 34, 34, 2), 'common', heroTodo(state, ctx.plan)), ...ctx.team.map((u) => one(u.id, u.name, companionStill(u), u.rarity, unitTodo(state, u)))];
   return `<div class="em-whos">${arrow(-1)}<div class="em-whos-row" role="group" aria-label="Personnage">${list.join('')}</div>${arrow(1)}</div>`;
 }
@@ -198,6 +204,10 @@ function charLine(state, ctx) {
 
 // v10.19 (3.5) : gros bouton doré « ⬆ Équiper le meilleur (N) » (même action que l'équipement rapide).
 function bestButton(state, ctx) {
+  if (ctx.early) { // v10.33 : l'équipement rapide arrive avec la Forge ; avant, le bouton doré ouvre la fiche du meilleur objet (où se trouve « Équiper »)
+    const top = ctx.unit ? null : state.inventory.map((i) => [i, ctx.gains?.get(i.id)?.pct ?? -1e9]).filter(([, p]) => p > 0.05).sort((a, b) => b[1] - a[1])[0]?.[0];
+    return top ? `<div class="em-best" data-nodock>${mBtnGold('Voir le meilleur objet', { action: 'select-item', id: top.id, attrs: 'data-gold-top="1"' })}</div>` : '';
+  }
   const n = bestCount(state, ctx);
   return n ? `<div class="em-best" data-nodock>${mBtnGold(`⬆ Équiper le meilleur (${n})`, { action: 'eq-quick', value: ctx.who, attrs: 'data-gold-top="1"' })}</div>` : '';
 }
@@ -216,10 +226,11 @@ function slotTiles(state, ctx) {
 }
 
 // Statistiques en 2 × 2.
-export function statsBlock(state, ctx) {
+// v10.33 (A.4) : sur PC (desk = true), chaque chiffre du héros a son mot : Dégâts, PV, Vitesse, Critique.
+export function statsBlock(state, ctx, desk = false) {
   const { unit, st } = ctx;
   if (!unit) {
-    return `<div class="m-stats2">${mStat('weapon_sword', 'Dégâts/s', num(st.dps))}${mStat('icon_heart', 'Vie', num(st.maxHp))}${mStat('icon_bolt', 'Vitesse', `${formatDecimal(st.attacksPerSecond, 2)}/s`)}${mStat('icon_star', 'Critique', `${formatDecimal(st.critChance)} %`)}</div>`;
+    return `<div class="m-stats2">${mStat('weapon_sword', desk ? 'Dégâts' : 'Dégâts/s', num(st.dps))}${mStat('icon_heart', desk ? 'PV' : 'Vie', num(st.maxHp))}${mStat('icon_bolt', 'Vitesse', `${formatDecimal(st.attacksPerSecond, 2)}/s`)}${mStat('icon_star', 'Critique', `${formatDecimal(st.critChance)} %`)}</div>`;
   }
   const p = companionProfile(state, unit.id);
   const g = unitGearStats(state, unit.id);
@@ -236,8 +247,8 @@ function bagCard(ui, state, ctx) {
   const head = `<div class="em-bag-head">${stashOn
     ? `<div class="em-bag-tabs">${mChip(`Sac ${state.inventory.length}/${BALANCE.loot.inventorySize}`, { icon: 'icon_bag', action: 'inv-tab', value: 'bag', on: ctx.invTab === 'bag' })}${mChip(`Réserve ${state.stash.length}/${STASH_SIZE}`, { icon: 'icon_chest', action: 'inv-tab', value: 'stash', on: ctx.invTab === 'stash' })}</div>`
     : `<b class="em-bag-count">${img('icon_bag')} Sac ${state.inventory.length}/${BALANCE.loot.inventorySize}</b>`}
-    <button type="button" class="m-btn em-ico-btn${v.bagMenu ? ' on' : ''}" data-action="bag-menu" aria-label="Filtres, builds et réglages du sac" title="Filtres">${ICON_FUNNEL}</button>
-    <button type="button" class="m-btn em-ico-btn${v.sortMenu ? ' on' : ''}" data-action="sort-menu" aria-label="Trier" title="Trier">${ICON_SORT}</button></div>`;
+    ${ctx.early ? '' : `<button type="button" class="m-btn em-ico-btn${v.bagMenu ? ' on' : ''}" data-action="bag-menu" aria-label="Filtres, builds et réglages du sac" title="Filtres">${ICON_FUNNEL}</button>
+    <button type="button" class="m-btn em-ico-btn${v.sortMenu ? ' on' : ''}" data-action="sort-menu" aria-label="Trier" title="Trier">${ICON_SORT}</button>`}</div>`;
   if (ctx.invTab === 'stash') return `<div class="m-card em-bag">${head}${stashView(ui, state)}</div>`;
   const slotF = state.ui.slotFilter ?? 'all', rarF = state.ui.rarityFilter ?? 'all', sortBy = state.ui.sortBy ?? 'gain';
   const items = visibleItems(state);
@@ -249,7 +260,7 @@ function bagCard(ui, state, ctx) {
   const sorted = sortBy === 'gain' && !unit ? [...shown].sort((a, b) => (gainOf(b) ?? -1e9) - (gainOf(a) ?? -1e9)) : shown;
   const list = sorted.filter(passes);
   const tiles = list.map((i) => mTile(i, { size: 64, action: 'select-item', id: i.id, up: unit ? ctx.unitIds.has(i.id) : Boolean(ctx.gains.get(i.id)?.up), badge: badge(i), selected: ctx.open && ctx.item?.id === i.id, attrs: usableBy(i) ? '' : 'data-dim="1"' }));
-  const sortRow = v.sortMenu ? `<div class="m-chips" role="group" aria-label="Trier par">${Object.entries(SORT_LABELS).map(([k, l]) => mChip(l, { action: 'sort-set', value: k, on: sortBy === k })).join('')}</div>` : '';
+  const sortRow = v.sortMenu && !ctx.early ? `<div class="m-chips" role="group" aria-label="Trier par">${Object.entries(SORT_LABELS).map(([k, l]) => mChip(l, { action: 'sort-set', value: k, on: sortBy === k })).join('')}</div>` : '';
   const active = [slotF !== 'all' ? mChip(`${PLURAL[slotF] ?? HERO_SLOTS[slotF] ?? slotF} ✕`, { action: 'filter', value: 'all', on: true }) : '',
     rarF !== 'all' ? mChip(`${RARITIES.find((r) => r.id === rarF)?.label ?? rarF} ✕`, { action: 'rarity-set', value: 'all', on: true }) : ''].filter(Boolean).join('');
   const full = state.inventory.length >= BALANCE.loot.inventorySize ? '<p class="em-full" role="alert">Sac plein : recycle ou range dans la Réserve.</p>' : '';
@@ -257,7 +268,7 @@ function bagCard(ui, state, ctx) {
   const empty = list.length ? '' : slotF === 'all' && rarF === 'all'
     ? `<p class="eq-bag-empty"><span>Sac vide</span> <button type="button" class="btn-link eq-go-fight" data-action="close-panel">› Aller combattre</button></p>`
     : mEmpty('Aucun objet avec ce filtre.', { icon: 'icon_chest' });
-  return `<div class="m-card em-bag">${head}${sortRow}${active ? `<div class="m-chips em-active" role="group" aria-label="Filtres actifs">${active}</div>` : ''}${list.length ? mGrid(tiles, 5) : empty}${full}</div>`;
+  return `<div class="m-card em-bag${ctx.early ? ' em-bag-early' : ''}">${head}${sortRow}${active ? `<div class="m-chips em-active" role="group" aria-label="Filtres actifs">${active}</div>` : ''}${list.length ? mGrid(tiles, 5) : empty}${full}</div>`;
 }
 
 // Réserve (coffre) : grille, filtre par ensemble en puces, « Reprendre au sac ».
@@ -490,7 +501,7 @@ export function verdict(state, ctx, item, f) {
   if (f.heroWorn) {
     const cur = computeHeroStats(state).combatPower;
     const pct = cur > 0 ? (1 - computeHeroStats(state, BALANCE, { ...state.equipment, [hslot]: null }).combatPower / cur) * 100 : 0;
-    return pct < 0.05 ? '<p class="em-verdict muted">Presque rien dans ta puissance totale</p>' : `<p class="em-verdict good"><b>+${formatDecimal(Math.max(0, pct), pct < 10 ? 1 : 0)} %</b> de ta puissance totale</p>`;
+    return pct < 0.05 ? (f.weak ? '' : '<p class="em-verdict muted">Presque rien dans ta puissance totale</p>') : `<p class="em-verdict good"><b>+${formatDecimal(Math.max(0, pct), pct < 10 ? 1 : 0)} %</b> de ta puissance totale</p>`;
   }
   if (f.wearUnit) return `<p class="em-verdict">Porté par <b>${e(f.wearUnit.name)}</b> : <span class="good">${e(statText(gearStats(item, state)))}</span></p>`;
   if (unit && unitCanEquip(state, unit.id, item).ok) {
@@ -521,21 +532,23 @@ function itemSheet(ui, state, ctx) {
   // v10.29.0 (D) : téléphone, tutoriel du 1er objet (« tuto-item ») : pas de « Presque sans effet » ni « 0 % » ni « Trouver mieux » ;
   // la fiche dit seulement « Ton premier objet : équipe-le ! ».
   flags.first = Boolean(ui.root?.classList?.contains('m-phone')) && !worn && forHero && (state.records?.equips ?? 0) < 1 && (state.records?.bossesDefeated ?? 0) < 3;
-  const mode = ['up', 'reforge', 'equip'].includes(v.itemTab) ? v.itemTab : worn ? 'up' : 'equip';
+  const early = Boolean(ctx.early) || !forgeOn(state); // v10.33 (A.3) : avant la Forge, la fiche ne propose qu'« Équiper »
+  const mode = early ? 'equip' : ['up', 'reforge', 'equip'].includes(v.itemTab) ? v.itemTab : worn ? 'up' : 'equip';
   const pv = wearer ? gearUpgradePreview(state, item, skillKillGold(state)) : upgradePreview(state, item);
   const ups = item.upgrades ?? 0;
-  const menuOpen = !worn && v.itemMore === item.id;
+  const menuOpen = !early && !worn && v.itemMore === item.id;
   const stashFull = state.stash.length >= STASH_SIZE;
   const mats = recycleMaterials(item);
-  const lock = wearer ? '' : `<button type="button" class="m-btn em-ico-btn${item.locked ? ' on' : ''}" data-action="lock" data-id="${item.id}" aria-pressed="${Boolean(item.locked)}" aria-label="${item.locked ? 'Déverrouiller' : 'Verrouiller'}" title="${item.locked ? 'Protégé : jamais recyclé ni fusionné' : 'Protéger : jamais recyclé ni fusionné'}">${img('icon_lock')}</button>`;
-  const more = worn ? '' : `<button type="button" class="m-btn em-ico-btn${menuOpen ? ' on' : ''}" data-action="item-more" data-value="${menuOpen ? '' : item.id}" aria-expanded="${menuOpen}" aria-label="Plus d'actions" title="Plus">${ICON_MORE}</button>`;
+  const lock = early || wearer ? '' : `<button type="button" class="m-btn em-ico-btn${item.locked ? ' on' : ''}" data-action="lock" data-id="${item.id}" aria-pressed="${Boolean(item.locked)}" aria-label="${item.locked ? 'Déverrouiller' : 'Verrouiller'}" title="${item.locked ? 'Protégé : jamais recyclé ni fusionné' : 'Protéger : jamais recyclé ni fusionné'}">${img('icon_lock')}</button>`;
+  const more = early || worn ? '' : `<button type="button" class="m-btn em-ico-btn${menuOpen ? ' on' : ''}" data-action="item-more" data-value="${menuOpen ? '' : item.id}" aria-expanded="${menuOpen}" aria-label="Plus d'actions" title="Plus">${ICON_MORE}</button>`;
   const menu = menuOpen ? `<div class="em-menu" role="menu">${mBtn('Ranger dans la Réserve', { action: 'to-stash', id: item.id, disabled: stashFull })}${base.signature ? mBtn('Exposer au Musée', { action: 'to-museum', id: item.id }) : ''}
       ${mBtn(`Recycler +${num(recycleValue(item, BALANCE, recycleLevelOf(state)))}${mats.shards ? ` +${mats.shards} éclats` : ''}`, { action: 'recycle', id: item.id, disabled: item.locked })}</div>` : '';
   const nav = heroWorn ? slotNav(state, null, hslot) : wearUnit ? slotNav(state, wearUnit, eqSlot(item)) : '';
   // v10.13.1 (§ 1) : grande case 84 px (cadre de rareté, « +3 » dessus), nom, pastilles rareté et place, « Renfort +3 / 13 », cadenas ;
   // l'étiquette « Objet dépassé » et « Trouver mieux » sous l'en-tête quand le renfort n'apporte presque rien (l'action `find-better` existe déjà).
   let weak = false;
-  if (!wearer && !pv.atMax && !flags.first) { const g = upgradeGainPct(pv); weak = g !== null && g < WEAK_GAIN_PCT; }
+  if (!early && !wearer && !pv.atMax && !flags.first) { const g = upgradeGainPct(pv); weak = g !== null && g < WEAK_GAIN_PCT; }
+  flags.weak = weak; // v10.33 (D.5) : « Presque sans effet » déjà dit par l'étiquette : pas de 2e message
   const oldTag = weak ? `<div class="em-old" role="note"><b>${e(weakLabel(state, item))}</b>${mBtn('Trouver mieux ›', { action: 'find-better', value: hslot, cls: 'auto' })}</div>` : '';
   const head = `<div class="em-top em-swipe">${nav}<div class="em-head">${mTile(item, { size: 96, plus: ups ? `+${ups}` : '' })}
       <div class="em-hid"><b class="em-name">${e(item.name)}</b><div class="em-pills">${rarPill(item.rarity)}${pill('slot', wearUnit ? slotName(wearUnit, eqSlot(item)) : HERO_SLOTS[hslot] ?? '')}${base.signature ? pill('role', 'Ancestral') : ''}</div>
@@ -554,7 +567,7 @@ function itemSheet(ui, state, ctx) {
       <ul>${SET_PIECES.map((n) => `<li class="${sw >= n ? 'on' : ''}"><i>${sw >= n ? '✓' : '○'}</i><span>${n} pièces : ${e(effectText(set.bonuses[n]))}</span></li>`).join('')}</ul></div>` : '';
   const scroll = `<div class="em-sheet-scroll"><div class="m-card em-stats">${statRows}${affixes}${unitGives}${majorLine(state, item)}${mStat('icon_upgrade', 'Niveau d\'objet', String(item.level))}</div>
       ${base.signature ? '<p class="em-note">Ancestral : exposé au Musée, il donne son bonus même sans être porté.</p>' : ''}${setBlock}${verdict(state, ctx, item, flags)}</div>`;
-  const modes = mModes([{ id: 'up', label: 'Améliorer', icon: 'icon_upgrade', action: 'item-tab', value: 'up' }, { id: 'reforge', label: 'Reforger', icon: 'icon_anvil', action: 'item-tab', value: 'reforge' },
+  const modes = early ? '' : mModes([{ id: 'up', label: 'Améliorer', icon: 'icon_upgrade', action: 'item-tab', value: 'up' }, { id: 'reforge', label: 'Reforger', icon: 'icon_anvil', action: 'item-tab', value: 'reforge' },
     { id: 'equip', label: worn ? 'Changer' : 'Équiper', icon: 'icon_hero', action: 'item-tab', value: 'equip' }], mode, { size: 64, arrow: true });
   let panel;
   if (mode === 'up') panel = upPanel(state, item, wearer, pv, { headTag: true });
@@ -586,7 +599,7 @@ export function upPanel(state, item, wearer, p, opts = {}) {
   const costs = `<div class="m-costs">${mCost('icon_shard', state.materials.shards, p.cost.shards, { fmt: num })}${mCost('coin', state.gold, p.cost.gold, { fmt: num })}</div>`;
   if (weak && opts.headTag) { // PC : l'étiquette « Objet dépassé » et « Trouver mieux » sont dans l'en-tête de la fiche ; ici seulement les chiffres
     const worn = Object.values(state.equipment).some((i) => i?.id === item.id);
-    const power = !p.power ? '' : ba('Puissance', num(p.power.before), 'presque pareille', false);
+    const power = !p.power ? '' : `<div class="em-ba em-ba-flat"><span>Puissance ${e(num(p.power.before))} · presque pareille</span></div>`;
     return `<div class="em-lvlup"><b>+${p.level}</b><i>»</i><b class="up">+${p.level + 1}</b></div>${rows}${power}${costs}${worn ? mBtnGold('Améliorer', upBtn) : `${mBtn('Améliorer', upBtn)}${mBtnGold('Équiper', { action: 'equip', id: item.id })}`}`;
   }
   if (weak) { // v10.13 (§ 2) : étiquette « Objet dépassé » + « Trouver mieux », le bouton doré reste « Améliorer » (ou « Équiper » si l'objet n'est pas porté)
@@ -617,7 +630,10 @@ export function equipPanel(ui, state, ctx, item, f) {
     const btn = target ? mBtnGold(`Équiper sur ${target.name}`, { action: 'gear-equip', value: `${target.id}|${item.id}` })
       : forHero ? (worse ? mBtn('Équiper', { action: 'equip', id: item.id }) : mBtnGold('Équiper', { action: 'equip', id: item.id, cls: f.better ? 'em-better-equip' : '' }))
         : mBtn(`Pour : ${item.cls ? classLabel(item.cls) : weaponClass(item.baseId)?.name ?? ''}`, { disabled: true });
-    return `${rows ? `${place}${rows}` : '<p class="em-note">Rien ne change pour ton héros.</p>'}${btn}`;
+    // v10.33 (A.4) : ce que l'objet fait BAISSER est écrit en rouge juste sous « Équiper » (« Critique 4 % → 0 % »), pour qu'on le voie avant d'appuyer.
+    const loss = cmp.filter((r) => !r.up).map((r) => `${e(r.label)} ${e(r.a)} → ${e(r.b)}`);
+    const lossLine = loss.length ? `<p class="em-loss" role="note">${loss.map((t) => `<span>${t}</span>`).join('')}</p>` : '';
+    return `${rows ? `${place}${rows}` : '<p class="em-note">Rien ne change pour ton héros.</p>'}${btn}${lossLine}`;
   }
   // objet porté : les objets du sac qui vont à cette place, du meilleur au moins bon ; Retirer
   const hs = heroWorn ? hslot : null;
@@ -633,7 +649,7 @@ export function equipPanel(ui, state, ctx, item, f) {
   const best = shown[0] && (wearUnit ? gearScore(state, shown[0]) > gearScore(state, item) : ctx.gains.get(shown[0].id).pct > 0.05) ? shown[0] : null;
   const bestBtn = best ? mBtnGold('Équiper le meilleur', wearUnit ? { action: 'gear-equip', value: `${wearUnit.id}|${best.id}` } : { action: 'equip', id: best.id }) : '';
   const remove = heroWorn ? mBtn('Retirer', { action: 'eq-unequip', value: hslot }) : mBtn('Retirer', { action: 'gear-unequip', value: `${wearUnit.id}|${eqSlot(item)}` });
-  return `${tiles.length ? mGrid(tiles, 5) : '<p class="em-note">Aucun autre objet pour cette place dans ton sac.</p>'}${chips}${bestBtn}${remove}${mBtn('Fabriquer à la Forge', { action: 'forge-go', value: 'craft' })}`;
+  return `${tiles.length ? mGrid(tiles, 5) : '<p class="em-note">Aucun autre objet pour cette place dans ton sac.</p>'}${chips}${bestBtn}${remove}${forgeOn(state) ? mBtn('Fabriquer à la Forge', { action: 'forge-go', value: 'craft' }) : ''}`;
 }
 
 // Place vide : les objets compatibles du sac, « Équiper le meilleur ».
@@ -652,9 +668,10 @@ export function emptySheet(ui, state, ctx) {
     const go = (d) => { const k = keys[(i0 + d + keys.length) % keys.length]; return `<button type="button" class="em-arrow" data-nav="${d < 0 ? 'prev' : 'next'}" data-action="eq-slot" data-value="${k}"${worn[k] ? ` data-id="${worn[k].id}"` : ''} aria-label="${d < 0 ? 'Place précédente' : 'Place suivante'}">${d < 0 ? '‹' : '›'}</button>`; };
     return `<div class="em-slotnav">${go(-1)}<span>${e(name)} · ${i0 + 1}/${keys.length}</span>${go(1)}</div>`;
   })() : '';
-  const main = cands[0] ? mBtnGold('Équiper le meilleur', equipAct(cands[0])) : mBtnGold('Fabriquer à la Forge', { action: 'forge-go', value: 'craft' });
+  const fg = forgeOn(state);
+  const main = cands[0] ? mBtnGold(fg ? 'Équiper le meilleur' : 'Équiper', equipAct(cands[0])) : fg ? mBtnGold('Fabriquer à la Forge', { action: 'forge-go', value: 'craft' }) : mBtnGold('Aller combattre', { action: 'close-panel' });
   return sheet('Détails de l\'équipement', `<div class="em-top em-swipe">${nav}<div class="em-head">${mTile(null, { size: 96, slot: SIL(slot), empty: true })}<div class="em-hid"><b class="em-name">${e(name)}</b><div class="em-pills">${pill('role', 'Place vide')}</div></div></div></div>
-    <div class="em-sheet-scroll"><div class="m-card">${list || '<p class="em-note">Aucun objet pour cette place dans ton sac. Les monstres en laissent tomber ; tu peux aussi en fabriquer un à la Forge.</p>'}</div></div>
+    <div class="em-sheet-scroll"><div class="m-card">${list || `<p class="em-note">Aucun objet pour cette place dans ton sac. Les monstres en laissent tomber${fg ? ' ; tu peux aussi en fabriquer un à la Forge' : ''}.</p>`}</div></div>
     <div class="em-dock em-dock-q">${main}</div>`);
 }
 

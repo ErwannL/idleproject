@@ -9,8 +9,10 @@ export const TOUR_VERSION = 2;
 
 // target : zone à éclairer (sélecteur CSS) ; open : onglet ouvert pendant l'étape (null = panneau fermé).
 const STEPS = [
-  { target: '#stage-area', open: null, title: 'Ton héros combat tout seul',
-    text: `Le combat est automatique. Même jeu fermé, il gagne encore (${Math.round(BALANCE.offline.farmMultiplier * 100)} % du rythme, ${BALANCE.offline.capHours} h au plus) : un résumé vous attend au retour.` },
+  { target: '#stage-area', open: null, title: 'Le combat est automatique',
+    // v10.33 (A.1) : phrase simple ; le chiffrage hors ligne est dans le « ? » (même carte, même hauteur).
+    text: 'Ton héros se bat tout seul, même jeu fermé. Toi, tu le rends plus fort.',
+    more: `Jeu fermé, il gagne encore ${Math.round(BALANCE.offline.farmMultiplier * 100)} % du rythme, ${BALANCE.offline.capHours} h au plus. Un résumé t'attend au retour.`, scene: true },
   { target: '#next-action', open: null, title: 'Que faire ? Suis ce bouton',
     text: 'Il montre une seule chose à la fois : une récompense prête, un objet meilleur que l\'équipé, un boss à retenter, sinon ton objectif. Un appui y mène.' },
   { target: '#tabs', open: null, title: 'Les menus s\'ouvrent avec la progression',
@@ -25,28 +27,43 @@ export function tourActive() {
 
 function place(root, el, step, index, total) {
   const rects = [...root.querySelectorAll(step.target)].map((t) => t.getBoundingClientRect()).filter((b) => b.width > 0);
-  const r = rects.length ? rects.reduce((a, b) => {
+  const Z = parseFloat(document.documentElement.style.zoom) || 1; // v10.33 : écran large = page zoomée ; les cadres fixes sont en pixels zoomés
+  const r0 = rects.length ? rects.reduce((a, b) => {
     const left = Math.min(a.left, b.left), top = Math.min(a.top, b.top);
     const right = Math.max(a.right, b.right), bottom = Math.max(a.bottom, b.bottom);
     return { left, top, right, bottom, width: right - left, height: bottom - top };
   }) : null;
+  const r = r0 && { left: r0.left / Z, top: r0.top / Z, right: r0.right / Z, bottom: r0.bottom / Z, width: r0.width / Z, height: r0.height / Z };
   const hole = el.querySelector('.tour-hole');
   const bubble = el.querySelector('.tour-bubble');
   if (r && r.width > 0) {
     const pad = 4;
     Object.assign(hole.style, { left: `${r.left - pad}px`, top: `${r.top - pad}px`, width: `${r.width + pad * 2}px`, height: `${r.height + pad * 2}px`, display: 'block' });
   } else hole.style.display = 'none';
-  bubble.innerHTML = `<div class="tour-step">${index + 1} / ${total}</div><div class="tour-title" id="tour-title">${step.title}</div><p>${step.text}</p>
+  bubble.dataset.text = step.text; bubble.dataset.more = step.more ?? ''; bubble.dataset.showMore = '';
+  bubble.innerHTML = `<div class="tour-step">${index + 1} / ${total}${step.more ? '<button class="tour-help" type="button" data-tour="more" aria-label="Plus de détails" title="Plus de détails">?</button>' : ''}</div><div class="tour-title" id="tour-title">${step.title}</div><p>${step.text}</p>
     <div class="tour-actions"><button class="btn small" data-tour="skip">Passer</button>
       <button class="btn btn-primary" data-tour="next">${index + 1 === total ? 'C\'est parti !' : 'Suivant ▶'}</button></div>`;
-  const bw = Math.min(340, window.innerWidth - 24);
+  // v10.33 (A.1) : la carte 1/3 se pose en haut de la scène, jamais sur le héros ni sur les monstres (ils sont en bas) :
+  // PC = en haut à droite de la scène ; téléphone = en haut, sur 1/3 de la hauteur de la scène au plus.
+  bubble.classList.remove('tour-top-pc', 'tour-top-phone');
+  if (step.scene && r && r.height > 0) {
+    const phone = root.classList.contains('m-phone');
+    const w = phone ? r.width - 16 : Math.min(340, r.width * 0.42);
+    bubble.classList.add(phone ? 'tour-top-phone' : 'tour-top-pc');
+    Object.assign(bubble.style, { width: `${Math.round(w)}px`, left: `${Math.round(phone ? r.left + 8 : r.right - w - 12)}px`, top: `${Math.round(r.top + (phone ? 8 : 64))}px`, maxHeight: phone ? `${Math.floor(r.height / 3)}px` : '' });
+    bubble.querySelector('[data-tour="next"]')?.focus({ preventScroll: true });
+    return;
+  }
+  bubble.style.maxHeight = '';
+  const bw = Math.min(340, window.innerWidth / Z - 24);
   bubble.style.width = `${bw}px`;
-  const bh = bubble.offsetHeight || 160;
-  let top = r ? r.bottom + 12 : (window.innerHeight - bh) / 2;
-  if (r && top + bh > window.innerHeight - 8) top = r.top - bh - 12;
-  if (top < 8) top = Math.max(8, (window.innerHeight - bh) / 2);
-  let left = r ? r.left + r.width / 2 - bw / 2 : (window.innerWidth - bw) / 2;
-  left = Math.max(12, Math.min(window.innerWidth - bw - 12, left));
+  const bh = bubble.offsetHeight || 160, IW = window.innerWidth / Z, IH = window.innerHeight / Z;
+  let top = r ? r.bottom + 12 : (IH - bh) / 2;
+  if (r && top + bh > IH - 8) top = r.top - bh - 12;
+  if (top < 8) top = Math.max(8, (IH - bh) / 2);
+  let left = r ? r.left + r.width / 2 - bw / 2 : (IW - bw) / 2;
+  left = Math.max(12, Math.min(IW - bw - 12, left));
   Object.assign(bubble.style, { top: `${Math.round(top)}px`, left: `${Math.round(left)}px` });
   // Clavier : le focus va sur « Suivant » (Entrée avance, Échap passe — shortcuts.js).
   bubble.querySelector('[data-tour="next"]')?.focus({ preventScroll: true });
@@ -81,7 +98,11 @@ export function startTour(ui, state) {
   window.addEventListener('resize', onResize);
   el.addEventListener('click', (e) => {
     const action = e.target.closest('[data-tour]')?.dataset.tour;
-    if (action === 'skip') finish();
+    if (action === 'more') {
+      const b = el.querySelector('.tour-bubble'), on = b.dataset.showMore !== '1';
+      b.dataset.showMore = on ? '1' : '';
+      b.querySelector('p').textContent = on ? b.dataset.more : b.dataset.text;
+    } else if (action === 'skip') finish();
     else if (action === 'next') {
       index += 1;
       if (index >= steps.length) finish(); else show();

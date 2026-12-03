@@ -27,7 +27,7 @@ test('1 : pages1020.css ne touche jamais le téléphone (chaque règle est sous 
 
 test('2 : Équipement PC — modes sous le nom, tableau de comparaison court, boutons du personnage sur une ligne', () => {
   const js = read('src/ui/panels/equip-desk.js');
-  assert.match(js, /<div class="de-modes-top">\$\{modes\}<\/div><div class="de-scroll">/);
+  assert.match(js, /<div class="de-modes-top">\$\{modes\}<\/div>`\}<div class="de-scroll">/); // v10.33 : modes cachés avant la Forge
   assert.match(js, /class="m-card de-cmp"/);
   assert.match(js, /<div class="de-pcrow">/);
 });

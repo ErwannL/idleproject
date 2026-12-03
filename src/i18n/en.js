@@ -2227,3 +2227,10 @@ PATTERNS.unshift([/^(commun|rare|épique|légendaire) · ([^·]+)$/, (m) => { co
 import { EXACT_1032G, patterns1032G } from './en-1032-g.js';
 for (const [k, v] of Object.entries(EXACT_1032G)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
 PATTERNS.unshift(...patterns1032G(lookup));
+// v10.33 (AC) : carte 1/3 du tutoriel, coffre de butin en attente (./en-1033-ac.js).
+import { EXACT_1033AC } from './en-1033-ac.js';
+for (const [k, v] of Object.entries(EXACT_1033AC)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+// v10.33 (A.3, A.4) : badge de bonus, ligne rouge de baisse de stat, boutons de la partie neuve (./en-1033-a34.js).
+import { EXACT_1033A34, patterns1033A34 } from './en-1033-a34.js';
+for (const [k, v] of Object.entries(EXACT_1033A34)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+PATTERNS.unshift(...patterns1033A34());

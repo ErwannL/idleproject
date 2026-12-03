@@ -226,7 +226,9 @@ export function itemSheet(ui, state, ctx) {
   if (heroWorn) {
     const cur = computeHeroStats(state).combatPower;
     const pct = cur > 0 ? (1 - computeHeroStats(state, BALANCE, { ...state.equipment, [hslot]: null }).combatPower / cur) * 100 : 0;
-    share = pct < 0.05 ? '<div class="eq-share muted">Presque rien dans ta puissance totale</div>'
+    // v10.33 (D.5) : si la section Renforcer dit déjà « Presque sans effet », on ne le répète pas ici.
+    const pvw = upgradePreview(state, item), gw = pvw.atMax ? null : upgradeGainPct(pvw), isWeak = gw !== null && gw < WEAK_GAIN_PCT;
+    share = pct < 0.05 ? (isWeak ? '' : '<div class="eq-share muted">Presque rien dans ta puissance totale</div>')
       : `<div class="eq-share good"><b class="num">+${formatDecimal(Math.max(0, pct), pct < 10 ? 1 : 0)} %</b> de ta puissance totale</div>`;
   } else if (wearUnit) {
     share = `<div class="eq-share">Porté par <b>${escapeHtml(wearUnit.name)}</b> : <span class="good">${escapeHtml(statText(gearStats(item, state)))}</span></div>`;

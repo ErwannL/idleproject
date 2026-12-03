@@ -1,0 +1,47 @@
+/* v10.33.0 (B.1 à B.5) : autour du combat, un seul message à la fois.
+   Les règles téléphone sont sous #app.m-phone, les règles PC sous #app:not(.m-phone). */
+
+/* ---- B.1 : une seule carte d'info sur la scène. Le « Chemin du héros » cède la place à toute autre carte posée. ---- */
+body:has(.road-bubble, .beh-card, .res-bubble, .learn-card, .howto-card, #tuto-layer .tuto-bubble) #hq-path { display: none !important; }
+
+/* PC : « Chemin du héros » et carte de zone dans UN seul cadre (la carte de zone en haut, le chemin juste dessous). */
+#app#app:not(.m-phone):not(.hud-narrow):not(.ev-under) #zone-card { width: 440px; }
+body:has(#hq-path:not(.hidden):not(:empty), .road-bubble):not(:has(.beh-card, .res-bubble, .learn-card, .howto-card, #tuto-layer .tuto-bubble)) #app#app:not(.m-phone):not(.hud-narrow):not(.ev-under) #zone-card::before { border-radius: 14px 14px 0 0; border-bottom-width: 0; box-shadow: none; }
+#app#app:not(.m-phone):not(.hud-narrow):not(.ev-under) #hud106 #hq-left { top: calc(8px + var(--zone-h)); width: 440px; }
+#app#app:not(.m-phone):not(.hud-narrow):not(.ev-under) #hud106 #hq-left > #hq-path { width: 440px; border-radius: 0 0 14px 14px; border-top: 1px solid var(--hud-edge, #ffffff30); box-shadow: 0 8px 10px -6px #000a; }
+
+/* La rencontre de route (Sanctuaire…) prend la place du « Chemin du héros » (même emplacement, même largeur), jamais au milieu du combat. */
+.road-bubble { z-index: 7; }
+#app:not(.m-phone) .road-bubble { left: 12px !important; right: auto !important; top: calc(8px + var(--zone-h, 82px)) !important; width: 440px !important; box-sizing: border-box;
+  border-radius: 0 0 14px 14px; border-width: 2px; border-top-width: 1px; padding: 10px 12px 12px; }
+#app:not(.m-phone) .road-bubble .rb-head b { font-size: 16px; } #app:not(.m-phone) .road-bubble .rb-head span { font-size: 14px; }
+/* Téléphone : bandeau sous la carte de zone (même place que le chemin du héros), compact. */
+#app.m-phone .road-bubble { left: 6px !important; right: 6px !important; top: var(--under-h, 133px) !important; width: auto !important; box-sizing: border-box; padding: 6px 8px 8px; border-radius: 14px; }
+#app.m-phone .road-bubble .rb-head { gap: 8px; } #app.m-phone .road-bubble .rb-head img { width: 32px; height: 32px; }
+#app.m-phone .road-bubble .rb-head div { display: block; } #app.m-phone .road-bubble .rb-head b { font-size: 15px; margin-right: 6px; } #app.m-phone .road-bubble .rb-head span { font-size: 13px; line-height: 1.2; }
+#app.m-phone .road-bubble .rb-btns { margin-top: 6px; gap: 6px; } #app.m-phone .road-bubble .rb-btns .btn { padding: 4px 6px; min-height: 44px; }
+#app.m-phone .road-bubble .rb-btns .btn b { font-size: 14px; } #app.m-phone .road-bubble .rb-btns small { font-size: 12px; line-height: 1.15; }
+.road-bubble .rb-btns small { font-size: 12px; }
+
+/* ---- B.2 : une seule pastille rouge chiffrée dans la rangée des icônes ; les autres : petit point discret ---- */
+#app#app #hq-events .hq-dot.quiet { top: -3px; right: -2px; min-width: 9px; width: 9px; height: 9px; padding: 0; border-radius: 50%; font-size: 0; line-height: 0;
+  background: #e8b86a; border: 1px solid #1a0d1a; box-shadow: none; transform: none; }
+
+/* ---- B.3 : sous la barre de vie, au plus UNE ligne d'info : le message du fil passe devant la ligne d'environnement ---- */
+#app:not(.m-phone) #combat-console:has(#news:not(.empty)) #env-chip { display: none !important; }
+
+/* ---- B.4 : le conseil du gros bouton tient sur 2 lignes au plus, sans « … » ---- */
+#app#app#app:not(.m-phone) #combat-console #next-action #next-action-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal !important;
+  overflow: hidden; text-overflow: clip; font-size: 19px; line-height: 1.15; overflow-wrap: normal; }
+#app#app#app.m-phone #combat-console #next-action #next-action-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal !important; overflow: hidden; text-overflow: clip; }
+
+/* ---- B.5 : la bulle « Nouveau : … » + OK ne couvre jamais Avancer, Boosts ni les attaques (position choisie dans tutorial.js) ---- */
+#tuto-layer .tuto-bubble { box-sizing: border-box; }
+
+/* Téléphone : le titre du « Chemin du héros » passe sur 2 lignes au lieu de défiler (rien de coupé à 360 px). */
+#app#app.m-phone #hud106 #hq-left > #hq-path .hq-title { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; font-size: 14px !important; line-height: 1.15 !important; }
+#app#app.m-phone #hud106 #hq-left > #hq-path .hq-title > .mq-in { white-space: normal !important; display: inline !important; transform: none !important; animation: none !important; }
+
+/* ---- B.5 (suite) : la carte « Nouveau : <comportement> » se pose dans le ciel, jamais sur la console (Tout récupérer, barre de vague) ni sous la barre du bas. ---- */
+#app#app.m-phone .beh-card { top: calc(var(--under-h, 133px) + 64px) !important; bottom: auto !important; left: 50% !important; width: calc(100% - 20px); max-width: 350px; box-sizing: border-box; }
+#app#app:not(.m-phone) .beh-card, #app#app:not(.m-phone) #play.wide-scene .beh-card { top: calc(var(--zone-h, 82px) + 150px) !important; bottom: auto !important; max-width: 380px; }

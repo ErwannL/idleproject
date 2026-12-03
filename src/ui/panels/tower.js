@@ -62,7 +62,7 @@ export default {
     const tab = forced ?? (parts.some(([id]) => id === ui.view.defiTab) ? ui.view.defiTab : (towerUnlocked(state) ? 'tower' : chOpen ? 'challenge' : 'tower'));
     const seg = parts.length > 1 ? segment(parts.map(([id, l, ic]) => [id, id === 'challenge' && !state.challenge ? `${l} (${challengeTriesLeft(state)})` : l, ic]), 'defi-tab', tab) : '';
     const tile = arenaUnlocked(state) ? `<button class="arena-tile" data-action="open-tab" data-value="arena" style="background-image:url(assets/ui/art101/arena_tile.png)"><b>Arène à cartes</b><span>Étage ${cardArena(state).best + 1} · ${totalStars(state)} ★</span></button>` : '';
-    if (isPhoneUi(ui)) return phoneView(ui, state, parts, tab, isRealPhone(ui) ? '' : tile); // PC : la tuile illustrée qui mène à l'Arène (le téléphone la trouve dans la Carte)
+    if (isPhoneUi(ui)) return phoneView(ui, state, parts, tab, isRealPhone(ui) ? '' : tab === 'challenge' ? '<div class="tw-art" role="img" aria-label="La Tour de l\'Éternité" style="background-image:url(assets/ui/art98/tower.png)"></div>' : tile); // v10.33.0 (D.7) : Défi de la semaine : le dessin de la Tour, plus la bannière de l'Arène // PC : la tuile illustrée qui mène à l'Arène (le téléphone la trouve dans la Carte)
     if (tab === 'challenge') return `${seg}${tile}<div class="card">${challengeCard(state)}</div>`;
     return seg + tile + towerBody(ui, state);
   },
@@ -143,7 +143,7 @@ function phoneChallenge(state) {
   const mods = setup.mods.map((id) => modifierById(id)).filter(Boolean);
   const head = `<div class="m-card cb-tower"><div class="cb-floor" aria-label="Défi de la semaine"><b class="cb-floor-n">${run ? run.wave : week.best}</b><small>${run ? 'vague' : 'record'}</small></div>
       <div class="cb-tower-in"><span class="cb-tower-k">Règles de la semaine</span><b class="cb-tower-name">${escapeHtml(ZONES[setup.zone].name)}</b>
-        <span class="cb-rules">${mods.slice(0, 2).map((m) => rule(MOD_ICON[m.id] ?? 'icon_skull', `${m.name} : ${m.text}`)).join('')}${mods.length > 2 ? `<b class="cb-more">+${mods.length - 2}</b>` : ''}</span></div></div>
+        <span class="cb-rules cb-rules-words">${mods.slice(0, 2).map((m) => `<span class="cb-ruleword">${rule(MOD_ICON[m.id] ?? 'icon_skull', `${m.name} : ${m.text}`)}<span>${escapeHtml(m.text)}</span></span>`).join('')}${mods.length > 2 ? `<b class="cb-more">+${mods.length - 2} autre${mods.length > 3 ? 's' : ''}</b>` : ''}</span></div></div>
     <div class="m-stats2">${mStat('icon_trophy', 'Record', state.challengeBest ?? 0)}${mStat('icon_star', 'Semaine', week.best)}</div>`;
   const action = run
     ? `<div class="m-card cb-run">${mStat('icon_skull', 'Vague en cours', run.wave)}${mBtn('Abandonner', { action: 'leave-challenge', cls: 'cb-danger' })}</div>`
