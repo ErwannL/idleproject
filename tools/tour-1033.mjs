@@ -35,7 +35,10 @@ export const scan = () => {
       if (barB && b.bottom > barB.top + 3 && b.top < barB.top - 1 && !e.closest('#bottom-bar,#bottombar,nav')) out.push(['sous-barre', nm(e), tx(e)]);
     }
     if (e.tagName === 'IMG' && (!e.complete || e.naturalWidth === 0)) out.push(['image-cassée', nm(e), e.src.slice(-40)]);
-    if ((e.tagName === 'IMG' && getComputedStyle(e).objectFit === 'fill' && !e.closest('.bs-wport,.mt-art,.eco-feature-art,[class*=port],[class*=avatar]')) || (e.tagName === 'CANVAS' && false)) { const p = e.parentElement; if (p) { const pb = p.getBoundingClientRect(); const pc = getComputedStyle(p); if (!/(visible)/.test(pc.overflow) && (b.right > pb.right + 3 || b.bottom > pb.bottom + 3) && pb.width > 0) out.push(['image-déborde', nm(e), nm(p)]); } }
+    // Toiles : la toile de scène (#scene, plein cadre, 1366/1920) mesure exactement son cadre .scene-wrap (écart 0 px à droite, -2 px en bas, vérifié v10.33) :
+    // les ~275 « canvas qui déborde » venaient de la comparaison au viewport/barre, pas d'un débordement visible. On ne contrôle donc que les toiles
+    // incrustées dans un panneau ou une fenêtre (aperçus), qui, elles, pourraient sortir de leur carte.
+    if ((e.tagName === 'IMG' && getComputedStyle(e).objectFit === 'fill' && !e.closest('.bs-wport,.mt-art,.eco-feature-art,[class*=port],[class*=avatar]')) || (e.tagName === 'CANVAS' && e.closest('#panel-body,.modal,[role=dialog]'))) { const p = e.parentElement; if (p) { const pb = p.getBoundingClientRect(); const pc = getComputedStyle(p); if (!/(visible)/.test(pc.overflow) && (b.right > pb.right + 3 || b.bottom > pb.bottom + 3) && pb.width > 0) out.push(['image-déborde', nm(e), nm(p)]); } }
   }
   if (document.documentElement.scrollWidth > vw + 2) out.push(['scroll-horizontal', 'html', `${document.documentElement.scrollWidth}>${vw}`]);
   const seen = new Set(); return out.filter((o) => { const k = o.join('|'); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 30);

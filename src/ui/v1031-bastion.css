@@ -190,3 +190,18 @@ html.reduce-motion #app .bs-plot .bs-need { animation: none; }
   #app#app:not(.m-phone) .rs-detail .rs-art { height: 130px; }
   #app#app:not(.m-phone) .rs-detail .rs-art > img { width: 100px; height: 100px; }
 }
+
+/* v10.33.1 (fin Bastion, PC) : « Enchantement » était coupé (« Enchantemen ») et touchait « Expéditions » et « Ménagerie » sur la carte.
+   Le nom reste entier ; les voisins s'écartent (Ménagerie vers la droite, Expéditions et Marché vers la gauche sur la petite carte 1366x768). */
+#app#app#app#app:not(.m-phone) .d-bs .bs-plot[data-building="enchant"] .bs-tag { max-width: none; overflow: visible; }
+#app#app#app#app:not(.m-phone) .d-bs .bs-plot[data-building="menagerie"] .bs-tag { transform: translateX(calc(-50% + 9px)); }
+#app#app#app#app:not(.m-phone) .d-bs .bs-plot .bs-wrate { display: flex; }
+#app#app#app#app:not(.m-phone) .bs-wrate small { white-space: normal; overflow-wrap: break-word; }
+@media (min-width: 1300px) and (max-height: 820px) {
+  #app#app#app#app:not(.m-phone) .d-bs .bs-plot[data-building="enchant"] .bs-tag { transform: translateX(calc(-50% + 4px)); }
+  #app#app#app#app:not(.m-phone) .d-bs .bs-plot[data-building="menagerie"] .bs-tag { transform: translateX(calc(-50% + 22px)); }
+  #app#app#app#app:not(.m-phone) .d-bs .bs-plot[data-building="expeditions"] .bs-tag { transform: translateX(calc(-50% - 12px)); }
+  #app#app#app#app:not(.m-phone) .d-bs .bs-plot[data-building="trade"] .bs-tag { transform: translateX(calc(-50% - 4px)); }
+}
+/* v10.33.1 (fin Bastion, PC) : le temps du chantier (« 11m47 ») passait sous le portrait de l'ouvrier : il passe devant et se décale à gauche. */
+#app#app#app#app:not(.m-phone) .d-bs .bs-plot:has(.bs-wport) .bs-job { left: -30%; right: 34%; z-index: 4; }

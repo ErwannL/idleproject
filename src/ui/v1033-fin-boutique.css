@@ -1,0 +1,6 @@
+/* v10.33.1 (fin Boutique / Objectifs / Forge) : rien ne reste caché sous le pied doré épinglé.
+   Objectifs (PC) : le cadre qui défile porte le pied doré collé en bas (« Tout récupérer » + « Voir », 86 px). Un saut vers une section
+   (« Ça dort », lien d'un objectif, scrollIntoView) la posait au ras du bas, donc dessous. La marge de défilement basse = hauteur du pied. */
+#app#app#app:not(.m-phone) #panel :is(.m-frame, .mp-frame):has(> .gold-dock) { scroll-padding-bottom: 96px; }
+#app#app#app:not(.m-phone) #panel #panel-body:has(> :is(.m-frame, .mp-frame) > .gold-dock) { scroll-padding-bottom: 96px; }
+#app#app#app:not(.m-phone) #panel .obj-sec > .mp-sleep { scroll-margin-bottom: 12px; }

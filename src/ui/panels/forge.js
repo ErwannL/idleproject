@@ -230,7 +230,8 @@ function phoneUpgrade(ui, state, now) {
 function phoneFuse(ui, state, groups) {
   const count = BALANCE.forge.fusionCount;
   const phrase = `<p class="m-fg-phrase">${count} objets de la même place et de la même rareté : 1 objet de la rareté au-dessus.</p>`;
-  if (!groups.length) return `${fgArt('fuse')}${phrase}${mBtnGold('Fusionner', { disabled: true })}`; // v10.33 (TOUR) : la raison (« Il faut 5 objets… ») est déjà dans le pied doré : plus de 3e copie
+  // v10.33.1 (fin) : sans groupe, le pied doré dit déjà « Il faut 5 objets de la même place et de la même rareté » : la carte ne garde que le résultat.
+  if (!groups.length) return `${fgArt('fuse')}<p class="m-fg-phrase">Ils deviennent 1 objet de la rareté au-dessus.</p>${mBtnGold('Fusionner', { disabled: true })}`; // v10.33 (TOUR) : la raison (« Il faut 5 objets… ») est déjà dans le pied doré : plus de 3e copie
   const keep = fusionKeep(state);
   const keyOf = (g) => `${g.slot}|${g.rarity}`;
   const g = groups.find((x) => keyOf(x) === ui.view.fuseOpen) ?? groups.find((x) => x.usable >= x.stakes[0]) ?? groups[0];

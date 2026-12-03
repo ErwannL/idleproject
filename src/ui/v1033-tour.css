@@ -95,8 +95,10 @@ body:has(#app.m-phone) .cinematic.banner.banner, #app#app#app.m-phone .cinematic
 /* P12. PC 1920x1080, partie neuve : la carte « Nouvel objet ! » du premier objet (bas à 48 %) se posait sur le héros. Elle monte dans le ciel de la scène. */
 #app#app#app:not(.m-phone) #stage-area .best-cards:has(.first-item) { top: 22%; bottom: auto; left: 30%; }
 /* T16. Téléphone, carte du Bastion : les noms « Enchantement » et « Ménagerie » (même rangée, colonnes voisines) se touchaient. On les écarte l'un de l'autre. */
-#app#app#app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-tag { transform: translateX(calc(-50% + 2px)); }
-#app#app#app.m-phone .mt-bs .bs-plot[data-building="menagerie"] .bs-tag { transform: translateX(calc(-50% + 9px)); }
+/* v10.33.1 (fin Bastion) : la pastille d'Enchantement (64 px fixes) laissait déborder le nom (75 px) jusque sur Ménagerie : elle prend la largeur du nom. */
+#app#app#app#app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-tag { width: auto; max-width: none; white-space: nowrap; transform: translateX(calc(-50% + 6px)); }
+#app#app#app#app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-nm { white-space: nowrap; }
+#app#app#app#app.m-phone .mt-bs .bs-plot[data-building="menagerie"] .bs-tag { transform: translateX(calc(-50% + 13px)); }
 /* P13. PC, Boutique : le pied doré « Gagner des gemmes » collé en bas coupait les cartes (Pass mensuel, Pass premium…). Il se pose à la fin du contenu : plus aucune carte dessous. */
 #app#app#app#app:not(.m-phone) #panel-body > .m-frame.d-shop > .gold-dock { position: static !important; margin: auto 0 0 !important; padding-top: 14px; bottom: auto; }
 /* P14. PC, bouton « Avancer ▶ » du combat (carte du Chemin / console) : 11 px → 12 px, plus haut. */
