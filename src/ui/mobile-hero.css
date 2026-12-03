@@ -376,4 +376,4 @@
 #app.m-phone .m-tnode.locked .m-tn-rk, #app.m-phone .m-tnode.gated .m-tn-rk { display: none; }
 #app.m-phone .m-tnode.locked .m-tn-cost, #app.m-phone .m-tnode.gated .m-tn-cost { color: var(--m-soft); }
 /* v10.33 (E.1) : gain d'amélioration jamais coupé en « … » sur 360 px : retour à la ligne si besoin. */
-#app#app.m-phone .m-upgain .m-gtx { white-space: normal; text-overflow: clip; overflow: visible; line-height: 1.15; }
+#app.m-phone#app .m-upgain .m-gtx { white-space: normal; text-overflow: clip; overflow: visible; line-height: 1.15; }

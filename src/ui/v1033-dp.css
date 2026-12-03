@@ -16,7 +16,7 @@
 #app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth > .btn { width: auto !important; min-width: 150px !important; max-width: 62% !important; flex: 1 1 150px; height: auto !important; min-height: calc(var(--upg-r) - 12px) !important; padding: 3px 8px !important; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; font-size: 13px; line-height: 1.15; text-align: center; }
 #app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth .upg-rb-head { flex: 0 1 auto; }
 #app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth .upg-rb-head > div > .muted { display: none; }
-#app#app#app:not(.m-phone) #panel .d-upg .d-topline .d-topart { height: 36px; }
+#app#app#app:not(.m-phone) #panel .d-upg .d-topline .d-topart { height: 28px; } /* DP2 : l’interface est agrandie x1,25 à 1920 : 28 px CSS = 35 px à l’écran (la moitié des 72 px d’origine, ramenée à 36 max) */
 /* cadre du haut (dégâts/s + achats) un peu plus bas de 10 px : la Renaissance ne touche plus le bas du cadre en 1366×768 */
 #app#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-top { padding: 3px 10px !important; min-height: 0; }
 #app#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .d-upg .upg-top .upg-buyall-row :is(.chip-btn, .btn) { height: 36px; min-height: 36px; }
@@ -64,3 +64,6 @@
 }
 /* v10.33.0 (D.6) : sans ouvrier (aucun compagnon libre ou pas encore posé), le bloc de coût reste à sa place dans le texte : épinglé en bas il recouvrait le titre « Améliorer : niv. 1 → 2 » à 1920x1080. */
 #app#app#app.page-ui:not(.m-phone):not(.page-narrow) .d-bs-side .bs-up .bs-go:has(.bs-need-btn) { position: static; margin: 0; padding: 4px 0 0; background: none; border: 0; }
+
+/* v10.33.0 (DP2, PC seulement) : Objectifs, « Tout récupérer » passe en bas du cadre (épinglé), au lieu du haut ; le téléphone garde sa barre. */
+#app#app#app:not(.m-phone) #panel .mp-frame:has(.obj-sec) > .gold-dock { position: sticky !important; bottom: 0; order: 50; margin-top: auto !important; margin-bottom: 0; z-index: 4; padding-top: 8px; background: linear-gradient(rgba(13, 20, 38, 0), #0d1426 30%); }

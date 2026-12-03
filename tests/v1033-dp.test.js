@@ -13,7 +13,7 @@ test('D.2 : la gemme de Plus est une pastille de coin (PC)', () => {
 test('D.3 : rangées alignées, Renaissance sur 2 lignes, bande de l\'atelier à 36 px', () => {
   assert.match(css, /\.g-strike > \.upg-list \{ justify-content: flex-start !important/);
   assert.match(css, /white-space: normal !important/);
-  assert.match(css, /\.d-topart \{ height: 36px; \}/);
+  assert.match(css, /\.d-topart \{ height: 28px; \}/);
 });
 
 test('D.6 : Bastion › Ouvrier sans compagnon libre : texte et deux boutons (PC)', () => {

@@ -1,6 +1,47 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.32.0 — Moins de saccades sur téléphone, accueil de l'événement en grand, Améliorations PC rangées
+## Ascendrya v10.33.0 — Un écran, une chose à lire, une chose à faire
+
+- **Premiers pas** :
+  - la carte « Ton héros se bat tout seul » ne couvre plus le combat, et son texte est plus simple ;
+  - les cartes « Nouveau » arrivent une à la fois, au plus une toutes les 2 étapes ;
+  - les bulles Gemmes, Éclats et Essences attendent que tu ouvres leur écran ;
+  - la Préparation arrive à l'étape 25.
+- **Moins de boutons au début** :
+  - avant la Forge (étape 10), l'Équipement montre seulement le héros, les 6 cases, le sac et « Équiper » ;
+  - la Renaissance se cache tant qu'elle ne sert pas.
+- **Des mots sur les chiffres** :
+  - le bonus du combat dit ce qu'il multiplie (« Or ×1,1 ») ;
+  - sur PC, les compteurs du combat ont leur nom ;
+  - les chiffres du héros ont un nom ;
+  - une stat qui baisse s'écrit en rouge sous « Équiper ».
+- **Un seul message à la fois** :
+  - une seule carte sur le combat ;
+  - au plus une pastille rouge en haut ;
+  - le conseil violet n'est plus coupé ;
+  - le message « Nouveau » ne cache plus Avancer, les Boosts ni les attaques ;
+  - la scène « LIEN » attend que « Bon retour » soit fermé.
+- **PC, jamais deux fenêtres l'une sur l'autre** : le coffre de butin et les cartes « Nouveau » attendent que la fenêtre ouverte (Invocation…) soit fermée.
+- **Améliorations PC** :
+  - rangées de même hauteur ;
+  - bouton Renaissance toujours entier ;
+  - bande de l'atelier plus fine sur grand écran, retirée sur petit écran.
+- **Téléphone** :
+  - Invocation avec ×1 et ×10 visibles sans défiler, un bouton par tirage (tickets d'abord, puis gemmes) ;
+  - pastille de « Plus » dans le coin ;
+  - Objectifs : barre pleine quand c'est prêt, et le Sceau propose « Récupérer » si une récompense attend depuis plus d'une minute ;
+  - mes compagnons avant ceux « À obtenir » ;
+  - noms des bâtiments et onglets de « Plus » en entier.
+- **Bastion PC** : sans compagnon libre, un message explique quoi faire, avec les boutons « Mon équipe » et « Invoquer ».
+- **Tour** : le Défi de la semaine montre le dessin de la Tour et ses règles en mots.
+- **Petits défauts** :
+  - un seul message « Presque sans effet » sur la fiche d'objet ;
+  - « Récupérer » gris dans l'Encyclopédie quand il n'y a rien à récupérer ;
+  - la dernière rangée des Statistiques n'est plus cachée par le bouton doré.
+- **Nouveau test** : chaque menu, sur 4 tailles d'écran, sans bouton doré caché, sans texte coupé, sans carte sur le héros.
+
+<details>
+<summary>Ascendrya v10.32.0 — Moins de saccades sur téléphone, accueil de l'événement en grand, Améliorations PC rangées</summary>
 
 - **Équipement PC** : plus de bouton doré géant « Trouver des objets » (il disait aussi à tort « Aucun objet à équiper »). Sur PC, le bouton doré du bas fait entre 56 et 72 px de haut sur tous les écrans.
 - **Téléphone, saccades** : la mise en page n'est plus recalculée à chaque image quand un menu couvre le combat, la ligne de quête ne se replace que quand la taille change, et la petite bande du combat est recopiée moins finement (densité 2 au lieu de 2,6) et au plus 10 fois par seconde.
@@ -22,6 +63,8 @@
 | Événement | 23,1 → 24,9 | 183 → 217 ms | 35,3 → 35,6 |
 
 Au total un peu plus d'images par seconde (119 → 127 sur les 6 écrans). Les pires images bougent de ±30 ms, ce qui reste dans le bruit de notre navigateur de test sans carte graphique. Un essai sur un vrai téléphone reste à faire.
+
+</details>
 
 <details>
 <summary>Ascendrya v10.31.0 — Démarrage plus léger, Expédition comme le jeu principal, boutons clairs</summary>
