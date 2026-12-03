@@ -1,6 +1,21 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.33.0 — Un écran, une chose à lire, une chose à faire
+## Ascendrya v10.33.1 — Héros entiers dans leur case, Invocation plus claire
+
+- **Portraits** :
+  - le héros tient en entier dans sa case, centré, pour toutes les classes et tous les skins ;
+  - il a le même dessin partout : Équipement, fiches, Apparences, Compagnons ;
+  - dans Apparences, sur téléphone, la case n'affiche plus deux héros l'un sur l'autre.
+- **Invocation** (PC et téléphone) :
+  - un seul bouton par tirage, qui prend les tickets d'abord puis les gemmes ;
+  - le message dit juste ce qui manque ;
+  - tout l'écran tient sans défiler, même sur un petit PC ;
+  - aucune carte ne se pose sur le combat pendant l'Invocation.
+- **PC** : quand une fenêtre est ouverte, le Chemin du héros se colle sous la carte de zone. Le titre du monde, les messages et les boosts ne passent plus dessous.
+- **Téléphone** : « Équipement » n'est plus coupé en deux lignes, et les mots de la barre du bas sont plus grands (12 px), « Invocation » compris.
+
+<details>
+<summary>Ascendrya v10.33.0 — Un écran, une chose à lire, une chose à faire</summary>
 
 - **Premiers pas** :
   - la carte « Ton héros se bat tout seul » ne couvre plus le combat, et son texte est plus simple ;
@@ -39,6 +54,8 @@
   - « Récupérer » gris dans l'Encyclopédie quand il n'y a rien à récupérer ;
   - la dernière rangée des Statistiques n'est plus cachée par le bouton doré.
 - **Nouveau test** : chaque menu, sur 4 tailles d'écran, sans bouton doré caché, sans texte coupé, sans carte sur le héros.
+
+</details>
 
 <details>
 <summary>Ascendrya v10.32.0 — Moins de saccades sur téléphone, accueil de l'événement en grand, Améliorations PC rangées</summary>

@@ -44,11 +44,18 @@ test('navigateur : chaque classe et chaque skin tient dans sa case (téléphone 
       const combos = [...CLASSES.map((c) => [c.id, 'knight']), ...HEROES.filter((x) => x.id !== 'knight').map((x) => ['knight', x.id])];
       for (const [c, hid] of combos) {
         await p.evaluate(([c, hid]) => { const s = __idle.state; s.heroClass = c; s.heroes.active = hid; __idle.ui.openTab('inventory'); }, [c, hid]);
-        await p.waitForTimeout(300);
-        const m = await p.evaluate(async () => {
+        // Sous charge (suite complète en parallèle), l'animation tourne moins vite : on attend que les images du héros
+        // soient chargées et dessinées, puis on mesure l'union des images sur plusieurs secondes ; une case en défaut est
+        // remesurée sur une fenêtre plus longue (mêmes critères) avant d'être retenue.
+        await p.waitForFunction(() => {
+          const cvs = [...document.querySelectorAll('#panel canvas[data-anim^="hero"]')].filter((cv) => cv.offsetParent && !cv.dataset.big);
+          return cvs.length > 0 && [...document.images].every((i) => i.complete) && cvs.every((cv) => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 20) return true; return false; });
+        }, null, { timeout: 30000, polling: 100 });
+        await p.waitForTimeout(400);
+        const measure = (n) => p.evaluate(async (n) => {
           const cvs = [...document.querySelectorAll('#panel canvas[data-anim^="hero"]')].filter((cv) => cv.offsetParent && !cv.dataset.big);
           const u = cvs.map(() => null);
-          for (let k = 0; k < 12; k++) {
+          for (let k = 0; k < n; k++) {
             cvs.forEach((cv, i) => {
               const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
               for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) if (d[(y * cv.width + x) * 4 + 3] > 20) {
@@ -61,17 +68,25 @@ test('navigateur : chaque classe et chaque skin tient dans sa case (téléphone 
             const r = cv.getBoundingClientRect(); const host = cv.parentElement.getBoundingClientRect(); const k = r.width / cv.width;
             return { cls: cv.parentElement.className, cw: cv.width, ch: cv.height, b: u[i], css: u[i] && [r.left + u[i][0] * k, r.top + u[i][1] * k, r.left + (u[i][2] + 1) * k, r.top + (u[i][3] + 1) * k], host: [host.left, host.top, host.right, host.bottom] };
           });
-        });
+        }, n);
+        const check = (m) => {
+          const out = [];
+          for (const x of m) {
+            const tag = `${w}x${h} ${c}/${hid} ${x.cls}`;
+            if (!x.b) { out.push(`${tag} vide`); continue; }
+            if (x.b[0] <= 0 || x.b[1] <= 0 || x.b[2] >= x.cw - 1 || x.b[3] >= x.ch - 1) out.push(`${tag} coupé ${x.b}`);
+            if (x.css[0] < x.host[0] || x.css[1] < x.host[1] || x.css[2] > x.host[2] + 0.5 || x.css[3] > x.host[3] + 0.5) out.push(`${tag} déborde de la case`);
+            const fill = Math.max((x.b[2] - x.b[0] + 1) / x.cw, (x.b[3] - x.b[1] + 1) / x.ch);
+            if (fill < 0.75) out.push(`${tag} trop petit ${fill.toFixed(2)}`);
+            if (Math.abs(x.b[0] - (x.cw - 1 - x.b[2])) > 3 || Math.abs(x.b[1] - (x.ch - 1 - x.b[3])) > 3) out.push(`${tag} décentré ${x.b}`);
+          }
+          return out;
+        };
+        let m = await measure(15);
+        let errs = check(m);
+        if (errs.length) { m = await measure(60); errs = check(m); }
+        bad.push(...errs);
         assert.ok(m.length > 0, `aucun portrait ${w}x${h}`);
-        for (const x of m) {
-          const tag = `${w}x${h} ${c}/${hid} ${x.cls}`;
-          if (!x.b) { bad.push(`${tag} vide`); continue; }
-          if (x.b[0] <= 0 || x.b[1] <= 0 || x.b[2] >= x.cw - 1 || x.b[3] >= x.ch - 1) bad.push(`${tag} coupé ${x.b}`);
-          if (x.css[0] < x.host[0] || x.css[1] < x.host[1] || x.css[2] > x.host[2] + 0.5 || x.css[3] > x.host[3] + 0.5) bad.push(`${tag} déborde de la case`);
-          const fill = Math.max((x.b[2] - x.b[0] + 1) / x.cw, (x.b[3] - x.b[1] + 1) / x.ch);
-          if (fill < 0.75) bad.push(`${tag} trop petit ${fill.toFixed(2)}`);
-          if (Math.abs(x.b[0] - (x.cw - 1 - x.b[2])) > 3 || Math.abs(x.b[1] - (x.ch - 1 - x.b[3])) > 3) bad.push(`${tag} décentré ${x.b}`);
-        }
       }
       await g.ctx.close();
     }
