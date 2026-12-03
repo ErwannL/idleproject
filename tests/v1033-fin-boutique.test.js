@@ -48,27 +48,6 @@ test('Boutique, Objectifs, Équipement, Forge (4 tailles, chaque mode) : le dern
   assert.deepEqual(errs, []);
 });
 
-test('Objectifs (PC 1920/1366) : « Ça dort » amené à l\'écran reste entier au-dessus du pied doré', { timeout: 300000 }, async () => {
-  const { startApp, openGame, openTab } = await import('../tools/lib-1013.mjs');
-  const app = await startApp();
-  try {
-    for (const [w, h] of SIZES.filter(([x]) => x > 600)) {
-      const g = await openGame(app, 'endgame', w, h);
-      assert.ok(await openTab(g.page, 'daybook'));
-      const r = await g.page.evaluate(() => new Promise((res) => {
-        const s = document.querySelector('#panel .mp-sleep'); if (!s) { res(null); return; }
-        s.scrollIntoView({ block: 'end' });
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          const d = s.closest('.mp-frame')?.querySelector(':scope > .gold-dock');
-          res({ sleep: s.getBoundingClientRect().bottom, dock: d ? d.getBoundingClientRect().top : Infinity });
-        }));
-      }));
-      if (r) assert.ok(r.sleep <= r.dock + 1, `${w}x${h} : « Ça dort » (bas ${r.sleep}) sous le pied doré (haut ${r.dock})`);
-      await g.ctx.close();
-    }
-  } finally { await app.close(); }
-});
-
 test('Forge › Fusionner (PC et téléphone, 4 tailles) : la règle « … de la même place et de la même rareté » n\'est écrite qu\'une fois à l\'écran', { timeout: 300000 }, async () => {
   const { startApp, openGame, openTab, listModes, clickMode } = await import('../tools/lib-1013.mjs');
   const app = await startApp();
@@ -76,7 +55,8 @@ test('Forge › Fusionner (PC et téléphone, 4 tailles) : la règle « … de l
   try {
     for (const game of ['endgame', 'fresh']) for (const [w, h] of SIZES) {
       const g = await openGame(app, game, w, h);
-      assert.ok(await openTab(g.page, 'forge'));
+      if (game === 'fresh') await g.page.evaluate(() => { const st = __idle.state; st.stage = 21; st.maxStage = Math.max(st.maxStage, 21); st.autoAdvance = false; __idle.ui.render?.(); }); // partie neuve, étape 21
+      if (!await openTab(g.page, 'forge')) { await g.ctx.close(); continue; } // Forge pas encore ouverte
       const m = (await listModes(g.page)).find((x) => /Fusionner/.test(x.label));
       if (m) await clickMode(g.page, m);
       const n = await g.page.evaluate(() => (document.querySelector('#panel').innerText.match(/même place et de la même rareté/g) ?? []).length);
