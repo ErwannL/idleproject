@@ -3225,7 +3225,8 @@ export class UI {
     if (!b || !host) return;
     host.querySelector('.beh-card')?.remove();
     // v10.33 (B.1) : la carte d'un comportement attend que la rencontre de route (ou une autre carte) soit passée.
-    if (otherCardOpen(document) || this.announcer?.current?.kind === 'moment') { clearTimeout(this.behWait); this.behWait = setTimeout(() => this.showBehaviorCard(id, parried), 2500); return; }
+    // v10.33.1 (D.1) : PC, et pas pendant qu'un panneau (Invocation…) ou le coffre est ouvert : elle attend sa fermeture.
+    if (otherCardOpen(document) || this.announcer?.current?.kind === 'moment' || (!this.root?.classList?.contains('m-phone') && (this.tab || this.lootBag?.open))) { clearTimeout(this.behWait); this.behWait = setTimeout(() => this.showBehaviorCard(id, parried), 2500); return; }
     const el = document.createElement('div');
     el.className = 'beh-card';
     el.style.setProperty('--bc', b.color);

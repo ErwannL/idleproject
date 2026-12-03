@@ -232,7 +232,9 @@ export function mPayOne(state, pool) {
     const cur = pick(bad);
     const lack = summonCost(bad, cur, BALANCE) - (cur === 'gems' ? state.gems : walletAmount(state, cur));
     const [w1, wn] = cur === 'gems' ? ['gemme', 'gemmes'] : ['ticket', 'tickets'];
-    if (lack > 0) why = whyOff(`${lackText(lack, w1, wn)} pour ×${bad}`, { tab: 'shop' });
+    // Le manque exact (« 1 180 gemmes », pas « 1 K ») : c'est un petit nombre que le débutant compare à son compteur.
+    const exact = lack < 100000 ? `Il te manque ${String(Math.ceil(lack)).replace(/\B(?=(\d{3})+$)/g, ' ')} ${lack > 1 ? wn : w1}` : lackText(lack, w1, wn);
+    if (lack > 0) why = whyOff(`${exact} pour ×${bad}`, { tab: 'shop' });
   }
   return `<div class="m-sum-row main one" data-nodock data-gold-top>${one(1)}${one(10)}</div>${why}`;
 }

@@ -289,8 +289,13 @@ export class HudQuests {
       const zb = Math.round(Math.max(bottomOf(zone), bottomOf(pill), zone ? zone.offsetTop + (parseFloat(getComputedStyle(zone, '::before').height) || 0) : 80));
       const st = this.root.style;
       const set = (k, v) => { if (st.getPropertyValue(k) !== v) st.setProperty(k, v); };
-      set('--ev-left', `${zl}px`); set('--ev-w', `${Math.max(150, zw)}px`); set('--ev-top', `${zb + 8}px`);
-      set('--ev-bottom', `${zb + 8 + (this.events.classList.contains('hidden') ? -8 : this.events.offsetHeight) + 8}px`);
+      // v10.33 (B.1) : le Chemin du héros se colle sous la carte de zone (un seul cadre) ; les événements passent dessous.
+      const hl = this.root.querySelector('#hq-left');
+      const lh = hl && !this.root.classList.contains('hidden') ? hl.offsetHeight : 0;
+      const evTop = zb + (lh ? lh + 8 : 8);
+      set('--hq-top', `${zb}px`);
+      set('--ev-left', `${zl}px`); set('--ev-w', `${Math.max(150, zw)}px`); set('--ev-top', `${evTop}px`);
+      set('--ev-bottom', `${evTop + (this.events.classList.contains('hidden') ? -8 : this.events.offsetHeight) + 8}px`);
       return 99;
     }
     let left = 6, right = AW - 6;
@@ -377,6 +382,44 @@ export class HudQuests {
     if (this.events.dataset.h !== eh) { this.events.dataset.h = eh; this.events.innerHTML = eh; }
     this.events.classList.toggle('hidden', !eh);
     this.events.classList.toggle('expanded-col', this.expanded);
+    this.placeFree();
+  }
+
+  // v10.33 (B.1) : PC — place libre de la scène, pour que rien ne se pose sur un cadre : la colonne de gauche (carte de zone,
+  // Chemin du héros, événements quand une fenêtre est ouverte) et les cadres de droite (événements, boosts, Avance auto).
+  // Le bandeau « Moment fort », le titre « Monde n — … » et la ligne d'info déplacée (fenêtre ouverte) s'y rangent (v1033-chemin.css).
+  placeFree() {
+    const area = this.root.parentElement;
+    if (!area || this.mphone || typeof document === 'undefined') return;
+    const A = area.getBoundingClientRect();
+    if (!A.width) return;
+    const k = A.width / Math.max(1, area.clientWidth);
+    const AW = area.clientWidth;
+    const box = (el) => {
+      if (!el || el.classList.contains('hidden') || el.offsetParent === null) return null;
+      const r = el.getBoundingClientRect();
+      return r.width && r.height ? { l: (r.left - A.left) / k, r: (r.right - A.left) / k, t: (r.top - A.top) / k, b: (r.bottom - A.top) / k } : null;
+    };
+    const on = !this.root.classList.contains('hidden');
+    const under = Boolean(this.ui.root?.classList.contains('ev-under'));
+    const zone = document.getElementById('zone-card');
+    const zb = zone && zone.offsetParent ? zone.offsetTop + (parseFloat(getComputedStyle(zone, '::before').height) || zone.offsetHeight) : 0;
+    const left = [box(zone), on ? box(this.path) : null, on ? box(this.carnet) : null, on && under ? box(this.events) : null].filter(Boolean);
+    if (zb && left[0]) left[0].b = Math.max(left[0].b, zb);
+    const right = [on && !under ? box(this.events) : null, box(document.getElementById('boost-group')), box(document.getElementById('auto-toggle'))].filter((r) => r && r.l > AW / 3);
+    const colR = left.length ? Math.max(...left.map((r) => r.r)) : 0;
+    const colB = left.length ? Math.max(...left.map((r) => r.b)) : 0;
+    const top = right.filter((r) => r.t < 60);
+    const topR = top.length ? Math.min(...top.map((r) => r.l)) : AW;
+    const rightB = right.length ? Math.max(...right.map((r) => r.b)) : 0;
+    const v = {
+      '--free-l': `${Math.round(colR + 12)}px`, '--free-r': `${Math.max(12, Math.round(AW - topR + 12))}px`,
+      '--free-top': `${Math.round(rightB + 12)}px`,
+      '--col-b': `${Math.round(colB)}px`, '--col-w': `${Math.round(Math.max(150, colR - 12))}px`,
+      // ligne d'info en position fixe (fenêtre ouverte) : coordonnées de la fenêtre
+      '--col-b-vp': `${Math.round(A.top / k + colB + 8)}px`, '--col-l-vp': `${Math.round(A.left / k + 12)}px`,
+    };
+    for (const [n, x] of Object.entries(v)) if (area.style.getPropertyValue(n) !== x) area.style.setProperty(n, x);
   }
 }
 

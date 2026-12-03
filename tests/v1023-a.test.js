@@ -40,10 +40,11 @@ test('A3/A5 : pc1023.css ne touche qu\'au PC, telephone1023.css qu\'au télépho
   assert.ok(tel.every((s) => s.includes('[data-menu="summon"]')), 'A4 : seul le bouton Invocation change');
 });
 
-test('A1 : rangée des tickets dans la carte (data-nodock), gemmes avant tickets', () => {
+// v10.33.1 : une seule rangée (un bouton par tirage, tickets puis gemmes), toujours dans la carte (data-nodock).
+test('A1 : rangée des boutons dans la carte (data-nodock), un bouton par tirage', () => {
   const src = readFileSync('src/ui/panels/summon.js', 'utf8');
-  assert.match(src, /class="m-sum-row\$\{gold \? ' main' : ''\}" data-nodock data-gold-top>/);
-  assert.match(src, /mPay\(state, pool, 'gems', false\)\}\$\{mPay\(state, pool, TICKET\[pool\], true\)/);
+  assert.match(src, /class="m-sum-row main one" data-nodock data-gold-top>/);
+  assert.match(src, /const pay = mPayOne\(state, pool\)/);
 });
 
 test('A2 : fest-hub-open ferme aussi le panneau pleine page du PC', () => {

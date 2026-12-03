@@ -1,0 +1,13 @@
+/* v10.33.0 : TÉLÉPHONE seulement (tout est sous #app.m-phone). Rangées d'onglets : aucun mot coupé au milieu, police ≥ 12 px.
+   - Héros › Équipement : la tuile « Équipement » (72 px) passait en « Équipemen / t ».
+   - Rangée du haut (#panel-subtabs, ≤ 5 onglets) : 11 px → 12 px ; on gagne la place sur les marges et les espaces. */
+
+/* Tuiles de mode (.m-modes) : un mot ne se coupe jamais ; il se serre un peu s'il le faut. */
+#app#app#app#app.m-phone .m-modes .m-mode span { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; hyphens: none; font-size: 12px; letter-spacing: -.4px; }
+#app#app#app#app.m-phone .m-modes .m-mode { padding-left: 1px; padding-right: 1px; }
+
+/* Rangée du haut, 5 onglets ou moins : 12 px, mots entiers. */
+#app#app#app#app.m-phone #panel #panel-subtabs:not(.m-many) { gap: 2px; padding-left: 2px; padding-right: 2px; }
+#app#app#app#app.m-phone #panel #panel-subtabs:not(.m-many) .subtab { padding-left: 0 !important; padding-right: 0 !important; }
+#app#app#app#app.m-phone #panel #panel-subtabs .subtab span,
+#app#app#app#app.m-phone #panel #panel-subtabs .subtab.use-short .sub-short { font-size: 12px !important; letter-spacing: -.8px !important; white-space: nowrap; word-break: keep-all; hyphens: none; }

@@ -13,6 +13,8 @@ const plain = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 test('D.1 neuve : gemmes seulement, ×1 en gemmes, la raison parle du ×10', () => {
   const st = newState(); st.gems = 320; st.economy.wallet.ticketLimited = 0;
   const t = plain(mPayOne(st, 'limited'));
+  assert.match(t, /Il te manque 1 030 gemmes pour ×10/, 'manque exact, en gemmes (le ×10 montre son prix en gemmes)');
+  assert.match(mPayOne(st, 'limited'), /data-value="10" data-currency="gems"/);
   assert.doesNotMatch(t, /pour ×1\b/, 'le ×1 se paie : pas de raison pour lui');
   assert.match(t, /pour ×10/);
   assert.match(mPayOne(st, 'limited'), /data-value="1" data-currency="gems"/);
@@ -41,7 +43,7 @@ test('D.1 neuve, rendu réel : un bouton par tirage, ×1 et ×10 visibles sans d
   try {
     for (const [w, h] of [[1920, 1080], [1366, 768], [390, 844], [360, 800]]) {
       const g = await openGame(app, 'new', w, h);
-      for (const [name, gems, tk, want] of [['debut', 320, 3, ['ticketLimited', 'ticketLimited', /7 tickets pour ×10/]], ['1ticket', 90, 1, ['ticketLimited', 'ticketLimited', /9 tickets pour ×10/]], ['gemmes', 320, 0, ['gems', 'gems', /1[  ,.]?180 gemmes pour ×10|1,2 K gemmes pour ×10|gemmes pour ×10/]]]) {
+      for (const [name, gems, tk, want] of [['debut', 320, 3, ['ticketLimited', 'ticketLimited', /7 tickets pour ×10/]], ['1ticket', 90, 1, ['ticketLimited', 'ticketLimited', /9 tickets pour ×10/]], ['gemmes', 320, 0, ['gems', 'gems', /^Il te manque \d{1,3}(?: \d{3})? gemmes pour ×10/]]]) {
         await g.page.evaluate(([gems, tk]) => {
           const s = __idle.state; s.stage = 21; s.maxStage = Math.max(s.maxStage ?? 1, 21);
           s.records ??= {}; s.records.bestStage = Math.max(s.records.bestStage ?? 1, 21); s.records.bossesDefeated = Math.max(s.records.bossesDefeated ?? 0, 1);
@@ -66,8 +68,10 @@ test('D.1 neuve, rendu réel : un bouton par tirage, ×1 et ×10 visibles sans d
             inView: btns.length === 2 && btns.every((b) => { const x = box(b); return x.top >= 0 && x.bottom <= bottom + 1 && x.right <= innerWidth + 1; }) && (body?.scrollTop ?? 0) === 0,
             clipped: btns.some((b) => b.scrollWidth > b.clientWidth + 1),
             pcScroll: !document.querySelector('#app.m-phone') && body && body.scrollHeight > body.clientHeight + 2,
+            whyOut: why && (() => { const a = box(why), c = box(why.closest('.m-card') ?? why.parentElement); return a.right > c.right + 1 || a.left < c.left - 1 || a.bottom > bottom + 1 || why.scrollWidth > why.clientWidth + 1 || [...why.children].some((k) => box(k).right > c.right + 1 || box(k).bottom > bottom + 1); })(),
             why: why?.textContent.replace(/\s+/g, ' ') ?? '', whyOver: btns.some((b) => over(box(b), box(why))),
             cards: [...document.querySelectorAll('.res-bubble, .learn-card, .howto-card')].filter(vis).length,
+            beh: !document.querySelector('#app.m-phone') && [...document.querySelectorAll('.beh-card')].filter(vis).length,
             hud: boost && auto && vis(boost) && vis(auto) && over(box(boost), box(auto)),
           };
         });
@@ -78,8 +82,10 @@ test('D.1 neuve, rendu réel : un bouton par tirage, ×1 et ×10 visibles sans d
         if (r.clipped) fails.push(`${tag} : texte de bouton coupé ${r.text}`);
         if (r.pcScroll) fails.push(`${tag} : le panneau PC défile`);
         if (!want[2].test(r.why) || /pour ×1\b/.test(r.why)) fails.push(`${tag} : raison « ${r.why} »`);
+        if (r.whyOut) fails.push(`${tag} : la raison sort de sa carte ou passe sous la barre`);
         if (r.whyOver) fails.push(`${tag} : la raison recouvre les boutons`);
         if (r.cards) fails.push(`${tag} : ${r.cards} carte(s) sur l'écran`);
+        if (r.beh) fails.push(`${tag} : carte « Nouveau : … » d'un monstre sur l'écran ouvert`);
         if (r.hud) fails.push(`${tag} : « Reste sur l'étape » recouvre le chip des boosts`);
         await g.page.evaluate(() => { try { __idle.ui.closePanel(); } catch { /* rien */ } });
       }
