@@ -205,3 +205,9 @@ html.reduce-motion #app .bs-plot .bs-need { animation: none; }
 }
 /* v10.33.1 (fin Bastion, PC) : le temps du chantier (« 11m47 ») passait sous le portrait de l'ouvrier : il passe devant et se décale à gauche. */
 #app#app#app#app:not(.m-phone) .d-bs .bs-plot:has(.bs-wport) .bs-job { left: -30%; right: 34%; z-index: 4; }
+/* v10.33.1 (fin Bastion, PC) : le voile collant du bas de la fiche (v1033-dp) se posait 30 px trop haut (marge du bas) et rognait
+   « +27 % vitesse de… ». Le masque de la fiche fond déjà le bord : le voile est retiré. */
+#app#app#app#app#app.page-ui:not(.m-phone) .d-bs-side::after { display: none !important; }
+/* v10.33.1 (fin Bastion, PC 1366x768) : la bulle d'aide du bâtiment (« Relance un effet… », 3 lignes) recouvrait le titre de la fiche.
+   Tant que la bulle est là, l'image d'en-tête est plus haute : le titre reste dessous, entier. */
+@media (max-height: 820px) { #app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-hero:has(.bs-tip) { height: 200px; } }
