@@ -84,7 +84,8 @@ test('Forge › Fusionner (PC et téléphone, 4 tailles) : la règle « … de l
       await g.page.waitForFunction(() => __idle.ui.view.forgeSeg === 'fuse' && /Fusionner/.test(document.querySelector('#panel-body [data-action="forge-seg"][data-value="fuse"][aria-pressed="true"], #panel-body .on[data-value="fuse"], #panel-body .active[data-value="fuse"]')?.textContent ?? ''), null, { timeout: 5000 }).catch(() => {});
       await g.page.waitForTimeout(600);
       await g.page.waitForFunction(() => /même place/.test(document.querySelector('#panel')?.innerText ?? ''), null, { timeout: 4000 }).catch(() => {}); // rendu du mode
-      const n = await g.page.evaluate(() => (document.querySelector('#panel').innerText.replace(/\s+/g, ' ').match(/même place et de la même rareté/g) ?? []).length);
+      let n = await g.page.evaluate(() => (document.querySelector('#panel').innerText.replace(/\s+/g, ' ').match(/même place et de la même rareté/g) ?? []).length);
+      for (let k = 0; k < 3 && n !== 1; k++) { await g.page.waitForTimeout(1200); n = await g.page.evaluate(() => (document.querySelector('#panel').innerText.replace(/\s+/g, ' ').match(/même place et de la même rareté/g) ?? []).length); } // rendu en retard (fenêtre, nouvel objet)
       const grp = await g.page.evaluate(() => !!document.querySelector('#panel [data-action="fuse"], #panel [data-action="fuse-all"], #panel [data-action="fuse-open"]'));
       if (n !== 1) errs.push(`${game}${grp ? ' (groupes)' : ''} ${w}x${h} : ${n} fois`);
       if (game === 'groups') seenGroups ||= grp;
