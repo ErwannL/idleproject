@@ -13,3 +13,18 @@
 /* Forge › Fusionner (PC) : la règle « 5 objets de la même place et de la même rareté » est dite une fois, dans le détail de l'atelier ouvert :
    la carte 3 n'en garde pas une 2e copie quand elle est choisie (à 1366 elle est déjà cachée par la hauteur). */
 #app#app#app#app:not(.m-phone) .d-forge .fg-step.on[data-value="fuse"] .fg-rule { display: none; }
+
+/* v10.33.1 (fin, essai 3) : au repos, rien de lisible coupé net par un pied, un bouton ou le bord. Chaque zone qui défile de ces écrans
+   (Boutique, Objectifs, Équipement, Forge, Encyclopédie, Statistiques, Options) finit par un fondu de 28 px qui dit « la suite est dessous » ;
+   une marge basse de 32 px fait qu'en bas de la liste le dernier élément est au-dessus du fondu, donc entier et net. */
+:is(
+  #app #panel #panel-body:has(> :is(.d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame)):not(:has(> :is(.d-bs, .mt-bs, .cb-frame, .rs-frame))),
+  #app:not(.m-phone) #panel .mp-frame,
+  #app #panel .st-scroll, #app #panel .obj-folds, #app #panel .fg-side, #app #panel .de-scroll
+) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  padding-bottom: 32px !important;
+}
+/* la flèche dorée d'aide (téléphone, ▼ au-dessus d'un bouton du bas) se posait sur le pied doré : cachée tant qu'un pied doré est affiché. */
+body:has(#app.m-phone #panel:not(.hidden) #panel-foot .gold-dock) .gold-arrow.down { display: none; }
