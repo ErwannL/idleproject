@@ -134,7 +134,10 @@ test('téléphone 390/360 : la carte entière et la dernière ligne des Ouvriers
 test('téléphone 412/390/360, carte AU REPOS (sans toucher) : la carte entière et toutes ses étiquettes au-dessus du pied doré', async () => {
   await withApp(async (app) => {
     for (const [w, h] of SIZES.filter(([x]) => x <= 600)) {
-      const g = await openBastion(app, w, h); await view(g.page, 'map'); await g.page.waitForTimeout(600);
+      const g = await openBastion(app, w, h); await view(g.page, 'map');
+      // le jeu montre la carte entière après sa mise en page (2 passages, le dernier à 350 ms) : sous charge, on attend ce moment (3 s au plus)
+      await g.page.waitForFunction(() => { const d = [...document.querySelectorAll('#panel .gold-dock')].find((x) => x.getBoundingClientRect().height > 0); const m = document.querySelector('#panel-body .bs-world'); return m && d && m.getBoundingClientRect().bottom <= d.getBoundingClientRect().top; }, null, { timeout: 3000 }).catch(() => {});
+      await g.page.waitForTimeout(400);
       const r = await g.page.evaluate(() => {
         const dock = [...document.querySelectorAll('#panel .gold-dock')].find((d) => d.getBoundingClientRect().height > 0);
         const limit = Math.min(dock ? dock.getBoundingClientRect().top : innerHeight, document.querySelector('.m-tabbar, #m-tabbar, nav')?.getBoundingClientRect().top ?? innerHeight);

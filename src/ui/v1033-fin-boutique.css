@@ -29,4 +29,4 @@
 /* la flèche dorée d'aide (téléphone, ▼ au-dessus d'un bouton du bas) se posait sur le pied doré : cachée tant qu'un pied doré est affiché. */
 body:has(#app.m-phone #panel:not(.hidden) #panel-foot .gold-dock) .gold-arrow.down { display: none; }
 /* Options (PC) : le pied doré « Voir mes récompenses » collé en bas coupait des lignes (« Compte en ligne », version). Il se pose à la fin du contenu. */
-#app#app#app#app:not(.m-phone) #panel-body .mp-frame:has(:is(.options-row, .toggle)) > .gold-dock { position: static !important; margin: auto 0 0 !important; padding-top: 14px; bottom: auto; }
+#app#app#app#app:not(.m-phone) #panel-body .mp-frame:has([data-action="opt-tab"]) > .gold-dock { position: static !important; margin: auto 0 0 !important; padding-top: 14px; bottom: auto; }
