@@ -70,7 +70,7 @@ export function forgeNow(state) {
       : { ok: false, text: ranking.length ? 'Tes objets portés sont au maximum.' : 'Équipe d\'abord un objet.' },
     fuse: sure ? { ok: true, text: `${grp(sure)} → ${Math.floor(sure.usable / count)} × ${rarityLabel(sure.next)}, sans risque` }
       : risky ? { ok: true, text: `${grp(risky)} → 1 × ${rarityLabel(risky.next)}, à tenter` }
-      : { ok: false, text: `Il faut ${count} objets de la même place et de la même rareté.` },
+      : { ok: false, text: 'Pas encore assez d\'objets pareils.' }, // v10.33.1 (fin) : la règle est déjà dite juste au-dessus (fg-rule)
     craft: full ? { ok: false, text: 'Sac plein : recycle d\'abord.' } : can(epic) ? { ok: true, text: 'Tu peux fabriquer un objet Épique ou mieux.' } : can(rare) ? { ok: true, text: 'Tu peux fabriquer un objet Rare ou mieux.' }
       : { ok: false, text: state.materials.shards < rare.shards ? `Il manque ${plural(rare.shards - state.materials.shards, 'éclat', 'éclats')}.` : `Il manque ${formatNumber(Math.ceil(rare.gold - state.gold))} or.` },
   };
@@ -230,8 +230,8 @@ function phoneUpgrade(ui, state, now) {
 function phoneFuse(ui, state, groups) {
   const count = BALANCE.forge.fusionCount;
   const phrase = `<p class="m-fg-phrase">${count} objets de la même place et de la même rareté : 1 objet de la rareté au-dessus.</p>`;
-  // v10.33.1 (fin) : sans groupe, le pied doré dit déjà « Il faut 5 objets de la même place et de la même rareté » : la carte ne garde que le résultat.
-  if (!groups.length) return `${fgArt('fuse')}<p class="m-fg-phrase">Ils deviennent 1 objet de la rareté au-dessus.</p>${mBtnGold('Fusionner', { disabled: true })}`; // v10.33 (TOUR) : la raison (« Il faut 5 objets… ») est déjà dans le pied doré : plus de 3e copie
+  // v10.33.1 (fin) : la règle n'est dite qu'ici ; le pied doré dit seulement « Pas encore assez d'objets pareils pour fusionner ».
+  if (!groups.length) return `${fgArt('fuse')}${phrase}${mBtnGold('Fusionner', { disabled: true })}`; // v10.33 (TOUR) : la raison (« Il faut 5 objets… ») est déjà dans le pied doré : plus de 3e copie
   const keep = fusionKeep(state);
   const keyOf = (g) => `${g.slot}|${g.rarity}`;
   const g = groups.find((x) => keyOf(x) === ui.view.fuseOpen) ?? groups.find((x) => x.usable >= x.stakes[0]) ?? groups[0];

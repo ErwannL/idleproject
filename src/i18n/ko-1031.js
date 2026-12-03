@@ -15,6 +15,8 @@ export const EXACT_1031F = {
   "Voir mes compagnons ›": "내 동료 보기 ›",
   "Voir les donjons": "던전 보기",
   "Voir les donjons ›": "던전 보기 ›",
+  "Pas encore assez d'objets pareils.": "아직 같은 장비가 부족합니다.",
+  "Pas encore assez d'objets pareils pour fusionner": "아직 합성할 같은 장비가 부족합니다",
   "Gagner des gemmes": "젬 모으기",
   "Gagner des gemmes ›": "젬 모으기 ›",
   "Combattre pour découvrir": "싸워서 발견하기",

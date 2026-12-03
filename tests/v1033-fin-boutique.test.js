@@ -69,13 +69,60 @@ test('Objectifs (PC 1920/1366) : « Ça dort » amené à l\'écran reste entier
   } finally { await app.close(); }
 });
 
-test('Forge › Fusionner (téléphone, aucun groupe) : la règle « 5 objets de la même place… » n\'est dite qu\'une fois (pied doré)', () => {
+test('Forge › Fusionner (PC et téléphone, 4 tailles) : la règle « … de la même place et de la même rareté » n\'est écrite qu\'une fois à l\'écran', { timeout: 300000 }, async () => {
+  const { startApp, openGame, openTab, listModes, clickMode } = await import('../tools/lib-1013.mjs');
+  const app = await startApp();
+  const errs = [];
+  try {
+    for (const game of ['endgame', 'fresh']) for (const [w, h] of SIZES) {
+      const g = await openGame(app, game, w, h);
+      assert.ok(await openTab(g.page, 'forge'));
+      const m = (await listModes(g.page)).find((x) => /Fusionner/.test(x.label));
+      if (m) await clickMode(g.page, m);
+      const n = await g.page.evaluate(() => (document.querySelector('#panel').innerText.match(/même place et de la même rareté/g) ?? []).length);
+      if (n !== 1) errs.push(`${game} ${w}x${h} : ${n} fois`);
+      await g.ctx.close();
+    }
+  } finally { await app.close(); }
+  assert.deepEqual(errs, []);
+});
+
+test('Forge › Fusionner (avec ou sans groupe) : la ligne « maintenant » et la raison du pied ne répètent pas la règle', () => {
   const src = readFileSync(new URL('../src/ui/panels/forge.js', import.meta.url), 'utf8');
-  const body = src.slice(src.indexOf('function phoneFuse'), src.indexOf('const keep = fusionKeep', src.indexOf('function phoneFuse')));
-  const noGroups = body.split('\n').find((l) => l.includes('if (!groups.length)'));
-  assert.ok(noGroups && !/même place/.test(noGroups), 'la carte sans groupe ne répète pas la règle du pied');
-  assert.match(readFileSync(new URL('../src/ui/primary-action.js', import.meta.url), 'utf8'), /forgeFuse: \['Voir mon équipement', 'inventory', null, 'Il faut 5 objets de la même place et de la même rareté'\]/);
+  const fuseLine = src.slice(src.indexOf('    fuse: sure ?'), src.indexOf('    craft: full ?'));
+  assert.doesNotMatch(fuseLine, /même place/, 'ligne « maintenant » de la carte 3 (PC)');
+  const pa = readFileSync(new URL('../src/ui/primary-action.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(pa.split('\n').find((l) => l.includes('forgeFuse:')), /même place/, 'raison du pied doré');
+  const phone = src.slice(src.indexOf('function phoneFuse'), src.indexOf('function phoneCraft') > 0 ? src.indexOf('function phoneCraft') : undefined);
+  assert.equal((phone.match(/même place/g) ?? []).length, 1, 'téléphone : une seule phrase, avec ou sans groupe');
   const css = readFileSync(new URL('../src/ui/v1033-fin-boutique.css', import.meta.url), 'utf8');
   assert.match(css, /scroll-padding-bottom: 96px/);
   assert.match(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), /v1033-fin-boutique\.css/);
+});
+
+test('Objectifs (PC 1920/1366) : chaque titre de section atteint par défilement est entier, et au repos aucun texte n\'est à moitié sous le pied', { timeout: 300000 }, async () => {
+  const { startApp, openGame, openTab } = await import('../tools/lib-1013.mjs');
+  const app = await startApp();
+  const errs = [];
+  try {
+    for (const [w, h] of SIZES.filter(([x]) => x > 600)) {
+      const g = await openGame(app, 'endgame', w, h);
+      assert.ok(await openTab(g.page, 'daybook'));
+      const r = await g.page.evaluate(async () => {
+        const out = []; const fr = document.querySelector('#panel .mp-frame'); const dock = fr?.querySelector(':scope > .gold-dock');
+        const raf = () => new Promise((x) => requestAnimationFrame(() => requestAnimationFrame(x)));
+        const straddle = (tag) => { if (!dock) return; const d = dock.getBoundingClientRect();
+          for (const e of fr.querySelectorAll('b, small, span, p, h3, h4, .mp-sub')) { if (dock.contains(e) || !e.textContent.trim() || e.children.length) continue; const b = e.getBoundingClientRect(); if (b.height < 4) continue;
+            if (b.top < d.bottom - 1 && b.bottom > d.top + 1 && b.left < d.right && b.right > d.left) out.push(`${tag} : « ${e.textContent.trim().slice(0, 24)} » sous le pied`); } };
+        for (const h of fr.querySelectorAll('.obj-sec > .mp-sub, .mp-sleep > small')) {
+          for (const block of ['start', 'end']) { h.scrollIntoView({ block }); await raf(); straddle(`titre ${h.textContent.trim().slice(0, 16)} (${block})`); }
+        }
+        for (const f of [0, 0.25, 0.5, 0.75, 1]) { fr.scrollTop = (fr.scrollHeight - fr.clientHeight) * f; await raf(); straddle(`repos ${f}`); }
+        return out;
+      });
+      errs.push(...r.map((x) => `${w}x${h} ${x}`));
+      await g.ctx.close();
+    }
+  } finally { await app.close(); }
+  assert.deepEqual(errs, []);
 });

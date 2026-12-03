@@ -15,6 +15,8 @@ export const EXACT_1031F = {
   "Voir mes compagnons ›": "View my companions ›",
   "Voir les donjons": "View dungeons",
   "Voir les donjons ›": "View dungeons ›",
+  "Pas encore assez d'objets pareils.": "Not enough matching items yet.",
+  "Pas encore assez d'objets pareils pour fusionner": "Not enough matching items to fuse yet",
   "Gagner des gemmes": "Earn gems",
   "Gagner des gemmes ›": "Earn gems ›",
   "Combattre pour découvrir": "Fight to discover",

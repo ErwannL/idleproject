@@ -9,7 +9,7 @@ const GO = {
   inventory: ['Trouver des objets', 'campaign', null, 'Aucun objet à équiper pour l\'instant'],
   tree: ['Gagner des fragments', 'upgrades', null, 'Pas assez de fragments pour apprendre'],
   forgeCraft: ['Gagner des éclats', 'forge', { forgeSeg: 'recycle' }, 'Pas assez d\'éclats pour fabriquer'],
-  forgeFuse: ['Voir mon équipement', 'inventory', null, 'Il faut 5 objets de la même place et de la même rareté'],
+  forgeFuse: ['Voir mon équipement', 'inventory', null, 'Pas encore assez d\'objets pareils pour fusionner'], // v10.33.1 (fin) : la règle est dans la carte, pas ici
   forge: ['Voir mon équipement', 'inventory', null, 'Choisis d\'abord un objet à travailler'],
   camp: ['Voir mes compagnons', 'companions', null, ''],
   campaign: ['Voir les donjons', 'dungeons', null, ''],

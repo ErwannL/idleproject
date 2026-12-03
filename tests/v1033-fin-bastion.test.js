@@ -80,3 +80,47 @@ test('carte du Bastion (PC 1920/1366) : le temps du chantier n\'est plus caché 
     }
   });
 });
+
+test('fiche (PC 1366/1920) : la bulle d\'aide ne recouvre pas le titre, rien ne voile « +N % vitesse de… »', async () => {
+  await withApp(async (app) => {
+    for (const [w, h] of PC) {
+      const g = await openBastion(app, w, h);
+      for (const id of ['enchant', 'menagerie', 'library']) {
+        await view(g.page, 'map');
+        await g.page.evaluate((id) => document.querySelector(`#panel-body [data-action="bastion-open"][data-value="${id}"]`)?.click(), id);
+        await g.page.waitForTimeout(500);
+        const r = await g.page.evaluate(() => {
+          const t = document.querySelector('.d-bs-side .bs-tip'); const hd = document.querySelector('.d-bs-side .bs-shead');
+          const a = t?.getBoundingClientRect(); const b = hd?.getBoundingClientRect();
+          const tipOver = Boolean(a && b && a.height && a.bottom > b.top + 1 && a.top < b.bottom);
+          const side = document.querySelector('.d-bs-side'); const veil = side ? getComputedStyle(side, '::after') : null;
+          const sp = document.querySelector('.d-bs-side .bs-wspeed b')?.getBoundingClientRect(); const sr = side?.getBoundingClientRect();
+          const veiled = Boolean(veil && veil.display !== 'none' && veil.content !== 'none' && sp && sp.bottom > sr.bottom - 56);
+          return { tipOver, veiled };
+        });
+        assert.ok(!r.tipOver, `${w} ${id} : bulle sur le titre`);
+        assert.ok(!r.veiled, `${w} ${id} : voile du bas sur la ligne de vitesse`);
+      }
+      await g.ctx.close();
+    }
+  });
+});
+
+test('téléphone 390/360 : la carte entière et la dernière ligne des Ouvriers s\'atteignent au-dessus du pied doré', async () => {
+  await withApp(async (app) => {
+    for (const [w, h] of SIZES.filter(([x]) => x <= 600)) {
+      const g = await openBastion(app, w, h);
+      for (const [v, sel] of [['map', '.bs-world'], ['workers', '#panel-body .bs-wrow, #panel-body .m-tile, #panel-body button']]) {
+        await view(g.page, v);
+        const r = await g.page.evaluate((sel) => {
+          document.querySelectorAll('#panel, #panel *').forEach((e) => { if (e.scrollHeight > e.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)) e.scrollTop = 1e6; });
+          const last = [...document.querySelectorAll(sel)].filter((e) => e.getBoundingClientRect().height > 0 && !e.closest('.gold-dock')).at(-1).getBoundingClientRect();
+          const dock = [...document.querySelectorAll('#panel .gold-dock')].find((e) => e.getBoundingClientRect().height > 0)?.getBoundingClientRect();
+          return { bottom: last.bottom, limit: dock ? dock.top : innerHeight };
+        }, sel);
+        assert.ok(r.bottom <= r.limit + 1, `${w} ${v} : bas ${r.bottom} sous ${r.limit}`);
+      }
+      await g.ctx.close();
+    }
+  });
+});

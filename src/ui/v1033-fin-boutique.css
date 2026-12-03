@@ -4,3 +4,9 @@
 #app#app#app:not(.m-phone) #panel :is(.m-frame, .mp-frame):has(> .gold-dock) { scroll-padding-bottom: 96px; }
 #app#app#app:not(.m-phone) #panel #panel-body:has(> :is(.m-frame, .mp-frame) > .gold-dock) { scroll-padding-bottom: 96px; }
 #app#app#app:not(.m-phone) #panel .obj-sec > .mp-sleep { scroll-margin-bottom: 12px; }
+/* Objectifs (PC), suite : au repos, un pied collé en bas coupe toujours une ligne en deux (« Plus tard » à moitié sous « Tout récupérer »).
+   Le pied se pose en tête de la liste, dans le flux (comme prévu par pc1025-layout.css quand « Ça dort » existe) : il ne recouvre plus rien.
+   Chaque titre de section garde une marge de défilement (saut vers une section : titre entier, jamais sous un bord). */
+#app#app#app#app:not(.m-phone) #panel .mp-frame:has(> .obj-sec) > .gold-dock { position: static !important; order: -1; margin: 0 0 8px !important; bottom: auto; }
+#app#app#app:not(.m-phone) #panel .mp-frame:has(> .obj-sec) { scroll-padding-top: 8px; }
+#app#app#app:not(.m-phone) #panel .obj-sec, #app#app#app:not(.m-phone) #panel .obj-sec > .mp-sub { scroll-margin: 8px 0 12px; }
