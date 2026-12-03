@@ -115,7 +115,7 @@ function fuseBody(ui, state, groups) {
   const keep = fusionKeep(state);
   if (!groups.length) {
     return `<div class="card fg-body"><div class="fg-cases">${Array.from({ length: count }, () => '<div class="eq-tile empty"></div>').join('<i>+</i>')}<i>→</i><div class="eq-tile empty next">?</div></div>
-      <p class="muted">Il faut ${count} objets de la même place et de la même rareté. Ils deviennent 1 objet de la rareté au-dessus.</p></div>`;
+      <p class="muted">Ils deviennent 1 objet de la rareté au-dessus.</p></div>`; // v10.33 (TOUR) : « Il faut 5 objets… » est déjà dans la carte de l'étape 3
   }
   const keyOf = (g) => `${g.slot}|${g.rarity}`;
   const g = groups.find((x) => keyOf(x) === ui.view.fuseOpen) ?? groups.find((x) => x.usable >= x.stakes[0]) ?? groups[0];
@@ -230,7 +230,7 @@ function phoneUpgrade(ui, state, now) {
 function phoneFuse(ui, state, groups) {
   const count = BALANCE.forge.fusionCount;
   const phrase = `<p class="m-fg-phrase">${count} objets de la même place et de la même rareté : 1 objet de la rareté au-dessus.</p>`;
-  if (!groups.length) return `${fgArt('fuse')}${phrase}<div class="m-card"><p class="m-note">Il faut ${count} objets de la même place et de la même rareté.</p></div>${mBtnGold('Fusionner', { disabled: true })}`;
+  if (!groups.length) return `${fgArt('fuse')}${phrase}${mBtnGold('Fusionner', { disabled: true })}`; // v10.33 (TOUR) : la raison (« Il faut 5 objets… ») est déjà dans le pied doré : plus de 3e copie
   const keep = fusionKeep(state);
   const keyOf = (g) => `${g.slot}|${g.rarity}`;
   const g = groups.find((x) => keyOf(x) === ui.view.fuseOpen) ?? groups.find((x) => x.usable >= x.stakes[0]) ?? groups[0];

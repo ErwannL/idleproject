@@ -204,6 +204,7 @@ export const patterns103Equip = (lookup = () => null) => { LK = lookup; return [
   [/^(\d+) × (.+) → 1 × (.+), à tenter$/, (m) => `${m[1]} × ${group(m[2])} → 1 × ${t(m[3])}, worth a try`],
   [/^Il faut (\d+) objets de la même place et de la même rareté\.$/, (m) => `You need ${m[1]} items of the same slot and the same rarity.`],
   [/^Il faut (\d+) objets de la même place et de la même rareté\. Ils deviennent 1 objet de la rareté au-dessus\.$/, (m) => `You need ${m[1]} items of the same slot and the same rarity. They become 1 item of the rarity above.`],
+  [/^Ils deviennent 1 objet de la rareté au-dessus\.$/, () => 'They become 1 item of the rarity above.'],
   [/^Il manque (\d+) éclats?\.$/, (m) => `${pl(m[1], 'shard', 'shards')} missing.`],
   [/^Il manque (.+) or\.$/, (m) => `${d(m[1])} gold missing.`],
   [/^au maximum \(\+(\d+)\)$/, (m) => `at maximum (+${m[1]})`],

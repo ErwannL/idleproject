@@ -60,6 +60,8 @@ function sRuns(title, runs, best, current, count) {
     ${runs.length ? sLine('Moyenne', formatDuration(average(runs)), `sur ${runs.length}`) : ''}${last ? sLine('La dernière', formatDuration(last)) : ''}</div>`;
 }
 
+// v10.33.0 (PCX) : sur PC la liste défile dans son propre cadre (.st-scroll) ; le pied doré est dessous, rien ne passe derrière.
+const statFrame = (phone, inner) => mpFrame('icon_book', 'Statistiques', phone ? inner : `<div class="st-scroll">${inner}</div>`);
 function statsPhone(ui, state, phone = true) {
   const t = state.times;
   const zone = ui.view.statsZone ?? 'all';
@@ -72,7 +74,7 @@ function statsPhone(ui, state, phone = true) {
     const first = t.firstZone[z];
     const cycles = cyclesPlayed(t, z);
     const reach = first === undefined ? 'Pas encore atteint' : first < 0 ? 'Avant la 9.1.7' : first < 1 ? 'Dès le début' : `après ${formatDuration(first)} de jeu`;
-    return mpFrame('icon_book', 'Statistiques', `${chips}<div class="mp-sub">${z + 1}. ${escapeHtml(ZONES[z].name)}</div>
+    return statFrame(phone, `${chips}<div class="mp-sub">${z + 1}. ${escapeHtml(ZONES[z].name)}</div>
       ${sGrid([sCard('stat_time', formatDuration(spent), pct(spent, campaign) ? `${pct(spent, campaign)} de la campagne` : 'Temps passé'), sCard('stat_stage', escapeHtml(reach), 'Premier passage')])}
       ${cycles.length ? `<div class="m-card">${mStat('icon_star', 'Cycles joués', cycles.map((c) => (c === 1 ? 'normal' : `×${c}`)).join(', '))}</div><div class="mp-sub">Temps par cycle</div>${sBars(cycles.map((c) => ({ label: c === 1 ? 'Normal' : `×${c}`, value: zoneTime(t, z, c) })), spent)}` : ''}`);
   }
@@ -96,7 +98,7 @@ function statsPhone(ui, state, phone = true) {
       ${days.map(([, v], i) => `<circle cx="${Math.round((i / (days.length - 1)) * 300)}" cy="${Math.round(90 - ((v - min) / Math.max(1, max - min)) * 80)}" r="3.5" fill="#fff"/>`).join('')}</svg>
       <div class="mp-curve-ends"><span>${days[0][0].slice(5).replace('-', '/')} : ${formatNumber(days[0][1])}</span><span>${days.at(-1)[0].slice(5).replace('-', '/')} : ${formatNumber(days.at(-1)[1])}</span></div></div>`;
   })() : '';
-  return mpFrame('icon_book', 'Statistiques', `${chips}${sGrid(cards)}${curve}
+  return statFrame(phone, `${chips}${sGrid(cards)}${curve}
     <div class="mp-sub">Par activité</div>${sBars(TIME_MODES.map((m) => ({ label: MODE_LABELS[m], value: t.modes[m] })), active)}
     ${sRuns('Renaissances', t.rebirthRuns, t.bestRebirth, t.run, state.records.rebirths)}${sRuns('Transcendances', t.transcendRuns, t.bestTranscend, t.transcendRun, state.transcend?.count ?? 0)}
     ${zones.length ? `<div class="mp-sub">Par monde</div>${sBars(zones, campaign)}` : ''}

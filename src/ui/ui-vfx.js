@@ -302,7 +302,9 @@ export function worldTransitionFx() {
   veil.animate([{ clipPath: 'circle(0% at 50% 50%)', opacity: 0.9 }, { clipPath: 'circle(75% at 50% 50%)', opacity: 0 }],
     { duration: 400, easing: 'ease-out' });
   setTimeout(() => veil.remove(), 420);
-  playOn('unlock', document.getElementById('zone-card'), { size: 96 });
+  // v10.33.0 (PCX) : plus de cercle posé dans la carte de zone (il cachait le titre) : seul le crâne du boss, au bout des pastilles, s'illumine.
+  const skull = document.getElementById('zone-card')?.querySelector('#wave-frieze > :last-child, #stage-pips > :last-child');
+  if (skull?.isConnected) pulse(skull, 'vfx-glow', 800);
   try { localStorage.setItem('vfx-world-flash', String(Date.now())); } catch { /* stockage indisponible */ }
 }
 

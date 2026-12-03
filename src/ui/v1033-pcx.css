@@ -1,0 +1,28 @@
+/* v10.33.0 (PCX) : PC seulement. Accueil de l'événement : le titre de chaque vignette est dans une bande sous le dessin,
+   plus de pastille posée sur le sujet du dessin. Le téléphone ne change pas. */
+#app:not(.m-phone) .ev1023.ev-page .ev-tile.drawn { --evt-band: 40px; justify-content: flex-end; }
+#app:not(.m-phone) .ev1023.ev-page .ev-tile.drawn .ev-tile-art::after { inset: 0 0 var(--evt-band) 0; background-position: 50% 50%; }
+#app:not(.m-phone) .ev1023.ev-page .ev-tile.drawn .ev-tile-txt { position: relative; z-index: 1; flex-direction: row; justify-content: center; align-items: baseline; flex-wrap: nowrap; gap: 10px; width: 100%; max-width: none; height: var(--evt-band); box-sizing: border-box; margin: 0; padding: 0 12px; border-radius: 0; border: 0; border-top: 1px solid rgba(201, 161, 74, .55); background: rgba(8, 12, 28, .94); align-items: center; }
+#app:not(.m-phone) .ev1023.ev-page .ev-tile.drawn .ev-tile-txt b { font-size: 17px; line-height: 1; white-space: nowrap; }
+#app:not(.m-phone) .ev1023.ev-page .ev-tile.drawn .ev-tile-txt small { font-size: 13px; line-height: 1; white-space: nowrap; color: #dfe6f7; }
+@media (max-height: 1150px) {
+  #app:not(.m-phone) .ev1023.ev-page .ev-tile.drawn { --evt-band: 34px; }
+  #app:not(.m-phone) .ev1023.ev-page .ev-tile.drawn .ev-tile-txt b { font-size: 16px; }
+  #app:not(.m-phone) .ev1023.ev-page .ev-tile.drawn .ev-tile-txt small { font-size: 12px; }
+}
+
+/* Bastion › Ouvriers (PC et téléphone) : un compagnon en équipe ou en expédition est grisé comme un compagnon pris dans un autre bâtiment : 45 %. */
+.bs-wcard.off, .bs-wcard.busy { opacity: .45; }
+.bs-wcard.off { filter: grayscale(.6); }
+
+/* Statistiques (PC seulement) : la liste défile dans son cadre, le pied doré « Voir le classement » est dessous et ne cache rien.
+   Sans bandeau décoratif, cases en 5 colonnes : au repos, les chiffres principaux tiennent au-dessus du bouton. */
+#app:not(.m-phone) #panel .mp-frame:has(> .st-scroll) { display: flex; flex-direction: column; overflow: hidden; }
+#app:not(.m-phone) #panel .mp-frame:has(> .st-scroll) > .mp-banner { display: none; }
+#app:not(.m-phone) #panel .mp-frame > .st-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: 4px; }
+#app#app#app:not(.m-phone) #panel .mp-frame:has(> .st-scroll) > .gold-dock { position: static !important; flex: none; margin: 8px 0 0 !important; padding: 0 !important; background: none !important; }
+#app:not(.m-phone) #panel .st-scroll .mp-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+#app:not(.m-phone) #panel .st-scroll .mp-stat { height: 84px; padding: 6px; }
+#app#app:not(.m-phone) #panel .st-scroll .mp-stat img.px { width: 28px !important; height: 28px !important; }
+#app:not(.m-phone) #panel .st-scroll .mp-stat b { font-size: 18px; }
+#app#app:not(.m-phone) #panel .st-scroll .mp-tb-val small { font-size: 12px; }

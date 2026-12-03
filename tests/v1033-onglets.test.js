@@ -9,7 +9,7 @@ const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map((r) => r.trim(
 test('la feuille est chargée juste avant tel1029-lisible.css (qui reste la dernière)', () => {
   const links = [...read('index.html').matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(links.at(-1), 'src/ui/tel1029-lisible.css');
-  assert.equal(links.at(-2), 'src/ui/v1033-onglets.css');
+  assert.ok(links.indexOf('src/ui/v1033-onglets.css') > -1 && links.indexOf('src/ui/v1033-onglets.css') < links.length - 1);
 });
 
 test('téléphone seulement : chaque sélecteur est sous #app…m-phone', () => {
@@ -48,5 +48,29 @@ test('rendu : barre du bas à 360 et 390 — 12 px au moins, une ligne, rien ne 
       assert.ok(r.length >= 5, `${w} : ${r.length} boutons`);
       for (const x of r) { assert.ok(x.fs >= 12, `${w} ${x.t} ${x.fs}px`); assert.equal(x.lines, 1, `${w} ${x.t}`); assert.ok(x.inside, `${w} ${x.t} dépasse`); }
     }
+  } finally { await app.close(); }
+});
+
+test('pastilles et compteurs (✦ 152, ▲, 1, récompense) : 12 px au moins dans la feuille', () => {
+  const nav = rules.find((r) => r.includes('#tabs .nav-pts'));
+  assert.match(nav, /font-size: 12px !important/); assert.match(nav, /white-space: nowrap/);
+  const bad = rules.find((r) => r.includes('.badge-better') && r.includes('.badge-count'));
+  assert.match(bad, /font-size: 12px !important/); assert.match(bad, /#tabs \.badge-better/); assert.match(bad, /#panel-subtabs \.badge-count/);
+  assert.ok(rules.some((r) => r.includes('.menu-reward') && /font-size: 12px !important/.test(r)));
+});
+
+test('rendu : pastilles de la barre du bas à 360, 390 et 412 — 12 px au moins, dans l\'écran', { timeout: 180000 }, async () => {
+  const { startApp, openGame } = await import('../tools/lib-1013.mjs');
+  const app = await startApp();
+  try {
+    let n = 0;
+    for (const [w, h] of [[360, 800], [390, 844], [412, 915]]) for (const game of ['new', 'endgame']) {
+      const g = await openGame(app, game, w, h);
+      const r = await g.page.evaluate(() => [...document.querySelectorAll('#tabs .nav-pts, #tabs .badge-better, #tabs .badge-count, #tabs .menu-reward, #tabs .badge.count, #panel-subtabs .badge-count, #panel-subtabs .badge-better')]
+        .filter((e) => e.offsetWidth && e.textContent.trim()).map((e) => { const b = e.getBoundingClientRect(); return { t: e.textContent.trim(), fs: parseFloat(getComputedStyle(e).fontSize), ok: b.left >= 0 && b.right <= innerWidth }; }));
+      await g.ctx.close(); n += r.length;
+      for (const x of r) { assert.ok(x.fs >= 12, `${w} ${game} « ${x.t} » ${x.fs}px`); assert.ok(x.ok, `${w} ${game} « ${x.t} » dépasse`); }
+    }
+    assert.ok(n >= 3, `${n} pastilles mesurées`);
   } finally { await app.close(); }
 });

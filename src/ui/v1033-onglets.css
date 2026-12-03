@@ -18,3 +18,10 @@
 #app#app#app#app.m-phone #tabs > button { flex: 1 1 auto; width: auto !important; min-width: max-content; padding-left: 1px; padding-right: 1px; }
 #app#app#app#app.m-phone #tabs > button.menu-center { flex-grow: 1.35; }
 #app#app#app#app.m-phone #tabs > button > span { font-size: 12px !important; letter-spacing: -.5px !important; white-space: nowrap !important; word-break: keep-all; hyphens: none; overflow: visible !important; text-overflow: clip !important; max-width: none !important; transform: none !important; }
+
+/* Pastilles et compteurs de la barre du bas et des onglets : 12 px au moins (✦ 152, ▲, 1, récompense), sans déborder. */
+#app#app#app#app.m-phone #tabs .nav-pts { top: 0 !important; right: 1px !important; font-size: 12px !important; line-height: 16px; padding-left: 4px; padding-right: 4px; letter-spacing: -.3px; white-space: nowrap; max-width: 100%; }
+#app#app#app#app.m-phone #tabs .badge-better, #app#app#app#app.m-phone #tabs .badge-count,
+#app#app#app#app.m-phone #panel-subtabs .badge-better, #app#app#app#app.m-phone #panel-subtabs .badge-count,
+#app#app#app#app.m-phone .m-modes .badge-better, #app#app#app#app.m-phone .m-modes .badge-count { font-size: 12px !important; line-height: 16px; min-width: 16px; height: 16px; padding: 0 3px; white-space: nowrap; }
+#app#app#app#app.m-phone #tabs button .menu-reward, #app#app#app#app.m-phone #tabs .badge.count { font-size: 12px !important; }

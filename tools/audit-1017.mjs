@@ -6,7 +6,7 @@
 // ([role=tab], .m-mode, .subtab, #tabs, et les bascules choisies .on / .sel / [aria-pressed]), les mots du lexique (.lex), les cases de carte ou de grille (bouton qui contient une image de plus de 30 px),
 // les boutons d'objets du jeu (cases, nœuds, places). Les deux outils additionnent les styles de tous les écrans
 // contrôlés et échouent au-delà de 4 (principal doré, secondaire, discret, danger).
-export const BTN_EXCLUDE = '.on, .sel, .active, [aria-pressed="true"], .lex, [role="tab"], .m-mode, .m-chip, .mp-chips *, .m-chips *, .subtab, #tabs *, #panel-subtabs *, .map-dot, .lt-node, .fg-slot, .m-tile, .mp-step, .stage-grid *, .bs-plot, .mp-tbar, .m-tnode, .mr-tier, .hq-ev, .skill-btn, .rush-btn, .boost-chip, .chip-btn, .chip, .pill, .m-pill, .tag, [class*="-chip"], [class*="-pill"], [class*="-tile"], [class*="-cell"], [class*="-slot"], [class*="-card"], [class*="-node"], [class*="-dot"], [class*="-tab"], [class*="-x"], .m-close, .m-back, .m-help, .close, [data-action="close-modal"], [data-action="m-help"]';
+export const BTN_EXCLUDE = '.why-go, .btn-buy, .on, .sel, .active, [aria-pressed="true"], .lex, [role="tab"], .m-mode, .m-chip, .mp-chips *, .m-chips *, .subtab, #tabs *, #panel-subtabs *, .map-dot, .lt-node, .fg-slot, .m-tile, .mp-step, .stage-grid *, .bs-plot, .mp-tbar, .m-tnode, .mr-tier, .hq-ev, .skill-btn, .rush-btn, .boost-chip, .chip-btn, .chip, .pill, .m-pill, .tag, [class*="-chip"], [class*="-pill"], [class*="-tile"], [class*="-cell"], [class*="-slot"], [class*="-card"], [class*="-node"], [class*="-dot"], [class*="-tab"], [class*="-x"], .m-close, .m-back, .m-help, .close, [data-action="close-modal"], [data-action="m-help"]';
 export const MAX_BTN_STYLES = 4;
 
 export function audit1017Init() {

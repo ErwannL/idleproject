@@ -281,7 +281,7 @@ function reforgePanel(ui, state, item) {
   const sel = choices.includes(v.rerollType) ? v.rerollType : null;
   const pickOpen = canT && v.rfPickOpen === item.id;
   const card = (key, title, line, costHtml, btn, disabledNote = '') => `<div class="de-rcard${key === 'effect' && !prev && ok ? ' main' : ''}${disabledNote ? ' off' : ''}"><img class="px de-rart" src="assets/ui/art104/forge_step_${RF_ART[key]}.png" alt="">
-      <b>${e(title)}</b><small>${e(disabledNote || line)}</small>${disabledNote ? '' : `<div class="de-rcost">${costHtml}</div>`}${btn}</div>`;
+      <b>${e(title)}</b><small${disabledNote ? ' class="lock-why"' : ''}>${e(disabledNote || line)}</small>${disabledNote ? '' : `<div class="de-rcost">${costHtml}</div>`}${btn}</div>`;
   const effectBtn = ok && !prev ? mBtnGold('Changer', { action: 'reforge', id: item.id, disabled: shards < cost }) : mBtn('Changer', { action: 'reforge', id: item.id, disabled: !ok || shards < cost });
   const armed = v.rerollArmed === `${item.id}|${sel}`;
   const cards = `<div class="de-rcards">

@@ -202,6 +202,7 @@ export const patterns103Equip = (lookup = () => null) => { LK = lookup; return [
   [/^(\d+) × (.+) → 1 × (.+), à tenter$/, (m) => `${group(m[2])} ${m[1]}개 → ${t(m[3])} 1개, 도전 가능`],
   [/^Il faut (\d+) objets de la même place et de la même rareté\.$/, (m) => `같은 칸, 같은 등급의 장비 ${m[1]}개가 필요합니다.`],
   [/^Il faut (\d+) objets de la même place et de la même rareté\. Ils deviennent 1 objet de la rareté au-dessus\.$/, (m) => `같은 칸, 같은 등급의 장비 ${m[1]}개가 필요합니다. 한 단계 높은 등급의 장비 1개가 됩니다.`],
+  [/^Ils deviennent 1 objet de la rareté au-dessus\.$/, () => '한 단계 높은 등급의 장비 1개가 됩니다.'],
   [/^Il manque (\d+) éclats?\.$/, (m) => `조각 ${m[1]} 부족.`],
   [/^Il manque (.+) or\.$/, (m) => `골드 ${d(m[1])} 부족.`],
   [/^au maximum \(\+(\d+)\)$/, (m) => `최대 (+${m[1]})`],

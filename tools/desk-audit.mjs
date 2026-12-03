@@ -45,6 +45,8 @@ export function inPage(kind) {
   const tabName = window.__idle?.ui?.tab;
   const name = (el) => `${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? `.${el.className.trim().split(/\s+/).slice(0, 2).join('.')}` : ''} « ${(el.textContent || el.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 24)} »`;
   const clip = kind === 'tab' && body ? body.getBoundingClientRect() : { left: 0, top: 0, right: vw, bottom: window.innerHeight };
+  const stT = body?.querySelector(':scope > .m-frame > .m-title, :scope > .m-title');
+  const stickyTitle = stT && getComputedStyle(stT).position === 'sticky' && getComputedStyle(stT).backgroundColor !== 'rgba(0, 0, 0, 0)' ? stT.getBoundingClientRect() : null;
   // rectangle réellement visible : celui de l'élément, rogné par les zones qui défilent (overflow auto / scroll / hidden) qui le contiennent
   const rectOf = (el) => {
     const r = el.getBoundingClientRect();
@@ -55,6 +57,9 @@ export function inPage(kind) {
       const a = n.getBoundingClientRect();
       left = Math.max(left, a.left); top = Math.max(top, a.top); right = Math.min(right, a.right); bottom = Math.min(bottom, a.bottom);
     }
+    // v10.33 (TOUR) : le cartouche de titre collant (position sticky, fond opaque) cache ce qui défile dessous : on rogne le haut
+    const st = el.closest('.m-title') ? null : stickyTitle;
+    if (st) top = Math.max(top, Math.min(bottom, st.bottom));
     return { left, top, right, bottom, width: Math.max(0, right - left), height: Math.max(0, bottom - top) };
   };
   const shown = (el) => { // affiché : taille non nulle, ni masqué ni transparent (sans test de recouvrement), dans la zone visible
