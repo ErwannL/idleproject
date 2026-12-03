@@ -1051,6 +1051,22 @@ function renderBastion(ui, state) {
 // ---------------------------------------------------------------- actions
 
 // Ouvre le Bastion sur un bâtiment, les recherches ou les ouvriers (Sceau, Carnet, Forge, Équipement, tour de la scène).
+// v10.33.1 (fin Bastion, téléphone 360/390) : au repos, la rangée basse de la carte (Observatoire, Runes…) passait sous le pied doré.
+// À l'arrivée sur la carte (une fois par visite, jamais pendant que le joueur fait défiler), la page défile juste assez pour la montrer entière.
+function showWholeMap(ui, body) {
+  const onMap = isPhoneUi(ui) && (ui.view.bastionView ?? 'map') === 'map';
+  if (!onMap) { body.__bsWhole = false; return; }
+  if (body.__bsWhole) return;
+  const map = body.querySelector('.bs-world'); if (!map || !map.getBoundingClientRect().height) return;
+  body.__bsWhole = true;
+  let sc = map.parentElement; while (sc && !(sc.scrollHeight > sc.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+  if (!sc) return;
+  const dock = [...document.querySelectorAll('#panel .gold-dock')].find((d) => d.getBoundingClientRect().height > 0);
+  const limit = Math.min(sc.getBoundingClientRect().bottom, dock ? dock.getBoundingClientRect().top : Infinity) - 8;
+  const over = map.getBoundingClientRect().bottom - limit;
+  if (over > 0) sc.scrollTop += over;
+}
+
 export function openBastion(ui, value = null) {
   const b = bastionOf(ui.state);
   const v = ui.view;
@@ -1204,6 +1220,7 @@ export default {
     fitMap(body);
     if (!body.__bsFit) { body.__bsFit = true; window.addEventListener('resize', () => { if (ui.tab === 'camp') fitMap(body); }); }
     if (ui.view.bastionView === 'research') body.querySelector('.bs-node.active, .bs-node.sel')?.scrollIntoView({ block: 'nearest' });
+    showWholeMap(ui, body);
   },
   tick,
 };
