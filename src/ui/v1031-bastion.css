@@ -210,10 +210,10 @@ html.reduce-motion #app .bs-plot .bs-need { animation: none; }
 #app#app#app#app#app.page-ui:not(.m-phone) .d-bs-side::after { display: none !important; }
 /* v10.33.1 (fin Bastion, PC 1366x768) : la bulle d'aide du bâtiment (« Relance un effet… », 3 lignes) recouvrait le titre de la fiche.
    Tant que la bulle est là, l'image d'en-tête est plus haute : le titre reste dessous, entier. */
-@media (max-height: 820px) { #app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-hero:has(.bs-tip) { height: 200px; } }
+@media (max-height: 820px) { #app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-hero:has(.bs-tip) { height: 132px; } }
 /* v10.33.1 (fin Bastion, PC) : les bâtiments de la carte sont réduits à 88 % (desk-base) : un nom à 12 px s'affichait à 10,6 px.
    Le nom compense la réduction : 12 px réels à l'écran. */
-#app#app#app#app:not(.m-phone) .d-bs .bs-plot .bs-tag { font-size: calc(12px / .88) !important; }
+#app#app#app#app:not(.m-phone) .d-bs .bs-plot .bs-tag { font-size: calc(12.2px / .88) !important; }
 #app#app#app#app:not(.m-phone) .d-bs .bs-plot .bs-tag .bs-nm { font-size: inherit !important; }
 /* noms à 12 px réels : les voisins s'écartent un peu plus (mesuré à 1116, 1366 et 1920) */
 #app#app#app#app#app:not(.m-phone) .d-bs .bs-plot[data-building="expeditions"] .bs-tag { transform: translateX(calc(-50% - 8px)); }

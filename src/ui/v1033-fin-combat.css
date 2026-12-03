@@ -10,3 +10,20 @@
 #app .eb14 .detail-actions, #modal .eb14 .detail-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 #app .eb14 .detail-actions > .btn, #modal .eb14 .detail-actions > .btn { flex: 1 1 40%; min-width: 0; }
 #app .eb14 .detail-actions > .btn-gold, #modal .eb14 .detail-actions > .btn-gold { flex: 1 1 100%; }
+/* PC : la fiche du World Boss héritait de la carte de fenêtre étroite (380 px en 1366) : largeur lisible. */
+#app:not(.m-phone) #modal-card:has(.eb14) { width: min(560px, calc(100vw - 32px)); max-width: min(560px, calc(100vw - 32px)); }
+#app:not(.m-phone) #modal-card .eb14 { max-width: none; }
+/* Téléphone (360/390) : barre d'onglets de la fête — 6 onglets ne tiennent pas, « Boutique » sortait à droite et était rognée.
+   La barre défile (onglets entiers, accrochés), l'onglet actif est ramené en vue par v1033-fin-combat (fest-hub.js). */
+#app.m-phone .fest-hub .fh-nav { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
+#app.m-phone .fest-hub .fh-nav::-webkit-scrollbar { display: none; }
+#app.m-phone .fest-hub .fh-nav > .fh-tab { flex: 0 0 auto; min-width: 64px; scroll-snap-align: start; }
+#app.m-phone .fest-hub .fh-tab b { font-size: 12px; white-space: nowrap; }
+/* Téléphone : sous-onglets des Missions (6 dans une grille de 5) — « Événe-ment » coupé : 3 colonnes, mots entiers. */
+#app#app.m-phone .fest-hub .fh-mtabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#app#app.m-phone .fest-hub .fh-mtab { min-height: 44px; flex-direction: row; justify-content: center; gap: 4px; }
+#app#app.m-phone .fest-hub .fh-mtab b { overflow-wrap: normal; word-break: normal; hyphens: none; }
+/* Téléphone : Survie, noms des compagnons (« Pyromancienn-e ») : moins de marge, mots entiers. */
+#app#app.m-phone .fest-hub .sv-units { gap: 4px; }
+#app#app.m-phone .fest-hub .sv-unit { padding: 6px 1px; min-width: 0; }
+#app#app.m-phone .fest-hub .sv-unit b { overflow-wrap: normal; word-break: normal; hyphens: none; letter-spacing: -.2px; }

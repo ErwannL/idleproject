@@ -55,7 +55,7 @@ test('Forge › Fusionner (PC et téléphone, 4 tailles) : la règle « … de l
   try {
     for (const game of ['endgame', 'fresh', 'groups']) for (const [w, h] of SIZES) {
       const g = await openGame(app, game === 'fresh' ? 'fresh' : 'endgame', w, h);
-      if (game === 'groups') await g.page.evaluate(() => { // avec groupes : 6 copies communes d'un même objet, non portées
+      if (game === 'groups') await g.page.evaluate(() => { // avec groupes : 6 copies Rares d'un même objet, non portées
         const st = __idle.state; st.ui.autoRecycle = 'off'; const base = { id: 'x', slot: 'weapon', rarity: 'common', level: 1, stats: {}, name: 'Test' };
         const src = st.inventory.find((i) => i.rarity === 'common') ?? st.inventory[0] ?? base;
         for (let k = 0; k < 6; k++) st.inventory.push({ ...src, rarity: 'rare', locked: false, uid: `t${k}`, id: `t${k}-${Date.now()}` });

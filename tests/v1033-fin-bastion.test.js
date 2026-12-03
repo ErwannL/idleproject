@@ -21,7 +21,7 @@ const view = (page, v) => page.evaluate((v) => document.querySelector(`#panel-bo
 const tagRects = (page) => page.evaluate(() => [...document.querySelectorAll('#panel-body .bs-plot')].map((p) => {
   const t = p.querySelector('.bs-tag'); const n = p.querySelector('.bs-nm') || t; if (!t || t.getBoundingClientRect().width < 1) return null;
   const rg = document.createRange(); rg.selectNodeContents(n); const a = t.getBoundingClientRect(); const x = rg.getBoundingClientRect();
-  return { id: p.dataset.building, l: Math.min(a.left, x.left), r: Math.max(a.right, x.right), t: a.top, b: a.bottom, box: [a.left, a.right], txt: [x.left, x.right], px: parseFloat(getComputedStyle(n).fontSize) * (n.getBoundingClientRect().width / (n.offsetWidth || 1)), cut: n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).overflow !== 'visible' };
+  return { id: p.dataset.building, l: Math.min(a.left, x.left), r: Math.max(a.right, x.right), t: a.top, b: a.bottom, box: [a.left, a.right], txt: [x.left, x.right], px: parseFloat(getComputedStyle(n).fontSize) * (p.getBoundingClientRect().width / (p.offsetWidth || 1)) /* réduction de la carte, mesurée sur le bâtiment (plus large, moins d'arrondi) */, cut: n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).overflow !== 'visible' };
 }).filter(Boolean));
 
 test('carte du Bastion (PC 1920/1366, téléphone 412/390/360) : aucune étiquette n\'en touche une autre, aucune coupée, 12 px réels (réduction de la carte comprise) (Enchantement / Ménagerie)', async () => {
@@ -32,7 +32,7 @@ test('carte du Bastion (PC 1920/1366, téléphone 412/390/360) : aucune étiquet
       assert.ok(tags.length >= 10, `${w} : étiquettes trouvées`);
       for (const a of tags) {
         assert.ok(!a.cut, `${w} : ${a.id} coupé`);
-        assert.ok(a.px >= 11.9, `${w} : ${a.id} affiché à ${a.px.toFixed(1)} px réels (< 12)`);
+        assert.ok(a.px >= 11.95, `${w} : ${a.id} affiché à ${a.px.toFixed(1)} px réels (< 12)`);
         assert.ok(a.txt[0] >= a.box[0] - 1 && a.txt[1] <= a.box[1] + 1, `${w} : le nom ${a.id} déborde de sa pastille (${a.txt} hors ${a.box})`);
         for (const b of tags) if (a !== b && a.id < b.id) {
           const gapX = Math.max(b.l - a.r, a.l - b.r); const gapY = Math.max(b.t - a.b, a.t - b.b);

@@ -147,6 +147,12 @@ export function renderFestHub(ui) {
   el.innerHTML = html;
   const m2 = el.querySelector('.fh-main');
   if (m2) m2.scrollTop = scroll;
+  // v10.33.1 (fin combat) : sur téléphone la barre d'onglets défile ; l'onglet actif reste entier à l'écran.
+  const nav = el.querySelector('.fh-nav'), on = nav?.querySelector('.fh-tab.on');
+  if (nav && on && nav.scrollWidth > nav.clientWidth + 1) {
+    const l = on.offsetLeft - nav.offsetLeft, r = l + on.offsetWidth;
+    if (l < nav.scrollLeft) nav.scrollLeft = l; else if (r > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = r - nav.clientWidth;
+  }
 }
 
 function hubHtml(state, f, tab, hub = {}) {
