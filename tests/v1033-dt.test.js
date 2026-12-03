@@ -8,6 +8,7 @@ const ctx2d = new Proxy({}, { get: (t, k) => (k === 'getImageData' || k === 'cre
 globalThis.document ??= { createElement: () => ({ width: 1, height: 1, getContext: () => ctx2d, toDataURL: () => 'data:' }) };
 const { createNewState: newState } = await import('../src/core/state.js');
 const { payChoice } = await import('../src/ui/panels/summon.js');
+const { UI } = await import('../src/ui/ui.js');
 const text = (p) => readFileSync(p, 'utf8');
 
 test('D.1 : un seul bouton par tirage, tickets d\'abord puis gemmes', () => {
@@ -84,4 +85,19 @@ test('Essai 4 : pastille ancrée à droite, Pyromancienne entier, Bastion 360 sa
   assert.match(css, /menu-reward \{ position: absolute; top: -9px; left: auto; right: 1px;/);
   assert.match(css, /mt-ucard:not\(\.mt-grid-todo \.mt-ucard\) \.mt-name \{ letter-spacing: -\.5px/);
   assert.match(css, /max-width: 380px\) \{ #app#app#app\.m-phone \.mt-bs \.bs-age > small \{ display: none/);
+});
+
+// DT2 : comportement réel de resolveSeal — récompense prête + autre quête en cours.
+test('DT2 : récompense prête depuis 61 s + quête concurrente en cours → le Sceau reste sur « Récupérer »', () => {
+  const st = newState();
+  st.unlocks = { done: ['equipment'], base: {} };
+  st.maxStage = 4; // « Atteins l'étape 1-4 » faite : la quête « Améliorations » est en cours, étape 2 = onglet Améliorations
+  const claim = { id: 'claim', text: 'Tout récupérer' };
+  const seal = (ago) => {
+    const fake = { nctx: { claims: [{}] }, claimSince: Date.now() - ago, sealAside: null, tab: 'inventory' };
+    return UI.prototype.resolveSeal.call(fake, claim, st);
+  };
+  assert.equal(seal(30000).id, 'quest', 'avant 60 s : la quête en cours garde le Sceau (pas de forçage)');
+  assert.equal(seal(59000).id, 'quest', '59 s : toujours pas');
+  assert.equal(seal(61000).id, 'claim', '61 s : « Récupérer » repasse devant la quête');
 });
