@@ -1,6 +1,32 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.33.1 — Héros entiers dans leur case, Invocation plus claire
+## Ascendrya v10.33.2 — Tour complet du jeu : plus rien de coupé
+
+- **Téléphone, barre du bas** : les pastilles et compteurs sont plus lisibles (12 px), et la flèche d'aide ne se pose plus sur le bouton doré.
+- **Bastion** :
+  - les noms des bâtiments sur la carte ne se touchent plus et ne sont plus coupés, à toutes les tailles ;
+  - sur PC, ils sont plus grands ;
+  - sur téléphone, la carte entière se voit en arrivant ;
+  - le temps des chantiers et la ligne d'XP des ouvriers sont lisibles en entier.
+- **Événement** :
+  - sur téléphone, les onglets tiennent sur 2 rangées sans défiler ;
+  - plus de mots coupés (« Événement », « Pyromancienne ») ;
+  - les cartes de Récompenses passent à la ligne au lieu de défiler sur le côté ;
+  - sur PC, les fiches World Boss et Récompenses sont plus larges ;
+  - les paliers du World Boss sont plus lisibles.
+- **Boutique, Objectifs, Forge, Encyclopédie, Statistiques, Options** :
+  - une liste qui continue plus bas se termine par un fondu au lieu d'une ligne coupée net ;
+  - en bas de liste, tout est entier ;
+  - le bouton « Tout récupérer » des Objectifs et « Sauvegarder » des Options ne cachent plus rien ;
+  - la règle de la fusion n'est plus écrite deux fois.
+- **Combat PC** :
+  - le cercle d'aide ne cache plus le titre de l'étape ;
+  - sur l'accueil de l'événement, les titres ne cachent plus les dessins ;
+  - les compagnons occupés ont tous le même gris dans le Bastion.
+- **Tests** : de nouveaux tests vérifient tous ces écrans sur 4 tailles (PC 1920 et 1366, téléphone 390 et 360).
+
+<details>
+<summary>Ascendrya v10.33.1 — Héros entiers dans leur case, Invocation plus claire</summary>
 
 - **Portraits** :
   - le héros tient en entier dans sa case, centré, pour toutes les classes et tous les skins ;
@@ -13,6 +39,8 @@
   - aucune carte ne se pose sur le combat pendant l'Invocation.
 - **PC** : quand une fenêtre est ouverte, le Chemin du héros se colle sous la carte de zone. Le titre du monde, les messages et les boosts ne passent plus dessous.
 - **Téléphone** : « Équipement » n'est plus coupé en deux lignes, et les mots de la barre du bas sont plus grands (12 px), « Invocation » compris.
+
+</details>
 
 <details>
 <summary>Ascendrya v10.33.0 — Un écran, une chose à lire, une chose à faire</summary>
