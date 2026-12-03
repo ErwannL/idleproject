@@ -203,28 +203,14 @@ const BANNER_TABS = [
 ];
 const PHONE_POOL_NAME = { limited: 'Bannière limitée', permanent: 'Bannière permanente', pet: 'Familiers' };
 
-function mPay(state, pool, currency, gold) {
-  const cost = (n) => summonCost(n, currency, BALANCE);
-  const ico = currency === 'gems' ? gem() : walletIcon(currency);
-  const one = (n) => {
-    const ok = canPay(state, pool, n, currency);
-    const many = currency === 'gems' ? 'gemmes' : WALLET[currency].short.toLowerCase();
-    const name = cost(n) > 1 ? many : many.replace(/s\b/g, '');
-    const big = gold && n === (canPay(state, pool, 10, currency) ? 10 : 1); // v10.31 (J) : le doré est le plus gros achat possible
-    return `<button type="button" class="${big ? 'm-btn-gold' : 'm-btn'} m-sum" data-action="summon" data-value="${n}" data-currency="${currency}" data-pool="${pool}" ${ok ? '' : 'disabled'}
-      aria-label="${escapeHtml(`×${n} : ${cost(n)} ${name}`)}"><b class="m-sum-x">${big ? 'Invoquer ' : ''}×${n}</b>${ico}<span class="m-sum-n">${formatNumber(cost(n))}</span></button>`;
-  };
-  // v10.23 (A1) : la rangée des tickets reste dans la carte, juste sous les gemmes (data-nodock : pas de pied doré épinglé ;
-  // data-gold-top : son bouton doré est voulu à cette place, contrôle « doré en bas » des audits, comme « Équiper le meilleur »).
-  return `<div class="m-sum-row${gold ? ' main' : ''}" data-nodock data-gold-top>${one(1)}${one(10)}</div>${payWhy(state, pool, currency)}`;
-}
-
-// v10.33.0 (D.1) : TÉLÉPHONE seulement. Un seul bouton par tirage : il prend les tickets d'abord, puis les gemmes.
+// v10.33.0 (D.1) : téléphone, et PC depuis la 10.33.1. Un seul bouton par tirage : il prend les tickets d'abord, puis les gemmes.
 // « Invoquer ×1 · 1 ticket » ou « Invoquer ×1 · 150 💎 » (2 lignes dans le bouton). Les deux boutons tiennent sur une rangée.
 export function payChoice(state, pool, n) {
   const t = TICKET[pool];
   if (canPay(state, pool, n, t)) return t;
   if (pool !== 'pet' && canPay(state, pool, n, 'gems')) return 'gems';
+  // Ni l'un ni l'autre : pas un seul ticket mais des gemmes → le bouton grisé montre le prix en gemmes (et le vrai manque).
+  if (pool !== 'pet' && walletAmount(state, t) <= 0 && (state.gems ?? 0) > 0) return 'gems';
   return t;
 }
 export function mPayOne(state, pool) {
@@ -307,7 +293,7 @@ function phoneView(ui, state, desk = false) {
     <b>${PHONE_POOL_NAME[pool]}</b><span class="eco-chip">${walletIcon(tab.cur)}<b class="num">${formatNumber(walletAmount(state, tab.cur))}</b></span><span class="grow"></span>
     <button type="button" class="m-q${open ? ' on' : ''}" data-action="summon-odds" data-value="${pool}" aria-expanded="${open}" aria-label="Règles et probabilités">?</button></div>`;
   const gauge = `<div class="m-sum-gauge" title="Légendaire garanti dans ${left} invocations"><span class="vt-bar"><i style="width:${Math.round((100 * g.ssr) / BANNERS[pool].hard)}%"></i></span>${img('icon_chest')}<b class="num">${left}</b></div>`;
-  const pay = !desk ? mPayOne(state, pool) : pool === 'pet' ? mPay(state, pool, 'ticketPet', true) : `${mPay(state, pool, 'gems', false)}${mPay(state, pool, TICKET[pool], true)}`;
+  const pay = mPayOne(state, pool); // v10.33.1 : un seul bouton par tirage aussi sur PC
   // v10.14.2 (B9) : téléphone, sous les boutons : « Taux » en pastilles de rareté, puis la pitié en barre (remplace la petite jauge du haut).
   const bn = BANNERS[pool];
   const rate = (cls, label, v, d) => `<span class="m-sum-rate ${cls}"><i></i>${label} <b class="num">${pct(v, d)}</b></span>`;

@@ -27,12 +27,12 @@ test('D.1 : un seul bouton par tirage, tickets d\'abord puis gemmes', () => {
   assert.equal(payChoice(st, 'pet', 1), 'ticketPet', 'familiers : jamais de gemmes');
 });
 
-test('D.1 : le téléphone n\'a qu\'une rangée (m-sum-row.one) ; le PC garde ses 2 rangées', () => {
+test('D.1 : une seule rangée (m-sum-row.one), téléphone et PC (v10.33.1)', () => {
   const src = text('src/ui/panels/summon.js');
-  assert.match(src, /const pay = !desk \? mPayOne\(state, pool\)/);
+  assert.match(src, /const pay = mPayOne\(state, pool\)/);
   assert.match(src, /Invoquer ×\$\{n\}/);
   assert.match(src, /m-sum-row main one/);
-  assert.match(src, /mPay\(state, pool, 'gems', false\)/, 'le PC garde la paire gemmes + tickets');
+  assert.doesNotMatch(src, /mPay\(state, pool, 'gems', false\)/, 'plus de paire gemmes + tickets sur PC');
 });
 
 test('D.2 : la pastille en plus dans un bouton du bas reste dans le coin, téléphone seulement', () => {
