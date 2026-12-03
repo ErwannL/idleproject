@@ -13,12 +13,19 @@
 /* PC : la fiche du World Boss héritait de la carte de fenêtre étroite (380 px en 1366) : largeur lisible. */
 #app:not(.m-phone) #modal-card:has(.eb14), #app:not(.m-phone) #modal-card:has(.ev-rw-page) { width: min(560px, calc(100vw - 32px)); max-width: min(560px, calc(100vw - 32px)); }
 #app:not(.m-phone) #modal-card .eb14 { max-width: none; }
-/* Téléphone (360/390) : barre d'onglets de la fête — 6 onglets ne tiennent pas, « Boutique » sortait à droite et était rognée.
-   La barre défile (onglets entiers, accrochés), l'onglet actif est ramené en vue par v1033-fin-combat (fest-hub.js). */
-#app.m-phone .fest-hub .fh-nav { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
-#app.m-phone .fest-hub .fh-nav::-webkit-scrollbar { display: none; }
-#app.m-phone .fest-hub .fh-nav > .fh-tab { flex: 0 0 auto; min-width: 64px; scroll-snap-align: start; }
-#app.m-phone .fest-hub .fh-tab b { font-size: 12px; white-space: nowrap; }
+/* Téléphone (360/390) : barre d'onglets de la fête — 6 onglets sur une rangée ne tenaient pas (« Boutique » rognée) :
+   2 rangées de 3, chaque onglet entier sans défiler, libellé ≥ 12 px sur une ligne. */
+#app#app.m-phone .fest-hub .fh-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; overflow: visible; padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+#app#app.m-phone .fest-hub .fh-nav > .fh-tab { min-width: 0; min-height: 44px; flex-direction: row; justify-content: center; gap: 4px; padding: 4px 2px; }
+#app#app.m-phone .fest-hub .fh-tab-art, #app#app.m-phone .fest-hub .fh-tab-art img, #app#app.m-phone .fest-hub .fh-tab-art .fh-boss-art.mini { width: 28px; height: 28px; max-width: 28px; max-height: 28px; flex: 0 0 28px; }
+#app#app.m-phone .fest-hub .fh-tab b { font-size: 12px; white-space: nowrap; overflow-wrap: normal; }
+#app#app.m-phone .fest-hub .fh-badge { top: -6px; right: -2px; }
+/* Téléphone : Récompenses — les rangées défilaient à l'horizontale et coupaient des cartes (« 3 » du palier 1 B, jalons) :
+   grille qui passe à la ligne, cartes entières, contenu de carte qui passe à la ligne lui aussi. */
+#app#app.m-phone .ev-rw-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; overflow: visible; }
+#app#app.m-phone .ev-rc { min-width: 0; padding: 6px 4px; }
+#app#app.m-phone .ev-rc-give, #app#app.m-phone .ev-rc .rw-icons { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 4px; max-width: 100%; }
+#app#app.m-phone .ev-rk { min-width: 0; }
 /* Téléphone : sous-onglets des Missions (6 dans une grille de 5) — « Événe-ment » coupé : 3 colonnes, mots entiers. */
 #app#app.m-phone .fest-hub .fh-mtabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #app#app.m-phone .fest-hub .fh-mtab { min-height: 44px; flex-direction: row; justify-content: center; gap: 4px; }
