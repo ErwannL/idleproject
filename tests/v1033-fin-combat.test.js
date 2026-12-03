@@ -62,6 +62,10 @@ test('téléphone 360/390 : chaque onglet de la fête entier dans la vue sans d�
             if (l.scrollWidth > l.clientWidth + 1 || l.getClientRects().length > 1) out.push(`${l.textContent} coupé`); }
           return out; });
         assert.deepEqual(bad, [], `${w} onglet ${t}`);
+        // Au repos, rien de lisible coupé net au ras de la barre : fondu collé au bas exact de la zone qui défile (bottom = -rembourrage).
+        const fade = await p.evaluate(() => { const m = document.querySelector('.fest-hub .fh-main'); const a = getComputedStyle(m, '::after'); const pb = parseFloat(getComputedStyle(m).paddingBottom);
+          return { sticky: a.position === 'sticky', h: parseFloat(a.height), flush: Math.abs(parseFloat(a.bottom) + pb) < 1, grad: a.backgroundImage.includes('gradient') }; });
+        assert.deepEqual(fade, { sticky: true, h: fade.h, flush: true, grad: true }, `${w} fondu ${t}`); assert.ok(fade.h >= 40, `${w} fondu ${t} trop court`);
       }
       if (w === 360) {
         await p.evaluate(() => { document.querySelector('.fh-close')?.click(); }); await p.waitForTimeout(500);
@@ -72,6 +76,9 @@ test('téléphone 360/390 : chaque onglet de la fête entier dans la vue sans d�
           return [...c.querySelectorAll('*')].some((k) => { const kb = k.getBoundingClientRect(); return kb.width && (kb.right > b.right + 1 || kb.left < b.left - 1); }); }).map((c) => c.textContent.trim().slice(0, 20)));
         assert.ok(await p.$('.ev-rw-page'), 'Récompenses ouvert');
         assert.deepEqual(cut, [], 'cartes de Récompenses rognées à 360');
+        const f2 = await p.evaluate(() => { const r = document.querySelector('.ev-rw-page'); const a = getComputedStyle(r, '::after'); const pb = parseFloat(getComputedStyle(document.getElementById('modal-card')).paddingBottom);
+          return a.position === 'sticky' && parseFloat(a.height) >= 40 && Math.abs(parseFloat(a.bottom) + pb) < 1; });
+        assert.ok(f2, 'Récompenses : fondu au ras du bas de la fenêtre');
       }
       await g.ctx.close();
     }

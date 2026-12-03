@@ -5,29 +5,43 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const SIZES = [[1920, 1080], [1366, 768], [390, 844], [360, 800]];
-const TABS = ['shop', 'daybook', 'inventory', 'forge'];
+const TABS = ['shop', 'daybook', 'inventory', 'forge', 'encyclopedia', 'stats', 'options'];
 
-// Défile chaque zone qui défile du panneau jusqu'en bas ; renvoie les zones dont le dernier élément touche un pied ou sort de la zone.
-const bottomCheck = (page) => page.evaluate(() => {
+// Pose chaque zone qui défile du panneau à la fraction `f` (0 = repos, 0.5 = défilé, 1 = bas) et relève les défauts :
+// - un élément lisible coupé par un pied (pied doré, #panel-foot, barre du bas) ;
+// - un élément lisible coupé net par le bas de sa zone qui défile sans fondu (mask-image) ;
+// - en bas (f = 1), le dernier élément pas entier au-dessus du pied et du fondu.
+const restCheck = (page, f) => page.evaluate((f) => {
   const foots = [...document.querySelectorAll('#panel .gold-dock, #panel-foot, #tabs')].filter((e) => e.getBoundingClientRect().height > 0);
   const scs = [...document.querySelectorAll('#panel *')].filter((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 2 && e.clientHeight > 100);
-  for (const sc of scs) sc.scrollTop = sc.scrollHeight;
+  for (const sc of scs) sc.scrollTop = (sc.scrollHeight - sc.clientHeight) * f;
   return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => {
     const bad = [];
-    for (const sc of scs) {
-      const sb = sc.getBoundingClientRect();
-      const els = [...sc.querySelectorAll('*')].filter((e) => { const b = e.getBoundingClientRect(); return b.height > 4 && b.width > 4 && !e.closest('.gold-dock, #panel-foot') && !e.children.length && getComputedStyle(e).visibility !== 'hidden'; });
-      let last = null; for (const e of els) if (!last || e.getBoundingClientRect().bottom > last.getBoundingClientRect().bottom) last = e;
-      if (!last) continue;
-      const lb = last.getBoundingClientRect();
-      const hit = foots.filter((f) => !f.contains(last)).map((f) => f.getBoundingClientRect()).some((f) => f.top < lb.bottom - 1 && f.bottom > lb.top && f.left < lb.right && f.right > lb.left);
-      if (hit || lb.bottom > sb.bottom + 1) bad.push(`${sc.id || sc.className} › ${last.textContent.trim().slice(0, 30)} (bas ${Math.round(lb.bottom)}, zone ${Math.round(sb.bottom)})`);
+    const leaves = [...document.querySelectorAll('#panel-body *')].filter((e) => { if (e.children.length || !e.textContent.trim()) return false; const b = e.getBoundingClientRect(); return b.height > 4 && b.width > 4 && getComputedStyle(e).visibility !== 'hidden'; });
+    // partie visible : le rectangle coupé par chaque ancêtre qui rogne (une partie cachée par le défilement ne compte pas)
+    const vis = (e) => { const r = e.getBoundingClientRect(); let t = r.top, bo = r.bottom; for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const cs = getComputedStyle(a); if (cs.overflowY !== 'visible' || cs.overflowX !== 'visible') { const ar = a.getBoundingClientRect(); t = Math.max(t, ar.top); bo = Math.min(bo, ar.bottom); } } return { top: t, bottom: bo, left: r.left, right: r.right, height: bo - t }; };
+    for (const e of leaves) {
+      const b = vis(e); if (b.height < 4) continue;
+      for (const ft of foots) { if (ft.contains(e)) continue; const d = ft.getBoundingClientRect(); if (b.top < d.top - 1 && b.bottom > d.top + 1 && b.left < d.right && b.right > d.left) bad.push(`« ${e.textContent.trim().slice(0, 24)} » coupé par ${ft.id || ft.className}`); }
     }
-    r(bad);
+    for (const sc of scs) {
+      const sb = sc.getBoundingClientRect(); const masked = getComputedStyle(sc).maskImage !== 'none' || getComputedStyle(sc).webkitMaskImage !== 'none';
+      if (f < 1 && !masked && leaves.some((e) => { if (!sc.contains(e)) return false; const b = e.getBoundingClientRect(); return b.top < sb.bottom - 1 && b.bottom > sb.bottom + 1; })) bad.push(`${sc.id || sc.className} : texte coupé net en bas, sans fondu`);
+      if (f === 1) {
+        const els = [...sc.querySelectorAll('*')].filter((e) => { const b = e.getBoundingClientRect(); return b.height > 4 && b.width > 4 && !e.closest('.gold-dock, #panel-foot') && !e.children.length && getComputedStyle(e).visibility !== 'hidden'; });
+        let last = null; for (const e of els) if (!last || e.getBoundingClientRect().bottom > last.getBoundingClientRect().bottom) last = e;
+        if (!last) continue;
+        const lb = last.getBoundingClientRect();
+        const hit = foots.filter((ft) => !ft.contains(last)).map((ft) => ft.getBoundingClientRect()).some((d) => d.top < lb.bottom - 1 && d.bottom > lb.top && d.left < lb.right && d.right > lb.left);
+        const fade = masked ? 28 : 0;
+        if (hit || lb.bottom > sb.bottom - fade + 1) bad.push(`${sc.id || sc.className} › dernier « ${last.textContent.trim().slice(0, 30)} » (bas ${Math.round(lb.bottom)}, zone ${Math.round(sb.bottom)}, fondu ${fade})`);
+      }
+    }
+    r([...new Set(bad)]);
   })));
-});
+}, f);
 
-test('Boutique, Objectifs, Équipement, Forge (4 tailles, chaque mode) : le dernier élément de chaque liste est au-dessus du pied doré', { timeout: 600000 }, async () => {
+test('Boutique, Objectifs, Équipement, Forge, Encyclopédie, Statistiques, Options (4 tailles, chaque mode, au repos / défilé / en bas) : rien de lisible coupé par un pied ou net par un bord', { timeout: 1200000 }, async () => {
   const { startApp, openGame, openTab, listModes, clickMode } = await import('../tools/lib-1013.mjs');
   const app = await startApp();
   const errs = [];
@@ -39,7 +53,7 @@ test('Boutique, Objectifs, Équipement, Forge (4 tailles, chaque mode) : le dern
         const modes = [null, ...await listModes(g.page)];
         for (const m of modes) {
           if (m) { await openTab(g.page, t); await clickMode(g.page, m); }
-          for (const b of await bottomCheck(g.page)) errs.push(`${w}x${h} ${t}${m ? ` › ${m.label}` : ''} : ${b}`);
+          for (const f of [0, 0.5, 1]) for (const b of await restCheck(g.page, f)) errs.push(`${w}x${h} ${t}${m ? ` › ${m.label}` : ''} @${f} : ${b}`);
         }
       }
       await g.ctx.close();

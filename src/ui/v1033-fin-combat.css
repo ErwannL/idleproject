@@ -34,3 +34,14 @@
 #app#app.m-phone .fest-hub .sv-units { gap: 4px; }
 #app#app.m-phone .fest-hub .sv-unit { padding: 6px 1px; min-width: 0; }
 #app#app.m-phone .fest-hub .sv-unit b { overflow-wrap: normal; word-break: normal; hyphens: none; letter-spacing: -.2px; }
+/* Téléphone (360/390), au repos : la zone qui défile (onglets de la fête, Récompenses) coupait net la dernière ligne visible au ras
+   de la barre (« Libère l'étape 10 », « Améliorer Bram », « Vague 40 », carte Jalons). Un fondu collé au bas de la zone dit
+   « ça continue » ; en fin de défilement il recouvre un espace vide (56 px), jamais un bouton. */
+#app .fest-hub .fh-main::after, #app #modal-card .ev-rw-page::after { /* PC aussi (1366 : Missions, Récompenses) */
+  content: ''; display: block; position: sticky; bottom: 0; height: 56px; margin: 0 -14px; pointer-events: none; z-index: 3;
+  background: linear-gradient(180deg, rgba(11,17,36,0) 0%, rgba(11,17,36,.85) 55%, rgb(11,17,36) 80%); /* fond de la fête et des fenêtres : rgb(11,17,36) */
+}
+#app #modal-card .ev-rw-page { margin-bottom: -10px; }
+/* Le collage « sticky » se fait au bord intérieur du rembourrage : on le ramène au ras du cadre (fh-main : 16 px, fenêtre : 10 px). */
+#app .fest-hub .fh-main::after { bottom: -16px; }
+#app #modal-card .ev-rw-page::after { bottom: -10px; }
