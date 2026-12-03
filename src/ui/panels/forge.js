@@ -115,7 +115,7 @@ function fuseBody(ui, state, groups) {
   const keep = fusionKeep(state);
   if (!groups.length) {
     return `<div class="card fg-body"><div class="fg-cases">${Array.from({ length: count }, () => '<div class="eq-tile empty"></div>').join('<i>+</i>')}<i>→</i><div class="eq-tile empty next">?</div></div>
-      <p class="muted">Ils deviennent 1 objet de la rareté au-dessus.</p></div>`; // v10.33 (TOUR) : « Il faut 5 objets… » est déjà dans la carte de l'étape 3
+      <p class="muted">Il faut ${count} objets de la même place et de la même rareté. Ils deviennent 1 objet de la rareté au-dessus.</p></div>`; // v10.33.1 (fin) : la règle est dite ici une fois ; la carte 3 la cache quand cet atelier est ouvert (v1033-fin-boutique.css)
   }
   const keyOf = (g) => `${g.slot}|${g.rarity}`;
   const g = groups.find((x) => keyOf(x) === ui.view.fuseOpen) ?? groups.find((x) => x.usable >= x.stakes[0]) ?? groups[0];
@@ -148,6 +148,7 @@ function fuseBody(ui, state, groups) {
   const main = pv.stake ? `<button class="btn btn-gold fg-fuse" data-action="fuse" data-value="${key}" data-stake="${pv.stake}">Fusionner (${pv.stake} objets · ${pv.chance} %)</button>`
     : `<span class="bad">Il manque ${plural(pv.stakes[0].stake - pv.available, 'objet', 'objets')} pour fusionner.</span>`;
   return `<div class="card fg-body fg-fusion">${all}${ui.view.fuseMsg ? `<div class="bad" role="status">${escapeHtml(ui.view.fuseMsg)}</div>` : ''}
+    <p class="muted fg-rule-line">Il faut ${count} objets de la même place et de la même rareté. Ils deviennent 1 objet de la rareté au-dessus.</p>
     <div class="fg-groups" role="group" aria-label="Groupe à fusionner">${chips}</div>
     <div class="fg-fusion-grid"><div><h4>Les ${count} cases${helpQ('Remplies avec tes moins bons objets. Jamais pris : objet porté, protégé (cadenas), ancestral.')}</h4><div class="fg-cases">${cases}<i>→</i><div class="eq-tile next r-${pv.next}">?</div></div>
       ${protectedLine}${gauge}</div>

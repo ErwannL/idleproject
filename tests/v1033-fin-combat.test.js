@@ -23,3 +23,11 @@ test('tour-1033 : contrôle des toiles réel et justifié (pas désactivé par �
 test('Avancer (Carte) : bouton primaire, pas de règle sous 12 px', () => {
   assert.match(rd('src/ui/panels/campaign.js'), /data-action="advance">Avancer/);
 });
+
+test('Événement : paliers du World Boss ≥ 12 px, boutons de la fiche sur deux lignes, étiquettes de la page ≥ 12 px', () => {
+  assert.match(rd('src/ui/event-boss.js'), /\.eb14-ic small\{font-size:12px\}/);
+  const css = rd('src/ui/v1033-fin-combat.css');
+  assert.match(css, /\.eb14 \.detail-actions > \.btn-gold[^{]*\{ flex: 1 1 100%; \}/);
+  assert.match(css, /\.ev-hero-band\.drawn \.ev-tag \{ font-size: 12px; \}/);
+  assert.match(rd('index.html'), /src\/ui\/v1033-fin-combat\.css/);
+});

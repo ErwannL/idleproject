@@ -51,19 +51,30 @@ test('Boutique, Objectifs, Équipement, Forge (4 tailles, chaque mode) : le dern
 test('Forge › Fusionner (PC et téléphone, 4 tailles) : la règle « … de la même place et de la même rareté » n\'est écrite qu\'une fois à l\'écran', { timeout: 300000 }, async () => {
   const { startApp, openGame, openTab, listModes, clickMode } = await import('../tools/lib-1013.mjs');
   const app = await startApp();
-  const errs = [];
+  const errs = []; let seenGroups = false;
   try {
-    for (const game of ['endgame', 'fresh']) for (const [w, h] of SIZES) {
-      const g = await openGame(app, game, w, h);
+    for (const game of ['endgame', 'fresh', 'groups']) for (const [w, h] of SIZES) {
+      const g = await openGame(app, game === 'fresh' ? 'fresh' : 'endgame', w, h);
+      if (game === 'groups') await g.page.evaluate(() => { // avec groupes : 6 copies communes d'un même objet, non portées
+        const st = __idle.state; st.ui.autoRecycle = 'off'; const base = { id: 'x', slot: 'weapon', rarity: 'common', level: 1, stats: {}, name: 'Test' };
+        const src = st.inventory.find((i) => i.rarity === 'common') ?? st.inventory[0] ?? base;
+        for (let k = 0; k < 6; k++) st.inventory.push({ ...src, rarity: 'rare', locked: false, uid: `t${k}`, id: `t${k}-${Date.now()}` });
+        __idle.ui.render?.();
+      });
       if (game === 'fresh') await g.page.evaluate(() => { const st = __idle.state; st.stage = 21; st.maxStage = Math.max(st.maxStage, 21); st.autoAdvance = false; __idle.ui.render?.(); }); // partie neuve, étape 21
       if (!await openTab(g.page, 'forge')) { await g.ctx.close(); continue; } // Forge pas encore ouverte
       const m = (await listModes(g.page)).find((x) => /Fusionner/.test(x.label));
       if (m) await clickMode(g.page, m);
-      const n = await g.page.evaluate(() => (document.querySelector('#panel').innerText.match(/même place et de la même rareté/g) ?? []).length);
-      if (n !== 1) errs.push(`${game} ${w}x${h} : ${n} fois`);
+      await g.page.waitForFunction(() => __idle.ui.view.forgeSeg === 'fuse' && /Fusionner/.test(document.querySelector('#panel-body [data-action="forge-seg"][data-value="fuse"][aria-pressed="true"], #panel-body .on[data-value="fuse"], #panel-body .active[data-value="fuse"]')?.textContent ?? ''), null, { timeout: 5000 }).catch(() => {});
+      await g.page.waitForTimeout(600);
+      const n = await g.page.evaluate(() => (document.querySelector('#panel').innerText.replace(/\s+/g, ' ').match(/même place et de la même rareté/g) ?? []).length);
+      const grp = await g.page.evaluate(() => !!document.querySelector('#panel [data-action="fuse"], #panel [data-action="fuse-all"], #panel [data-action="fuse-open"]'));
+      if (n !== 1) errs.push(`${game}${grp ? ' (groupes)' : ''} ${w}x${h} : ${n} fois`);
+      if (game === 'groups') seenGroups ||= grp;
       await g.ctx.close();
     }
   } finally { await app.close(); }
+  assert.ok(seenGroups, 'le cas « avec groupes » a bien été affiché');
   assert.deepEqual(errs, []);
 });
 

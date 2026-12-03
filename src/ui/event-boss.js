@@ -31,7 +31,7 @@ const CSS = `<style>
 .eb14-ic.ready{border-color:#4cc46a;background:#1d5a3055}
 .eb14-ic.got{opacity:.6}
 .eb14-ic .rw-icons{display:flex;gap:4px;align-items:center}.eb14-ic .rw-icons img{width:28px;height:28px}
-.eb14-ic small{font-size:11px}
+.eb14-ic small{font-size:12px}
 .eb14-ic i{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#e23b3b;border:2px solid #fff}
 .eb14-ic em{position:absolute;top:2px;left:4px;font-style:normal;color:#7be08a;font-weight:700}
 .eb14-rank td{padding:3px 4px;border-bottom:1px solid #ffffff14}

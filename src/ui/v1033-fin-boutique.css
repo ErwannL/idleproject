@@ -10,3 +10,6 @@
 #app#app#app#app:not(.m-phone) #panel .mp-frame:has(> .obj-sec) > .gold-dock { position: static !important; order: -1; margin: 0 0 8px !important; bottom: auto; }
 #app#app#app:not(.m-phone) #panel .mp-frame:has(> .obj-sec) { scroll-padding-top: 8px; }
 #app#app#app:not(.m-phone) #panel .obj-sec, #app#app#app:not(.m-phone) #panel .obj-sec > .mp-sub { scroll-margin: 8px 0 12px; }
+/* Forge › Fusionner (PC) : la règle « 5 objets de la même place et de la même rareté » est dite une fois, dans le détail de l'atelier ouvert :
+   la carte 3 n'en garde pas une 2e copie quand elle est choisie (à 1366 elle est déjà cachée par la hauteur). */
+#app#app#app#app:not(.m-phone) .d-forge .fg-step.on[data-value="fuse"] .fg-rule { display: none; }

@@ -1,0 +1,12 @@
+/* v10.33.1 (fin combat) : Événement — petits textes relevés à 12 px (tour 4 tailles, partie de fin). */
+/* World Boss : seuils des paliers de contribution (10 M, 50 M…) étaient en 11 px (PC et téléphone). */
+#app#app#app .eb14-ic small.num { font-size: 12px; }
+/* Téléphone, page du grand événement : étiquettes « Héros gratuit » / « Invocation limitée » en 11 px. */
+#app#app#app.m-phone .ev1023 .ev-hero-band.drawn .ev-tag { font-size: 12px; }
+/* Téléphone, combat du World Boss : « Ultime ×3 » de la barre d'attaques en 11 px. */
+#app#app#app.m-phone #skill-bar .ult-btn b { font-size: 12px; }
+/* World Boss (fiche) : « Finis l'étape 10 de la Carte » tenait sur 4 lignes dans un tiers de largeur (fenêtre étroite PC 1366, téléphone 360) et
+   poussait Classement/Fermer sous le bord : le bouton doré prend toute la ligne, les deux autres se partagent la suivante. */
+#app .eb14 .detail-actions, #modal .eb14 .detail-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+#app .eb14 .detail-actions > .btn, #modal .eb14 .detail-actions > .btn { flex: 1 1 40%; min-width: 0; }
+#app .eb14 .detail-actions > .btn-gold, #modal .eb14 .detail-actions > .btn-gold { flex: 1 1 100%; }
