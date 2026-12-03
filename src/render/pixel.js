@@ -512,7 +512,7 @@ export function heroBackWeapon(equipment, mode = 'walk') {
 }
 
 // Rectangle des pixels opaques (pour recadrer les calques d'équipement en icônes).
-function opaqueBounds(canvas) {
+export function opaqueBounds(canvas) {
   const { data, width, height } = canvas.getContext('2d', RF).getImageData(0, 0, canvas.width, canvas.height);
   let x0 = width;
   let y0 = height;

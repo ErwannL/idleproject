@@ -7,7 +7,7 @@
 // data-scale : agrandissement entier ; data-fallen="1" : chevalier déchu (boss).
 import { BOSSES } from '../data/enemies.js';
 import { activeHero, heroById } from '../core/heroes.js';
-import { HERO_ANCHOR, HERO_SIZE, heroComposite, spriteCanvas } from '../render/pixel.js';
+import { HERO_SIZE, heroComposite, opaqueBounds, spriteCanvas } from '../render/pixel.js';
 import { SPRITES } from '../render/sprites.js';
 import { pickHeroAnim } from '../render/ally-anim.js';
 import { drawHeroPick } from '../render/hero-draw.js';
@@ -44,6 +44,20 @@ function stableBox(o, state, palette, equipment) {
   frameCache.set(key, box);
   return box;
 }
+// v10.33.1 : cadrage générique d'un portrait de héros dans sa case : la boîte des pixels utiles (union de toutes les
+// images du cycle, donc fixe) est centrée dans le canvas avec une marge, à l'échelle la plus grande qui tient : même
+// taille apparente pour toutes les classes et tous les skins, jamais coupé (le canvas est de toute façon mis à l'échelle
+// par le CSS, une échelle entière n'apporterait rien).
+export function portraitFit(cw, ch, w, h) {
+  const m = Math.max(2, Math.round(Math.min(cw, ch) * 0.06));
+  let k = Math.min((cw - 2 * m) / w, (ch - 2 * m) / h);
+  const dw = Math.round(w * k), dh = Math.round(h * k);
+  return { k, x: Math.round((cw - dw) / 2), y: Math.round((ch - dh) / 2), dw, dh };
+}
+function fitDraw(ctx, canvas, src, sx, sy, w, h) {
+  const f = portraitFit(canvas.width, canvas.height, w, h);
+  ctx.drawImage(src, sx, sy, w, h, f.x, f.y, f.dw, f.dh);
+}
 function drawHeroLikeScene(ctx, canvas, state, t, palette, equipment) {
   const pick = pickAt(state, palette, equipment, t);
   if (!pick) return false;
@@ -57,10 +71,7 @@ function drawHeroLikeScene(ctx, canvas, state, t, palette, equipment) {
   o.clearRect(0, 0, 160, 120);
   drawHeroPick(o, pick, equipment, palette, 48, 30);
   const [x0, y0, x1, y1] = box;
-  const w = x1 - x0 + 1, h = y1 - y0 + 1;
-  const k = Math.max(1, Math.floor(Math.min(canvas.width / w, (canvas.height - 4) / h)));
-  // Pieds toujours au même endroit : le bas du cadre fixe posé en bas du canvas.
-  ctx.drawImage(heroOff, x0, y0, w, h, Math.round((canvas.width - w * k) / 2), canvas.height - h * k - 2, w * k, h * k);
+  fitDraw(ctx, canvas, heroOff, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
   return true;
 }
 
@@ -75,15 +86,28 @@ function heroFrame(t, phase) {
   return Math.floor(t * 2 + phase) % 2 ? 'idle2' : 'idle';
 }
 
+const compBoxes = new Map();
+function compositeBox(equipment, palette) {
+  const key = `${JSON.stringify(palette)}|${Object.values(equipment ?? {}).map((i) => i?.baseId ?? '').join(',')}`;
+  if (compBoxes.has(key)) return compBoxes.get(key);
+  let box = null;
+  for (const frame of ['idle', 'idle2', 'victory', 'attack1', 'attack2', 'attack3']) for (const cape of ['a', 'b', 'c']) {
+    const b = opaqueBounds(heroComposite(frame, equipment, false, cape, palette));
+    if (!b || b.w <= 0) continue;
+    box = box ? [Math.min(box[0], b.x), Math.min(box[1], b.y), Math.max(box[2], b.x + b.w), Math.max(box[3], b.y + b.h)] : [b.x, b.y, b.x + b.w, b.y + b.h];
+  }
+  if (compBoxes.size > 40) compBoxes.clear();
+  compBoxes.set(key, box);
+  return box;
+}
+
 function drawHero(ctx, canvas, state, t, palette, equipment, phase) {
   const frame = heroFrame(t, phase);
   const cape = ['a', 'b', 'c'][Math.floor(t * 4 + phase) % 3];
   const img = heroComposite(frame, equipment, false, cape, palette);
-  const scale = Number(canvas.dataset.scale) || 2;
-  // Cadre fixe autour des pieds : le chevalier ne « saute » pas quand l'image change.
-  const x = Math.round(canvas.width / 2 - HERO_ANCHOR.x * scale);
-  const y = canvas.height - (HERO_ANCHOR.y + 2) * scale;
-  ctx.drawImage(img, 0, 0, HERO_SIZE.w, HERO_SIZE.h, x, y, HERO_SIZE.w * scale, HERO_SIZE.h * scale);
+  // v10.33.1 : cadre fixe (union des images) ajusté à la case : plus de héros coupé ou débordant.
+  const box = compositeBox(equipment, palette) ?? [0, 0, HERO_SIZE.w, HERO_SIZE.h];
+  fitDraw(ctx, canvas, img, box[0], box[1], box[2] - box[0], box[3] - box[1]);
 }
 
 function drawSprite(ctx, canvas, name, t, phase, hop) {
@@ -117,10 +141,11 @@ export function animateMenus(root, state, ms) {
       if (canvas.dataset.fallen) {
         drawHero(ctx, canvas, state, t, BOSSES.fallen_knight.palette, { weapon: { baseId: 'fallen_blade', rarity: 'epic' } }, phase);
       } else if (id) {
-        drawHero(ctx, canvas, state, t, heroById(id).palette, { weapon: state.equipment.weapon }, phase);
+        const pal = heroById(id).palette, eq = { weapon: state.equipment.weapon };
+        if (!drawHeroLikeScene(ctx, canvas, state, t, pal, eq)) drawHero(ctx, canvas, state, t, pal, eq, phase);
       } else {
         const preview = canvas.dataset.preview ? JSON.parse(canvas.dataset.preview) : null;
-        if (!(canvas.dataset.big && drawHeroLikeScene(ctx, canvas, state, t, activeHero(state).palette, preview ?? state.equipment))) {
+        if (!(drawHeroLikeScene(ctx, canvas, state, t, activeHero(state).palette, preview ?? state.equipment))) {
           drawHero(ctx, canvas, state, t, activeHero(state).palette, preview ?? state.equipment, phase);
         }
       }
