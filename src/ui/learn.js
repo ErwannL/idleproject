@@ -121,6 +121,9 @@ export function maybeLearnCard(ui, st) {
 // C.3 : l'Invocation est à l'écran (panneau Invocation ou animation de tirage) : « Forge » attend le retour au combat ou Héros.
 const summonBusy = (ui) => ui.tab === 'summon' || (typeof document !== 'undefined' && Boolean(document.querySelector('.summon-fx')));
 
+// v10.33.0 (D.1) : une bulle de ressource déjà posée quitte le PC dès qu'un panneau ou le coffre s'ouvre.
+export const resBubbleHidden = (ui) => !ui.root?.classList?.contains('m-phone') && Boolean(ui.tab || ui.lootBag?.open);
+
 // v10.1 (P1 §2.3) : quantité d'une ressource (même source que la carte de glossaire).
 export function resourceAmount(st, key) {
   if (key === 'tickets') return st?.wallet?.ticketLimited ?? 0;
@@ -157,6 +160,11 @@ export function firstResourceBubble(ui, st) {
     el.addEventListener('click', () => { el.remove(); ui.glossCard?.(key); });
     (ui.$('stage-area') ?? document.body).appendChild(el);
     setTimeout(() => el.remove(), 8000);
+    // v10.33.0 (D.1) : PC, un panneau s'ouvre (Invocation…) pendant la bulle : elle s'en va, pas de carte sur l'écran ouvert.
+    const t0 = Date.now(), watch = setInterval(() => {
+      if (!el.isConnected || Date.now() - t0 > 8000) return clearInterval(watch);
+      if (resBubbleHidden(ui)) { el.remove(); clearInterval(watch); }
+    }, 250);
     return;
   }
 }

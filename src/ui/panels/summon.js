@@ -227,7 +227,7 @@ export function payChoice(state, pool, n) {
   if (pool !== 'pet' && canPay(state, pool, n, 'gems')) return 'gems';
   return t;
 }
-function mPayOne(state, pool) {
+export function mPayOne(state, pool) {
   const pick = (n) => payChoice(state, pool, n);
   const maxN = [10, 1].find((n) => canPay(state, pool, n, pick(n))) ?? 1;
   const one = (n) => {
@@ -240,7 +240,14 @@ function mPayOne(state, pool) {
       aria-label="${escapeHtml(`Invoquer ×${n} · ${cost} ${unit}`)}"><b class="m-sum-x">Invoquer ×${n}</b><span class="m-sum-p">${ico}<span class="m-sum-n">${formatNumber(cost)}</span><small>${cur === 'gems' ? '' : escapeHtml(unit)}</small></span></button>`;
   };
   const bad = [1, 10].find((n) => !canPay(state, pool, n, pick(n)));
-  const why = bad ? payWhy(state, pool, TICKET[pool]) : '';
+  // v10.33.0 (D.1) : la raison vise le bouton grisé (×10 quand ×1 se paie en gemmes), dans la monnaie qu'il affiche.
+  let why = '';
+  if (bad) {
+    const cur = pick(bad);
+    const lack = summonCost(bad, cur, BALANCE) - (cur === 'gems' ? state.gems : walletAmount(state, cur));
+    const [w1, wn] = cur === 'gems' ? ['gemme', 'gemmes'] : ['ticket', 'tickets'];
+    if (lack > 0) why = whyOff(`${lackText(lack, w1, wn)} pour ×${bad}`, { tab: 'shop' });
+  }
   return `<div class="m-sum-row main one" data-nodock data-gold-top>${one(1)}${one(10)}</div>${why}`;
 }
 
