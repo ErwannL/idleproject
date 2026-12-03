@@ -63,7 +63,7 @@ test('Boutique, Objectifs, Équipement, Forge, Encyclopédie, Statistiques, Opti
 });
 
 test('Forge › Fusionner (PC et téléphone, 4 tailles) : la règle « … de la même place et de la même rareté » n\'est écrite qu\'une fois à l\'écran', { timeout: 300000 }, async () => {
-  const { startApp, openGame, openTab, listModes, clickMode } = await import('../tools/lib-1013.mjs');
+  const { startApp, openGame, openTab, listModes, clickMode, closeAll } = await import('../tools/lib-1013.mjs');
   const app = await startApp();
   const errs = []; let seenGroups = false;
   try {
@@ -76,7 +76,9 @@ test('Forge › Fusionner (PC et téléphone, 4 tailles) : la règle « … de l
         __idle.ui.render?.();
       });
       if (game === 'fresh') await g.page.evaluate(() => { const st = __idle.state; st.stage = 21; st.maxStage = Math.max(st.maxStage, 21); st.autoAdvance = false; __idle.ui.render?.(); }); // partie neuve, étape 21
-      if (!await openTab(g.page, 'forge')) { await g.ctx.close(); continue; } // Forge pas encore ouverte
+      let open = await openTab(g.page, 'forge');
+      if (open && !await g.page.$('#panel-body [data-action="forge-seg"][data-value="fuse"]')) { await closeAll(g.page); open = await openTab(g.page, 'forge'); } // une fenêtre (nouvel objet…) a pu passer devant
+      if (!open) { await g.ctx.close(); continue; } // Forge pas encore ouverte
       const m = (await listModes(g.page)).find((x) => /Fusionner/.test(x.label));
       if (m) await clickMode(g.page, m);
       await g.page.waitForFunction(() => __idle.ui.view.forgeSeg === 'fuse' && /Fusionner/.test(document.querySelector('#panel-body [data-action="forge-seg"][data-value="fuse"][aria-pressed="true"], #panel-body .on[data-value="fuse"], #panel-body .active[data-value="fuse"]')?.textContent ?? ''), null, { timeout: 5000 }).catch(() => {});
