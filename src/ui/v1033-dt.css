@@ -63,3 +63,9 @@
 #app#app.m-phone .mt-comp .mt-ucard:not(.mt-grid-todo .mt-ucard) .mt-name { letter-spacing: -.5px; font-size: 13px; overflow: visible; text-overflow: clip; }
 #app#app.m-phone .mt-comp .mt-ucard { padding-left: 2px; padding-right: 2px; }
 @media (max-width: 380px) { #app#app#app.m-phone .mt-bs .bs-age > small { display: none; } }
+
+/* Correctifs essai 5 : « Niv. 20 » n'est plus recouvert par « Équipe » (le badge passe sous le niveau, même colonne à gauche) ;
+   « Lien des compagnons » (Améliorations 360) passe sur 2 lignes au lieu de défiler. */
+#app#app.m-phone .mt-comp .mt-ucard .mt-in { top: 23px; right: auto; left: 4px; z-index: 3; }
+#app#app.m-phone .mt-comp .mt-ucard .mt-lvl { z-index: 3; }
+#app#app.m-phone .m-upname b { white-space: normal; overflow: visible; text-overflow: clip; }

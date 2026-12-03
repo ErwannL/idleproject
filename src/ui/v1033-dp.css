@@ -62,3 +62,5 @@
 @media (max-height: 800px) {
   #app#app#app.page-ui:not(.m-phone):not(.page-narrow) .d-bs-side:is(:has(.bs-idle-none), :has(.bs-wgrid))::after { content: ''; display: block; position: sticky; bottom: 0; height: 26px; margin-top: -26px; background: linear-gradient(rgba(13, 20, 38, 0), #0d1426 85%); pointer-events: none; z-index: 5; }
 }
+/* v10.33.0 (D.6) : sans ouvrier (aucun compagnon libre ou pas encore posé), le bloc de coût reste à sa place dans le texte : épinglé en bas il recouvrait le titre « Améliorer : niv. 1 → 2 » à 1920x1080. */
+#app#app#app.page-ui:not(.m-phone):not(.page-narrow) .d-bs-side .bs-up .bs-go:has(.bs-need-btn) { position: static; margin: 0; padding: 4px 0 0; background: none; border: 0; }
