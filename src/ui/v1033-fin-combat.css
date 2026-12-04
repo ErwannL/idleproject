@@ -45,3 +45,7 @@
 /* Le collage « sticky » se fait au bord intérieur du rembourrage : on le ramène au ras du cadre (fh-main : 16 px, fenêtre : 10 px). */
 #app .fest-hub .fh-main::after { bottom: -16px; }
 #app #modal-card .ev-rw-page::after { bottom: -10px; }
+/* v10.34 (Récompenses / fête, tout en bas) PC 1366 et 1920, onglet Expédition : la grille avait une hauteur figée (100 %) et la colonne
+   de droite (héros, fiche, Jalons d'invocation) la débordait ; le fondu, placé après la grille, se collait alors sur la carte
+   « Jalons d'invocation » (paliers 10…120 effacés). La rangée prend la hauteur de son contenu : le fondu arrive après, sur du vide. */
+#app#app#app:not(.m-phone) .fest-hub.fh-tab-adventure .fh-adv { height: auto; min-height: max(560px, 100%); grid-template-rows: minmax(560px, auto); }

@@ -46,6 +46,7 @@ test('perf : éteint par défaut, allumé par ?perf=1, rapport copiable', { time
     const size = await page.$eval('#perf-hud', (e) => parseFloat(getComputedStyle(e).fontSize));
     assert.ok(size >= 12, `texte ${size}px`);
     assert.match(await page.textContent('#perf-hud'), /img\/s/);
+    await page.click('#perf-hud [data-ph=menu]');
     await page.click('#perf-hud [data-ph=copy]');
     await page.waitForTimeout(300);
     const text = await page.evaluate(() => __idle.perfHud.report());

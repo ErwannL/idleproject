@@ -1,0 +1,32 @@
+/* v10.34 (CHIPS) : rangées de pastilles / onglets qui défilent sur le côté (téléphone ET PC).
+   Règle unique : une rangée qui déborde montre un fondu au bord où il reste quelque chose à voir
+   (à droite au départ, à gauche une fois défilée, des deux côtés au milieu) ; une rangée qui tient n'a aucun fondu.
+   Le fondu (3 états discrets : droite / deux bords / gauche) est piloté par la position de défilement (animation-timeline: scroll(self inline)) : si la rangée ne défile pas,
+   la chronologie est inactive et aucun masque n'est posé (pas d'ombre de pastille rognée).
+   La pastille choisie est ramenée en vue à l'affichage (scroll-initial-target), hors du fondu (scroll-padding-inline). */
+@keyframes v1034-edge {
+  0% { -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 56px), transparent 100%); mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 56px), transparent 100%); }
+  2%, 98% { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%); }
+  100% { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 56px, #000 100%); mask-image: linear-gradient(90deg, transparent 0, #000 56px, #000 100%); }
+}
+
+/* Téléphone */
+#app#app#app#app.m-phone :is(.m-chips, .mp-chips, .m-tabs, .m-modes, .sc-chips, .eq-tabs, .eq-whos, .em-whos-row, .em-bag-tabs, #panel-subtabs, .who-row, .ct-floors, .fest-steps, #hq-events, .ev-rw-row, .am-cards) {
+  -webkit-mask-image: none; mask-image: none;
+  animation: v1034-edge linear both; animation-timeline: scroll(self inline);
+  scroll-padding-inline: 64px;
+}
+#app#app#app#app.m-phone :is(.m-chips, .mp-chips, .m-tabs, .m-modes, .sc-chips, .eq-tabs, .em-bag-tabs, #panel-subtabs, .ct-floors, .fest-steps, .ev-rw-row) > :is(.on, .active, [aria-selected="true"], [aria-pressed="true"]) { scroll-initial-target: nearest; }
+/* Statistiques : la dernière pastille ne finit pas sous le fondu une fois au bout. */
+#app#app#app#app.m-phone #panel-body .mp-chips.mp-scroll { padding-right: 8px; }
+
+/* PC */
+#app#app#app#app:not(.m-phone) :is(.m-chips, .mp-chips, .m-tabs, .m-modes, .sc-chips, .eq-tabs, .eq-whos, .em-whos-row, .em-bag-tabs, #panel-subtabs, .who-row, .ct-floors, .fest-steps, #hq-events, .ev-rw-row, .am-cards) {
+  -webkit-mask-image: none; mask-image: none;
+  animation: v1034-edge linear both; animation-timeline: scroll(self inline);
+  scroll-padding-inline: 64px;
+}
+#app#app#app#app:not(.m-phone) :is(.m-chips, .mp-chips, .m-tabs, .m-modes, .sc-chips, .eq-tabs, .em-bag-tabs, #panel-subtabs, .ct-floors, .fest-steps, .ev-rw-row) > :is(.on, .active, [aria-selected="true"], [aria-pressed="true"]) { scroll-initial-target: nearest; }
+
+/* Équipement (téléphone ≤ 400 px) : « Sac » et « Réserve 0/300 » tiennent entiers (6 px de trop à 390) — icônes ôtées, comme déjà à 360. */
+@media (max-width: 400px) { #app#app#app#app.m-phone .em19 .em-bag-tabs .m-chip > img { display: none; } }

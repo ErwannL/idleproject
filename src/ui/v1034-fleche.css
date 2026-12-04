@@ -6,3 +6,6 @@
 @keyframes gold-arrow-up1034 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 .gold-arrow:not(.down) { animation-name: gold-arrow-right1034; }
 @keyframes gold-arrow-right1034 { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+/* Panneaux qui défilent jusqu'au menu (Boutique PC : prix à 6 px des onglets ; téléphone : pied du panneau) : tant que la
+   flèche est là (8 s au plus, ou jusqu'au clic), une bande de 28 px lui est réservée au-dessus du menu. */
+body:has(.gold-arrow.down) #app #panel:not(.hidden) { box-sizing: border-box; padding-bottom: 28px; }

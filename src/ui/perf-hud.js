@@ -36,11 +36,13 @@ export function buildReport({ model, width, height, dpr, stats, version = GAME_V
   return lines.join('\n');
 }
 
-const CSS = `#perf-hud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:4px;z-index:2147483000;pointer-events:none;
-font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#fff;background:rgba(0,0,0,.72);border-radius:6px;padding:4px 6px;max-width:170px}
+const CSS = `#perf-hud{position:fixed;left:2px;z-index:2147483000;pointer-events:none;
+font:12px/1.3 ui-monospace,Menlo,Consolas,monospace;color:#fff;background:rgba(0,0,0,.6);border-radius:6px;padding:3px 5px;max-width:170px}
+#perf-hud[data-pos="0"]{top:40%}#perf-hud[data-pos="1"]{top:calc(env(safe-area-inset-top,0px) + 2px)}#perf-hud[data-pos="2"]{bottom:22%}
 #perf-hud b{color:#ffd76a;font-weight:600}#perf-hud .bad{color:#ff8a80}
-#perf-hud button{pointer-events:auto;font:12px/1.2 inherit;font-family:inherit;margin-top:3px;padding:4px 6px;border:1px solid #888;border-radius:4px;background:#333;color:#fff;cursor:pointer}
-#perf-hud button+button{margin-left:4px}`;
+#perf-hud .ph-row{display:flex;gap:4px;align-items:flex-start}#perf-hud [data-ph=menu]{font-size:16px;line-height:1}
+#perf-hud button{pointer-events:auto;font:12px/1.2 ui-monospace,Menlo,Consolas,monospace;min-width:28px;min-height:28px;padding:4px 6px;border:1px solid #888;border-radius:4px;background:#333;color:#fff;cursor:pointer}
+#perf-hud .ph-menu{display:none;flex-direction:column;gap:4px;margin-top:4px}#perf-hud.open .ph-menu{display:flex}`;
 
 // getTab : () => onglet ouvert (ui.tab). Renvoie { start, stop, report, on }.
 export function setupPerfHud(getTab, { win = globalThis.window, doc = globalThis.document } = {}) {
@@ -69,7 +71,7 @@ export function setupPerfHud(getTab, { win = globalThis.window, doc = globalThis
     const fps = one.length;
     let worst = 0, slow = 0;
     for (const [, d] of recent) { if (d > worst) worst = d; if (d > SLOW_MS) slow++; }
-    el.querySelector('.ph-txt').innerHTML = `<b>${fps}</b> img/s<br>pire 10 s : <span class="${worst > SLOW_MS ? 'bad' : ''}">${Math.round(worst)} ms</span><br>&gt;50 ms : ${slow}<br>${view()}`;
+    el.querySelector('.ph-txt').innerHTML = `<b>${fps}</b> img/s ${view()}<br>pire 10 s <span class="${worst > SLOW_MS ? 'bad' : ''}">${Math.round(worst)} ms</span><br>&gt;50 ms : ${slow}`;
   }
 
   const report = () => buildReport({ model: deviceModel(win.navigator?.userAgent), width: win.innerWidth, height: win.innerHeight,
@@ -87,15 +89,20 @@ export function setupPerfHud(getTab, { win = globalThis.window, doc = globalThis
       if (!ok) win.prompt('Copiez ce texte :', text);
       btn.textContent = ok ? 'Copié ✓' : 'Copier le rapport';
     }
-    win.setTimeout(() => { if (el) btn.textContent = 'Copier le rapport'; }, 2000);
+    win.setTimeout(() => { if (el) { btn.textContent = 'Copier le rapport'; el.classList.remove('open'); } }, 2000);
   }
 
   function start() {
     if (on) return; on = true;
     if (!doc.getElementById('perf-hud-css')) { const st = doc.createElement('style'); st.id = 'perf-hud-css'; st.textContent = CSS; doc.head.append(st); }
-    el = doc.createElement('div'); el.id = 'perf-hud';
-    el.innerHTML = '<div class="ph-txt">…</div><button data-ph="copy">Copier le rapport</button><button data-ph="off" aria-label="Fermer le compteur">✕</button>';
-    el.addEventListener('click', (e) => { const b = e.target.closest('[data-ph]'); if (!b) return; e.stopPropagation(); b.dataset.ph === 'copy' ? copy() : stop(); });
+    el = doc.createElement('div'); el.id = 'perf-hud'; el.dataset.pos = '0';
+    el.innerHTML = '<div class="ph-row"><div class="ph-txt">…</div><button data-ph="menu" aria-label="Menu du compteur">⋯</button></div>'
+      + '<div class="ph-menu"><button data-ph="copy">Copier le rapport</button><button data-ph="move">Déplacer</button><button data-ph="off">Fermer le compteur</button></div>';
+    el.addEventListener('click', (e) => { const b = e.target.closest('[data-ph]'); if (!b) return; e.stopPropagation(); const k = b.dataset.ph;
+      if (k === 'menu') el.classList.toggle('open');
+      else if (k === 'copy') copy();
+      else if (k === 'move') { el.dataset.pos = String((Number(el.dataset.pos) + 1) % 3); el.classList.remove('open'); }
+      else stop(); });
     doc.body.append(el);
     last = 0; raf = win.requestAnimationFrame(frame);
   }

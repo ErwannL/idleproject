@@ -2289,7 +2289,7 @@ window.addEventListener('pagehide', save);
 // à la version dev et aux tests automatisés (navigateur piloté).
 const DEV_ACCESS = BUILD.cheats || navigator.webdriver === true;
 setupNotifications(() => state, () => ui.tabVisible?.event !== false); // v9.8 (H8) : Android seulement
-const perfHud = setupPerfHud(() => ui.tab); // v10.34
+const perfHud = setupPerfHud(() => (ui.events ? 'event' : ui.tab)); // v10.34 : page des événements = « Événement »
 window.__idle = {
   loadSource: loaded.source,
   perfHud,
