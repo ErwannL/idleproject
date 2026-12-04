@@ -55,3 +55,47 @@ test('perf : éteint par défaut, allumé par ?perf=1, rapport copiable', { time
     await ctx.close();
   } finally { await app.close(); }
 });
+
+// Le compteur (fermé) ne recouvre aucun bouton ni texte du jeu, sur les 6 écrans, aux 4 tailles.
+function overlapInPage() {
+  const hud = document.querySelector('#perf-hud');
+  const h = hud.getBoundingClientRect();
+  const menu = hud.querySelector('[data-ph=menu]');
+  const out = { tier: hud.dataset.tier, menuFont: parseFloat(getComputedStyle(menu).fontSize), menuW: menu.getBoundingClientRect().width, hits: [] };
+  const over = (r) => r.width > 1 && r.height > 1 && r.left < h.right && r.right > h.left && r.top < h.bottom && r.bottom > h.top;
+  const vis = (e) => !e.closest('#perf-hud') && e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  for (const e of document.querySelectorAll('button,a[href],input,select,textarea,[data-action],[role=button],summary')) {
+    if (vis(e) && over(e.getBoundingClientRect())) out.hits.push(`bouton « ${(e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 24)} »`);
+  }
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const range = document.createRange();
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    if (!n.nodeValue.trim() || !n.parentElement || !vis(n.parentElement)) continue;
+    range.selectNodeContents(n);
+    if ([...range.getClientRects()].some(over)) out.hits.push(`texte « ${n.nodeValue.trim().slice(0, 24)} »`);
+  }
+  return out;
+}
+
+export const PERF_TABS = [null, 'inventory', 'upgrades', 'companions', 'camp', 'event'];
+test('perf : le compteur ne recouvre ni bouton ni texte (6 écrans × 4 tailles)', { timeout: 600000 }, async () => {
+  const { openGame } = await import('../tools/lib-1013.mjs');
+  const app = await startApp();
+  const fails = [];
+  try {
+    for (const [w, h] of [[1920, 1080], [1366, 768], [390, 844], [360, 800]]) {
+      const g = await openGame(app, 'endgame', w, h);
+      const p = g.page;
+      await p.evaluate(() => __idle.perfHud.start());
+      for (const t of PERF_TABS) {
+        await p.evaluate((t) => { __idle.ui.closePanel(); if (t) __idle.ui.openTab(t); }, t);
+        await p.waitForTimeout(1500); await closeAll(p); await p.waitForTimeout(2500);
+        const r = await p.evaluate(overlapInPage);
+        if (r.menuFont < 12) fails.push(`${w}x${h} ${t}: ≡ en ${r.menuFont}px`);
+        if (r.tier === 'none') fails.push(`${w}x${h} ${t ?? 'combat'}: aucune place libre`);
+        if (r.hits.length) fails.push(`${w}x${h} ${t ?? 'combat'} (${r.tier}): ${r.hits.slice(0, 4).join(', ')}`);
+      }
+      await g.ctx.close();
+    }
+  } finally { await app.close(); }
+  assert.deepEqual(fails, []);
+});

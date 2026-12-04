@@ -36,11 +36,12 @@ export function buildReport({ model, width, height, dpr, stats, version = GAME_V
   return lines.join('\n');
 }
 
-const CSS = `#perf-hud{position:fixed;left:2px;z-index:2147483000;pointer-events:none;
+const CSS = `#perf-hud{position:fixed;left:2px;top:40%;z-index:2147483000;pointer-events:none;
 font:12px/1.3 ui-monospace,Menlo,Consolas,monospace;color:#fff;background:rgba(0,0,0,.6);border-radius:6px;padding:3px 5px;max-width:170px}
-#perf-hud[data-pos="0"]{top:40%}#perf-hud[data-pos="1"]{top:calc(env(safe-area-inset-top,0px) + 2px)}#perf-hud[data-pos="2"]{bottom:22%}
+#perf-hud.compact .ph-l2,#perf-hud.compact .ph-l3,#perf-hud.mini .ph-txt{display:none}#perf-hud.mini{padding:0;background:none}
+#perf-hud.mini.open .ph-txt,#perf-hud.compact.open .ph-l2,#perf-hud.compact.open .ph-l3{display:block}#perf-hud.mini.open{background:rgba(0,0,0,.6);padding:3px 5px}
 #perf-hud b{color:#ffd76a;font-weight:600}#perf-hud .bad{color:#ff8a80}
-#perf-hud .ph-row{display:flex;gap:4px;align-items:flex-start}#perf-hud [data-ph=menu]{font-size:16px;line-height:1}
+#perf-hud .ph-txt{width:16ch;white-space:nowrap}#perf-hud.compact:not(.open) .ph-txt{width:8ch}#perf-hud .ph-row{display:flex;gap:4px;align-items:flex-start}#perf-hud [data-ph=menu]{font-size:18px;line-height:1;padding:2px 6px}
 #perf-hud button{pointer-events:auto;font:12px/1.2 ui-monospace,Menlo,Consolas,monospace;min-width:28px;min-height:28px;padding:4px 6px;border:1px solid #888;border-radius:4px;background:#333;color:#fff;cursor:pointer}
 #perf-hud .ph-menu{display:none;flex-direction:column;gap:4px;margin-top:4px}#perf-hud.open .ph-menu{display:flex}`;
 
@@ -51,8 +52,55 @@ export function setupPerfHud(getTab, { win = globalThis.window, doc = globalThis
   const stats = {};
   const view = () => screenName(getTab());
 
+  // Place libre : aucun bouton ni texte du jeu sous le compteur (mesuré à chaque changement d'écran, puis toutes les 2 s).
+  let placedFor = '', checkAt = 0, skip = 0;
+  const INTER = 'button,a[href],input,select,textarea,[data-action],[role=button],[onclick],summary';
+  function obstacles() {
+    const W = win.innerWidth, H = win.innerHeight, out = [];
+    const add = (r) => { if (r.width > 1 && r.height > 1 && r.right > 0 && r.bottom > 0 && r.left < W && r.top < H) out.push(r); };
+    const seen = (e) => !e.closest('#perf-hud') && (e.checkVisibility ? e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : true);
+    for (const e of doc.querySelectorAll(INTER)) if (seen(e)) add(e.getBoundingClientRect());
+    const walk = doc.createTreeWalker(doc.body, 4 /* texte */);
+    const range = doc.createRange();
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!n.nodeValue.trim() || !n.parentElement || !seen(n.parentElement)) continue;
+      range.selectNodeContents(n); for (const r of range.getClientRects()) add(r);
+    }
+    return out;
+  }
+  const hits = (obs, x, y, w, h) => obs.some((r) => r.left < x + w + 2 && r.right > x - 2 && r.top < y + h + 2 && r.bottom > y - 2);
+  function freeSpots(obs, w, h) {
+    const W = win.innerWidth, H = win.innerHeight, xs = [2, W - w - 2], spots = [];
+    for (let x = 14; x < W - w - 2; x += 12) xs.push(x);
+    for (const x of xs) for (let y = 2; y <= H - h - 2; y += 6) if (!hits(obs, x, y, w, h)) spots.push([x, y]);
+    return spots;
+  }
+  function place(nth = 0) {
+    const obs = obstacles();
+    for (const tier of ['', 'compact', 'mini']) {
+      el.classList.remove('compact', 'mini', 'open'); if (tier) el.classList.add(tier);
+      const r = el.getBoundingClientRect();
+      const spots = freeSpots(obs, Math.ceil(r.width), Math.ceil(r.height));
+      if (spots.length) { const [x, y] = spots[nth % spots.length]; el.style.left = `${x}px`; el.style.top = `${y}px`; el.dataset.tier = tier || 'full'; return true; }
+    }
+    el.dataset.tier = 'none'; return false;
+  }
+  function stillFree() {
+    if (el.classList.contains('open')) return true;
+    const r = el.getBoundingClientRect();
+    return !hits(obstacles(), r.left, r.top, r.width, r.height);
+  }
+  let moves = 0;
+
   function frame(t) {
     raf = win.requestAnimationFrame(frame);
+    const v = view();
+    if (v !== placedFor || t > checkAt) { // mesure : l'image suivante n'est pas comptée
+      if (v !== placedFor) { placedFor = v; moves = 0; draw(t); place(); checkAt = t + 400; }
+      else { if (!stillFree()) place(); checkAt = t + 2000; }
+      skip = 2;
+    }
+    if (skip) { skip--; last = t; return; }
     if (last) {
       const d = t - last;
       if (d < 1000) { // onglet en arrière-plan : ignoré
@@ -67,11 +115,12 @@ export function setupPerfHud(getTab, { win = globalThis.window, doc = globalThis
   }
 
   function draw(t) {
+    if (!el) return;
     const one = recent.filter(([at]) => at >= t - 1000);
     const fps = one.length;
     let worst = 0, slow = 0;
     for (const [, d] of recent) { if (d > worst) worst = d; if (d > SLOW_MS) slow++; }
-    el.querySelector('.ph-txt').innerHTML = `<b>${fps}</b> img/s ${view()}<br>pire 10 s <span class="${worst > SLOW_MS ? 'bad' : ''}">${Math.round(worst)} ms</span><br>&gt;50 ms : ${slow}`;
+    el.querySelector('.ph-txt').innerHTML = `<b>${fps}</b> img/s<span class="ph-l2"><br>pire 10 s <span class="${worst > SLOW_MS ? 'bad' : ''}">${Math.round(worst)} ms</span></span><span class="ph-l3"><br>&gt;50 ms : ${slow}<br>${view()}</span>`;
   }
 
   const report = () => buildReport({ model: deviceModel(win.navigator?.userAgent), width: win.innerWidth, height: win.innerHeight,
@@ -95,16 +144,16 @@ export function setupPerfHud(getTab, { win = globalThis.window, doc = globalThis
   function start() {
     if (on) return; on = true;
     if (!doc.getElementById('perf-hud-css')) { const st = doc.createElement('style'); st.id = 'perf-hud-css'; st.textContent = CSS; doc.head.append(st); }
-    el = doc.createElement('div'); el.id = 'perf-hud'; el.dataset.pos = '0';
-    el.innerHTML = '<div class="ph-row"><div class="ph-txt">…</div><button data-ph="menu" aria-label="Menu du compteur">⋯</button></div>'
+    el = doc.createElement('div'); el.id = 'perf-hud';
+    el.innerHTML = '<div class="ph-row"><div class="ph-txt">…</div><button data-ph="menu" aria-label="Menu du compteur">≡</button></div>'
       + '<div class="ph-menu"><button data-ph="copy">Copier le rapport</button><button data-ph="move">Déplacer</button><button data-ph="off">Fermer le compteur</button></div>';
     el.addEventListener('click', (e) => { const b = e.target.closest('[data-ph]'); if (!b) return; e.stopPropagation(); const k = b.dataset.ph;
       if (k === 'menu') el.classList.toggle('open');
       else if (k === 'copy') copy();
-      else if (k === 'move') { el.dataset.pos = String((Number(el.dataset.pos) + 1) % 3); el.classList.remove('open'); }
+      else if (k === 'move') { moves += 37; place(moves); }
       else stop(); });
     doc.body.append(el);
-    last = 0; raf = win.requestAnimationFrame(frame);
+    last = 0; placedFor = ''; raf = win.requestAnimationFrame(frame);
   }
   function stop() {
     if (!on) return; on = false;
