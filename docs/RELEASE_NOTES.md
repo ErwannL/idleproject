@@ -1,6 +1,21 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.33.2 — Tour complet du jeu : plus rien de coupé
+## Ascendrya v10.34.0 — Vraie Survie, Bram et Hivria entiers, combat fluide sous les menus
+
+- **Survie de la Grande Fête** : une vraie survie. Ton compagnon a une barre de PV et enchaîne les vagues sans fin, jusqu'à sa chute. Toutes les 3 vagues, tu choisis 1 amélioration sur 3 et le combat reprend tout seul. « Passer » saute à la fin, « Abandonner » garde le record. Plus de vies ni de « sur 70 ».
+- **Bram et Hivria** : leurs illustrations sont recadrées, on voit enfin leur visage dans les cartes Compagnons.
+- **Améliorations** : le gris veut dire « pas achetable ». Une ligne « peu utile » n'est plus grisée si tu as l'or.
+- **Combat au-dessus des menus** : dessiné 30 fois par seconde au lieu de 12, il ne saccade plus quand Compagnons, Améliorations ou le Bastion sont ouverts.
+- **Équipement (téléphone), sac vide** : le bouton « aller combattre » n'est plus caché sous les statistiques.
+- **Listes qui défilent** : fondu en bas, et en haut dès qu'on a défilé, au téléphone et au PC ; même chose pour les rangées de pastilles.
+- **Flèche d'aide** : plus petite, elle ne touche plus aucun bouton ni la console de combat, et se voit aussi dans les panneaux du téléphone.
+- **Défis (téléphone)** : les récompenses passent à la ligne au lieu de dépasser de la carte.
+- **Essai sur un vrai téléphone** : `?perf=1`, ou toucher 5 fois le numéro de version dans Options, affiche un petit compteur d'images par seconde (« Copier le rapport » dans son menu). Voir `docs/TEST-TELEPHONE.md`.
+- **Tests** : un test de la Forge qui échouait parfois est réparé.
+
+<details>
+<summary>Ascendrya v10.33.2 — Tour complet du jeu : plus rien de coupé</summary>
+
 
 - **Téléphone, barre du bas** : les pastilles et compteurs sont plus lisibles (12 px), et la flèche d'aide ne se pose plus sur le bouton doré.
 - **Bastion** :
@@ -24,6 +39,8 @@
   - sur l'accueil de l'événement, les titres ne cachent plus les dessins ;
   - les compagnons occupés ont tous le même gris dans le Bastion.
 - **Tests** : de nouveaux tests vérifient tous ces écrans sur 4 tailles (PC 1920 et 1366, téléphone 390 et 360).
+
+</details>
 
 <details>
 <summary>Ascendrya v10.33.1 — Héros entiers dans leur case, Invocation plus claire</summary>
