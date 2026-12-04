@@ -6,6 +6,13 @@ import { GAME_VERSION } from '../version.js';
 export const PERF_SCREENS = { '': 'Combat', inventory: 'Équipement', upgrades: 'Améliorations', companions: 'Compagnons', camp: 'Bastion', event: 'Événement' };
 const SLOW_MS = 50;
 const WINDOW_MS = 10000;
+const VISUAL_MAX = 0.15;
+const clear = (c) => !c || c === 'transparent' || /,\s*0\)$/.test(c);
+export function isVisual(e, cs) {
+  if (/^(IMG|SVG|VIDEO|PICTURE)$/i.test(e.tagName)) return true;
+  if (cs.cursor === 'pointer' || cs.backgroundImage !== 'none' || !clear(cs.backgroundColor)) return true;
+  return ['Top', 'Right', 'Bottom', 'Left'].some((d) => parseFloat(cs[`border${d}Width`]) > 0 && cs[`border${d}Style`] !== 'none' && !clear(cs[`border${d}Color`]));
+}
 const GAP = 5; // écart minimal (px) avec tout bouton ou texte du jeu
 
 export const perfWanted = (search) => /(?:^|[?&])perf=1(?:&|$)/.test(search ?? '');
@@ -61,6 +68,16 @@ export function setupPerfHud(getTab, { win = globalThis.window, doc = globalThis
     const add = (r) => { if (r.width > 1 && r.height > 1 && r.right > 0 && r.bottom > 0 && r.left < W && r.top < H) out.push(r); };
     const seen = (e) => !e.closest('#perf-hud') && (e.checkVisibility ? e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : true);
     for (const e of doc.querySelectorAll(INTER)) if (seen(e)) add(e.getBoundingClientRect());
+    // Cartes, tuiles, icônes, images : tout élément qui se voit (image, fond, cadre) ou qui se touche (curseur main),
+    // sauf les grands fonds de page (plus de 15 % de l'écran), qui ne sont pas des objets du jeu.
+    const big = W * H * VISUAL_MAX;
+    for (const e of doc.body.querySelectorAll('*')) {
+      if (e.closest('#perf-hud') || e.tagName === 'CANVAS') continue;
+      const r = e.getBoundingClientRect();
+      if (r.width <= 1 || r.height <= 1 || r.width * r.height > big || r.right <= 0 || r.bottom <= 0 || r.left >= W || r.top >= H) continue;
+      if (!seen(e) || !isVisual(e, win.getComputedStyle(e))) continue;
+      add(r);
+    }
     const walk = doc.createTreeWalker(doc.body, 4 /* texte */);
     const range = doc.createRange();
     for (let n = walk.nextNode(); n; n = walk.nextNode()) {

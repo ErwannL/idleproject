@@ -68,6 +68,18 @@ function overlapInPage() {
   for (const e of document.querySelectorAll('button,a[href],input,select,textarea,[data-action],[role=button],summary')) {
     if (vis(e) && over(e.getBoundingClientRect())) out.hits.push(`bouton « ${(e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 24)} »`);
   }
+  // cartes, tuiles, icônes, images, fonds : tout objet visible (pas les grands fonds de page)
+  const clear = (c) => !c || c === 'transparent' || /,\s*0\)$/.test(c);
+  const area = innerWidth * innerHeight;
+  for (const e of document.body.querySelectorAll('*')) {
+    if (e.closest('#perf-hud') || e.tagName === 'CANVAS') continue;
+    const r = e.getBoundingClientRect();
+    if (r.width * r.height > area * 0.15 || !over(r) || !vis(e)) continue;
+    const cs = getComputedStyle(e);
+    const visual = /^(IMG|SVG|VIDEO|PICTURE)$/i.test(e.tagName) || cs.cursor === 'pointer' || cs.backgroundImage !== 'none' || !clear(cs.backgroundColor)
+      || ['Top', 'Right', 'Bottom', 'Left'].some((d) => parseFloat(cs[`border${d}Width`]) > 0 && cs[`border${d}Style`] !== 'none' && !clear(cs[`border${d}Color`]));
+    if (visual) out.hits.push(`objet <${e.tagName.toLowerCase()}.${String(e.getAttribute('class') ?? '').split(' ')[0]}>`);
+  }
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const range = document.createRange();
   for (let n = w.nextNode(); n; n = w.nextNode()) {
     if (!n.nodeValue.trim() || !n.parentElement || !vis(n.parentElement)) continue;
