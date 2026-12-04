@@ -1,6 +1,19 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.34.0 — Vraie Survie, Bram et Hivria entiers, combat fluide sous les menus
+## Ascendrya v10.35.0 — Les menus s'ouvrent en haut
+
+- **Tous les écrans s'ouvrent en haut** (PC et téléphone) : Objectifs ne s'ouvre plus 3 000 px plus bas avec ses onglets cachés ; Statistiques, Collections et Donjons non plus. La position d'une liste n'est plus recopiée d'un écran à l'autre (Boutique → Objectifs).
+- **Onglets** : la pastille choisie est ramenée en vue sur le côté seulement ; toucher un onglet garde la rangée d'onglets visible.
+- **Boutique (téléphone)** : les catégories en grille de 4, « Abonnements » entier ; encadré « Achats bientôt disponibles » plus compact.
+- **Compagnons et Familiers (PC)** : l'image tient dans sa case, le nom n'est plus écrit dessus.
+- **Arène › Survie** : paliers et récompenses bien alignés.
+- **Tour (PC)** : le dessin de la Tour au lieu de la bannière de l'Arène.
+- **Équipement (téléphone)** : Améliorer, Reforger, Sets, Étoiles et Compétences ne répètent plus la ligne du héros ni « Équiper le meilleur ».
+- **Petits textes** : la Roue dit « prête », les minuteurs d'événements tiennent à 360 px, « Voir » devient « Détail ». Objectifs (PC) : le titre passe avant « Tout récupérer ».
+
+<details>
+<summary>Ascendrya v10.34.0 — Vraie Survie, Bram et Hivria entiers, combat fluide sous les menus</summary>
+
 
 - **Survie de la Grande Fête** : une vraie survie. Ton compagnon a une barre de PV et enchaîne les vagues sans fin, jusqu'à sa chute. Toutes les 3 vagues, tu choisis 1 amélioration sur 3 et le combat reprend tout seul. « Passer » saute à la fin, « Abandonner » garde le record. Plus de vies ni de « sur 70 ».
 - **Bram et Hivria** : leurs illustrations sont recadrées, on voit enfin leur visage dans les cartes Compagnons.
@@ -12,6 +25,8 @@
 - **Défis (téléphone)** : les récompenses passent à la ligne au lieu de dépasser de la carte.
 - **Essai sur un vrai téléphone** : `?perf=1`, ou toucher 5 fois le numéro de version dans Options, affiche un petit compteur d'images par seconde (« Copier le rapport » dans son menu). Voir `docs/TEST-TELEPHONE.md`.
 - **Tests** : un test de la Forge qui échouait parfois est réparé.
+
+</details>
 
 <details>
 <summary>Ascendrya v10.33.2 — Tour complet du jeu : plus rien de coupé</summary>

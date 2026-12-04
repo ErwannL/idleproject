@@ -1,5 +1,7 @@
 // v10.34.0 : 한국어 — 진짜 생존 모드 (체력 바, 끝없는 웨이브).
 export const EXACT_1034 = {
+  'Détail': '자세히', // v10.35
+  'Voir le détail de ce qui est à récupérer': '받을 수 있는 항목 자세히 보기',
   'Sac vide : aller combattre': '가방이 비었어요: 전투하러 가기',
   'Sac vide : va combattre pour trouver des objets': '가방이 비었어요: 전투해서 아이템을 찾으세요',
   'sans fin': '무한',

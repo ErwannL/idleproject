@@ -1095,6 +1095,8 @@ export class UI {
     }
     const el = event.target.closest('[data-action]');
     if (!el || el.disabled) return;
+    // v10.35 : un onglet interne (role="tab") touché dans le panneau : la nouvelle partie s'ouvre en haut (voir renderPanel).
+    if (el.matches('[role="tab"]') && !el.classList.contains('active') && el.closest('#panel-body')) this.modeSwitch = { at: performance.now(), sel: el.closest('[role="tablist"]')?.className ?? '' };
     const { action, key, id, stage, seconds, value, preset, boss: bossId, currency } = el.dataset;
     const v = this.view;
     const a = this.actions;
@@ -3458,8 +3460,14 @@ export class UI {
     this.lastRender = performance.now();
     const pageOn = syncPage(this); // v10.4 : en page, pas de bannière (la scène voilée fait le fond)
     const scroll = body.scrollTop;
+    // v10.35 : en changeant d'onglet, les zones défilantes internes repartent en haut. Avant, elles étaient retrouvées
+    // par leur classe (.m-frame, la même pour tous les écrans) : après avoir descendu la Boutique, Objectifs s'ouvrait
+    // tout en bas, ses onglets cachés sous le titre (Objectifs, Statistiques, Donjons, Collections…).
+    const sameTab = this.morphTab === this.tab;
+    const switched = this.modeSwitch && performance.now() - this.modeSwitch.at < 2000 ? this.modeSwitch : null;
+    this.modeSwitch = null;
     // Les zones défilantes internes (liste d'inventaire, fiche…) gardent aussi leur position.
-    const inner = [...body.querySelectorAll('[class]')].filter((el) => el.scrollTop > 0)
+    const inner = !sameTab ? [] : [...body.querySelectorAll('[class]')].filter((el) => el.scrollTop > 0)
       .map((el) => [el.className, [...body.getElementsByClassName(el.classList[0])].indexOf(el), el.scrollTop]);
     // Navigation au clavier (v8.2) : l'élément sélectionné est retrouvé après le redessin.
     const focused = document.activeElement && body.contains(document.activeElement) ? document.activeElement : null;
@@ -3506,10 +3514,13 @@ export class UI {
     body.scrollTop = this.pendingScroll ?? scroll;
     this.pendingScroll = null;
     // v10.12 (lot Boutique) : une rangée .m-tabs qui défile garde l'onglet choisi visible (centré une fois par changement d'onglet).
-    body.querySelectorAll('.m-tabs').forEach((row) => {
-      const cur = row.querySelector('.m-tab.active');
-      if (!cur || row.scrollWidth <= row.clientWidth || this.tabsCentered?.get(row) === cur.dataset.m) return;
-      (this.tabsCentered ??= new WeakMap()).set(row, cur.dataset.m);
+    // v10.35 : toutes les rangées de pastilles (avant : par la règle CSS scroll-initial-target, qui faisait aussi défiler
+    // l'écran entier vers le bas jusqu'à la pastille choisie : Objectifs s'ouvrait tout en bas, Statistiques sous son titre).
+    (this.$('panel') ?? body).querySelectorAll(CHIP_ROWS).forEach((row) => {
+      const cur = row.querySelector(':scope > :is(.active, .on, [aria-selected="true"], [aria-pressed="true"])');
+      const key = cur?.dataset.m ?? cur?.dataset.value ?? cur?.textContent;
+      if (!cur || row.scrollWidth <= row.clientWidth || this.tabsCentered?.get(row) === key) return;
+      (this.tabsCentered ??= new WeakMap()).set(row, key);
       row.scrollLeft = Math.max(0, cur.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft - (row.clientWidth - cur.offsetWidth) / 2);
     });
     if (focused) {
@@ -3520,6 +3531,9 @@ export class UI {
       const el = body.getElementsByClassName(cls.split(' ')[0])[i];
       if (el) el.scrollTop = top;
     }
+    // v10.35 : après un changement de partie (Talents › Renaissance, Objectifs › Semaine…), la rangée d'onglets reste
+    // visible : si elle est passée sous le titre collant, la zone remonte juste assez pour la montrer.
+    if (switched) { try { keepTabsVisible(body); } catch { /* jamais bloquant */ } }
     panel.afterRender?.(this, body);
     // v10.1 (P5) : la fiche compagnon (et son voile) sort du panneau : le voile couvre toute la fenêtre, même en 1716 px.
     let showRoot = body;
@@ -4247,4 +4261,22 @@ function lexify(html) {
     }
     return out;
   });
+}
+
+// v10.35 : rangées de pastilles qui défilent sur le côté (même liste que v1034-chips.css) : la pastille choisie y est ramenée en vue.
+const CHIP_ROWS = '.m-chips, .mp-chips, .m-tabs, .m-modes, .sc-chips, .eq-tabs, .em-bag-tabs, #panel-subtabs, .ct-floors, .fest-steps, .ev-rw-row';
+
+// v10.35 : remonte la zone qui défile pour que la rangée d'onglets active (role="tablist") ne soit pas cachée sous le titre.
+function keepTabsVisible(body) {
+  const row = body.querySelector('[role="tablist"]:has(> .active)') ?? body.querySelector('[role="tablist"]');
+  if (!row) return;
+  for (let sc = row.parentElement; sc && sc !== document.body; sc = sc.parentElement) {
+    const cs = getComputedStyle(sc);
+    if (!/(auto|scroll)/.test(cs.overflowY) || sc.scrollHeight <= sc.clientHeight + 4) { if (sc === body) break; continue; }
+    const head = sc.querySelector(':scope > .m-title, :scope > header');
+    const headH = head && /sticky|fixed/.test(getComputedStyle(head).position) ? head.getBoundingClientRect().height : 0;
+    const gap = row.getBoundingClientRect().top - (sc.getBoundingClientRect().top + headH + 4);
+    if (gap < 0) sc.scrollTop = Math.max(0, sc.scrollTop + gap);
+    break;
+  }
 }

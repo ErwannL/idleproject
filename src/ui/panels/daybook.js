@@ -121,7 +121,7 @@ function nowCard(ui, state) {
 // Mois, Hauts faits). Un seul bouton doré : « Tout récupérer » s'il y a quelque chose, sinon le coffre du jour.
 export function objectivesHtml(ui, state, day) {
   const parts = objectivesParts(ui, state);
-  const claim = parts.claimN ? `<div class="mp-claimbar">${mBtnGold(`Tout récupérer (${parts.claimN})`, { action: 'claim-everything', icon: 'icon_chest' })}${mBtn('Voir', { action: 'open-claims', icon: 'icon_mail', cls: 'auto' })}</div>` : '';
+  const claim = parts.claimN ? `<div class="mp-claimbar">${mBtnGold(`Tout récupérer (${parts.claimN})`, { action: 'claim-everything', icon: 'icon_chest' })}${mBtn('Détail', { action: 'open-claims', attrs: 'aria-label="Voir le détail de ce qui est à récupérer"', icon: 'icon_mail', cls: 'auto' })}</div>` : '';
   const focus = ui.view.objFocus;
   if (focus && typeof document !== 'undefined') {
     ui.view.objFocus = null;

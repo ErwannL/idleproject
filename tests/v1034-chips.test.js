@@ -17,7 +17,9 @@ test('téléphone et PC séparés ; fondu piloté par le défilement ; choix ram
   const sels = [...bare.matchAll(/(^|\})\s*([^@{}][^{}]*)\{/g)].map((m) => m[2].trim()).filter((s) => !/^\d+%|^from|^to|^@/.test(s));
   for (const s of sels) assert.ok(/^(#app)+(\.m-phone|:not\(\.m-phone\)) /.test(s), s);
   assert.match(bare, /animation-timeline:\s*scroll\(self inline\)/);
-  assert.match(bare, /scroll-initial-target:\s*nearest/);
+  // v10.35 : la pastille choisie est centrée par ui.js (sur le côté seulement), plus par scroll-initial-target.
+  assert.doesNotMatch(bare, /scroll-initial-target/);
+  assert.match(read('src/ui/ui.js'), /const CHIP_ROWS = '\.m-chips, \.mp-chips/);
   for (const k of ['.m-chips', '.mp-chips', '.m-tabs', '.m-modes', '.sc-chips', '.eq-tabs', '.eq-whos', '.em-whos-row', '.em-bag-tabs', '#panel-subtabs', '.who-row', '.ct-floors', '.fest-steps', '#hq-events', '.ev-rw-row']) {
     assert.ok(bare.includes(`.m-phone :is(`) && bare.split('.m-phone :is(')[1].includes(k), `téléphone : ${k}`);
     assert.ok(bare.split(':not(.m-phone) :is(')[1].includes(k), `PC : ${k}`);

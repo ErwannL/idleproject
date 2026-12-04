@@ -93,9 +93,12 @@ export function phoneView(ui, state, ctx) {
   let sheet = '';
   if (c.open) sheet = sheetFor(ui, state, c);
   if (v.bagMenu) sheet += filterSheet(ui, state, c);
+  // v10.35 : la ligne du personnage (nom, puissance, « 1 objet meilleur ») et « Équiper le meilleur » seulement dans la partie
+  // Équipement : dans Améliorer, Reforger, Sets…, ils prenaient la dernière place visible et on ne voyait rien de la partie choisie.
+  const modeOnly = ['up', 'reforge', 'sets', 'stars', 'skills'].includes(c.tab);
   // v10.19 (3) : tout sur un écran : modes en haut, avatars de 44 px, une ligne pour le personnage, 6 places sur une rangée,
   // « Équiper le meilleur (N) », puis le Sac (ou le mode choisi) et les stats en 2 colonnes. Le haut du Sac se voit sans défiler.
-  return `<div class="m-frame em em19">${mTitle('icon_gear', 'Équipement', true)}${modeBar}${early && !c.unit ? '' : resourceChips(state, c)}${whoRow(state, c)}${charLine(state, c)}${slotTiles(state, c)}${bestButton(state, c)}${content}${statsBlock(state, c)}</div>${sheet}`;
+  return `<div class="m-frame em em19">${mTitle('icon_gear', 'Équipement', true)}${modeBar}${early && !c.unit ? '' : resourceChips(state, c)}${whoRow(state, c)}${modeOnly ? '' : charLine(state, c)}${slotTiles(state, c)}${modeOnly ? '' : bestButton(state, c)}${content}${statsBlock(state, c)}</div>${sheet}`;
 }
 
 // Après le rendu : le personnage choisi se centre dans la rangée ; un glissé sur l'en-tête de la fiche passe à la place voisine.

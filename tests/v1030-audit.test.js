@@ -149,7 +149,9 @@ test('2.1 — l\'Arène est un onglet de Combat ; Défis n\'a plus de segment Ar
   const s = fin();
   const html = tower.render(uiWith({ defiTab: 'arena' }), s);
   assert.ok(!/data-action="defi-tab" data-value="arena"/.test(html), 'plus de segment Arène dans Défis');
-  assert.match(html, /class="arena-tile" data-action="open-tab" data-value="arena"/);
+  // v10.35 : la Tour ne montre plus la bannière « Arène à cartes » (l'onglet Arène est juste à côté) : le dessin de la Tour.
+  assert.ok(!/class="arena-tile"/.test(html), 'pas de bannière de l\'Arène dans la Tour');
+  assert.match(html, /class="tw-art"[^>]*art98\/tower\.png/);
   assert.ok(!TAB_LEAD.tower.includes('Arène'));
   assert.match(readFileSync('src/ui/panels/campaign.js', 'utf8'), /arena-tile[^`]*open-tab[^`]*arena_tile\.png/, 'tuile illustrée dans la Carte');
   assert.ok(existsSync('assets/ui/art101/arena_tile.png'));

@@ -62,7 +62,9 @@ export default {
     const tab = forced ?? (parts.some(([id]) => id === ui.view.defiTab) ? ui.view.defiTab : (towerUnlocked(state) ? 'tower' : chOpen ? 'challenge' : 'tower'));
     const seg = parts.length > 1 ? segment(parts.map(([id, l, ic]) => [id, id === 'challenge' && !state.challenge ? `${l} (${challengeTriesLeft(state)})` : l, ic]), 'defi-tab', tab) : '';
     const tile = arenaUnlocked(state) ? `<button class="arena-tile" data-action="open-tab" data-value="arena" style="background-image:url(assets/ui/art101/arena_tile.png)"><b>Arène à cartes</b><span>Étage ${cardArena(state).best + 1} · ${totalStars(state)} ★</span></button>` : '';
-    if (isPhoneUi(ui)) return phoneView(ui, state, parts, tab, isRealPhone(ui) ? '' : tab === 'challenge' ? '<div class="tw-art" role="img" aria-label="La Tour de l\'Éternité" style="background-image:url(assets/ui/art98/tower.png)"></div>' : tile); // v10.33.0 (D.7) : Défi de la semaine : le dessin de la Tour, plus la bannière de l'Arène // PC : la tuile illustrée qui mène à l'Arène (le téléphone la trouve dans la Carte)
+    // v10.35 : sur PC, la Tour montrait la bannière « Arène à cartes » (l'Arène a son propre onglet juste à côté) :
+    // le joueur croyait être dans l'Arène. Les deux parties de la Tour montrent maintenant le dessin de la Tour.
+    if (isPhoneUi(ui)) return phoneView(ui, state, parts, tab, isRealPhone(ui) ? '' : '<div class="tw-art" role="img" aria-label="La Tour de l\'Éternité" style="background-image:url(assets/ui/art98/tower.png)"></div>'); // v10.33.0 (D.7) : Défi de la semaine : le dessin de la Tour, plus la bannière de l'Arène // PC : la tuile illustrée qui mène à l'Arène (le téléphone la trouve dans la Carte)
     if (tab === 'challenge') return `${seg}${tile}<div class="card">${challengeCard(state)}</div>`;
     return seg + tile + towerBody(ui, state);
   },

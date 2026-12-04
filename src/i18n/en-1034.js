@@ -1,5 +1,7 @@
 // v10.34.0 : anglais de la vraie Survie (barre de PV, vagues sans fin).
 export const EXACT_1034 = {
+  'Détail': 'Details', // v10.35 : Objectifs › « Voir » (liste de ce qui est à récupérer)
+  'Voir le détail de ce qui est à récupérer': 'See the details of what you can claim',
   'Sac vide : aller combattre': 'Empty bag: go fight',
   'Sac vide : va combattre pour trouver des objets': 'Empty bag: go fight to find items',
   'sans fin': 'endless',

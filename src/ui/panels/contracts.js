@@ -286,7 +286,7 @@ function mToday(ui, state, period, nOf) {
 function missionsPhone(ui, state, { parts, ready, tab, period, nOf }) {
   const modes = mModes(parts.map(([id, label, ic]) => ({ id, label, icon: ic, action: 'mission-tab', value: id, badge: ready[id] ? String(ready[id]) : false })), tab);
   const n = ui.claims.filter((c) => c.tab === 'contracts' && !c.blocked).length;
-  const bar = `<div class="mp-claimbar">${n ? mBtnGold(`Tout récupérer (${n})`, { action: 'claim-everything', icon: 'icon_chest' }) : ''}${mBtn('Voir', { action: 'open-claims', icon: 'icon_mail', cls: 'auto' })}</div>`;
+  const bar = `<div class="mp-claimbar">${n ? mBtnGold(`Tout récupérer (${n})`, { action: 'claim-everything', icon: 'icon_chest' }) : ''}${mBtn('Détail', { action: 'open-claims', attrs: 'aria-label="Voir le détail de ce qui est à récupérer"', icon: 'icon_mail', cls: 'auto' })}</div>`;
   const body = tab === 'chronicles' ? mChronicle(state) : tab === 'achievements' ? mAchievements(state) : tab === 'weekly' ? mPeriod(state, period('weekly')) : tab === 'week' ? mTrack(state) : mToday(ui, state, period, nOf);
   return mpFrame('icon_trophy', 'Missions', `${modes}${bar}<div class="mp-list">${body}</div>`);
 }

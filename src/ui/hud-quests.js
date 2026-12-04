@@ -97,7 +97,7 @@ export function eventColumn(ui, state, now = Date.now()) {
     out.push({ id: 'rift', art: `${ART}hud_event_rift.png`, name: 'Faille du jour', timer: shortTime(toMidnight(now)), badge: tries > 0 ? 1 : 0, action: 'rift-open', value: '', soon: tries > 0 && toMidnight(now) < 3600000, title: titanToday(now).name });
   }
   const wr = wheelReady(state, now);
-  out.push({ id: 'wheel', art: `${ART}hud_event_wheel.png`, name: 'Roue', timer: wr ? 'gratuit' : shortTime(toMidnight(now)), badge: wr ? 1 : 0, action: 'wheel-open', value: '', ready: wr });
+  out.push({ id: 'wheel', art: `${ART}hud_event_wheel.png`, name: 'Roue', timer: wr ? 'prête' : shortTime(toMidnight(now)) /* v10.35 : « gratuit » débordait sur l'icône voisine (téléphone) */, badge: wr ? 1 : 0, action: 'wheel-open', value: '', ready: wr });
   if (vis('arena') && arenaUnlocked(state)) {
     const played = (daybookOf(state, now).counts.arena ?? 0) > 0;
     out.push({ id: 'arena', art: `${ART}hud_event_arena.png`, name: 'Arène', timer: state.arena?.floor ? `étage ${state.arena.floor}` : '', badge: played ? 0 : 1, action: 'open-tab', value: 'arena' });

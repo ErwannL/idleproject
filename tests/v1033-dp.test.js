@@ -26,7 +26,7 @@ test('D.6 : Bastion › Ouvrier sans compagnon libre : texte et deux boutons (PC
 
 test('D.7 : Tour › Défi : dessin de la Tour (pas la bannière de l\'Arène) et règles en mots', () => {
   const s = read('src/ui/panels/tower.js');
-  assert.match(s, /tab === 'challenge' \? '<div class="tw-art"/);
+  assert.match(s, /isRealPhone\(ui\) \? '' : '<div class="tw-art"/); // v10.35 : aussi dans la partie Tour (PC)
   assert.match(s, /art98\/tower\.png/);
   assert.match(s, /cb-ruleword/);
   assert.match(s, /escapeHtml\(m\.text\)/);
