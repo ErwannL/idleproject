@@ -70,8 +70,11 @@ test('Forge › Fusionner (PC et téléphone, 4 tailles) : la règle « … de l
     for (const game of ['endgame', 'fresh', 'groups']) for (const [w, h] of SIZES) {
       const g = await openGame(app, game === 'fresh' ? 'fresh' : 'endgame', w, h);
       if (game === 'groups') await g.page.evaluate(() => { // avec groupes : 6 copies Rares d'un même objet, non portées
-        const st = __idle.state; st.ui.autoRecycle = 'off'; const base = { id: 'x', slot: 'weapon', rarity: 'common', level: 1, stats: {}, name: 'Test' };
-        const src = st.inventory.find((i) => i.rarity === 'common') ?? st.inventory[0] ?? base;
+        // La sauvegarde endgame a un sac VIDE : ce qu'il contient ici dépend du butin tombé pendant l'attente (moins sous charge).
+        // Modèle = toujours un vrai objet (l'arme portée, baseId connu) : un faux objet sans baseId faisait planter le rendu de la
+        // Forge (itemBase(undefined).signature) → panneau vide → « 0 fois » au hasard.
+        const st = __idle.state; st.ui.autoRecycle = 'off';
+        const src = { ...st.equipment.weapon, upgrades: 0, boosts: {} };
         for (let k = 0; k < 6; k++) st.inventory.push({ ...src, rarity: 'rare', locked: false, uid: `t${k}`, id: `t${k}-${Date.now()}` });
         __idle.ui.render?.();
       });
@@ -84,8 +87,8 @@ test('Forge › Fusionner (PC et téléphone, 4 tailles) : la règle « … de l
       await g.page.waitForFunction(() => __idle.ui.view.forgeSeg === 'fuse' && /Fusionner/.test(document.querySelector('#panel-body [data-action="forge-seg"][data-value="fuse"][aria-pressed="true"], #panel-body .on[data-value="fuse"], #panel-body .active[data-value="fuse"]')?.textContent ?? ''), null, { timeout: 5000 }).catch(() => {});
       await g.page.waitForTimeout(600);
       await g.page.waitForFunction(() => /même place/.test(document.querySelector('#panel')?.innerText ?? ''), null, { timeout: 4000 }).catch(() => {}); // rendu du mode
-      let n = await g.page.evaluate(() => (document.querySelector('#panel').innerText.replace(/\s+/g, ' ').match(/même place et de la même rareté/g) ?? []).length);
-      for (let k = 0; k < 3 && n !== 1; k++) { await g.page.waitForTimeout(1200); n = await g.page.evaluate(() => (document.querySelector('#panel').innerText.replace(/\s+/g, ' ').match(/même place et de la même rareté/g) ?? []).length); } // rendu en retard (fenêtre, nouvel objet)
+      const n = await g.page.evaluate(() => (document.querySelector('#panel').innerText.replace(/\s+/g, ' ').match(/même place et de la même rareté/g) ?? []).length);
+      if (g.jsErrors.length) errs.push(`${game} ${w}x${h} : erreur JS ${g.jsErrors[0]}`);
       const grp = await g.page.evaluate(() => !!document.querySelector('#panel [data-action="fuse"], #panel [data-action="fuse-all"], #panel [data-action="fuse-open"]'));
       if (n !== 1) errs.push(`${game}${grp ? ' (groupes)' : ''} ${w}x${h} : ${n} fois`);
       if (game === 'groups') seenGroups ||= grp;
