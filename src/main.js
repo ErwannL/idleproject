@@ -94,6 +94,7 @@ import { BUILD } from './core/build-info.js';
 import { startDemoBanner } from './data/banners.js';
 import { claimReleaseGift, endWorldRun, startWorldRun } from './core/banner.js';
 import { GAME_VERSION } from './version.js';
+import { setupPerfHud } from './ui/perf-hud.js'; // v10.34 : compteur perf caché (?perf=1)
 import { applyTheme, themeById } from './ui/themes.js';
 // v9.2.8 : économie (bannières, boutique sans paiement réel, cosmétiques, événements).
 import { toggleWishlist, useSsrFragment } from './core/gacha.js';
@@ -2288,8 +2289,10 @@ window.addEventListener('pagehide', save);
 // à la version dev et aux tests automatisés (navigateur piloté).
 const DEV_ACCESS = BUILD.cheats || navigator.webdriver === true;
 setupNotifications(() => state, () => ui.tabVisible?.event !== false); // v9.8 (H8) : Android seulement
+const perfHud = setupPerfHud(() => ui.tab); // v10.34
 window.__idle = {
   loadSource: loaded.source,
+  perfHud,
   save,
   get records() { return { ...state.records }; },
 };

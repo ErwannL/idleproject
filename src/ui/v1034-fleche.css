@@ -1,0 +1,8 @@
+/* v10.34 : flèche dorée de conseil (ui.js adviceArrow) — petite boîte fixe 18x16, posée 5 px au-dessus de l'onglet visé.
+   Avant : 24x35 px, collée sur « Équipe » et débordant sur le cadre du panneau (PC 1366x768, Plus › Objectifs).
+   Le balancement part vers le haut (jamais vers le bouton) pour garder l'écart. */
+.gold-arrow { font-size: 18px; line-height: 16px; height: 16px; width: 18px; text-align: center; overflow: visible; }
+.gold-arrow.down { width: 18px; animation-name: gold-arrow-up1034; }
+@keyframes gold-arrow-up1034 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.gold-arrow:not(.down) { animation-name: gold-arrow-right1034; }
+@keyframes gold-arrow-right1034 { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }

@@ -4141,8 +4141,12 @@ export class UI {
     const below = r.top > window.innerHeight * 0.6;
     arrow.textContent = below ? '▼' : '◀';
     if (below) arrow.classList.add('down');
-    arrow.style.left = `${Math.round(below ? r.left + r.width / 2 - 12 : r.right + 4)}px`;
-    arrow.style.top = `${Math.round(below ? r.top - 30 : r.top + r.height / 2 - 14)}px`;
+    // v10.34 : la flèche ne touche plus le bouton visé ni ses voisins (avant : collée sur « Équipe » et sur le cadre du
+    // panneau au PC). Boîte fixe 18x16 (v1034-fleche.css), 5 px au-dessus du bouton ; coordonnées divisées par le zoom
+    // CSS de la page (1920x1080 : zoom 125 %, la flèche partait sous l'écran).
+    const z = parseFloat(document.documentElement.style.zoom) || 1;
+    arrow.style.left = `${Math.round(below ? (r.left + r.width / 2) / z - 9 : r.right / z + 5)}px`;
+    arrow.style.top = `${Math.round(below ? r.top / z - 5 - 16 : (r.top + r.height / 2) / z - 8)}px`;
     document.body.appendChild(arrow);
     const done = () => arrow.remove();
     btn.addEventListener('click', done, { once: true });
