@@ -44,6 +44,23 @@ test('rendu réel : en bas de chaque zone, dernier élément entier, hors du fon
         if (!(await act(`[data-action="fest-hub-tab"][data-value="${t}"]`))) await act(`[data-value="${t}"]`);
         await check(t);
       }
+      if (w <= 390) { // Défis : chaque élément de la rangée « Récompense » tient entièrement dans sa carte
+        await page(); await act('.ev-tile.t-adventure'); await act('[data-action="fest-hub-tab"][data-value="challenges"]');
+        const out = await p.evaluate(() => {
+          const r = [];
+          for (const c of document.querySelectorAll('.fest-hub .fd-card')) {
+            const cb = c.getBoundingClientRect();
+            for (const e of c.querySelectorAll('.fd-gift, .fd-gift *')) {
+              const b = e.getBoundingClientRect(); if (b.width < 1 || b.height < 1) continue;
+              if (b.left < cb.left - 0.5 || b.right > cb.right + 0.5 || b.top < cb.top - 0.5 || b.bottom > cb.bottom + 0.5) r.push(`${c.getAttribute('aria-label')} ${e.className || e.tagName} ${Math.round(b.right)}>${Math.round(cb.right)}`);
+              if (e.matches('small, b') && parseFloat(getComputedStyle(e).fontSize) < 12) r.push(`${c.getAttribute('aria-label')} police < 12 px`);
+            }
+          }
+          return { n: document.querySelectorAll('.fest-hub .fd-card').length, r };
+        });
+        assert.ok(out.n > 0, `${w}x${h} aucune carte Défis`);
+        for (const x of out.r) bad.push(`${w}x${h} Défis hors carte : ${x}`);
+      }
       await g.ctx.close();
     }
   } finally { await app.close(); }

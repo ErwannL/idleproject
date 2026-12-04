@@ -49,3 +49,9 @@
    de droite (héros, fiche, Jalons d'invocation) la débordait ; le fondu, placé après la grille, se collait alors sur la carte
    « Jalons d'invocation » (paliers 10…120 effacés). La rangée prend la hauteur de son contenu : le fondu arrive après, sur du vide. */
 #app#app#app:not(.m-phone) .fest-hub.fh-tab-adventure .fh-adv { height: auto; min-height: max(560px, 100%); grid-template-rows: minmax(560px, auto); }
+/* v10.34 (Défis, téléphone 360/390) : la rangée « Récompense » (libellé + 4 ou 5 gains + jetons) restait sur une seule ligne et
+   sortait de la carte (flocon et « 50 » de « Bénédiction », « 45 » de « Contre le boss gelé » coupés). Elle passe à la ligne :
+   libellé seul en haut si besoin, puis les gains qui se répartissent sur plusieurs lignes, tous entiers dans la carte. */
+#app#app.m-phone .fest-hub .fd-gift { flex-wrap: wrap; min-width: 0; max-width: 100%; row-gap: 2px; }
+#app#app.m-phone .fest-hub .fd-gift-row { flex-wrap: wrap; min-width: 0; max-width: 100%; gap: 4px 8px; }
+#app#app.m-phone .fest-hub .fd-gift-row .shop-give { white-space: nowrap; flex: 0 0 auto; }

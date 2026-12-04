@@ -11,9 +11,9 @@
 /* Sauf au PC dans les panneaux à mise en page fixe qui ne défilent pas (Bastion, Apparences) : leur cadre s'arrête au-dessus de la
    flèche, rien n'y passe dessous ; les 28 px pris coupaient la fiche de l'ouvrier et la vitrine (tests v1033-tour, 1366x768). */
 body:has(.gold-arrow.down) #app #panel:not(.hidden):not(#app:not(.m-phone) #panel:has(#panel-body :is(.d-bs, .d-look-show))) { box-sizing: border-box; padding-bottom: 28px; }
-/* Téléphone, combat sans panneau : le cadre de la console de combat s'arrêtait 16 px au-dessus du menu, la flèche s'y
+/* Combat sans panneau (téléphone et PC) : le cadre de la console de combat s'arrêtait 16 px au-dessus du menu, la flèche s'y
    posait (360x780 : 8 px de recouvrement). On la remonte de 14 px tant que la flèche est là. */
-body:has(.gold-arrow.down) #app.m-phone #combat-console { margin-bottom: 14px; }
+body:has(.gold-arrow.down) #app #combat-console { margin-bottom: 14px; }
 /* Téléphone, panneau avec pied doré (Héros, Objectifs…) : v1033-fin-boutique la cachait car elle se posait sur le pied.
    La bande de 28 px ci-dessus l'en écarte désormais : la flèche reste visible partout où le conseil existe. */
 body:has(#app.m-phone #panel:not(.hidden) #panel-foot .gold-dock) .gold-arrow.down.down { display: block; }
