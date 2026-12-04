@@ -62,7 +62,8 @@ function overlapInPage() {
   const h = hud.getBoundingClientRect();
   const menu = hud.querySelector('[data-ph=menu]');
   const out = { tier: hud.dataset.tier, menuFont: parseFloat(getComputedStyle(menu).fontSize), menuW: menu.getBoundingClientRect().width, hits: [] };
-  const over = (r) => r.width > 1 && r.height > 1 && r.left < h.right && r.right > h.left && r.top < h.bottom && r.bottom > h.top;
+  const M = 4; // au moins 4 px d’écart
+  const over = (r) => r.width > 1 && r.height > 1 && r.left < h.right + M && r.right > h.left - M && r.top < h.bottom + M && r.bottom > h.top - M;
   const vis = (e) => !e.closest('#perf-hud') && e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   for (const e of document.querySelectorAll('button,a[href],input,select,textarea,[data-action],[role=button],summary')) {
     if (vis(e) && over(e.getBoundingClientRect())) out.hits.push(`bouton « ${(e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 24)} »`);

@@ -9,7 +9,7 @@ Au choix :
 
 - **Sur le site** : ouvre le jeu dans le navigateur du téléphone et ajoute `?perf=1` à la fin de l'adresse.
   Exemple : `…/play/` devient `…/play/?perf=1`. Puis recharge la page.
-- **Dans le jeu (site ou appli)** : ouvre **Options**, puis tape **5 fois vite** sur le numéro de version
+- **Dans le jeu (site ou appli)** : ouvre **Options**, puis touche **5 fois vite** le numéro de version
   (dans la partie « Version »).
 
 Un petit cadre noir apparaît. Il se range tout seul dans une place vide (sans bouton ni texte), et change de place quand tu changes d'écran :
@@ -27,7 +27,7 @@ S'il y a peu de place, il n'affiche que « 58 img/s ≡ », ou seulement « ≡ 
 - **>50 ms** : nombre d'images trop lentes (petits à-coups) sur 10 s.
 - Le nom de l'écran ouvert.
 
-Le cadre laisse passer les tapes, sauf son bouton **≡** (menu : chiffres complets, Copier le rapport, Déplacer, Fermer le compteur).
+Le cadre laisse passer les appuis, sauf son bouton **≡** (menu : chiffres complets, Copier le rapport, Déplacer, Fermer le compteur).
 S'il gêne quand même, **≡ → Déplacer** l'envoie dans une autre place vide.
 
 ## 2. Visiter les 6 écrans, 20 secondes chacun

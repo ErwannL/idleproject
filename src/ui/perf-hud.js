@@ -6,6 +6,7 @@ import { GAME_VERSION } from '../version.js';
 export const PERF_SCREENS = { '': 'Combat', inventory: 'Équipement', upgrades: 'Améliorations', companions: 'Compagnons', camp: 'Bastion', event: 'Événement' };
 const SLOW_MS = 50;
 const WINDOW_MS = 10000;
+const GAP = 5; // écart minimal (px) avec tout bouton ou texte du jeu
 
 export const perfWanted = (search) => /(?:^|[?&])perf=1(?:&|$)/.test(search ?? '');
 export const screenName = (tab) => PERF_SCREENS[tab ?? ''] ?? (tab ? `Autre (${tab})` : 'Combat');
@@ -53,7 +54,7 @@ export function setupPerfHud(getTab, { win = globalThis.window, doc = globalThis
   const view = () => screenName(getTab());
 
   // Place libre : aucun bouton ni texte du jeu sous le compteur (mesuré à chaque changement d'écran, puis chaque seconde).
-  let placedFor = '', checkAt = 0, skip = 0;
+  let placedFor = '', checkAt = 0, skip = 0, lastCheck = 0;
   const INTER = 'button,a[href],input,select,textarea,[data-action],[role=button],[onclick],summary';
   function obstacles() {
     const W = win.innerWidth, H = win.innerHeight, out = [];
@@ -68,7 +69,7 @@ export function setupPerfHud(getTab, { win = globalThis.window, doc = globalThis
     }
     return out;
   }
-  const hits = (obs, x, y, w, h) => obs.some((r) => r.left < x + w + 2 && r.right > x - 2 && r.top < y + h + 2 && r.bottom > y - 2);
+  const hits = (obs, x, y, w, h) => obs.some((r) => r.left < x + w + GAP && r.right > x - GAP && r.top < y + h + GAP && r.bottom > y - GAP);
   function freeSpots(obs, w, h) {
     const W = win.innerWidth, H = win.innerHeight, xs = [2, W - w - 2], spots = [];
     for (let x = 14; x < W - w - 2; x += 12) xs.push(x);
@@ -90,12 +91,15 @@ export function setupPerfHud(getTab, { win = globalThis.window, doc = globalThis
     const r = el.getBoundingClientRect();
     return !hits(obstacles(), r.left, r.top, r.width, r.height);
   }
-  let moves = 0;
+  let moves = 0, mo = null;
+  // Un message ou un bouton qui apparaît après coup : vérification de la place à l'image suivante.
+  const watch = (muts) => { if (muts.some((m) => !el?.contains(m.target))) checkAt = Math.min(checkAt, lastCheck + 300); }; // au plus ~3 fois par seconde
 
   function frame(t) {
     raf = win.requestAnimationFrame(frame);
     const v = view();
     if (v !== placedFor || t > checkAt) { // mesure : l'image suivante n'est pas comptée
+      lastCheck = t;
       if (v !== placedFor) { placedFor = v; moves = 0; draw(t); place(); checkAt = t + 400; }
       else { if (!stillFree()) place(); checkAt = t + 1000; }
       skip = 2;
@@ -154,14 +158,15 @@ export function setupPerfHud(getTab, { win = globalThis.window, doc = globalThis
       else stop(); });
     doc.body.append(el);
     last = 0; placedFor = ''; raf = win.requestAnimationFrame(frame);
+    if (win.MutationObserver) { mo = new win.MutationObserver(watch); mo.observe(doc.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] }); }
   }
   function stop() {
     if (!on) return; on = false;
     win.cancelAnimationFrame(raf); raf = 0;
-    el?.remove(); el = null; recent.length = 0;
+    mo?.disconnect(); mo = null; el?.remove(); el = null; recent.length = 0;
   }
 
-  // 5 tapes rapides sur le numéro de version (Options).
+  // 5 appuis rapides sur le numéro de version (Options).
   let taps = 0, tapAt = 0;
   doc.addEventListener('click', (e) => {
     if (getTab() !== 'options') return;
