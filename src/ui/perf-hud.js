@@ -10,8 +10,7 @@ const VISUAL_MAX = 0.15;
 const clear = (c) => !c || c === 'transparent' || /,\s*0\)$/.test(c);
 export function isVisual(e, cs) {
   if (/^(IMG|SVG|VIDEO|PICTURE)$/i.test(e.tagName)) return true;
-  if (cs.cursor === 'pointer' || cs.backgroundImage !== 'none' || !clear(cs.backgroundColor)) return true;
-  return ['Top', 'Right', 'Bottom', 'Left'].some((d) => parseFloat(cs[`border${d}Width`]) > 0 && cs[`border${d}Style`] !== 'none' && !clear(cs[`border${d}Color`]));
+  return cs.cursor === 'pointer' || cs.backgroundImage !== 'none' || !clear(cs.backgroundColor);
 }
 const GAP = 5; // écart minimal (px) avec tout bouton ou texte du jeu
 

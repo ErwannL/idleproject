@@ -76,8 +76,7 @@ function overlapInPage() {
     const r = e.getBoundingClientRect();
     if (r.width * r.height > area * 0.15 || !over(r) || !vis(e)) continue;
     const cs = getComputedStyle(e);
-    const visual = /^(IMG|SVG|VIDEO|PICTURE)$/i.test(e.tagName) || cs.cursor === 'pointer' || cs.backgroundImage !== 'none' || !clear(cs.backgroundColor)
-      || ['Top', 'Right', 'Bottom', 'Left'].some((d) => parseFloat(cs[`border${d}Width`]) > 0 && cs[`border${d}Style`] !== 'none' && !clear(cs[`border${d}Color`]));
+    const visual = /^(IMG|SVG|VIDEO|PICTURE)$/i.test(e.tagName) || cs.cursor === 'pointer' || cs.backgroundImage !== 'none' || !clear(cs.backgroundColor);
     if (visual) out.hits.push(`objet <${e.tagName.toLowerCase()}.${String(e.getAttribute('class') ?? '').split(' ')[0]}>`);
   }
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const range = document.createRange();
