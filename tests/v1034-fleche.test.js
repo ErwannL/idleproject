@@ -18,7 +18,7 @@ test('navigateur : la flèche ne touche aucun autre bouton ni texte (PC 1366/192
   const app = await pw.startApp();
   const bad = []; let seen = 0;
   try {
-    for (const [w, h] of [[1366, 768], [1920, 1080], [390, 844], [360, 780]]) {
+    for (const [w, h] of [[1366, 768], [1920, 1080], [390, 844], [360, 780], [360, 800]]) {
       const g = await pw.openGame(app, 'endgame', w, h);
       const p = g.page;
       for (const tab of ['daybook', 'inventory', 'shop', 'forge', null]) {
@@ -43,11 +43,11 @@ test('navigateur : la flèche ne touche aucun autre bouton ni texte (PC 1366/192
               return v;
             };
             const out = { box, btn: rect(btn), hits: [] };
-            const els = [...document.querySelectorAll('button, a, [role="tab"], h1, h2, h3, h4, p, span, b, label, li, small')];
+            const els = [...document.querySelectorAll('button, a, [role="tab"], #combat-console, #panel-foot, .gold-dock, h1, h2, h3, h4, p, span, b, label, li, small')];
             for (const e of els) {
               if (e === btn || btn.contains(e) || e.contains(btn) || e === a || !e.getClientRects().length) continue;
               const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || +cs.opacity === 0) continue;
-              if (!e.matches('button, a, [role="tab"]') && !e.textContent.trim()) continue;
+              if (!e.matches('button, a, [role="tab"], #combat-console, #panel-foot, .gold-dock') && !e.textContent.trim()) continue;
               const v = rect(e); if (v[2] - v[0] < 1 || v[3] - v[1] < 1) continue;
               const dx = Math.max(v[0] - box[2], box[0] - v[2], 0), dy = Math.max(v[1] - box[3], box[1] - v[3], 0);
               if (Math.max(dx, dy) < 4 && Math.hypot(dx, dy) < 4) out.hits.push(`${e.tagName}.${e.className} « ${e.textContent.trim().slice(0, 24)} » écart ${Math.hypot(dx, dy).toFixed(1)}`);
@@ -68,6 +68,6 @@ test('navigateur : la flèche ne touche aucun autre bouton ni texte (PC 1366/192
       await g.ctx.close();
     }
   } finally { await app.close(); }
-  assert.ok(seen >= 12, `flèche vue ${seen} fois`);
+  assert.ok(seen >= 40, `flèche vue ${seen} fois`);
   assert.deepEqual(bad, []);
 });
