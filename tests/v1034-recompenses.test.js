@@ -43,9 +43,7 @@ test('rendu réel : en bas de chaque zone, dernier élément entier, hors du fon
         await page(); await act('.ev-tile.t-adventure');
         if (!(await act(`[data-action="fest-hub-tab"][data-value="${t}"]`))) await act(`[data-value="${t}"]`);
         await check(t);
-      }
-      if (w <= 390) { // Défis : chaque élément de la rangée « Récompense » tient entièrement dans sa carte
-        await page(); await act('.ev-tile.t-adventure'); await act('[data-action="fest-hub-tab"][data-value="challenges"]');
+        if (t === 'challenges' && w <= 390) { // Défis : chaque élément de la rangée « Récompense » tient entièrement dans sa carte
         const out = await p.evaluate(() => {
           const r = [];
           for (const c of document.querySelectorAll('.fest-hub .fd-card')) {
@@ -60,6 +58,7 @@ test('rendu réel : en bas de chaque zone, dernier élément entier, hors du fon
         });
         assert.ok(out.n > 0, `${w}x${h} aucune carte Défis`);
         for (const x of out.r) bad.push(`${w}x${h} Défis hors carte : ${x}`);
+        }
       }
       await g.ctx.close();
     }

@@ -1,6 +1,6 @@
 // v10.34 : compteur de performance caché, pour tester sur un vrai téléphone.
-// Allumé seulement par l'adresse ?perf=1, ou 5 tapes sur le numéro de version dans Options.
-// Éteint : aucune boucle, aucun minuteur ; un seul écouteur de clic (pour les 5 tapes).
+// Allumé seulement par l'adresse ?perf=1, ou 5 appuis sur le numéro de version dans Options.
+// Éteint : aucune boucle, aucun minuteur ; un seul écouteur de clic (pour les 5 appuis).
 import { GAME_VERSION } from '../version.js';
 
 export const PERF_SCREENS = { '': 'Combat', inventory: 'Équipement', upgrades: 'Améliorations', companions: 'Compagnons', camp: 'Bastion', event: 'Événement' };
