@@ -14,7 +14,7 @@ test('la feuille est chargée, avant tel1029-lisible.css (qui reste la dernière
 });
 
 test('téléphone et PC séparés ; fondu piloté par le défilement ; choix ramené en vue', () => {
-  const sels = [...bare.matchAll(/(^|\})\s*([^@{}][^{}]*)\{/g)].map((m) => m[2].trim()).filter((s) => !/^\d+%|^from|^to/.test(s));
+  const sels = [...bare.matchAll(/(^|\})\s*([^@{}][^{}]*)\{/g)].map((m) => m[2].trim()).filter((s) => !/^\d+%|^from|^to|^@/.test(s));
   for (const s of sels) assert.ok(/^(#app)+(\.m-phone|:not\(\.m-phone\)) /.test(s), s);
   assert.match(bare, /animation-timeline:\s*scroll\(self inline\)/);
   assert.match(bare, /scroll-initial-target:\s*nearest/);

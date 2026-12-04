@@ -3,7 +3,7 @@
    Chaque zone qui défile a maintenant :
    - en bas, un fondu de 56 px bien visible tant qu'il reste de la suite ; il s'efface sur les 48 derniers px de défilement (en bas de la
      liste, le dernier élément est net et entier) ;
-   - en haut, un fondu qui apparaît dès qu'on a défilé (0 → 40 px sur les 48 premiers px) : rien n'est coupé net sous l'en-tête.
+   - en haut, un fondu qui apparaît dès qu'on a défilé (0 → 40 px sur les 48 premiers px, ou la 1re moitié d’N petit défilement) : rien n'est coupé net sous l'en-tête.
    Les deux longueurs suivent le défilement (animation-timeline: scroll(self)) ; sans cette prise en charge : fondu bas fixe, pas de fondu haut. */
 @property --v1034-ft { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --v1034-fb { syntax: '<length>'; inherits: false; initial-value: 56px; }
@@ -23,7 +23,7 @@
   animation-timing-function: linear !important;
   animation-fill-mode: both !important;
   animation-timeline: scroll(self), scroll(self) !important;
-  animation-range: 0 48px, calc(100% - 48px) 100% !important;
+  animation-range: 0 min(48px, 50%), max(calc(100% - 48px), 50%) 100% !important;
 }
 /* changement d'onglet : l'entrée du corps du panneau (menu-tab, style.css) est gardée en plus des deux fondus */
 #app #panel.vfx-tab #panel-body:has(> :is(.d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame)):not(:has(> :is(.d-bs, .mt-bs, .cb-frame, .rs-frame))) {
@@ -32,5 +32,5 @@
   animation-timing-function: linear, linear, ease-out !important;
   animation-fill-mode: both, both, none !important;
   animation-timeline: scroll(self), scroll(self), auto !important;
-  animation-range: 0 48px, calc(100% - 48px) 100%, normal !important;
+  animation-range: 0 min(48px, 50%), max(calc(100% - 48px), 50%) 100%, normal !important;
 }
