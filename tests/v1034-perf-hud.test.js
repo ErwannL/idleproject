@@ -76,7 +76,7 @@ function overlapInPage() {
   return out;
 }
 
-export const PERF_TABS = [null, 'inventory', 'upgrades', 'companions', 'camp', 'event'];
+const PERF_TABS = [null, 'inventory', 'upgrades', 'companions', 'camp', 'event'];
 test('perf : le compteur ne recouvre ni bouton ni texte (6 écrans × 4 tailles)', { timeout: 600000 }, async () => {
   const { openGame } = await import('../tools/lib-1013.mjs');
   const app = await startApp();
