@@ -52,7 +52,7 @@ export function setupPerfHud(getTab, { win = globalThis.window, doc = globalThis
   const stats = {};
   const view = () => screenName(getTab());
 
-  // Place libre : aucun bouton ni texte du jeu sous le compteur (mesuré à chaque changement d'écran, puis toutes les 2 s).
+  // Place libre : aucun bouton ni texte du jeu sous le compteur (mesuré à chaque changement d'écran, puis chaque seconde).
   let placedFor = '', checkAt = 0, skip = 0;
   const INTER = 'button,a[href],input,select,textarea,[data-action],[role=button],[onclick],summary';
   function obstacles() {
@@ -97,7 +97,7 @@ export function setupPerfHud(getTab, { win = globalThis.window, doc = globalThis
     const v = view();
     if (v !== placedFor || t > checkAt) { // mesure : l'image suivante n'est pas comptée
       if (v !== placedFor) { placedFor = v; moves = 0; draw(t); place(); checkAt = t + 400; }
-      else { if (!stillFree()) place(); checkAt = t + 2000; }
+      else { if (!stillFree()) place(); checkAt = t + 1000; }
       skip = 2;
     }
     if (skip) { skip--; last = t; return; }

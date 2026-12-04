@@ -89,7 +89,8 @@ test('perf : le compteur ne recouvre ni bouton ni texte (6 écrans × 4 tailles)
       for (const t of PERF_TABS) {
         await p.evaluate((t) => { __idle.ui.closePanel(); if (t) __idle.ui.openTab(t); }, t);
         await p.waitForTimeout(1500); await closeAll(p); await p.waitForTimeout(2500);
-        const r = await p.evaluate(overlapInPage);
+        let r = await p.evaluate(overlapInPage);
+        if (r.hits.length) { await p.waitForTimeout(1300); r = await p.evaluate(overlapInPage); } // un texte vient d'apparaître : le compteur se replace en 1 s
         if (r.menuFont < 12) fails.push(`${w}x${h} ${t}: ≡ en ${r.menuFont}px`);
         if (r.tier === 'none') fails.push(`${w}x${h} ${t ?? 'combat'}: aucune place libre`);
         if (r.hits.length) fails.push(`${w}x${h} ${t ?? 'combat'} (${r.tier}): ${r.hits.slice(0, 4).join(', ')}`);
