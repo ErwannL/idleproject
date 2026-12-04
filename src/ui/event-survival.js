@@ -1,12 +1,14 @@
 // v10.23 lot C-3 : SURVIE DES COMPAGNONS — onglet « Survie » de l'écran de la fête (grand événement).
-// Sans essai en cours : choix du compagnon (ceux du mois comptent double). Pendant l'essai : vague en cours, vies,
-// améliorations prises, « Combattre » / « Quitter » ; après une victoire : 1 amélioration sur 3. En bas : paliers 10 à 70.
+// Sans essai en cours : choix du compagnon (ceux du mois comptent double).
+// v10.34.0 : VRAIE SURVIE. Choisir un compagnon lance tout de suite le combat continu (vagues sans fin) ; il ne
+// s'arrête qu'à la chute du compagnon, ou toutes les 3 vagues pour choisir 1 amélioration sur 3 (le choix relance
+// le combat). Plus de vies ni de « vague 70 ». En bas : paliers 10 à 70 (des récompenses, pas une fin).
 // Actions (ui.js) : fest-survival (start|<id>, fight, pick|<id>, quit, claim|<vague>).
 // Mise en page : PC = deux colonnes (#app:not(.m-phone)), téléphone = une colonne (#app.m-phone) ; règles séparées.
 import { SURVIVAL_RULES, SURVIVAL_UPGRADES } from '../data/event-survival.js';
 import { UNITS } from '../data/banners.js';
 import {
-  survivalArmor, survivalDamageMult, survivalSeconds, survivalStatus, survivalWaveLevel,
+  survivalArmor, survivalDamageMult, survivalRegen, survivalStatus, survivalTough, survivalWaveLevel,
 } from '../core/event-survival.js';
 import { companionMultiplier, teamKind } from '../core/companions.js';
 import { stageLabel } from '../core/combat.js';
@@ -28,6 +30,7 @@ const CSS = `
 #app .fest-hub .sv-unit:disabled { opacity: .45; cursor: default; }
 #app .fest-hub .sv-card { display: grid; gap: 8px; padding: 10px; border-radius: 12px; background: rgba(10,16,34,.8); }
 #app .fest-hub .sv-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#app .fest-hub .sv-row img { width: 20px; height: 20px; vertical-align: -4px; object-fit: contain; } /* v10.34.0 : icônes à la taille du texte (PC : 48 px avant) */
 #app .fest-hub .sv-lives i { display: inline-block; width: 14px; height: 14px; margin-right: 2px; border-radius: 50%; background: #3a2230; }
 #app .fest-hub .sv-lives i.on { background: #ff5d7a; }
 #app .fest-hub .sv-ups { display: grid; gap: 8px; }
@@ -59,7 +62,7 @@ function ensureCss() {
 }
 
 const comma = (x) => (Math.round(x * 100) / 100).toLocaleString('fr-FR');
-const lives = (n, max) => `<span class="sv-lives" aria-label="${n} vie${n > 1 ? 's' : ''} sur ${max}">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+const pctHp = (hp) => Math.max(0, Math.min(100, Math.round((hp ?? 1000) / 10)));
 
 function picker(state, st) {
   const owned = state.companions?.owned ?? {};
@@ -76,16 +79,18 @@ function runView(state, st) {
   const run = st.run;
   const feat = st.featured.includes(run.unit);
   const taken = run.upgrades.length ? `<div class="sv-taken" aria-label="Améliorations prises">${run.upgrades.map((id) => `<span>${escapeHtml(SURVIVAL_UPGRADES[id].name)}</span>`).join('')}</div>` : '';
-  const stats = `<div class="sv-row"><span>${img('icon_damage')} dégâts ×${comma(survivalDamageMult(run))}${feat ? ' · ×2 du mois' : ''}</span><span>${img('icon_timer')} ${survivalSeconds(run)} s</span>${survivalArmor(run) ? `<span>${img('icon_defense')} vagues −${Math.round(survivalArmor(run) * 100)} %</span>` : ''}</div>`;
+  const tough = survivalTough(run);
+  const stats = `<div class="sv-row"><span>${img('icon_damage')} dégâts ×${comma(survivalDamageMult(run))}${feat ? ' · ×2 du mois' : ''}</span><span>${img('icon_heart')} soin ${Math.round(survivalRegen(run) * 100)} % par vague</span>${tough ? `<span>${img('icon_defense')} dégâts reçus ${tough > 0 ? '−' : '+'}${Math.round(Math.abs(tough) * 100)} %</span>` : ''}${survivalArmor(run) ? `<span>vagues −${Math.round(survivalArmor(run) * 100)} %</span>` : ''}</div>`;
   const u = UNITS.find((x) => x.id === run.unit);
-  const who = `${survivalMapHtml({ sprite: u?.sprite ?? 'hero_idle', name: unitName(run.unit), wave: run.wave, maxWave: st.maxWave, hp: run.hp, max: run.max })}<div class="sv-row"><b>${escapeHtml(unitName(run.unit))}</b><span>${lives(run.hp, run.max)} ${run.hp} vie${run.hp > 1 ? 's' : ''}</span></div>`;
+  const who = `${survivalMapHtml({ sprite: u?.sprite ?? 'hero_idle', name: unitName(run.unit), wave: run.wave, hp: run.hp })}<div class="sv-row"><b>${escapeHtml(unitName(run.unit))}</b><span>PV <b class="num">${pctHp(run.hp)} %</b></span><span>${run.wave - 1} vague${run.wave - 1 > 1 ? 's' : ''} tenue${run.wave - 1 > 1 ? 's' : ''}</span></div>`;
+  const quit = '<button type="button" class="m-btn" data-action="fest-survival" data-value="quit">Abandonner</button>';
   if (run.offer) {
     const cards = run.offer.map((id) => `<button type="button" class="sv-up" data-action="fest-survival" data-value="pick|${id}"><b>${escapeHtml(SURVIVAL_UPGRADES[id].name)}</b><small>${escapeHtml(SURVIVAL_UPGRADES[id].text)}</small></button>`).join('');
-    return `<div class="sv-card">${who}<b>Vague ${run.wave} repoussée : choisis une amélioration</b><div class="sv-ups">${cards}</div>${stats}${taken}</div>`;
+    return `<div class="sv-card">${who}<b>Vague ${run.wave - 1} tenue : choisis une amélioration, le combat reprend aussitôt</b><div class="sv-ups">${cards}</div>${stats}${taken}<div class="sv-row">${quit}</div></div>`;
   }
-  return `<div class="sv-card">${who}<b>Vague ${run.wave} / ${st.maxWave}</b><small>Ennemis niv. ${stageLabel(survivalWaveLevel(state, run.wave))}</small>${stats}${taken}
-    <div class="sv-row"><button type="button" class="m-btn" data-action="fest-survival" data-value="quit">Quitter</button>
-    <button type="button" class="m-btn-gold" data-action="fest-survival" data-value="fight" ${st.open ? '' : 'disabled'}>${img('icon_damage')}<span>Combattre</span></button></div></div>`;
+  return `<div class="sv-card">${who}<b>Prochaine vague : ${run.wave}</b><small>Ennemis niv. ${stageLabel(survivalWaveLevel(state, run.wave))}</small>${stats}${taken}
+    <div class="sv-row">${quit}
+    <button type="button" class="m-btn-gold" data-action="fest-survival" data-value="fight" ${st.open ? '' : 'disabled'}>${img('icon_damage')}<span>Reprendre le combat</span></button></div></div>`;
 }
 
 function tiers(st) {
@@ -102,14 +107,14 @@ export function survivalTab(state) {
   let main;
   if (!st.open) main = `<div class="sv-card">${img('icon_lock')} Fermée en dehors du grand événement.</div>`;
   else if (st.run) main = runView(state, st);
-  else main = `<div class="sv-card"><b>${st.triesLeft > 0 ? 'Choisis un compagnon' : 'Plus d\'essai aujourd\'hui : reviens demain'}</b><small>Seul contre des vagues de plus en plus fortes. ${SURVIVAL_RULES.lives} vies, 1 amélioration sur 3 après chaque vague.</small></div>${picker(state, st)}`;
+  else main = `<div class="sv-card"><b>${st.triesLeft > 0 ? 'Choisis un compagnon' : 'Plus d\'essai aujourd\'hui : reviens demain'}</b><small>Ton compagnon affronte seul des vagues sans fin, jusqu'à sa chute. Il perd des PV pendant chaque vague et n'en récupère qu'un peu entre deux. Toutes les ${SURVIVAL_RULES.pickEvery} vagues : 1 amélioration au choix sur 3.</small></div>${picker(state, st)}`;
   return `<div class="sv">${head}<div class="sv-main">${main}</div>${tiers(st)}</div>`;
 }
 
 // Fin d'essai : fenêtre courte (vagues atteintes, record).
-export function survivalEnd(ui, end) {
+export function survivalEnd(ui, end, quit = false) {
   const st = survivalStatus(ui.state);
   ui.openModal(`<div class="fh-end"><h2 id="modal-title">Survie terminée</h2>
-    <div class="fh-end-floor"><small>${escapeHtml(unitName(end.unit))} a tenu</small><b class="num">${formatNumber(end.waves)} vague${end.waves > 1 ? 's' : ''}</b><small>Record : <b class="num">${st?.best ?? end.best}</b></small></div>
+    <div class="fh-end-floor"><small>${escapeHtml(unitName(end.unit))} ${quit ? 'a abandonné après' : 'est tombé après'}</small><b class="num">${formatNumber(end.waves)} vague${end.waves > 1 ? 's' : ''}</b><small>Record : <b class="num">${st?.best ?? end.best}</b></small></div>
     <div class="detail-actions"><button class="btn" data-action="close-modal">Fermer</button></div></div>`);
 }

@@ -244,12 +244,17 @@ function bagCard(ui, state, ctx) {
   const v = ui.view;
   const { unit } = ctx;
   const stashOn = invFeatureOpen(state, 'stash');
-  const head = `<div class="em-bag-head">${stashOn
+  // v10.34.0 : sac vide (sans filtre) : un bouton épée « aller combattre » prend la place des boutons Filtres / Trier, dans la ligne du
+  // haut. Avant, la ligne « Sac vide › Aller combattre » passait sous les statistiques (carte du sac trop basse, 405×896).
+  // Sac sans rien à montrer (vide, ou seulement des objets que ce personnage ne peut pas porter) : le bouton Trier, inutile,
+  // laisse la place au bouton épée ; sac vraiment vide : les deux boutons (Filtres, Trier) lui laissent la place.
+  const goFight = `<button type="button" class="m-btn eq-go-fight" data-action="close-panel" aria-label="Sac vide : aller combattre" title="Sac vide : va combattre pour trouver des objets">${img('icon_damage')}<b>›</b></button>`;
+  const headHtml = (bagEmpty, noneShown = bagEmpty) => `<div class="em-bag-head${noneShown ? ' em-bag-empty-head' : ''}">${stashOn
     ? `<div class="em-bag-tabs">${mChip(`Sac ${state.inventory.length}/${BALANCE.loot.inventorySize}`, { icon: 'icon_bag', action: 'inv-tab', value: 'bag', on: ctx.invTab === 'bag' })}${mChip(`Réserve ${state.stash.length}/${STASH_SIZE}`, { icon: 'icon_chest', action: 'inv-tab', value: 'stash', on: ctx.invTab === 'stash' })}</div>`
     : `<b class="em-bag-count">${img('icon_bag')} Sac ${state.inventory.length}/${BALANCE.loot.inventorySize}</b>`}
-    ${ctx.early ? '' : `<button type="button" class="m-btn em-ico-btn${v.bagMenu ? ' on' : ''}" data-action="bag-menu" aria-label="Filtres, builds et réglages du sac" title="Filtres">${ICON_FUNNEL}</button>
-    <button type="button" class="m-btn em-ico-btn${v.sortMenu ? ' on' : ''}" data-action="sort-menu" aria-label="Trier" title="Trier">${ICON_SORT}</button>`}</div>`;
-  if (ctx.invTab === 'stash') return `<div class="m-card em-bag">${head}${stashView(ui, state)}</div>`;
+    ${bagEmpty ? goFight : ctx.early ? (noneShown ? goFight : '') : `<button type="button" class="m-btn em-ico-btn${v.bagMenu ? ' on' : ''}" data-action="bag-menu" aria-label="Filtres, builds et réglages du sac" title="Filtres">${ICON_FUNNEL}</button>
+    ${noneShown ? goFight : `<button type="button" class="m-btn em-ico-btn${v.sortMenu ? ' on' : ''}" data-action="sort-menu" aria-label="Trier" title="Trier">${ICON_SORT}</button>`}`}</div>`;
+  if (ctx.invTab === 'stash') return `<div class="m-card em-bag">${headHtml(false)}${stashView(ui, state)}</div>`;
   const slotF = state.ui.slotFilter ?? 'all', rarF = state.ui.rarityFilter ?? 'all', sortBy = state.ui.sortBy ?? 'gain';
   const items = visibleItems(state);
   const usableBy = (i) => (unit ? unitCanEquip(state, unit.id, i).ok : canEquip(state, i));
@@ -265,7 +270,10 @@ function bagCard(ui, state, ctx) {
     rarF !== 'all' ? mChip(`${RARITIES.find((r) => r.id === rarF)?.label ?? rarF} ✕`, { action: 'rarity-set', value: 'all', on: true }) : ''].filter(Boolean).join('');
   const full = state.inventory.length >= BALANCE.loot.inventorySize ? '<p class="em-full" role="alert">Sac plein : recycle ou range dans la Réserve.</p>' : '';
   // v10.17.1 (1) : sac vide : une petite ligne « Sac vide › Aller combattre » (ferme la fenêtre) au lieu du grand coffre
-  const empty = list.length ? '' : slotF === 'all' && rarF === 'all'
+  const noneShown = !list.length && slotF === 'all' && rarF === 'all';
+  const head = headHtml(noneShown && !state.inventory.length, noneShown);
+  const bagEmpty = noneShown;
+  const empty = list.length || bagEmpty ? '' : slotF === 'all' && rarF === 'all'
     ? `<p class="eq-bag-empty"><span>Sac vide</span> <button type="button" class="btn-link eq-go-fight" data-action="close-panel">› Aller combattre</button></p>`
     : mEmpty('Aucun objet avec ce filtre.', { icon: 'icon_chest' });
   return `<div class="m-card em-bag${ctx.early ? ' em-bag-early' : ''}">${head}${sortRow}${active ? `<div class="m-chips em-active" role="group" aria-label="Filtres actifs">${active}</div>` : ''}${list.length ? mGrid(tiles, 5) : empty}${full}</div>`;

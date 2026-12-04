@@ -16,8 +16,9 @@ for (const id of ['bram', 'hivria']) {
     assert.ok(HD_PX.has(`ally_${id}`), 'ally_' + id + ' doit être dans HD_PX');
     const [w, h] = webpSize(`assets/hd/px/ally_${id}.webp`);
     const [tw, th] = webpSize(`assets/hd/px/thumb/ally_${id}.webp`);
-    assert.deepEqual([w, h], webpSize('assets/hd/px/ally_archangel.webp'), 'même format que archange');
-    assert.deepEqual([tw, th], webpSize('assets/hd/px/thumb/ally_archangel.webp'), 'vignette même format que archange');
+    // v10.34.0 : portrait et vignette recadrés sur le personnage (avant : même toile que l'archange, avec un tiers vide en
+    // haut ; sur la carte du téléphone, cadrée en haut, on ne voyait que la couronne ou un Bram minuscule en bas).
+    assert.ok(w >= 500 && h >= 500 && h / w < 1.2, 'portrait recadré, sans bande vide en haut');
     assert.deepEqual(webpSize(`assets/hd/px/awake/ally_${id}.webp`), webpSize('assets/hd/px/awake/ally_archangel.webp'), 'éveil même format');
     assert.ok(Math.abs(w / h - tw / th) < 0.03, 'vignette de même proportion');
     assert.ok(tw >= 100 && tw <= w / 2.5, 'vignette réduite');

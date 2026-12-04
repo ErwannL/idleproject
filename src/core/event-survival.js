@@ -1,8 +1,11 @@
 // v10.23 lot C-3 : SURVIE DES COMPAGNONS — moteur (règles et récompenses : data/event-survival.js).
 // Pendant le grand événement (jours 1 à 14, phase de jeu). Enregistrement : rec.fest.survival =
-//   { day, tries, best, bestUnit, claimed: [10..70], run: { unit, wave, hp, max, upgrades: [], offer: [] | null, seed } | null }.
-// Combat résolu vague par vague sur le modèle de la Brèche (core/fest.js riftFight) : `power` = { dps, hpOf(niveau) },
-// dps = dégâts par seconde du héros ; le compagnon en porte une part (SURVIVAL_RULES.unitShare × son multiplicateur).
+//   { day, tries, best, bestUnit, claimed: [10..70], run: { v: 2, unit, wave, hp (‰ des PV max), upgrades: [], offer: [] | null, seed } | null }.
+// v10.34.0 : VRAIE SURVIE. `survivalFight` enchaîne les vagues sans s'arrêter jusqu'à la chute du compagnon (PV à 0),
+// avec une pause toutes les SURVIVAL_RULES.pickEvery vagues pour choisir 1 amélioration sur 3. Pas de vies, pas de
+// dernière vague. Pour chaque vague : durée = PV de la vague / dégâts du compagnon ; PV perdus = durée × pression.
+// `power` = { dps, hpOf(niveau) } ; dps = dégâts par seconde du héros ; le compagnon en porte une part
+// (SURVIVAL_RULES.unitShare × son multiplicateur).
 // Missions : trackMissions('survival_wave', +n) seulement quand le record monte (jamais compté deux fois).
 import { SURVIVAL_REWARDS, SURVIVAL_RULES, SURVIVAL_UPGRADES } from '../data/event-survival.js';
 import { currentFest, festEnsure } from './fest.js';
@@ -32,9 +35,12 @@ export const survivalFeatured = (f) => [f?.featured, f?.freeHero].filter(Boolean
 export const isSurvivalFeatured = (f, id) => survivalFeatured(f).includes(id);
 
 const sum = (run, key) => (run?.upgrades ?? []).reduce((a, id) => a + (SURVIVAL_UPGRADES[id]?.[key] ?? 0), 0);
-export const survivalSeconds = (run) => Math.max(8, S.fightSeconds + sum(run, 'secs'));
 export const survivalDamageMult = (run) => 1 + sum(run, 'dmg');
 export const survivalArmor = (run) => Math.min(0.6, sum(run, 'armor'));
+export const survivalTough = (run) => Math.max(-0.5, Math.min(0.7, sum(run, 'tough'))); // dégâts reçus −x
+export const survivalRegen = (run) => S.regen + sum(run, 'regen');
+// PV perdus par seconde de combat (part des PV max) à la vague n, après « Peau de givre » / « Frénésie ».
+export const survivalPressure = (run, n) => (S.pressure.base + S.pressure.per * n) * (1 - survivalTough(run));
 export const survivalWaveLevel = (state, n) => {
   const best = Math.max(1, state.records?.bestStage ?? 1, state.maxStage ?? 1);
   return Math.max(1, Math.round(best * (S.scale.from + S.scale.per * n)));
@@ -53,7 +59,7 @@ export function survivalStatus(state, now = liveNow()) {
   const max = survivalTriesMax(state, now);
   return {
     open: playing(f), tries: s.tries, triesMax: max, triesLeft: Math.max(0, max - s.tries), best: s.best, bestUnit: s.bestUnit,
-    run: s.run, featured: survivalFeatured(f), maxWave: S.maxWave,
+    run: s.run, featured: survivalFeatured(f), pickEvery: S.pickEvery,
     rewards: Object.entries(SURVIVAL_REWARDS).map(([w, give]) => ({ wave: Number(w), give, ready: s.best >= Number(w) && !s.claimed.includes(Number(w)), claimed: s.claimed.includes(Number(w)) })),
   };
 }
@@ -67,7 +73,7 @@ export function startSurvival(state, unitId, now = liveNow()) {
   const owned = state.companions?.owned?.[unitId];
   if (s.run || !c || !owned || owned.trial || s.tries >= survivalTriesMax(state, now)) return null;
   s.tries += 1;
-  s.run = { unit: unitId, wave: 1, hp: S.lives, max: S.lives, upgrades: [], offer: null, seed: seedOf(`${f.id}#${dayKey(now)}#${s.tries}#${unitId}`) };
+  s.run = { v: 2, unit: unitId, wave: 1, hp: 1000, upgrades: [], offer: null, seed: seedOf(`${f.id}#${dayKey(now)}#${s.tries}#${unitId}`) };
   return s.run;
 }
 
@@ -84,13 +90,17 @@ export function survivalOffer(seed, n) {
   return out;
 }
 function endRun(s) {
-  const reached = s.run.wave - (s.run.offer ? 0 : 1);
-  const out = { unit: s.run.unit, waves: Math.min(S.maxWave, Math.max(0, reached)), best: s.best };
+  // vagues tenues = `wave` − 1 (`wave` = la prochaine vague à jouer, ou celle où le compagnon est tombé)
+  const reached = s.run.wave - 1;
+  const out = { unit: s.run.unit, waves: Math.max(0, reached), best: s.best };
   s.run = null;
   return out;
 }
 
-// Combat de la vague en cours. `power` = { dps (héros), hpOf(niveau) }.
+// v10.34.0 : combat continu. Joue les vagues l'une après l'autre à partir de `run.wave`, jusqu'à la chute du
+// compagnon (fin de l'essai) ou jusqu'à la prochaine amélioration (toutes les `pickEvery` vagues).
+// Retour : { waves: [{ wave, secs, hp, dps, from, to, won }], died, wave (dernière jouée), record?, end?, offer? }.
+// from / to = PV du compagnon (‰) avant / après la vague ; une vague perdue a won = false et to = 0.
 export function survivalFight(state, power, now = liveNow()) {
   const f = currentFest(now);
   if (!open(f)) return { error: 'closed' };
@@ -98,25 +108,34 @@ export function survivalFight(state, power, now = liveNow()) {
   const s = rec(state, f, now);
   const run = s.run;
   if (!run || run.offer) return { error: 'state' };
-  const n = run.wave;
-  const hp = power.hpOf(survivalWaveLevel(state, n)) * (1 - survivalArmor(run));
-  const dealt = survivalUnitDps(state, f, run.unit, power.dps) * survivalSeconds(run) * survivalDamageMult(run);
-  if (dealt < hp) {
-    run.hp -= 1;
-    const out = { won: false, wave: n, dealt, hp, lives: run.hp };
-    if (run.hp <= 0) out.end = endRun(s);
-    return out;
+  const dps = survivalUnitDps(state, f, run.unit, power.dps) * survivalDamageMult(run);
+  const waves = [];
+  let hp = Math.max(0, Math.min(1000, run.hp ?? 1000)) / 1000;
+  const best0 = s.best;
+  let died = false;
+  for (let k = 0; k < S.maxSegment; k += 1) {
+    const n = run.wave;
+    const waveHp = power.hpOf(survivalWaveLevel(state, n)) * (1 - survivalArmor(run));
+    const secs = dps > 0 ? waveHp / dps : Infinity;
+    const loss = secs * survivalPressure(run, n);
+    const from = hp;
+    if (loss >= hp) { // le compagnon tombe pendant cette vague
+      waves.push({ wave: n, secs: Number.isFinite(secs) ? secs : 999, hp: waveHp, dps, from: Math.round(from * 1000), to: 0, won: false, left: dps > 0 && Number.isFinite(secs) ? 1 - hp / loss : 1 });
+      died = true;
+      break;
+    }
+    hp = Math.min(1, hp - loss + survivalRegen(run));
+    waves.push({ wave: n, secs, hp: waveHp, dps, from: Math.round(from * 1000), to: Math.round(hp * 1000), won: true });
+    if (n > s.best) { s.best = n; s.bestUnit = run.unit; }
+    run.wave = n + 1;
+    if (n % S.pickEvery === 0) { run.offer = survivalOffer(run.seed, n); break; }
   }
-  const out = { won: true, wave: n, dealt, hp };
-  if (n > s.best) { // le record monte : missions comptées une seule fois par vague
-    out.record = n - s.best;
-    s.best = n;
-    s.bestUnit = run.unit;
-    trackMissions(state, 'survival_wave', out.record);
-  }
-  out.ready = SURVIVAL_REWARDS[n] && !s.claimed.includes(n) ? n : null;
-  if (n >= S.maxWave) { run.wave = n + 1; out.end = endRun(s); return out; }
-  run.offer = survivalOffer(run.seed, n);
+  run.hp = Math.max(0, Math.round(hp * 1000));
+  const out = { waves, died, wave: waves.at(-1)?.wave ?? run.wave, dealt: dps };
+  if (s.best > best0) { out.record = s.best - best0; trackMissions(state, 'survival_wave', out.record); } // record : missions comptées une seule fois
+  out.ready = Object.keys(SURVIVAL_REWARDS).map(Number).filter((w) => w > best0 && w <= s.best && !s.claimed.includes(w));
+  if (died) out.end = endRun(s);
+  else out.offer = run.offer;
   return out;
 }
 
@@ -128,10 +147,8 @@ export function survivalPick(state, id, now = liveNow()) {
   if (!run?.offer?.includes(id)) return null;
   const u = SURVIVAL_UPGRADES[id];
   run.upgrades.push(id);
-  if (u.lives) { run.max += u.lives; run.hp += u.lives; }
-  if (u.heal) run.hp = Math.min(run.max, run.hp + u.heal);
+  if (u.heal) run.hp = Math.min(1000, (run.hp ?? 1000) + Math.round(u.heal * 1000));
   run.offer = null;
-  run.wave += 1;
   return run;
 }
 

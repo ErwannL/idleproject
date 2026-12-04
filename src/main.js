@@ -1217,14 +1217,15 @@ const actions = {
   riftPick(id) { const r = riftPick(state, id); done(Boolean(r), null); return r; },
   riftQuit() { const r = riftQuit(state); done(Boolean(r), r ? `Brèche quittée : ${r.cleared} palier${r.cleared > 1 ? 's' : ''}, +${r.coins}` : null); return r; },
   // v10.23 lot C-3 : Survie des Compagnons (core/event-survival.js)
-  survivalStart(unitId) { const r = startSurvival(state, unitId); done(Boolean(r), r ? 'Survie : vague 1' : null, '#c9a8ff'); return r; },
+  survivalStart(unitId) { const r = startSurvival(state, unitId); done(Boolean(r), null); return r; },
   survivalFight(quiet = false) {
     const hpOf = (stage) => enemyStats(stage, bossesForStage(stage)[0], true).hp;
     const r = survivalFight(state, { dps: computeHeroStats(state).dps, hpOf });
     if (r.error) return r;
-    const msg = r.won ? `Vague ${r.wave} repoussée${r.record ? ' · nouveau record' : ''}` : r.end ? `Survie terminée à la vague ${r.wave}` : `Vague ${r.wave} trop forte (${r.lives} vie${r.lives > 1 ? 's' : ''})`;
-    // v10.24.4 : quand le combat est montré (ui/fight-show.js), le message attend la fin du combat (r.toast).
-    if (quiet) { r.toast = [msg, r.won ? '#7fe0a0' : '#ff8a6a']; done(true, null); } else done(true, msg, r.won ? '#7fe0a0' : '#ff8a6a');
+    // v10.34.0 : combat continu (plusieurs vagues d'un coup) jusqu'à la chute ou la prochaine amélioration.
+    const ok = !r.died;
+    const msg = r.died ? `Survie terminée : ${r.end?.waves ?? 0} vague${(r.end?.waves ?? 0) > 1 ? 's' : ''} tenue${(r.end?.waves ?? 0) > 1 ? 's' : ''}${r.record ? ' · nouveau record' : ''}` : `Vague ${r.wave} tenue${r.record ? ' · nouveau record' : ''}`;
+    if (quiet) { r.toast = [msg, ok ? '#7fe0a0' : '#ff8a6a']; done(true, null); } else done(true, msg, ok ? '#7fe0a0' : '#ff8a6a');
     return r;
   },
   survivalPick(id) { const r = survivalPick(state, id); done(Boolean(r), null); return r; },
@@ -2195,8 +2196,10 @@ setInterval(tick, SIM_INTERVAL_MS);
 
 let lastFrame = performance.now();
 let coveredAt = 0; // v10.24.4 : dernière mise à jour du HUD sous un écran plein cadre
-// v10.31 (E1) : sous une page plein écran, seule la petite vignette est visible : 12 dessins/s suffisent (la simulation, elle, tourne à plein régime).
-const PAGE_SCENE_FPS = 12;
+// v10.31 (E1) : sous une page plein écran, seule la petite vignette est visible (la simulation, elle, tourne à plein régime).
+// v10.34.0 : 12 dessins/s faisaient « ramer » le combat visible au-dessus des menus (Compagnons, Améliorations…) :
+// 30 dessins/s, la bande recopie chaque image neuve (ui/page.js), et les lectures de mise en page par image sont retirées.
+const PAGE_SCENE_FPS = 30;
 let sceneDt = 0; // v10.4 : temps à rattraper par le dessin de la scène (une image sur deux pendant une page)
 function frame(ts) {
   const gap = ts - lastFrame;

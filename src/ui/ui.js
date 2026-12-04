@@ -168,7 +168,7 @@ import { openEventBoss } from './event-boss.js'; // v10.23 lot C-2 : World Boss 
 import { closeEventsScreen, openEventPage, openEventsScreen, renderEventsScreen } from './events-screen.js';
 import { currentFest } from '../core/fest.js'; // v10.24.3 : onglet Événement → page du grand événement
 import { riftFoes, showFight } from './fight-show.js';
-import { playSurvivalFight } from './survival-arena.js'; // v10.31 M : Survie sur une vraie carte // v10.24.4 : combats visibles (Brèche, Survie)
+import { playSurvivalRun } from './survival-arena.js'; // v10.31 M : Survie sur une vraie carte // v10.24.4 : combats visibles (Brèche, Survie)
 import { survivalStatus } from '../core/event-survival.js'; // v10.24.4
 import { rewardsHtml as eventRewardsHtml } from './event-page.js';
 // fin v10.23 lot E
@@ -1396,21 +1396,20 @@ export class UI {
       // v10.23 lot C-3 : Survie des Compagnons (onglet « Survie » de l'écran de la fête) ; sans valeur : ouvre l'onglet.
       case 'fest-survival': {
         const [op, arg] = String(value ?? '').split('|');
-        if (op === 'start') a.survivalStart(arg);
-        else if (op === 'fight') { // v10.24.4 : le combat de la vague se voit (ui/fight-show.js)
-          if (this.root?.querySelector('.fs-overlay')) break;
+        // v10.34.0 : vraie survie. Choisir le compagnon lance le combat continu ; choisir une amélioration le relance.
+        const fight = () => {
+          if (this.root?.querySelector('.fs-overlay')) return;
           const run0 = survivalStatus(this.state)?.run;
           const unit = UNITS.find((u) => u.id === run0?.unit);
-          const maxLives = run0?.max ?? 3;
           const r = a.survivalFight(true);
-          if (!r || r.error) break;
-          const livesBefore = r.won ? (run0?.hp ?? maxLives) : Math.max(0, (r.lives ?? 0) + 1);
-          playSurvivalFight(this, { unit: { sprite: unit?.sprite ?? 'hero_idle', name: unit?.name ?? 'Compagnon' }, wave: r.wave, maxWave: survivalStatus(this.state)?.maxWave ?? 70, hp: livesBefore, max: maxLives,
-            lives: r.lives, dealt: r.dealt, hpWave: r.hp, won: r.won, loseText: `−1 vie (${Math.max(0, r.lives ?? 0)} restante${(r.lives ?? 0) > 1 ? 's' : ''})`, accent: currentFest()?.accent },
-          () => { if (r.toast) this.toast(...r.toast); if (r.end) survivalEnd(this, r.end); this.invalidate(); });
-        }
-        else if (op === 'pick') a.survivalPick(arg);
-        else if (op === 'quit') { const r = a.survivalQuit(); if (r) survivalEnd(this, r); }
+          if (!r || r.error) return;
+          playSurvivalRun(this, { unit: { sprite: unit?.sprite ?? 'hero_idle', name: unit?.name ?? 'Compagnon' }, waves: r.waves, died: r.died, accent: currentFest()?.accent },
+            () => { if (r.toast) this.toast(...r.toast); if (r.end) survivalEnd(this, r.end); this.invalidate(); });
+        };
+        if (op === 'start') { if (a.survivalStart(arg)) fight(); }
+        else if (op === 'fight') fight();
+        else if (op === 'pick') { if (a.survivalPick(arg)) fight(); }
+        else if (op === 'quit') { const r = a.survivalQuit(); if (r) survivalEnd(this, r, true); }
         else if (op === 'claim') { const r = a.survivalClaim(Number(arg)); if (r) this.chestReveal(r.given, `Survie · vague ${r.wave}`); }
         else festHubTab(this, 'survival');
         break;
@@ -2921,8 +2920,10 @@ export class UI {
     const t = this.$('next-action-text');
     if (!t || btn.classList.contains('hidden')) return;
     const now = performance.now();
+    // v10.34.0 : la largeur du bouton n'est lue qu'après le délai de 400 ms (avant : à chaque image → mise en page forcée).
+    if (now - (this.sealFit?.at ?? 0) < 400) return;
     const key = `${n.text}|${btn.clientWidth}`;
-    if (this.sealFit?.key === key || now - (this.sealFit?.at ?? 0) < 400) return;
+    if (this.sealFit?.key === key) { this.sealFit.at = now; return; }
     this.sealFit = { key, at: now };
     const put = (x) => { if (t.textContent !== x) t.textContent = x; };
     put(n.text);

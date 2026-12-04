@@ -14,10 +14,11 @@ test('placeRow (téléphone) : chemin rapide avant tout getBoundingClientRect, v
   assert.match(fast, /return 4/);
 });
 
-test('copyBand : densité ≤ 2 et au plus 12 recopies par seconde', async () => {
+test('copyBand : densité ≤ 2 et au plus 30 recopies par seconde (v10.34.0), cadres relus 2 fois/s', async () => {
   const s = read('src/ui/page.js');
   assert.match(s, /BAND_MAX_DENSITY = 2;/);
-  assert.match(s, /BAND_MIN_GAP_MS = 1000 \/ 12;/);
+  assert.match(s, /BAND_MIN_GAP_MS = 1000 \/ 30;/);
+  assert.match(s, /BAND_RECT_MS = 500;/);
   assert.match(s, /Math\.min\(BAND_MAX_DENSITY, px\)/);
   assert.doesNotMatch(s, /const pw = Math\.round\(bw \* px\)/);
 });

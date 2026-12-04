@@ -39,26 +39,28 @@ test('ouverte pendant le grand événement seulement', () => {
   assert.equal(survivalStatus(s, at(2027, 2, 20)), null, 'secondaire : pas de Survie');
 });
 
-test('un essai : vague par vague, 1 amélioration sur 3, record et missions comptés une fois', () => {
+test('un essai (v10.34.0) : combat continu, pause toutes les 3 vagues, record et missions comptés une fois', () => {
   const { s, other } = fresh();
   assert.ok(other, 'un compagnon possédé');
   assert.equal(startSurvival(s, 'inconnu', T), null);
   const run = startSurvival(s, other, T);
-  assert.ok(run && run.wave === 1);
+  assert.ok(run && run.wave === 1 && run.hp === 1000);
   assert.equal(startSurvival(s, other, T), null, 'un seul essai à la fois');
   const r1 = survivalFight(s, strong, T);
-  assert.ok(r1.won && r1.record === 1);
+  assert.equal(r1.waves.length, SURVIVAL_RULES.pickEvery, 'les vagues s\'enchaînent jusqu\'à la pause');
+  assert.ok(r1.waves.every((w) => w.won) && !r1.died && r1.record === 3);
   assert.equal(run.offer.length, 3);
   assert.equal(new Set(run.offer).size, 3);
-  assert.deepEqual(survivalFight(s, strong, T), { error: 'state' }, 'choisir avant de combattre');
+  assert.deepEqual(survivalFight(s, strong, T), { error: 'state' }, 'choisir avant de reprendre');
   assert.ok(survivalPick(s, run.offer[0], T));
-  assert.equal(run.wave, 2);
+  assert.equal(run.wave, 4);
   const r2 = survivalFight(s, strong, T);
-  assert.equal(r2.record, 1);
+  assert.equal(r2.record, 3);
+  assert.deepEqual(r2.waves.map((w) => w.wave), [4, 5, 6]);
   survivalPick(s, run.offer[1], T);
   const end = survivalQuit(s, T);
-  assert.equal(end.waves, 2);
-  assert.equal(survivalStatus(s, T).best, 2);
+  assert.equal(end.waves, 6);
+  assert.equal(survivalStatus(s, T).best, 6);
   // deuxième essai moins bon : le record ne monte pas, rien n'est recompté
   startSurvival(s, other, T);
   const r = survivalFight(s, strong, T);
@@ -66,13 +68,37 @@ test('un essai : vague par vague, 1 amélioration sur 3, record et missions comp
   survivalQuit(s, T);
 });
 
-test('défaites : une vie par vague perdue, fin à 0 vie ; 3 essais par jour, + reliques', () => {
+test('vraie survie : pas de dernière vague, ça dure jusqu\'à la chute du compagnon', () => {
+  const { s, other } = fresh();
+  startSurvival(s, other, T);
+  // les PV des vagues grimpent vite : le compagnon finit toujours par tomber
+  s.maxStage = 100; s.records = { ...(s.records ?? {}), bestStage: 100 };
+  const climb = { dps: 1e6, hpOf: (lvl) => 4e5 * 1.08 ** lvl }; // le héros tue le boss du record (niv. 100) en ≈ 1 min
+  let r; let guard = 0; let waves = 0;
+  do {
+    r = survivalFight(s, climb, T);
+    waves += r.waves.length;
+    if (!r.died) survivalPick(s, r.offer[0], T);
+    guard += 1;
+  } while (!r.died && guard < 200);
+  assert.ok(r.died && r.end, 'l\'essai finit par la chute');
+  assert.equal(r.waves.at(-1).won, false);
+  assert.equal(r.waves.at(-1).to, 0);
+  assert.equal(r.end.waves, r.waves.at(-1).wave - 1, 'vagues tenues = celle où il tombe − 1');
+  assert.ok(waves > 3, 'il tient plusieurs vagues');
+  // les PV ne remontent jamais au-dessus du max et baissent pendant une vague
+  for (const w of r.waves) { assert.ok(w.from <= 1000 && w.to <= 1000); }
+  assert.equal(survivalStatus(s, T).run, null);
+  assert.equal(SURVIVAL_RULES.maxWave, undefined, 'plus de vague maximale');
+  assert.equal(SURVIVAL_RULES.lives, undefined, 'plus de vies');
+});
+
+test('défaites : un compagnon trop faible tombe à la vague 1 ; 3 essais par jour, + reliques', () => {
   const { s, other } = fresh();
   for (let k = 0; k < 3; k += 1) {
     assert.ok(startSurvival(s, other, T));
-    let r;
-    for (let i = 0; i < SURVIVAL_RULES.lives; i += 1) r = survivalFight(s, weak, T);
-    assert.ok(r.end && r.end.waves === 0);
+    const r = survivalFight(s, weak, T);
+    assert.ok(r.died && r.end && r.end.waves === 0);
   }
   assert.equal(survivalStatus(s, T).triesLeft, 0);
   assert.equal(startSurvival(s, other, T), null);
@@ -100,17 +126,20 @@ test('récompenses de vague : une fois, quand le record l\'atteint ; sauvegarde 
   const { s, other } = fresh();
   assert.equal(claimSurvivalWave(s, 10, T), null);
   startSurvival(s, other, T);
-  for (let w = 1; w <= 10; w += 1) { survivalFight(s, strong, T); if (w < 10) survivalPick(s, s.economy.events[currentFest(T).id].fest.survival.run.offer[0], T); }
-  assert.equal(survivalStatus(s, T).best, 10);
+  for (let k = 0; k < 4; k += 1) { survivalFight(s, strong, T); if (k < 3) survivalPick(s, s.economy.events[currentFest(T).id].fest.survival.run.offer[0], T); }
+  assert.equal(survivalStatus(s, T).best, 12);
   assert.ok(survivalStatus(s, T).rewards[0].ready);
   const g = claimSurvivalWave(s, 10, T);
   assert.ok(g && g.wave === 10);
   assert.equal(claimSurvivalWave(s, 10, T), null, 'pas deux fois');
   const back = sanitizeState(JSON.parse(JSON.stringify(s)), undefined, T);
   const sv = back.economy.events[currentFest(T).id].fest.survival;
-  assert.equal(sv.best, 10);
+  assert.equal(sv.best, 12);
   assert.deepEqual(sv.claimed, [10]);
-  assert.ok(sv.run && sv.run.offer.length === 3, 'essai en cours gardé');
+  assert.ok(sv.run && sv.run.offer.length === 3 && sv.run.v === 2, 'essai en cours gardé');
+  // un essai d'avant v10.34 (3 vies) repart avec ses PV pleins
+  const old = sanitizeState(JSON.parse(JSON.stringify(s).replace('"v":2,', '')), undefined, T).economy.events[currentFest(T).id].fest.survival.run;
+  assert.equal(old.hp, 1000);
 });
 
 test('offre déterministe', () => {

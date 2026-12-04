@@ -118,16 +118,25 @@ export const BAND_GAME_PX = 90;
 export const bandHeight = (scale) => Math.max(140, Math.min(170, Math.round((BAND_GAME_PX + 8) * scale)));
 
 // v10.18 (1) : recopie 1:1 (même zoom, même x) de la scène dans la bande : le sol à 8 px de jeu du bas de la bande.
-// v10.32 (B2) : densité de recopie ≤ ×2 (avant : celle de l'écran, ×2,625 → ×3) et au plus 12 recopies par seconde.
+// v10.32 (B2) : densité de recopie ≤ ×2 (avant : celle de l'écran, ×2,625 → ×3).
+// v10.34.0 : au plus 30 recopies par seconde (avant : 12, le combat au-dessus des menus saccadait) ; la scène n'est de
+// toute façon redessinée qu'à 30 i/s sous une page (main.js PAGE_SCENE_FPS) et chaque image n'est recopiée qu'une fois.
+// Les cadres de la scène et de la bande sont relus au plus 2 fois par seconde (avant : à chaque recopie, ce qui forçait
+// une mise en page complète du menu ouvert à chaque image).
 export const BAND_MAX_DENSITY = 2;
-export const BAND_MIN_GAP_MS = 1000 / 12;
+export const BAND_MIN_GAP_MS = 1000 / 30;
+export const BAND_RECT_MS = 500;
 let lastBandAt = 0;
+let rects = null;
 function copyBand(src, r, app, bw, bh) {
   const nowB = performance.now();
   if (nowB - lastBandAt < BAND_MIN_GAP_MS - 1 && mini.width > 0 && mini.dataset.frames) { lastCopyKey = ''; return; }
   const want = bandHeight(r.scale);
-  if (Math.abs(want - bh) > 1) app.style.setProperty('--pg-band-h', `${want}px`);
-  const sr = src.getBoundingClientRect(), mr = mini.getBoundingClientRect();
+  if (Math.abs(want - bh) > 1) { app.style.setProperty('--pg-band-h', `${want}px`); rects = null; }
+  if (!rects || rects.src !== src || rects.mini !== mini || rects.w !== bw || rects.h !== bh || nowB - rects.at > BAND_RECT_MS) {
+    rects = { src, mini, w: bw, h: bh, at: nowB, sr: src.getBoundingClientRect(), mr: mini.getBoundingClientRect() };
+  }
+  const { sr, mr } = rects;
   if (!sr.width || !sr.height) return;
   const px = src.width / sr.width, py = src.height / sr.height; // pixels de la toile par pixel CSS
   const dn = Math.min(BAND_MAX_DENSITY, px); // pixels de la bande par pixel CSS

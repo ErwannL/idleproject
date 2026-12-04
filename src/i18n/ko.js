@@ -573,3 +573,7 @@ PATTERNS.unshift(...patterns1032G(lookup));
 // v10.33 (AC) : carte 1/3 du tutoriel, coffre de butin en attente (./ko-1033-ac.js).
 import { EXACT_1033AC } from './ko-1033-ac.js';
 for (const [k, v] of Object.entries(EXACT_1033AC)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+// v10.34.0 : 진짜 생존 모드 (./ko-1034.js).
+import { EXACT_1034, patterns1034 } from './ko-1034.js';
+for (const [k, v] of Object.entries(EXACT_1034)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+PATTERNS.unshift(...patterns1034());

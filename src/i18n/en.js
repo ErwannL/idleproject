@@ -2234,3 +2234,7 @@ for (const [k, v] of Object.entries(EXACT_1033AC)) if (!Object.hasOwn(EXACT, k))
 import { EXACT_1033A34, patterns1033A34 } from './en-1033-a34.js';
 for (const [k, v] of Object.entries(EXACT_1033A34)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
 PATTERNS.unshift(...patterns1033A34());
+// v10.34.0 : vraie Survie (./en-1034.js).
+import { EXACT_1034, patterns1034 } from './en-1034.js';
+for (const [k, v] of Object.entries(EXACT_1034)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+PATTERNS.unshift(...patterns1034());
