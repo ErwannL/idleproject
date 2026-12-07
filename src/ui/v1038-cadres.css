@@ -421,3 +421,5 @@
 /* Quand l'écran défile, la dernière ligne s'arrête au-dessus du fondu du bas (28 px) ; le cadre à hauteur fixe n'a pas de marge (rien ne défile). */
 #app#app#app#app#app.m-phone #panel #panel-body > .m-frame.em { margin-bottom: 22px !important; }
 @media (min-height: 860px) { #app#app#app#app#app.m-phone #panel #panel-body > .m-frame.em19:has(> .em-bag):not(:has(> .gold-dock)) { margin-bottom: 0 !important; } }
+/* Le portrait animé du héros tient entier dans sa case plus petite. */
+#app#app#app#app#app.m-phone #panel-body > .m-frame.em .em-mini > :is(canvas, img) { width: calc(100% - 4px) !important; height: calc(100% - 4px) !important; max-width: 100%; max-height: 100%; object-fit: contain !important; }
