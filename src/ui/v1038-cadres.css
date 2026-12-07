@@ -122,7 +122,7 @@
 /* ── 3.1 Écran Équipement : panneau bleu épais, surface crème ── */
 #app#app#app#app#app.m-phone #panel #panel-body > .m-frame.em {
   --m-text: var(--c-texte-fonce); --m-soft: var(--c-texte-brun); --m-card: var(--c-carte); --m-card-line: var(--c-carte-filet); --m-btn-line: var(--c-onglet-off-filet);
-  margin-top: 16px !important; padding: 26px 10px 4px !important; overflow: visible !important;
+  margin-top: 16px !important; padding: 24px 10px 12px !important; overflow: visible !important;
   border: 3px solid var(--c-contour) !important; border-radius: 20px !important;
   background: var(--c-creme) padding-box !important;
   box-shadow: inset 0 0 0 8px var(--c-cadre-bas), inset 0 2px 0 8px var(--c-cadre-clair), inset 0 0 0 11px var(--c-contour), inset 0 0 0 13px var(--c-creme-filet),
@@ -412,4 +412,12 @@
 }
 #app#app#app#app#app.m-phone #panel-body > .m-frame.em .em-mini { width: 48px !important; height: 48px !important; }
 /* Le cadre garde la hauteur de la zone (telephone1020.css : 100 % − 4 px) malgré la marge où se pose la plaque : pas de petit défilement inutile. */
-#app#app#app#app#app.m-phone #panel #panel-body > .m-frame.em19:has(> .em-bag):not(:has(> .gold-dock)) { height: calc(100% - 16px) !important; }
+@media (min-height: 860px) { #app#app#app#app#app.m-phone #panel #panel-body > .m-frame.em19:has(> .em-bag):not(:has(> .gold-dock)) { height: calc(100% - 16px) !important; } }
+/* L'écran Équipement tient dans sa zone sans défiler (390 × 844, 360 × 800) : la ligne du héros et les onglets Sac / Réserve restent compacts. */
+#app#app#app#app#app.m-phone #panel-body > .m-frame.em .em-line { padding: 2px 6px !important; }
+#app#app#app#app#app.m-phone #panel-body > .m-frame.em .em-mini { width: 42px !important; height: 42px !important; }
+#app#app#app#app#app.m-phone #panel-body > .m-frame.em .em-bag-tabs .m-chip { min-height: 40px !important; }
+#app#app#app#app#app.m-phone #panel-body > .m-frame.em .em-bag-head .m-btn { min-height: 40px !important; height: 40px !important; }
+/* Quand l'écran défile, la dernière ligne s'arrête au-dessus du fondu du bas (28 px) ; le cadre à hauteur fixe n'a pas de marge (rien ne défile). */
+#app#app#app#app#app.m-phone #panel #panel-body > .m-frame.em { margin-bottom: 22px !important; }
+@media (min-height: 860px) { #app#app#app#app#app.m-phone #panel #panel-body > .m-frame.em19:has(> .em-bag):not(:has(> .gold-dock)) { margin-bottom: 0 !important; } }
