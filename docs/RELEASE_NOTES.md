@@ -1,6 +1,18 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.35.0 — Les menus s'ouvrent en haut
+## Ascendrya v10.37.0 — Menus, fiche équipement sur téléphone, équilibrage
+
+- **Onglets toujours visibles (téléphone)** : en ouvrant le Bastion et Talents › Arbre avancé, la rangée d'onglets reste en haut.
+- **Menus (PC)** : plus rien d'écrit sous le bouton doré, la raison d'un bouton grisé passe sous la ligne, la Boutique en grille (première rangée d'offres lisible en 1366 × 768). Tour : le ciel du dessin couvre toute la largeur.
+- **Détails de l'équipement (téléphone)** : une seule zone qui défile, passif lisible en entier, onglets plus grands, bouton doré toujours visible. Après Améliorer, Reforger ou Changer, la fiche remonte pour montrer les onglets.
+- **Début plus rapide** : les monstres des 80 premières étapes ont moins de PV (monde 4 vers 2 h 20 au lieu de 3 h 45). Rien ne change après l'étape 80.
+- **Renaissance** : le Sceau et le Mentor ne la conseillent plus que quand elle est rentable ; moins de Renaissances demandées aux mondes 7, 9 et 11.
+- **Missions du jour** : objectifs revus, gains de la nuit comptés pour le bon jour, un balayage de donjon compte pour « Vaincre des boss ».
+- **Boss au mur** : le combat finit en 6 minutes au plus.
+
+<details>
+<summary>Ascendrya v10.35.0 — Les menus s'ouvrent en haut</summary>
+
 
 - **Tous les écrans s'ouvrent en haut** (PC et téléphone) : Objectifs ne s'ouvre plus 3 000 px plus bas avec ses onglets cachés ; Statistiques, Collections et Donjons non plus. La position d'une liste n'est plus recopiée d'un écran à l'autre (Boutique → Objectifs).
 - **Onglets** : la pastille choisie est ramenée en vue sur le côté seulement ; toucher un onglet garde la rangée d'onglets visible.
@@ -10,6 +22,8 @@
 - **Tour (PC)** : le dessin de la Tour au lieu de la bannière de l'Arène.
 - **Équipement (téléphone)** : Améliorer, Reforger, Sets, Étoiles et Compétences ne répètent plus la ligne du héros ni « Équiper le meilleur ».
 - **Petits textes** : la Roue dit « prête », les minuteurs d'événements tiennent à 360 px, « Voir » devient « Détail ». Objectifs (PC) : le titre passe avant « Tout récupérer ».
+
+</details>
 
 <details>
 <summary>Ascendrya v10.34.0 — Vraie Survie, Bram et Hivria entiers, combat fluide sous les menus</summary>
