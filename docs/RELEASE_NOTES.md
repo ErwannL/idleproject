@@ -1,6 +1,16 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.37.0 — Menus, fiche équipement sur téléphone, équilibrage
+## Ascendrya v10.38.0 — Nouveaux cadres de menus, fenêtres qui ne sautent plus
+
+- **Nouveaux cadres** : boutons en relief, contours épais, titres détourés sur une plaque dorée, onglets du haut bleus (l'onglet choisi en jaune), ✕ rouge sur le coin du panneau, barre du bas avec l'onglet choisi qui ressort. Sur PC et téléphone.
+- **Écran Équipement (téléphone)** : panneau crème, cases d'objets aux couleurs de leur rareté, écart de puissance sous chaque objet du sac, bouton principal vert.
+- **Détails de l'objet (téléphone)** : la fiche passe devant la scène ; seules les statistiques défilent, le bloc Améliorer / Reforger / Changer et son bouton restent en place. Les coûts montent ce qu'il faut en gros et « tu as … » en petit.
+- **La fiche ne saute plus** : elle ne remonte plus toute seule quand on descend dedans, et ne clignote plus ni ne se décale après « Améliorer ».
+- **Coûts et onglets du haut** : « 12 M/18,4 K » n'est plus coupé ; les onglets du haut restent lisibles sur un téléphone étroit.
+
+<details>
+<summary>Ascendrya v10.37.0 — Menus, fiche équipement sur téléphone, équilibrage</summary>
+
 
 - **Onglets toujours visibles (téléphone)** : en ouvrant le Bastion et Talents › Arbre avancé, la rangée d'onglets reste en haut.
 - **Menus (PC)** : plus rien d'écrit sous le bouton doré, la raison d'un bouton grisé passe sous la ligne, la Boutique en grille (première rangée d'offres lisible en 1366 × 768). Tour : le ciel du dessin couvre toute la largeur.
@@ -9,6 +19,8 @@
 - **Renaissance** : le Sceau et le Mentor ne la conseillent plus que quand elle est rentable ; moins de Renaissances demandées aux mondes 7, 9 et 11.
 - **Missions du jour** : objectifs revus, gains de la nuit comptés pour le bon jour, un balayage de donjon compte pour « Vaincre des boss ».
 - **Boss au mur** : le combat finit en 6 minutes au plus.
+
+</details>
 
 <details>
 <summary>Ascendrya v10.35.0 — Les menus s'ouvrent en haut</summary>

@@ -6,10 +6,11 @@ import { readFileSync } from 'node:fs';
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const css = read('src/ui/v1036-equip-tel.css');
 
-test('v10.36 : la feuille est chargée, juste avant tel1029 (qui reste la dernière)', () => {
+test('v10.36 : la feuille est chargée, avant tel1029 (qui reste la dernière)', () => {
   const links = [...read('index.html').matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(links.at(-1), 'src/ui/tel1029-lisible.css');
-  assert.equal(links.at(-2), 'src/ui/v1036-equip-tel.css');
+  const i = links.indexOf('src/ui/v1036-equip-tel.css'); // v10.37.1 : v1037-tel-onglets.css se glisse entre les deux
+  assert.ok(i > -1 && i < links.length - 1);
 });
 
 test('v10.36 : toutes les règles visent le téléphone (le PC ne change pas)', () => {

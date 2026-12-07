@@ -731,9 +731,13 @@ export class UI {
     const old = [...panel.querySelectorAll(':scope > .m-sheet')];
     if (!fresh.length && !old.length) return;
     this.sheetObs?.disconnect();
-    const scroll = new Map(old.map((x) => [x.id || 'm', x.scrollTop]));
+    // v10.37.1 : on garde aussi la position des zones qui défilent DANS la fiche (ex. le corps de « Détails de l'équipement »,
+    // qui défile d'un bloc depuis la v10.36) : sinon chaque rendu (toutes les secondes, ou après « Améliorer ») la remontait en haut.
+    const scroll = new Map(old.map((x) => [x.id || 'm', sheetScrolls(x)]));
     old.forEach((x) => x.remove());
-    fresh.forEach((x) => { panel.appendChild(x); const t = scroll.get(x.id || 'm'); if (t) x.scrollTop = t; });
+    // v10.37.1 : une fiche déjà ouverte qui est seulement redessinée ne rejoue pas son entrée (glissement + fondu de 0,18 s) :
+    // avant, elle « disparaissait et se décalait » à chaque rendu (après « Améliorer », au fil du combat).
+    fresh.forEach((x) => { const k = x.id || 'm'; if (scroll.has(k)) x.style.animation = 'none'; panel.appendChild(x); restoreSheetScrolls(x, scroll.get(k)); });
     this.sheetObs?.observe(body, { childList: true, subtree: true });
   }
 
@@ -4279,4 +4283,23 @@ function showItemDock(root) {
   if (!dock || body.scrollHeight <= body.clientHeight) return;
   const gap = dock.getBoundingClientRect().top - body.getBoundingClientRect().top;
   if (gap > body.clientHeight * 0.45) body.scrollTop += gap - 8;
+}
+
+// v10.37.1 : positions de défilement d'une fiche du kit mobile (elle-même et ses zones qui défilent), repérées par classe et rang.
+function sheetScrolls(sheet) {
+  const out = [];
+  if (sheet.scrollTop) out.push(['', 0, sheet.scrollTop]);
+  for (const el of sheet.querySelectorAll('[class]')) {
+    if (!el.scrollTop) continue;
+    const cls = el.classList[0];
+    const end = el.scrollTop >= el.scrollHeight - el.clientHeight - 2; // tout en bas : on y reste même si la fiche s'allonge (ligne ajoutée après « Améliorer »)
+    out.push([cls, [...sheet.getElementsByClassName(cls)].indexOf(el), end ? Infinity : el.scrollTop]);
+  }
+  return out;
+}
+function restoreSheetScrolls(sheet, list) {
+  for (const [cls, i, top] of list ?? []) {
+    const el = cls ? sheet.getElementsByClassName(cls)[i] : sheet;
+    if (el) el.scrollTop = top === Infinity ? el.scrollHeight : top;
+  }
 }

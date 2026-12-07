@@ -91,7 +91,7 @@ export function mCost(icon, have, need, extra = {}) {
   const ok = extra.ok ?? (typeof have === 'number' && typeof need === 'number' ? have >= need : true);
   const f = extra.fmt ?? ((n) => String(n));
   const txt = (v) => (typeof v === 'number' ? f(v) : v);
-  return `<span class="m-cost ${ok ? 'ok' : 'ko'}"><span class="m-cost-ico">${ico(icon)}</span><span class="m-cost-n">${e(txt(have))}/${e(txt(need))}</span></span>`;
+  return `<span class="m-cost ${ok ? 'ok' : 'ko'}"><span class="m-cost-ico">${ico(icon)}</span><span class="m-cost-n"><span class="m-cost-have">${e(txt(have))}</span><i class="m-cost-sep">/</i><span class="m-cost-need">${e(txt(need))}</span></span></span>`;
 }
 
 export function mSheet(title, body, opts = {}) {

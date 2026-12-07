@@ -53,10 +53,12 @@
 #app.m-phone #eq-sheet .em-panel .em-ba { padding: 6px 10px; }
 #app.m-phone #eq-sheet .em-lvlup { padding: 2px 20px; }
 
-/* 7. Coûts : case de 40 px et chiffre à côté, sur une ligne (au lieu de grandes cases de 56 px empilées). */
-#app.m-phone #eq-sheet .em-panel .m-costs { margin: 2px 0; justify-content: space-around; gap: 10px; }
-#app.m-phone #eq-sheet .em-panel .m-costs .m-cost { flex-direction: row; align-items: center; gap: 8px; font-size: 14px; }
+/* 7. Coûts : deux colonnes égales, case de 40 px et chiffre dessous, centré sur toute la largeur de sa colonne.
+   v10.37.1 : avant, le chiffre était à côté de la case et « 12 M/18,4 K » sortait du panneau (coupé à droite). */
+#app.m-phone #eq-sheet .em-panel .m-costs { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin: 2px 0; }
+#app.m-phone #eq-sheet .em-panel .m-costs .m-cost { flex-direction: column; align-items: center; gap: 3px; min-width: 0; font-size: 14px; }
 #app.m-phone #eq-sheet .em-panel .m-costs .m-cost > .m-cost-ico { width: 40px; height: 40px; border-radius: 9px; }
 #app.m-phone #eq-sheet .em-panel .m-costs .m-cost > .m-cost-ico img { width: 26px; height: 26px; }
+#app.m-phone #eq-sheet .em-panel .m-costs .m-cost .m-cost-n { max-width: 100%; white-space: nowrap; text-align: center; }
 /* Le bouton doré collé en bas est opaque, même grisé (pas assez de matériaux) : on ne lit pas le panneau à travers. */
 #app.m-phone #eq-sheet .em-panel > .m-btn-gold:disabled { opacity: 1 !important; filter: grayscale(.85) brightness(.7) !important; }

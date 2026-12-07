@@ -1,0 +1,30 @@
+[
+  {
+    "size": "390x844",
+    "opened": true,
+    "stab": {
+      "zone": null
+    },
+    "jsErrors": []
+  },
+  {
+    "size": "347x768",
+    "opened": true,
+    "stab": {
+      "zone": "em-sheet-scroll",
+      "before": 16,
+      "after5s": 16,
+      "btnTop": 399.234375,
+      "btnTopAfter": 399.234375
+    },
+    "jsErrors": []
+  },
+  {
+    "size": "1366x768",
+    "opened": true,
+    "stab": {
+      "zone": null
+    },
+    "jsErrors": []
+  }
+]
