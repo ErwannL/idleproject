@@ -58,7 +58,7 @@
 
 /* 3.2 Onglets du haut (taille du texte, espacement et largeur : v1037-tel-onglets.css) */
 #app#app#app#app#app.m-phone #panel:has(> #panel-subtabs .subtab) { grid-template-columns: minmax(0, 1fr) !important; }
-#app#app#app#app#app.m-phone #panel > #panel-subtabs:has(.subtab) { grid-column: 1 / -1 !important; width: 100% !important; max-width: none !important; box-sizing: border-box; padding-top: 14px !important; padding-bottom: 6px !important; gap: 5px !important; align-items: flex-end !important;
+#app#app#app#app#app.m-phone #panel > #panel-subtabs:has(.subtab) { grid-column: 1 / -1 !important; width: 100% !important; max-width: none !important; box-sizing: border-box; padding-top: 0 !important; padding-bottom: 2px !important; gap: 5px !important; align-items: flex-end !important;
   background: var(--c-fond) !important; overflow-y: visible !important; }
 #app#app#app#app#app.m-phone #panel #panel-subtabs .subtab { position: relative; overflow: visible !important; height: 58px !important; min-height: 58px !important;
   border: 3px solid var(--c-contour) !important; border-radius: 12px !important;
@@ -70,7 +70,7 @@
 #app#app#app#app#app.m-phone #panel #panel-subtabs .subtab.active { overflow: visible !important; height: 66px !important; min-height: 66px !important;
   background: linear-gradient(var(--c-jaune-h) 0 48%, var(--c-jaune-b) 52%) !important;
   box-shadow: inset 0 -5px 0 var(--c-jaune-levre), inset 0 2px 0 #fff8, 0 3px 0 var(--c-contour) !important; }
-#app#app#app#app#app.m-phone #panel #panel-subtabs .subtab.active img { width: 40px !important; height: 40px !important; margin-top: -16px !important; }
+#app#app#app#app#app.m-phone #panel #panel-subtabs .subtab.active img { width: 40px !important; height: 40px !important; margin-top: -4px !important; }
 #app#app#app#app#app.m-phone #panel #panel-subtabs .subtab.active::after { display: none !important; }
 #app#app#app#app#app.m-phone #panel #panel-subtabs .subtab .badge:not(.hidden), #app#app#app#app#app.m-phone #panel #panel-subtabs .subtab :is(.m-dot, .dot, .sub-dot) {
   border: 2px solid var(--c-contour) !important; background: var(--c-rouge-b) !important; }
@@ -122,7 +122,7 @@
 /* ── 3.1 Écran Équipement : panneau bleu épais, surface crème ── */
 #app#app#app#app#app.m-phone #panel #panel-body > .m-frame.em {
   --m-text: var(--c-texte-fonce); --m-soft: var(--c-texte-brun); --m-card: var(--c-carte); --m-card-line: var(--c-carte-filet); --m-btn-line: var(--c-onglet-off-filet);
-  margin-top: 26px !important; padding: 30px 10px 12px !important; overflow: visible !important;
+  margin-top: 16px !important; padding: 26px 10px 4px !important; overflow: visible !important;
   border: 3px solid var(--c-contour) !important; border-radius: 20px !important;
   background: var(--c-creme) padding-box !important;
   box-shadow: inset 0 0 0 8px var(--c-cadre-bas), inset 0 2px 0 8px var(--c-cadre-clair), inset 0 0 0 11px var(--c-contour), inset 0 0 0 13px var(--c-creme-filet),
@@ -131,7 +131,7 @@
 #app#app#app#app#app.m-phone #panel #panel-body > .m-frame.em::before, #app#app#app#app#app.m-phone #panel #panel-body > .m-frame.em::after { display: none !important; }
 #app#app#app#app#app.m-phone #panel #panel-body > .m-frame.em > * { margin-left: 10px; margin-right: 10px; }
 /* Plaque à cheval sur le bord haut */
-#app#app#app#app#app.m-phone #panel #panel-body > .m-frame.em > .m-title { position: absolute !important; top: -24px; left: 0; right: 0; margin: 0 !important; height: auto !important; min-height: 0 !important;
+#app#app#app#app#app.m-phone #panel #panel-body > .m-frame.em > .m-title { position: absolute !important; top: -20px; left: 0; right: 0; margin: 0 !important; height: auto !important; min-height: 0 !important;
   display: flex; justify-content: center; pointer-events: none; background: none !important; }
 #app#app#app#app#app.m-phone #panel #panel-body > .m-frame.em > .m-title > * { pointer-events: auto; }
 #app#app#app#app#app.m-phone #panel #panel-body > .m-frame.em > .m-title .m-title-in { padding: 2px 22px 5px !important; height: auto !important; min-height: 46px; }
@@ -218,7 +218,7 @@
 /* 3.8 Bouton principal de l'écran Équipement : vert en relief, ancré en bas */
 #app#app#app#app#app.m-phone #panel:has(#panel-body > .m-frame.em) > #panel-foot .gold-dock > .m-btn-gold:not(:disabled):not(.disabled),
 #app#app#app#app#app.m-phone #eq-sheet .em-panel > .m-btn-gold:not(:disabled):not(.disabled) {
-  min-height: 58px !important; background: linear-gradient(var(--c-vert-h) 0 48%, var(--c-vert-b) 52%) !important;
+  min-height: 48px !important; background: linear-gradient(var(--c-vert-h) 0 48%, var(--c-vert-b) 52%) !important;
   box-shadow: inset 0 -5px 0 var(--c-vert-levre), inset 0 2px 0 #fff8, 0 3px 0 var(--c-contour) !important; font-size: 24px !important; }
 #app#app#app#app#app.m-phone #panel:has(#panel-body > .m-frame.em) > #panel-foot .gold-dock > .m-btn-gold > span,
 #app#app#app#app#app.m-phone #eq-sheet .em-panel > .m-btn-gold > span { font-size: 24px !important; }
@@ -321,7 +321,7 @@
 
 /* ═════════════════════════════ PC ═════════════════════════════ */
 /* Mêmes habillages, sans toucher à la mise en page : onglets du haut et sous-onglets en relief, plaque de titre, ✕ rouge, bouton doré en relief. */
-#app#app#app#app#app:not(.m-phone) #panel #panel-subtabs .subtab { border: 3px solid var(--c-contour) !important; border-radius: 12px !important;
+#app#app#app#app#app:not(.m-phone) #panel #panel-subtabs .subtab { border-color: var(--c-contour) !important; border-radius: 12px !important;
   background: linear-gradient(var(--c-bleu-h) 0 48%, var(--c-bleu-b) 52%) !important;
   box-shadow: inset 0 -5px 0 var(--c-bleu-levre), inset 0 2px 0 #fff8, 0 3px 0 var(--c-contour) !important; color: #fff !important; overflow: visible !important; }
 #app#app#app#app#app:not(.m-phone) #panel #panel-subtabs .subtab :is(.sub-long, .sub-short) { color: #fff !important; font-family: var(--c-titre) !important; font-weight: 400 !important; text-shadow: var(--c-detoure-fin) !important; }
@@ -378,7 +378,7 @@
 #app#app#app#app#app.m-phone #panel #panel-body > .m-frame.em > .m-title, #app#app#app#app#app.m-phone #eq-sheet > .m-title { border: 0 !important; border-image: none !important; box-shadow: none !important; }
 #app#app#app#app#app.m-phone #panel #panel-body > .m-frame.em > .m-title::before, #app#app#app#app#app.m-phone #panel #panel-body > .m-frame.em > .m-title::after { display: none !important; }
 #app#app#app#app#app.m-phone #panel > #panel-subtabs:has(.subtab) { height: auto !important; min-height: 0 !important; max-height: none !important; }
-#app#app#app#app#app.m-phone #panel-body > .m-frame.em .em-line { height: auto !important; min-height: 64px; margin-bottom: 10px !important; }
+#app#app#app#app#app.m-phone #panel-body > .m-frame.em .em-line { height: auto !important; min-height: 0; margin-bottom: 4px !important; padding: 4px 6px !important; }
 #app#app#app#app#app.m-phone #panel-body > .m-frame.em .em-line-pow .m-power { font-family: inherit !important; font-weight: 900 !important; }
 #app#app#app#app#app.m-phone #panel-body > .m-frame.em .em-cname { font-size: 19px !important; }
 #app#app#app#app#app.m-phone #panel #panel-body > .m-frame.em > .m-title .m-help { width: 36px !important; height: 36px !important; border: 3px solid var(--c-contour) !important; border-radius: 10px !important;
@@ -390,10 +390,6 @@
 #app#app#app#app#app.m-phone #eq-sheet > .m-title { margin-top: -30px !important; }
 #app#app#app#app#app.m-phone #tabs > button.active > .nav-pts { top: -16px !important; right: -8px !important; left: auto !important; z-index: 2; transform: scale(.85); transform-origin: top right; }
 #app#app#app#app#app.m-phone #tabs > button.active > img { position: relative; z-index: 1; }
-
-/* Téléphone : dans les autres menus à onglets, « ? » passe à gauche de la plaque (le ✕ est sur le coin droit). */
-#app#app#app#app#app.m-phone #panel:has(> #panel-subtabs .subtab) #panel-body > .m-frame > .m-title .m-help { left: 0 !important; right: auto !important; }
-#app#app#app#app#app.m-phone #panel:has(> #panel-subtabs .subtab) #panel-body > .m-frame > .m-title:has(.m-help) { padding-left: 50px !important; padding-right: 50px !important; }
 
 /* PC : plaque de titre jaune en relief, texte détouré (même forme pour tous les menus, mise en page inchangée) */
 #app#app#app#app#app#app#app:not(.m-phone) #panel .m-title .m-title-in { clip-path: none !important; border: 3px solid var(--c-contour); border-radius: 14px;
@@ -410,7 +406,10 @@
 #app#app#app#app#app.m-phone #panel-body > .m-frame.em .m-tilewrap > small { font-size: clamp(10px, 3vw, 12px) !important; letter-spacing: -0.02em; white-space: nowrap; }
 #app#app#app#app#app.m-phone #panel-body > .m-frame.em .em-line-id { min-width: 0; }
 @media (max-width: 380px) {
-  #app#app#app#app#app.m-phone #panel-body > .m-frame.em .em-line { grid-template-columns: 56px minmax(0, 1fr) !important; row-gap: 6px !important; }
+  #app#app#app#app#app.m-phone #panel-body > .m-frame.em .em-line { grid-template-columns: 48px minmax(0, 1fr) !important; row-gap: 4px !important; }
   #app#app#app#app#app.m-phone #panel-body > .m-frame.em .em-better { grid-column: 1 / -1 !important; max-width: none !important; justify-self: stretch; font-size: 12px !important; }
   #app#app#app#app#app.m-phone #panel-body > .m-frame.em .em-better br { display: none; }
 }
+#app#app#app#app#app.m-phone #panel-body > .m-frame.em .em-mini { width: 48px !important; height: 48px !important; }
+/* Le cadre garde la hauteur de la zone (telephone1020.css : 100 % − 4 px) malgré la marge où se pose la plaque : pas de petit défilement inutile. */
+#app#app#app#app#app.m-phone #panel #panel-body > .m-frame.em19:has(> .em-bag):not(:has(> .gold-dock)) { height: calc(100% - 16px) !important; }
