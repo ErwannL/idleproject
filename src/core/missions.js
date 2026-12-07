@@ -66,9 +66,13 @@ export function refreshMissions(state, now = Date.now()) {
   }
 }
 
-// v9.11 (7) : missions qui suivent la partie — les objectifs montent avec l'étape (300 → 3 000 → 15 000 monstres ;
-// 3 → 10 → 25 boss) et la récompense aussi (×1, ×1,5, ×2). Le libellé reprend le nouveau nombre.
-const SCALE = { kills: [1, 10, 50], bosses: [1, 10 / 3, 25 / 3], recycle: [1, 2, 4], summons: [1, 2, 3], dungeons: [1, 1.5, 2], upgrades: [1, 2, 4], rareLoot: [1, 3, 6] };
+// v9.11 (7) : missions qui suivent la partie — les objectifs montent avec l'étape (v10.37 : 300 → 300 → 600 monstres ;
+// 3 → 3 → 5 boss) et la récompense aussi (×1, ×1,5, ×2). Le libellé reprend le nouveau nombre.
+// v10.37 (compte test) : paliers revus. Au palier 1 (étape 120), 3 000 monstres et 10 boss par jour étaient hors de portée :
+// au mur, un joueur bat 20 à 80 monstres et 0 ou 1 boss en 20 min. Seule « Se connecter » restait faisable (1 sur 5),
+// le coffre du jour (160 gemmes) n'était plus jamais gagné. Les objectifs montent doucement ; la récompense, elle, suit
+// toujours le palier (×1,5, ×2). Les invocations ne montent plus (elles coûtent des gemmes, pas du temps).
+const SCALE = { kills: [1, 1, 2], bosses: [1, 1, 5 / 3], recycle: [1, 1, 1.5], summons: [1, 1, 1], dungeons: [1, 1.5, 2], upgrades: [1, 2, 3], rareLoot: [1, 2, 3] };
 export function missionTier(state) {
   const st = state?.records?.bestStage ?? state?.maxStage ?? 1;
   return st >= 350 ? 2 : st >= 120 ? 1 : 0;

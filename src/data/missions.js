@@ -12,7 +12,7 @@ export const MISSION_PERIODS = [
       { id: 'login', type: 'login', target: 1, label: 'Se connecter', reward: { gems: 20 } },
       { id: 'kills', type: 'kills', target: 300, label: 'Vaincre 300 monstres', reward: { gems: 30, shards: 15 } },
       { id: 'bosses', type: 'bosses', target: 3, label: 'Vaincre 3 boss', reward: { gems: 30, keys: 1 } },
-      { id: 'recycle', type: 'recycle', target: 15, label: 'Recycler 15 objets', reward: { gems: 20, shards: 20 } },
+      { id: 'recycle', type: 'recycle', target: 8, label: 'Recycler 8 objets', reward: { gems: 20, shards: 20 } }, // v10.37 : 15 → 8 (au mur, 0 à 5 objets par jour)
       { id: 'summons', type: 'summons', target: 3, label: 'Faire 3 invocations', reward: { gems: 40 } },
     ],
     bonus: { gems: 160 },

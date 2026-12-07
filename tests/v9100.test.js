@@ -75,13 +75,13 @@ test('v9.11 : contrats — aucun nombre de plus de 6 chiffres affiché brut', ()
   }
 });
 
-test('v9.11 : missions qui suivent l\'étape (300 → 3 000 → 15 000 monstres ; 3 → 10 → 25 boss)', () => {
+test('v9.11 : missions qui suivent l\'étape (v10.37 : 300 → 300 → 600 monstres ; 3 → 3 → 5 boss)', () => {
   const kills = MISSION_PERIODS[0].missions.find((m) => m.id === 'kills');
   const bosses = MISSION_PERIODS[0].missions.find((m) => m.id === 'bosses');
   const at = (stage) => ({ records: { bestStage: stage } });
-  assert.deepEqual([1, 200, 521].map((s) => scaledMission(at(s), kills).target), [300, 3000, 15000]);
-  assert.deepEqual([1, 200, 521].map((s) => scaledMission(at(s), bosses).target), [3, 10, 25]);
-  assert.equal(scaledMission(at(521), kills).label, 'Vaincre 15 000 monstres');
+  assert.deepEqual([1, 200, 521].map((s) => scaledMission(at(s), kills).target), [300, 300, 600]);
+  assert.deepEqual([1, 200, 521].map((s) => scaledMission(at(s), bosses).target), [3, 3, 5]);
+  assert.equal(scaledMission(at(521), kills).label, 'Vaincre 600 monstres');
 });
 
 test('v9.11 : Tâches du Héraut — 12 tâches qui se relancent dès qu\'on les récupère', () => {

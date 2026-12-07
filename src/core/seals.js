@@ -51,10 +51,12 @@ export function sanitizeSeals(state, raw, balance = BALANCE) {
   state.seals = [...new Set(list)].sort((a, b) => a - b);
 }
 
-// v10.8 (partie 1) : Sceaux de monde (parties commencées en 10.8). Pour entrer dans les mondes 5, 7, 9 et 11, il faut des
+// v10.8 (partie 1) : Sceaux de monde (parties commencées en 10.8). Pour entrer dans les mondes 7, 9 et 11 (v10.37), il faut des
 // Renaissances, ou un Bastion assez haut (somme des niveaux). La condition s'affiche à l'entrée du monde, avec un bouton
 // vers ce qui fait avancer ; la première Renaissance est guidée au mur du monde 5.
-export const WORLD_GATES = { 4: { rebirths: 1, bastion: 25 }, 6: { rebirths: 2, bastion: 60 }, 8: { rebirths: 4, bastion: 120 }, 10: { rebirths: 6, bastion: 200 } }; // v10.8.1 : seuils du Bastion relevés (chantiers moins chers)
+// v10.37 (équilibrage) : la Renaissance devient rare. Plus de sceau au monde 5 (la 1re Renaissance arrivait au jour 3,
+// à perte) ; mondes 7, 9 et 11 : 1, 2 et 3 Renaissances (avant 2, 4 et 6). Seuils du Bastion inchangés.
+export const WORLD_GATES = { 6: { rebirths: 1, bastion: 60 }, 8: { rebirths: 2, bastion: 120 }, 10: { rebirths: 3, bastion: 200 } }; // v10.8.1 : seuils du Bastion relevés (chantiers moins chers)
 export function worldGate(state, stage, balance = BALANCE) {
   if (state?.pace !== 108 || cycleForStage(stage, balance) > 0 || stageInZone(stage, balance) !== 1) return null;
   const z = zoneIndexForStage(stage, balance);

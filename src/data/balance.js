@@ -258,7 +258,11 @@ export const BALANCE = {
     hpLate: { from: 60, rate: 1.012, cap: 20 }, // v9.7.0 (10.1) : ×1,012 par étape après le monde 3 (plafond ×20)
     // v9.7.1 (lot 3) : des mondes longs — la CAMPAGNE seule suit cette courbe (monde 1 ≈ 1 h, puis 3 à 5 h par monde ;
     // mesuré avec tools/sim-guide-v935.mjs). Donjons, Tour, défis et mondes de bannière gardent la courbe ci-dessus.
-    campaign: { hpBase: 34, hpBaseRamp: 16, hpGrowth: 1.1, hpLate: { from: 60, rate: 1.02, cap: 40 } },
+    campaign: { hpBase: 34, hpBaseRamp: 16, hpGrowth: 1.1, hpLate: { from: 60, rate: 1.02, cap: 40 },
+      // v10.37 (équilibrage, compte test) : les premières heures vont vite. Le surcroît de PV de la campagne part de ×start
+      // à l'étape 1 et rejoint ×1 au niveau `until` (milieu du monde 4) : mondes 1 à 3 plus rapides, la suite ne change pas
+      // (le premier plateau reste le monde 4, où commence `pace`). Mesure : tools/sim-compte.mjs.
+      early: { until: 80, start: 0.45 } },
     damageGrowth: 1.0583,
     // v9.2.8 : ×coef × étape^exp en plus (×1 au plus bas) : un héros qui achète ses PV et sa Défense encaisse 4 à 6
     // coups ordinaires à son étape record au lieu de milliers (réglage : tools/measure-defense-v928.mjs).

@@ -208,7 +208,8 @@ export function campaignHp(n, balance = BALANCE) {
   const g = balance.enemyScaling, c = g.campaign;
   if (!c || n >= levelsPerCycle(balance)) return 1;
   const cg = { ...g, ...c };
-  return Math.min(CAMPAIGN_CAP, (hpBaseFactor(n, cg) * c.hpGrowth ** n * lateHp(n, cg)) / (hpBaseFactor(n, g) * g.hpGrowth ** n * lateHp(n, g)));
+  const e = c.early, ease = e && n < e.until ? e.start + (1 - e.start) * (n / e.until) : 1; // v10.37 : début plus rapide
+  return Math.max(1, Math.min(CAMPAIGN_CAP, (hpBaseFactor(n, cg) * c.hpGrowth ** n * lateHp(n, cg)) / (hpBaseFactor(n, g) * g.hpGrowth ** n * lateHp(n, g))) * ease);
 }
 
 export function lateHp(n, growth) {
@@ -1313,7 +1314,10 @@ export function step(state, world, dt, rng, balance = BALANCE) {
       const raw = attacker.damage * rage * damageTakenFactor(stats, attacker.boss, balance, lowHp) * (1 - shield / 100)
         * dungeonDamageTaken(state, balance) * (stats.hurtMult ?? 1) // v9.2.1 : Éclats de cristal
         * (capped ? Math.min(balance.survival.productCap, mult) : mult);
-      let damage = capped ? Math.min(raw, stats.maxHp * hitCapPct(attacker, balance) / 100) : raw;
+      // v10.37 (compte test) : le plafond monte avec la rage. Avant, un boss trop fort ne pouvait plus tuer le héros (coups
+      // plafonnés à 30 % des PV, soins plus rapides) : le combat durait des heures, sans victoire ni défaite, et le héros ne
+      // revenait jamais farmer l'étape d'avant (0 monstre vaincu par session au mur). Fin du combat en 6 min au plus.
+      let damage = capped ? Math.min(raw, stats.maxHp * hitCapPct(attacker, balance) * rage / 100) : raw;
       // v9.7.1 (lot 2) : seule une parade réussie affaiblit le boss (4 s) ; ignorée ou ratée : coup normal, rien de plus.
       if (attacker.heavy) {
         attacker.heavy = false;

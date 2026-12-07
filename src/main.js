@@ -250,6 +250,9 @@ function reloadPage() {
 }
 
 function runOffline(fromMs, nowMs, journal = null) {
+  // v10.37 : les missions passent au jour du retour AVANT les gains hors ligne. Avant, au lancement du jeu le lendemain,
+  // les monstres et objets de la nuit comptaient pour les missions de la veille, effacées une seconde plus tard.
+  refreshMissions(state, nowMs);
   const rewards = computeOfflineRewards(state, fromMs, nowMs, rng);
   const summary = applyOfflineRewards(state, rewards);
   if (rewards.clockSuspicious || rewards.elapsedSeconds >= BALANCE.offline.minSecondsForSummary) {

@@ -230,10 +230,9 @@ function* actionCandidates(state, ctx = {}, balance = BALANCE) {
   if (open('dungeons') && (state.records?.bestStage ?? state.maxStage) >= DUNGEONS[0].unlockStage && (state.keys ?? 0) >= 1) yield { id: 'keys', text: state.keys > 1 ? `${state.keys} clés de donjon à utiliser` : '1 clé de donjon à utiliser', tab: 'dungeons' };
   const blocking = Number.isFinite(state.bossRetry?.hpPct) ? state.bossRetry.hpPct : null;
   const blocked = Boolean(state.bossRetry && state.stage === state.bossRetry.stage - 1);
-  // v9.3.8 : Renaissance aussi quand la progression ralentit (plus de 10 min de jeu sans nouveau record).
-  const slowing = (state.playSeconds ?? 0) - (state.recordAt ?? state.playSeconds ?? 0) > 600
-    || (state.playSeconds ?? 0) - (state.ui?.wallAt ?? -1e9) < 1800; // v9.8 (I5) : mur détecté (retour automatique)
-  if ((blocked || slowing || rebirthWorth(state)) && open('tree') && canRebirth(state) && rebirthAdviceOpen(state) && !rebirthBlocked(state) && rebirthReward(state) > 0) { // v10.20 (7.3)
+  // v10.37 (équilibrage) : la Renaissance n'est plus proposée dès 10 min sans record (un débutant qui suivait le Sceau
+  // renaissait tous les 2 à 3 jours, à perte) : seulement quand elle est vraiment rentable (rebirthWorth).
+  if (rebirthWorth(state) && open('tree') && canRebirth(state) && rebirthAdviceOpen(state) && !rebirthBlocked(state) && rebirthReward(state) > 0) { // v10.20 (7.3)
     yield { id: 'rebirth', text: `Renaître (+${Math.round((PRESTIGE.rebirthMultiplier ** rebirthGain(state) - 1) * 100)} % de dégâts)`, tab: 'tree', view: { treeSeg: 'rebirth' } };
   }
   if (blocked) {

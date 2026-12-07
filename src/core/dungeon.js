@@ -128,6 +128,7 @@ export function sweepDungeon(state, id, rng, { slot = 'any', path = 'gold', diff
     state.dungeon.kills = d.killsPerRoom - 1;
     dungeonKill(state, balance);
   }
+  trackMissions(state, 'bosses', 1); // v10.37 : un balayage bat aussi le boss du donjon (missions « Vaincre N boss »)
   return { ...completeDungeon(state, rng, balance), sweep: true };
 }
 

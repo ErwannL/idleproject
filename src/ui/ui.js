@@ -8,6 +8,7 @@ import { openExpSide, refreshExpSide } from './event-expedition.js'; // v10.23 l
 import { towerEnd } from './event-tower.js'; // v10.23 lot D-1 : Tour des Épreuves (événement secondaire)
 import { auroraAction } from './panels/aurora-modes.js'; // v10.22 (3.5) : modes du Festival des Aurores
 import campPanel, { bastionAction, bastionBadge, bastionLiveKey, openBastion } from './panels/camp.js'; // v9.7.1 (lot 6) · v10.3 : le Bastion
+import { keepTabsVisible } from './keep-tabs.js'; // v10.36 (test des menus)
 import { HudQuests } from './hud-quests.js'; // v10.6 (partie 2)
 import { buildCombatConsole, placeBoostGroup } from './combat-console.js'; // v10.13 (lot 8) : console du bas de l'écran de combat
 import { equipFly } from './equip-fx.js'; // v10.6 (parties 4 et 6)
@@ -1142,7 +1143,7 @@ export class UI {
       case 'bag-menu': local(() => { v.bagMenu = !v.bagMenu; }); break;
       case 'inv-view': if (value) markInvUsed(this.state, value); local(() => { v.invView = value || null; }); break;
       case 'apply-build': v.buildSel = Number(value); a.applyLoadout(Number(value)); break; // v9.1.3 : cartes de builds
-      case 'item-tab': local(() => { v.itemTab = value; }); break; // v9.1.3 : onglets de la fiche d'objet
+      case 'item-tab': this.itemDockPending = true; local(() => { v.itemTab = value; }); break; // v9.1.3 : onglets de la fiche d'objet
       case 'fuse-all':
         if (!v.fuseArmed) { local(() => { v.fuseArmed = true; }); clearTimeout(this.fuseTimer); this.fuseTimer = setTimeout(() => { v.fuseArmed = false; this.invalidate(); }, BULK_CONFIRM_MS); break; }
         clearTimeout(this.fuseTimer); v.fuseArmed = false; a.fuseAll(); break;
@@ -3546,6 +3547,7 @@ export class UI {
     if (this.vfxCascade) { this.vfxCascade = false; uiFx.cascadeFx(body); } // v9.2.6
     uiFx.decorate(body, this.tab); // v9.2.6 : auras, cadres et reflets des fiches, fond de la Tour
     this.phoneAction(body);
+    if (this.itemDockPending) { this.itemDockPending = false; showItemDock(this.root); } // v10.36 : fiche d'objet téléphone, onglets en vue
     this.lastHud.extra = panel.extra ? panel.extra(this, state) : '';
     this.$('panel-extra').innerHTML = this.lastHud.extra;
     this.lastHud.live = this.liveKey(state);
@@ -4266,17 +4268,15 @@ function lexify(html) {
 // v10.35 : rangées de pastilles qui défilent sur le côté (même liste que v1034-chips.css) : la pastille choisie y est ramenée en vue.
 const CHIP_ROWS = '.m-chips, .mp-chips, .m-tabs, .m-modes, .sc-chips, .eq-tabs, .em-bag-tabs, #panel-subtabs, .ct-floors, .fest-steps, .ev-rw-row';
 
-// v10.35 : remonte la zone qui défile pour que la rangée d'onglets active (role="tablist") ne soit pas cachée sous le titre.
-function keepTabsVisible(body) {
-  const row = body.querySelector('[role="tablist"]:has(> .active)') ?? body.querySelector('[role="tablist"]');
-  if (!row) return;
-  for (let sc = row.parentElement; sc && sc !== document.body; sc = sc.parentElement) {
-    const cs = getComputedStyle(sc);
-    if (!/(auto|scroll)/.test(cs.overflowY) || sc.scrollHeight <= sc.clientHeight + 4) { if (sc === body) break; continue; }
-    const head = sc.querySelector(':scope > .m-title, :scope > header');
-    const headH = head && /sticky|fixed/.test(getComputedStyle(head).position) ? head.getBoundingClientRect().height : 0;
-    const gap = row.getBoundingClientRect().top - (sc.getBoundingClientRect().top + headH + 4);
-    if (gap < 0) sc.scrollTop = Math.max(0, sc.scrollTop + gap);
-    break;
-  }
+// v10.35 : keepTabsVisible (la rangée d'onglets active reste visible) · v10.36 : déplacée dans keep-tabs.js (aussi utilisée par le Bastion et les Talents).
+
+// v10.36 : téléphone, fiche « Détails de l'équipement » (toute la fiche défile) : après Améliorer / Reforger / Changer,
+// la fiche remonte juste assez pour montrer les onglets et le haut du panneau (sinon le changement se faisait sous le bas de l'écran).
+function showItemDock(root) {
+  if (!root?.classList?.contains('m-phone')) return;
+  const body = root.querySelector('#eq-sheet > .m-sheet-body');
+  const dock = body?.querySelector('.em-dock');
+  if (!dock || body.scrollHeight <= body.clientHeight) return;
+  const gap = dock.getBoundingClientRect().top - body.getBoundingClientRect().top;
+  if (gap > body.clientHeight * 0.45) body.scrollTop += gap - 8;
 }

@@ -17,6 +17,7 @@ import { perkCost } from '../../core/prestige.js';
 import { PRESTIGE, PRESTIGE_PERKS } from '../../data/prestige.js';
 import { costButton, effectText, escapeHtml, fold, fragment, formatNumber, img, starsIcon } from '../common.js';
 import { memoryShare } from '../../core/transcend.js';
+import { keepTabsVisible } from '../keep-tabs.js'; // v10.36
 import { mBar, mBtn, mBtnGold, mChip, mCost, mModes, mSheet, mStat, mTitle } from '../mobile-kit.js'; // v10.12 (lot 4) : vue téléphone
 
 export function keepResetLists() {
@@ -549,7 +550,7 @@ export default {
     // v10.14.2 (B4) : sur téléphone, l'arbre avancé s'ouvre centré sur le prochain nœud achetable (une fois par région).
     const adv = body.querySelector('.m-adv');
     if (!adv) ui.view.mTreeCentered = null;
-    else if (ui.view.mTreeCentered !== adv.dataset.reg) { ui.view.mTreeCentered = adv.dataset.reg; adv.querySelector('.m-tnode.next')?.scrollIntoView?.({ block: 'center' }); }
+    else if (ui.view.mTreeCentered !== adv.dataset.reg) { ui.view.mTreeCentered = adv.dataset.reg; adv.querySelector('.m-tnode.next')?.scrollIntoView?.({ block: 'center' }); keepTabsVisible(body); } // v10.36 : centré, mais les onglets Talents / Arbre avancé / Renaissance restent visibles
     // v10.13 : l'arbre avancé PC est une liste de nœuds (plus de fenêtre zoomable) ; il ne reste que la recherche.
     // Recherche : surligne les talents correspondants sans redessiner le panneau.
     const input = body.querySelector('#tree-search');

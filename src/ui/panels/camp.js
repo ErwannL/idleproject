@@ -38,6 +38,7 @@ import { ageDef, bastionAge, bastionMult, nextAge } from '../../core/bastion-bas
 import { BLACK_MARKET_SHARDS, ENGRAVE_SHARDS, ascensionCost, ascensionPool, blackMarketOpen, canAscend, canEngrave } from '../../core/bastion-ages.js';
 import { rarityIndex } from '../../core/loot.js';
 import expeditionsPanel, { companionStill, isPhoneUi } from './expeditions.js';
+import { keepTabsVisible } from '../keep-tabs.js'; // v10.36 : la rangée Carte / Recherches / Ouvriers reste visible
 import { mBar, mBtn, mBtnGold, mChip, mCost, mGrid, mModes, mSheet, mStat, mTile, mTitle } from '../mobile-kit.js'; // v10.12 : kit mobile (téléphone)
 
 let DESK = false; // v10.13 : vrai pendant le rendu de la carte PC (noms courts sous les bâtiments)
@@ -1070,6 +1071,8 @@ function alignMap(body) {
   const limit = Math.min(sc.getBoundingClientRect().bottom, dock ? dock.getBoundingClientRect().top : Infinity) - 8;
   const over = map.getBoundingClientRect().bottom - limit;
   if (over > 0) sc.scrollTop += over;
+  // v10.36 (test des menus) : jamais au point de cacher les onglets Carte / Recherches / Ouvriers (le Bastion s'ouvrait descendu de 111 px, titre et onglets cachés)
+  keepTabsVisible(body);
 }
 
 export function openBastion(ui, value = null) {

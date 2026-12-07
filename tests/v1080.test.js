@@ -38,12 +38,14 @@ test('10.8 (1) : PV ×1,1 par niveau après le monde 3 pour les parties neuves, 
 
 test('10.8 (1) : Sceaux de monde — Renaissances ou Bastion, seulement pour les parties neuves', () => {
   const s = createNewState(Date.now());
-  const w5 = 81; // première étape du monde 5
-  assert.ok(worldGate(s, w5));
+  assert.equal(worldGate(s, 81), null, 'v10.37 : plus de sceau au monde 5');
+  const w7 = 121; // première étape du monde 7
+  assert.ok(worldGate(s, w7));
   s.records.rebirths = 1;
-  assert.equal(worldGate(s, w5), null);
+  assert.equal(worldGate(s, w7), null);
+  assert.ok(worldGate(s, 201), 'monde 11 : 3 Renaissances (v10.37)');
   const old = fixture();
-  assert.equal(worldGate(old, w5), null);
+  assert.equal(worldGate(old, w7), null);
 });
 
 test('10.8 (2) : prix plancher en ennemis de l\'étape, jamais dans les 3 premiers mondes', () => {
