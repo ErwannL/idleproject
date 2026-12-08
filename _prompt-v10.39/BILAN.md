@@ -65,6 +65,7 @@
 - Chef : l'agent 10 avait remplacé la traduction coréenne existante de « Butin épique ! ». La traduction d'origine est gardée.
 
 ## Tests
+- **Après les ajouts du 8 décembre :** `npm test` complet, 1622 tests, 1621 réussis. Le seul échec (`v1034-listes`, déjà vu en phase 0 sous la charge) passe quand on le relance seul. Les simulations des 3 graines donnent exactement les mêmes étapes et les mêmes jours de Renaissance qu'avant le plafond du Bastion.
 - **`npm test` complet :** 1613 tests, 1609 réussis, 2 en échec. Ces 2 tests (ordre des feuilles de style et traduction coréenne) ont été corrigés puis relancés avec les tests proches : 61 sur 61. Le complet n'a pas été relancé, comme le prévoit la consigne.
 - **Nouveaux tests :** `v1039-ouvriers`, `-compagnons-art`, `-compagnons-bram`, `-ysolde-nouki`, `-evenement-coherence`, `-evenement-ergonomie`, `-evenement-economie`, `-retour-moteur`, `-retour-ecran`, `-compte-7-jours`.
 - **Anciens tests mis à jour :**
@@ -105,16 +106,26 @@ Mesures de l'agent 8 (jours 2 à 14) :
    - Options : accepter ce rythme, ou compter le temps de chasse comme du temps « au mur » dans `rebirthWorth` (`src/core/rebirth.js`).
 2. **Garantie d'amélioration à 20 min au lieu de 30.** L'agent 8 a mesuré 1,27 amélioration par session sur la graine 1 ; l'objectif de 1 serait atteint. La mission dit 30 min, donc on garde 30 pour l'instant.
 3. **Courbe de l'Expédition et compte de 7 jours.** Le joueur régulier (compte de 30 jours) atteint l'étape 30 aux jours 5 à 10, mais le compte de 7 jours y arrive dès les jours 2 à 4, car sa force double en 2 jours.
-4. **Pastille « Défis ».** Elle compte aussi les défis dont l'équipe actuelle ne respecte pas la règle.
-5. **Résumé du jour sur téléphone.** Il prend 2 lignes de boutons en haut du hub. On pourrait le resserrer.
 
-## Bugs vus, non corrigés
-- **Bastion :** dans `advance()`, `Math.min(BASTION_MAX_LEVEL, level + 1)` ramène au niveau 10 un bâtiment au-dessus de 10 qui finit un chantier. Le corriger changerait l'équilibre.
-- **Mythiques :** `maxUpgrades` vaut 0, donc ils n'héritent d'aucun renfort.
-- **Code mort :**
-  - `unitPopup()` dans `unit-popup.js` n'est importé nulle part ;
-  - `characterBlock()` dans `equip-phone.js` n'est plus appelé : l'éveil ne s'affiche donc pas sur l'écran Équipement du téléphone.
-- **Ysolde et Nouki :** leurs sprites de combat restent la Lame rose et l'Archère elfe recolorées.
-- **Aide « ? » du Bastion :** la table métier → bâtiments n'y est pas. `tradeRows` est exporté de `camp.js` pour ça.
-- **Petite fête :** sa Brèche (Faille) garde l'ancien petit combat, sans décor de région.
-- **Carte du Bastion à 347 px :** deux étiquettes « sans ouvrier » se touchent (Runes et Ascension).
+## Fait après la première livraison (demande du 8 décembre)
+- **Bastion plafonné au niveau 10.**
+  - Au niveau 10, plus d'amélioration possible (« Niveau maximal (10) »). Avant, les Âges laissaient lancer le chantier 10 → 11 : on payait l'or et les éclats, puis `advance()` ramenait le bâtiment au niveau 10.
+  - `maxBuildingLevel` et `ageCapForStage` sont plafonnés à `BASTION_MAX_LEVEL`. Une sauvegarde au-dessus de 10 est ramenée à 10.
+  - L'Âge V demande maintenant Bastion niveau 100 (les 10 premiers bâtiments au maximum) au lieu de 240, devenu impossible à atteindre.
+  - La partie de test `bastion-age4-plein.json` est ramenée au niveau 10.
+- **Sprites de combat d'Ysolde et Nouki** dessinés dans PixelLab :
+  - une vue, 2 pas et 7 gestes chacun (marche, attaque, repos, compétence, ultime, coup reçu, victoire) ;
+  - plus de recoloration (Pompon garde la sienne) ;
+  - leurs portraits sont déclarés : plus de « Portrait à faire · sprite provisoire » à l'invocation.
+  - Captures : `captures/sprites-ysolde-nouki/`.
+- **Faille de la petite fête :** elle se joue dans la scène de l'Expédition, avec la région et les monstres du grand événement du même mois. Les chiffres ne changent pas : l'aperçu donne toujours l'issue réelle. Captures : `captures/faille-petite-fete/`.
+- **Écran Équipement du téléphone :** un compagnon éveillé montre son image d'éveil dans le portrait.
+- **Code mort retiré :** `characterBlock` (`equip-phone.js`) et `unitPopup` (`unit-popup.js`).
+- **Aide « ? » du Bastion :** la table « Quel métier pour quel bâtiment (+20 %) » y est.
+- **Carte du Bastion sur téléphone :** « sans ouvrier » passe sur 2 lignes ; à 347 et 390 px, il ne touche plus son voisin.
+- **Pastille Défis :** elle compte les défis jamais tentés, comme le résumé du jour.
+- **Résumé du jour sur téléphone :** une seule ligne qui glisse sur le côté, au lieu de 2 rangées de boutons.
+
+## Reste (non corrigé)
+- **Mythiques :** `maxUpgrades` vaut 0. Ils ne se renforcent pas, donc ils n'ont aucun renfort à hériter. Ce n'est pas un bug.
+- **Tour des Épreuves** (l'autre mode de la petite fête) : non touchée.

@@ -4,9 +4,10 @@
 
 - **Retour au jeu** : un coffre du Camp s'ouvre et révèle les objets un par un, avec ▲ « +X % puissance » ou la jauge de fusion (« 3/5 → Mythique »), les objets fondus en or et « Tout équiper ». Jusqu'à 8 objets après une longue absence.
 - **Chasse intelligente** : bloqué sur une étape, le héros recule là où il gagne le plus, puis retente le record (bandeau sur la scène, « Retenter maintenant », réglage dans ⚙ › Interface). Une amélioration est garantie après 30 min de jeu actif, et les renforts passent au nouvel objet équipé pour la moitié des éclats.
-- **Bastion** : on voit où travaille chaque ouvrier, ce que perd un bâtiment quand on le déplace, le métier conseillé, « Remplacer qui ? » quand les places sont pleines et « Réorganiser au mieux ».
+- **Bastion** : on voit où travaille chaque ouvrier, ce que perd un bâtiment quand on le déplace, le métier conseillé, « Remplacer qui ? » quand les places sont pleines et « Réorganiser au mieux ». Les bâtiments s'arrêtent au niveau 10 (avant, le chantier 10 → 11 coûtait sans rien donner) ; l'Âge V s'ouvre à Bastion niveau 100.
 - **Grand événement** : tuile Brèche et onglet Défis, mêmes pastilles sur la page et le hub, résumé du jour, 5 meilleurs essais du World Boss du mois, Brèche aux monstres de la région, or qui suit ta progression, courbe de l'Expédition revue (environ 20 étapes le 1er jour). « Préparer l'équipe » compose l'équipe du défi.
-- **Compagnons** : Bram, Hivria, Ysolde et Nouki redessinés au style des autres ; éveils recadrés avec leur liseré, plus jamais de case vide au niveau 20.
+- **Compagnons** : Bram, Hivria, Ysolde et Nouki redessinés au style des autres ; Ysolde et Nouki ont aussi leurs propres sprites de combat ; éveils recadrés avec leur liseré, plus jamais de case vide au niveau 20 (aussi sur l'écran Équipement du téléphone).
+- **Faille de la petite fête** : elle se joue dans la scène de l'Expédition, contre les monstres de la région du mois.
 - **Confort** : fenêtres Reliques et Récompenses plus larges sur PC, noms entiers sur les cartes d'invocation, flèche en bas du récapitulatif de course.
 
 <details>
