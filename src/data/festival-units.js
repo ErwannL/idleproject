@@ -5,8 +5,9 @@
 // (data/banners.js, UNITS) pour qu'une copie obtenue se garde, s'équipe et se batte.
 // Rôles : data/synergies.js ; éléments : core/elements.js ; liens : data/bonds.js ; auras : data/auras.js ;
 // style de combat (Nouki tire) : data/ally-style.js. Textes anglais / coréen : i18n/en-1022-boss.js, ko-1022-boss.js.
-// Sprites : AUCUN dessin n'existe encore (PixelLab à faire) : sprites d'alliés existants RECOLORÉS au chargement
-// (render/recolor-units.js) — Lame rose → Ysolde (argent et aurore), Archère elfe → Nouki (bleu glacier).
+// Sprites : v10.39, vrais sprites de combat d'Ysolde et de Nouki (PixelLab, tools/art/pixellab1039/sprites/) : vue, pas,
+// marche, attaque, repos, compétence, ultime, coup reçu, victoire (render/art.js, art-anim-allies(-extra).js).
+// Pompon reste une copie recolorée du Renard céleste (render/recolor-units.js).
 // Équilibrage : valeurs du document du producteur ; aucune ne tue un boss d'un coup (tests/v1022-boss.test.js).
 export const FESTIVAL_UNITS = [
   {
@@ -38,8 +39,7 @@ export const FESTIVAL_UNITS = [
 ];
 
 // Recoloration provisoire des sprites (render/recolor-units.js) : sprite source, rotation de teinte (degrés), saturation.
+// v10.39 : Ysolde et Nouki retirés (vrais sprites dessinés) ; il ne reste que Pompon.
 export const FESTIVAL_RECOLOR = {
-  ally_aurora_blade: { from: 'ally_rose_blade', hue: 160, sat: 0.7, light: 0.1, range: [270, 15] }, // roses → vert d'aurore
   pet_pompon: { from: 'pet_kitsune', hue: 180, sat: 0.35, light: 0.45, range: [0, 60] }, // orangés → blanc bleuté (renard des neiges)
-  ally_snow_hunter: { from: 'ally_elf_archer', hue: 95, sat: 0.75, light: 0.1, range: [65, 180] }, // verts → bleu glacier
 };
