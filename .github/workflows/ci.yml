@@ -38,6 +38,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pillow numpy
+      # Même police que la machine de développement : Inter pour system-ui / Segoe UI / sans-serif (sinon DejaVu Sans,
+      # plus large, et les mesures « rien ne se touche, rien n'est coupé » des tests d'affichage diffèrent de quelques px).
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter
+          sudo cp .github/fonts/56-prefer-inter.conf /etc/fonts/conf.d/ && fc-cache -f && fc-match system-ui
       - run: npm install --no-save playwright@1.63.0
       - run: npx playwright install --with-deps chromium
       - run: npm test
