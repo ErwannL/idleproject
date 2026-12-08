@@ -10,7 +10,7 @@ import { FEST_RULES } from '../data/fest.js';
 import { EXPEDITION } from '../data/event-relics.js';
 import { ZONES } from '../data/zones.js';
 import { grandBoss } from '../data/grand-bosses.js';
-import { currentFest, festFightPreview, festRecord, riftPreview } from '../core/fest.js'; // v10.39 : riftPreview (la Brèche montrée comme l'Expédition)
+import { currentFest, festFightPreview, festRecord, riftHostOf, riftPreview } from '../core/fest.js'; // v10.39 : riftPreview (la Brèche montrée comme l'Expédition)
 import { challengePreview, challengeStatus } from '../core/event-challenges.js';
 import { expeditionStatus } from '../core/event-expedition.js';
 import { bossesForStage, enemyStats } from '../core/combat.js';
@@ -34,10 +34,12 @@ export const festBattleOpen = () => Boolean(open);
 // Combat à montrer : { kind: 'stage', n } ou { kind: 'challenge', id }. Renvoie la fiche, ou { error }.
 export function festBattleSpec(state, spec, now = undefined) {
   const f = currentFest(now);
-  if (!f || f.kind !== 'grand') return { error: 'closed' };
+  // v10.39 : la Faille de la petite fête (secondaire en mode Brèche) se joue aussi dans cette scène (décor et monstres du mois)
+  if (!f || (f.kind !== 'grand' && !(f.kind === 'light' && spec.kind === 'rift'))) return { error: 'closed' };
   if (f.phase !== 'play') return { error: 'pause' };
+  const host = riftHostOf(f); // grand événement du même mois pour la petite fête (région, dessins)
   const per = FEST_RULES.map.stagesPerRegion;
-  const zone = zoneOf(f);
+  const zone = zoneOf(host);
   const zoneId = ZONES[zone]?.id;
   const power = festPower(state);
   // v10.39 : combat de la BRÈCHE montré comme celui de l'Expédition : même scène et même moteur, décor de la région du mois
@@ -50,10 +52,10 @@ export function festBattleSpec(state, spec, now = undefined) {
     const ri = Math.min(2, Math.floor(((p.floor - 1) * 3) / Math.max(1, p.floors)));
     const zi = ZONES.findIndex((z) => z.id === p.zone);
     const hearts = Math.max(0, p.hearts);
-    return { kind: 'rift', floor: p.floor, title: `Brèche · palier ${p.floor}/${p.floors}`, sub: f.regions?.[ri] ?? '', region: f.regions?.[ri] ?? '', art: f.art?.regions?.[ri] ?? null, ground: REGION_GROUND[ri],
+    return { kind: 'rift', floor: p.floor, title: `${f.kind === 'light' ? 'Faille' : 'Brèche'} · palier ${p.floor}/${p.floors}`, sub: host.regions?.[ri] ?? '', region: host.regions?.[ri] ?? '', art: host.art?.regions?.[ri] ?? null, ground: REGION_GROUND[ri],
       guardian: { type: main.id, boss: Boolean(main.boss), name: main.name, rank: main.boss ? 'Boss de la Brèche' : `Gardien du palier ${p.floor}` },
       wave: p.foes.length - 1, waveTypes: p.foes.filter((x) => x !== main).map((x) => x.id), hearts,
-      zone: zi >= 0 ? zi : zone, level: p.level, seconds: p.seconds, need: p.need, have: p.have, win: p.win, stars: false, f };
+      zone: zi >= 0 ? zi : zone, level: p.level, seconds: p.seconds, need: p.need, have: p.have, win: p.win, stars: false, f, host };
   }
   if (spec.kind === 'challenge') {
     const st = challengeStatus(state, now);
@@ -146,7 +148,8 @@ export function openFestBattle(ui, spec, hooks = {}) {
   root.querySelector('.fest-hub')?.classList.add('fh-recede');
   const q = (sel) => el.querySelector(sel);
   const canvas = q('.fb-canvas');
-  const world = s.f?.art?.regions ? ['exp1', 'exp2', 'exp3'][s.f.art.regions.indexOf(s.art)] ?? null : null; // v10.28 (B)
+  const hostArt = (s.host ?? s.f)?.art?.regions;
+  const world = hostArt ? ['exp1', 'exp2', 'exp3'][hostArt.indexOf(s.art)] ?? null : null; // v10.28 (B)
   const scene = new FestBattleScene(canvas, sim, { calm, art: s.art, ground: s.ground, phone, world });
   const ctx = { el, sim, scene, s, raf: 0, acc: 0, last: 0, ended: false, result: null, lag: 1 };
   open = ctx;
