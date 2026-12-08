@@ -104,7 +104,7 @@ test('emplacements : le résumé du jour et les meilleurs essais ne montrent rie
   assert.equal(topRunsHtml([]), '');
   assert.match(daySummaryHtml({ done: true }), /Tout est fait pour aujourd'hui ✓/);
   assert.match(daySummaryHtml({ items: [{ text: '2/3 essais de boss', tab: 'boss' }] }), /data-value="boss"/);
-  const html = topRunsHtml([{ rank: 1, d: 5e6, day: '08/12', record: true }, { rank: 2, d: 4e6, day: '07/12' }]);
+  const html = topRunsHtml([{ rank: 1, d: 5e6, day: '08/12', record: true, isNew: true }, { rank: 2, d: 4e6, day: '07/12' }]);
   assert.match(html, /wb-top-new/);
   assert.equal((html.match(/<li/g) ?? []).length, 2);
 });

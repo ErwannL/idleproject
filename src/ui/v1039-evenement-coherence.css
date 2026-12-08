@@ -10,7 +10,7 @@
 /* Hub, téléphone : 7 onglets = 4 puis 3 (au lieu de 3 + 3 + 1), chacun avec l'icône au-dessus du nom, 44 px de haut au moins. */
 #app#app#app#app#app#app.m-phone .fest-hub .fh-nav.fh-n7 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 #app#app#app#app#app#app.m-phone .fest-hub .fh-nav.fh-n7 > .fh-tab { flex-direction: column; gap: 1px; min-height: 48px; padding: 3px 1px; }
-#app#app#app#app#app#app.m-phone .fest-hub .fh-nav.fh-n7 > .fh-tab b { font-size: 11px; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#app#app#app#app#app#app.m-phone .fest-hub .fh-nav.fh-n7 > .fh-tab b { font-size: 12px; line-height: 1.1; max-width: 100%; white-space: nowrap; letter-spacing: -.2px; } /* 12 px au moins, jamais coupé (tests/v1033-fin-combat) */
 #app#app#app#app#app#app.m-phone .fest-hub .fh-nav.fh-n7 > .fh-tab .fh-tab-art { transform: scale(.8); margin: -3px 0; }
 
 /* Résumé du jour (haut du hub) : une ligne de boutons ; rien s'il n'y a pas de donnée. */
