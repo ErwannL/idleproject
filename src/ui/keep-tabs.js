@@ -11,7 +11,14 @@ export function keepTabsVisible(body) {
     if (!/(auto|scroll)/.test(cs.overflowY) || sc.scrollHeight <= sc.clientHeight + 4) { if (sc === body) break; continue; }
     const head = sc.querySelector(':scope > .m-title, :scope > header');
     const headH = head && /sticky|fixed/.test(getComputedStyle(head).position) ? head.getBoundingClientRect().height : 0;
-    const gap = row.getBoundingClientRect().top - (sc.getBoundingClientRect().top + headH + 4);
+    // v10.38.1 : sur téléphone, le titre du cadre (plaque, « ? », ✕ posé à côté) reste visible au-dessus des onglets
+    // quand les deux tiennent dans le haut de la zone : sinon le ✕ se posait sur le dernier onglet (Talents › Renaissance).
+    const frame = row.closest('.m-frame');
+    // Le Bastion garde sa carte entière au-dessus du pied doré : ses onglets montent en haut, sans le titre.
+    const title = frame && !frame.classList.contains('mt-bastion') ? frame.querySelector(':scope > .m-title') : null;
+    const lead = title && !/absolute|fixed|sticky/.test(getComputedStyle(title).position) && (title.compareDocumentPosition(row) & 4)
+      && row.getBoundingClientRect().bottom - title.getBoundingClientRect().top < sc.clientHeight * 0.6 ? title : row;
+    const gap = lead.getBoundingClientRect().top - (sc.getBoundingClientRect().top + headH + 4);
     if (gap < 0) sc.scrollTop = Math.max(0, sc.scrollTop + gap);
     break;
   }

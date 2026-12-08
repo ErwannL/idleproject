@@ -7,6 +7,7 @@ import { expeditionStatus } from '../core/event-expedition.js';
 import { relicEffects, relicsStatus } from '../core/event-relics.js';
 import { challengeStatus } from '../core/event-challenges.js';
 import { currentFest } from '../core/fest.js';
+import { SEASONS } from '../data/seasons/index.js';
 import { stageLabel } from '../core/combat.js';
 import { escapeHtml, formatNumber, img, rewardIcons } from './common.js';
 
@@ -14,7 +15,10 @@ const starRow = (n, max = 3, cls = '') => `<span class="ex-stars ${cls}" role="i
   Array.from({ length: max }, (_, i) => img('icon_star', `ex-star${i < n ? ' on' : ''}`)).join('')}</span>`;
 const todo = (icon) => `<span class="ex-todo" title="Dessin à faire">${img(icon, 'ex-todo-ico')}<small>Dessin à faire</small></span>`;
 // v10.24 lot 4 : icône dessinée de la relique (art.relics du mois, PixelLab), sinon la case « Dessin à faire ».
-const relicArt = (r) => { const u = currentFest()?.art?.relics?.[r.id]; return u ? `<span class="ex-todo drawn"><img class="px ex-relic-ico" src="${u}" alt=""></span>` : todo(r.icon); };
+// Test du grand événement : un mois sans dessin propre (avant-première de décembre) reprend le dessin de la même relique
+// fait pour un autre mois (data/seasons), au lieu d'afficher « Dessin à faire » au joueur.
+const RELIC_ART_ANY = Object.assign({}, ...Object.values(SEASONS).map((s) => s.art?.relics ?? {}));
+const relicArt = (r) => { const u = currentFest()?.art?.relics?.[r.id] ?? RELIC_ART_ANY[r.id]; return u ? `<span class="ex-todo drawn"><img class="px ex-relic-ico" src="${u}" alt=""></span>` : todo(r.icon); };
 
 // Marques d'une étape de la Carte : étoiles (étape franchie) et coffre « ? » (étapes 5, 15, 25).
 export function expNodeMarks(state, n) {

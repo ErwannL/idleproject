@@ -552,7 +552,7 @@ export function sanitizeBoss14(b) {
   const num = (v, max = 1e300) => (Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
   const day = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
   return {
-    boss: EVENT_BOSS_IDS.includes(b.boss) ? b.boss : '', version: num(b.version, 1000), scale: Number.isFinite(b.scale) && b.scale > 0 ? Math.min(1e12, b.scale) : 0,
+    boss: EVENT_BOSS_IDS.includes(b.boss) ? b.boss : '', version: num(b.version, 1000), scale: Number.isFinite(b.scale) && b.scale > 0 ? Math.min(1e280, b.scale) : 0 /* test du grand événement : même plafond que bossScale (1e12 avant) */,
     hpMax: num(b.hpMax), dealt: num(b.dealt), day: day(b.day), used: num(b.used, 99),
     tiers: Array.isArray(b.tiers) ? [...new Set(b.tiers.filter((n) => Number.isFinite(n) && n > 0))].slice(0, 12) : [],
     runs: Array.isArray(b.runs) ? b.runs.filter((r) => r && Number.isFinite(r.d) && r.d >= 0).slice(0, EVENT_BOSS_RULES.ranking).map((r) => ({ d: num(r.d), day: day(r.day) })) : [],

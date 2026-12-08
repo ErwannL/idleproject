@@ -1,6 +1,20 @@
 // v9.7.1 : anglais du cadrage, du sac de butin et des menus allégés. Branché à la fin de ./en.js.
 let LK = () => null;
 export const EXACT_971 = {
+  "Déjà obtenu ce mois-ci (1 par mois : étape 30 de l'Expédition ou boutique)": "Already obtained this month (1 per month: Expedition stage 30 or shop)",
+  "World Boss du mois · barre commune aux 14 jours": "World Boss of the month · one bar for all 14 days",
+  "Vaincu ✓": "Defeated ✓",
+  "Paliers du mois :": "Monthly tiers:",
+  "· à récupérer ›": "· to claim ›",
+  "Meilleur essai": "Best try",
+  "Barre du mois :": "Monthly bar:",
+  "restants": "left",
+  "Barre du mois vidée : récupère tes paliers (Récompenses).": "Monthly bar emptied: claim your tiers (Rewards).",
+  "Plus de tentative aujourd'hui : reviens demain.": "No attempts left today: come back tomorrow.",
+  "Tickets permanents": "Permanent tickets",
+  "Fragments Légendaires": "Legendary fragments",
+  "Écus": "Crowns",
+  "monnaie de la fête": "festival currency",
   "Ta formation est prête": "Your formation is ready",
   ": les cartes devant encaissent, celles derrière frappent. Touche une case pour la changer.": ": front cards take the hits, back cards strike. Tap a slot to change it.",
   "Aucun compagnon en route : envoie-en un !": "No companion on the road: send one!",

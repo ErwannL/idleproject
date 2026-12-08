@@ -221,8 +221,12 @@ export function segment(items, action, active, attrs = '') {
 // v9.1.3 (A7) : récompense en icônes (icône + nombre). Le texte complet (rewardText) reste dans title et aria-label.
 // v9.8 (J3) : illustrations fantasy chargées à la demande (assets/ui/art98).
 export const art98 = (name, cls = '') => `<img class="px art98 ${cls}" src="assets/ui/art98/${name}.png" loading="lazy" alt="" aria-hidden="true">`;
-const REWARD_NAMES = { gold: 'Or', gems: 'Gemmes', keys: 'Clés', fragments: 'Fragments', shards: 'Éclats', grimoire: 'Grimoires', ascension: 'Pierres', mastery: 'Essences' };
-const REWARD_ICONS = { gold: 'coin', gems: 'icon_gem', keys: 'icon_key', fragments: 'icon_fragment', shards: 'icon_shard', grimoire: 'icon_grimoire', ascension: 'icon_ascension', mastery: 'icon_mastery' };
+const REWARD_NAMES = { gold: 'Or', gems: 'Gemmes', keys: 'Clés', fragments: 'Fragments', shards: 'Éclats', grimoire: 'Grimoires', ascension: 'Pierres', mastery: 'Essences',
+  ticketLimited: 'Tickets de compagnon', ticketPermanent: 'Tickets permanents', ticketPet: 'Tickets de familier', ssrFragment: 'Fragments Légendaires', eventCoins: 'Écus' }; // v10.39.1 (événement)
+// v10.39.1 (test du grand événement) : les monnaies du portefeuille (tickets, fragment Légendaire) s'affichent aussi. Avant, un
+// coffre « 2 tickets » ou « 1 fragment Légendaire » s'ouvrait vide (coffres d'étoiles, paliers du World Boss, Brèche, boutique…).
+const REWARD_ICONS = { gold: 'coin', gems: 'icon_gem', keys: 'icon_key', fragments: 'icon_fragment', shards: 'icon_shard', grimoire: 'icon_grimoire', ascension: 'icon_ascension', mastery: 'icon_mastery',
+  ticketLimited: 'file:assets/ui/shop/hero_ticket_limited_s.png', ticketPermanent: 'file:assets/ui/shop/hero_ticket_permanent_s.png', ticketPet: 'file:assets/ui/shop/pet_ticket_s.png', ssrFragment: 'icon_crown', eventCoins: 'icon_trophy' };
 export function rewardIcons(reward, cls = '') {
   const parts = Object.entries(reward ?? {}).filter(([k, v]) => v > 0 && REWARD_ICONS[k])
     .map(([k, v]) => `<span class="rw" data-gloss="${k}"><img class="px" src="${icon(REWARD_ICONS[k])}" alt="">${formatNumber(Math.floor(v))}${/rw-big|named/.test(cls) ? ` <small class="rw-name">${REWARD_NAMES[k]}</small>` : ''}</span>`); // v9.8 (I8) : nom sous l'icône dans les écrans de résultat

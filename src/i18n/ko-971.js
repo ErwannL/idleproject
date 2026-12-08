@@ -1,6 +1,20 @@
 // v9.7.1 : 한국어 — 화면 구도, 전리품 가방, 간소화된 메뉴. ./ko.js 끝에 연결.
 let LK = () => null;
 export const EXACT_971 = {
+  "Déjà obtenu ce mois-ci (1 par mois : étape 30 de l'Expédition ou boutique)": "이번 달 이미 획득 (월 1회: 원정 30단계 또는 상점)",
+  "World Boss du mois · barre commune aux 14 jours": "이번 달 월드 보스 · 14일 공용 체력 바",
+  "Vaincu ✓": "처치 ✓",
+  "Paliers du mois :": "이번 달 단계:",
+  "· à récupérer ›": "· 수령 가능 ›",
+  "Meilleur essai": "최고 기록",
+  "Barre du mois :": "이번 달 체력:",
+  "restants": "남음",
+  "Barre du mois vidée : récupère tes paliers (Récompenses).": "이번 달 체력 바 소진: 보상에서 단계 보상을 받으세요.",
+  "Plus de tentative aujourd'hui : reviens demain.": "오늘 도전 횟수를 다 썼어요: 내일 다시 오세요.",
+  "Tickets permanents": "상시 티켓",
+  "Fragments Légendaires": "전설 조각",
+  "Écus": "에퀴",
+  "monnaie de la fête": "축제 화폐",
   "Ta formation est prête": "진형이 준비됐어요",
   ": les cartes devant encaissent, celles derrière frappent. Touche une case pour la changer.": ": 앞줄 카드는 공격을 받고 뒷줄 카드는 공격해요. 칸을 눌러 바꾸세요.",
   "Aucun compagnon en route : envoie-en un !": "원정 중인 동료가 없어요: 보내 보세요!",

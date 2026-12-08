@@ -61,7 +61,7 @@ export function festTexts() {
     "Reine démone rejoint l'équipe !", 'Lame rose : 2★',
     // écran de la fête
     'Grande fête', 'Petite fête', 'Fête', 'échange', '⏳ 10 j 13 h', '⏳ 5 h', '🔁 Échange · 1 j 12 h', '⏳ encore 10 j 13 h', "puis 2 jours d'échange",
-    'Missions du jour : elles changent à minuit · 4 h 12', "Les missions sont fermées pendant l'échange.", 'Gardien niv. 3-5 ×2', 'Gardien du palier 1 : niv. 9-4 ×2',
+    'Missions du jour : elles changent à minuit · 4 h 12', "Les missions sont fermées pendant l'échange.", 'Gardien niv. 3-5 ×2', 'Gardien du palier 1 : niv. 9-4 ×2', "Gardien du palier 1 : aussi fort que l'étape 9-4 ×2", '✓ Narvalorn est vaincu ce mois-ci', 'Narvalorn est vaincu !',
     'combat de 30 s', '3 faites ▸', '1 faite ▾', 'Reste 3/5', 'il manque 40', 'Faite ✓', 'Épuisé', 'Dernière chance', 'Entrer dans la fête', 'Entrer (1 entrée)',
     'Quitter​', 'Quitter la Brèche ?', '2 à faire', '3 à récupérer', '12/30 étapes', '1 / 3 obtenus', '10 invocations', 'Jalons :', "Jalons d'invocation",
     "Jalons de la fête : 35 sur 50. Ouvrir l'Aventure de la fête", "Libère l'étape 10 ›", 'Palier 3 franchi : choisis une bénédiction', '2 sur 3', '4 entrées sur 6',

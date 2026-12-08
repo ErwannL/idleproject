@@ -1,0 +1,103 @@
+J  2 étape 75 (monde 4) run 75 niv 38 P 2.16e+6 Ren 0 · Bastion 0 · quotidien 5/5 5/5 · semaine 6/7 · piste 72 % · Sceau→Renaître 0 min
+J  3 étape 80 (monde 4) run 80 niv 44 P 6.92e+6 Ren 0 · Bastion 0 · quotidien 4/5 4/5 · semaine 6/7 · piste 76 % · Sceau→Renaître 0 min
+J  4 étape 95 (monde 5) run 95 niv 48 P 3.57e+7 Ren 0 · Bastion 0 · quotidien 4/5 4/5 · semaine 6/7 · piste 79 % · Sceau→Renaître 0 min
+J  5 étape 100 (monde 5) run 100 niv 51 P 9.10e+7 Ren 0 · Bastion 0 · quotidien 4/5 5/5 · semaine 7/7 · piste 83 % · Sceau→Renaître 0 min
+J  6 étape 106 (monde 6) run 106 niv 54 P 1.67e+8 Ren 0 · Bastion 0 · quotidien 4/5 5/5 · semaine 7/7 · piste 86 % · Sceau→Renaître 0 min
+J  7 étape 110 (monde 6) run 110 niv 56 P 2.76e+8 Ren 0 · Bastion 0 · quotidien 3/5 4/5 · semaine 7/7 · piste 87 % · Sceau→Renaître 0 min
+J  8 étape 110 (monde 6) run 110 niv 57 P 3.26e+8 Ren 0 · Bastion 0 · quotidien 3/5 4/5 · semaine 3/7 · piste 88 % · Sceau→Renaître 0 min
+J  9 étape 113 (monde 6) run 113 niv 58 P 4.29e+8 Ren 0 · Bastion 0 · quotidien 4/5 4/5 · semaine 4/7 · piste 89 % · Sceau→Renaître 0 min
+J 10 étape 114 (monde 6) run 114 niv 59 P 6.11e+8 Ren 0 · Bastion 0 · quotidien 3/5 4/5 · semaine 5/7 · piste 90 % · Sceau→Renaître 0 min
+J 11 étape 115 (monde 6) run 115 niv 60 P 6.92e+8 Ren 0 · Bastion 0 · quotidien 3/5 4/5 · semaine 5/7 · piste 91 % · Sceau→Renaître 0 min
+J 12 étape 118 (monde 6) run 118 niv 60 P 1.24e+9 Ren 0 · Bastion 0 · quotidien 3/5 4/5 · semaine 6/7 · piste 92 % · Sceau→Renaître 0 min
+J 13 étape 120 (monde 6) run 87 niv 41 P 4.68e+7 Ren 1 · Bastion 0 · quotidien 5/5 5/5 · semaine 7/7 · piste 96 % · Sceau→Renaître 1 min
+J 14 étape 120 (monde 6) run 115 niv 55 P 7.47e+8 Ren 1 · Bastion 0 · quotidien 5/5 5/5 · semaine 7/7 · piste 98 % · Sceau→Renaître 0 min
+J 15 étape 120 (monde 6) run 120 niv 59 P 1.63e+9 Ren 1 · Bastion 0 · quotidien 3/5 4/5 · semaine 2/7 · piste 99 % · Sceau→Renaître 0 min
+J 16 étape 120 (monde 6) run 120 niv 60 P 1.82e+9 Ren 1 · Bastion 0 · quotidien 4/5 4/5 · semaine 2/7 · piste 100 % · Sceau→Renaître 0 min
+J 17 étape 120 (monde 6) run 120 niv 62 P 1.91e+9 Ren 1 · Bastion 0 · quotidien 3/5 4/5 · semaine 3/7 · piste 100 % · Sceau→Renaître 0 min
+J 18 étape 126 (monde 7) run 126 niv 63 P 3.74e+9 Ren 1 · Bastion 0 · quotidien 4/5 4/5 · semaine 3/7 · piste 100 % · Sceau→Renaître 0 min
+J 19 étape 129 (monde 7) run 129 niv 64 P 5.60e+9 Ren 1 · Bastion 0 · quotidien 4/5 4/5 · semaine 4/7 · piste 100 % · Sceau→Renaître 0 min
+J 20 étape 130 (monde 7) run 130 niv 64 P 7.06e+9 Ren 1 · Bastion 0 · quotidien 3/5 4/5 · semaine 4/7 · piste 100 % · Sceau→Renaître 0 min
+J 21 étape 130 (monde 7) run 130 niv 65 P 7.47e+9 Ren 1 · Bastion 0 · quotidien 3/5 4/5 · semaine 4/7 · piste 100 % · Sceau→Renaître 0 min
+J 22 étape 130 (monde 7) run 130 niv 65 P 9.82e+9 Ren 1 · Bastion 0 · quotidien 3/5 4/5 · semaine 1/7 · piste 100 % · Sceau→Renaître 0 min
+J 23 étape 133 (monde 7) run 133 niv 66 P 1.22e+10 Ren 1 · Bastion 0 · quotidien 4/5 4/5 · semaine 2/7 · piste 100 % · Sceau→Renaître 0 min
+J 24 étape 136 (monde 7) run 136 niv 67 P 1.24e+10 Ren 1 · Bastion 0 · quotidien 3/5 4/5 · semaine 3/7 · piste 100 % · Sceau→Renaître 0 min
+J 25 étape 137 (monde 7) run 137 niv 67 P 1.31e+10 Ren 1 · Bastion 0 · quotidien 2/5 4/5 · semaine 3/7 · piste 100 % · Sceau→Renaître 0 min
+J 26 étape 139 (monde 7) run 139 niv 67 P 1.34e+10 Ren 1 · Bastion 0 · quotidien 2/5 4/5 · semaine 4/7 · piste 14 % · Sceau→Renaître 0 min
+J 27 étape 140 (monde 7) run 140 niv 68 P 1.42e+10 Ren 1 · Bastion 0 · quotidien 3/5 4/5 · semaine 4/7 · piste 31 % · Sceau→Renaître 0 min
+J 28 étape 140 (monde 7) run 140 niv 68 P 1.68e+10 Ren 1 · Bastion 0 · quotidien 4/5 4/5 · semaine 4/7 · piste 43 % · Sceau→Renaître 0 min
+J 29 étape 140 (monde 7) run 140 niv 69 P 1.74e+10 Ren 1 · Bastion 0 · quotidien 3/5 4/5 · semaine 1/7 · piste 46 % · Sceau→Renaître 0 min
+J 30 étape 140 (monde 7) run 140 niv 69 P 1.81e+10 Ren 1 · Bastion 0 · quotidien 3/5 4/5 · semaine 1/7 · piste 49 % · Sceau→Renaître 0 min
+J 31 étape 140 (monde 7) run 140 niv 69 P 2.61e+10 Ren 1 · Bastion 0 · quotidien 2/5 4/5 · semaine 2/7 · piste 51 % · Sceau→Renaître 0 min
+J 32 étape 140 (monde 7) run 140 niv 69 P 2.63e+10 Ren 1 · Bastion 0 · quotidien 3/5 4/5 · semaine 2/7 · piste 54 % · Sceau→Renaître 0 min
+J 33 étape 140 (monde 7) run 27 niv 18 P 3.21e+7 Ren 2 · Bastion 0 · quotidien 3/5 5/5 · semaine 4/7 · piste 59 % · Sceau→Renaître 0 min
+J 34 étape 140 (monde 7) run 128 niv 60 P 1.27e+10 Ren 2 · Bastion 0 · quotidien 5/5 5/5 · semaine 4/7 · piste 81 % · Sceau→Renaître 0 min
+J 35 étape 140 (monde 7) run 135 niv 65 P 2.24e+10 Ren 2 · Bastion 0 · quotidien 4/5 4/5 · semaine 4/7 · piste 82 % · Sceau→Renaître 0 min
+J 36 étape 140 (monde 7) run 139 niv 67 P 2.84e+10 Ren 2 · Bastion 0 · quotidien 4/5 4/5 · semaine 1/7 · piste 83 % · Sceau→Renaître 0 min
+J 37 étape 140 (monde 7) run 140 niv 67 P 2.96e+10 Ren 2 · Bastion 0 · quotidien 4/5 4/5 · semaine 2/7 · piste 84 % · Sceau→Renaître 0 min
+J 38 étape 140 (monde 7) run 140 niv 68 P 3.08e+10 Ren 2 · Bastion 0 · quotidien 3/5 4/5 · semaine 3/7 · piste 85 % · Sceau→Renaître 0 min
+J 39 étape 140 (monde 7) run 140 niv 69 P 3.64e+10 Ren 2 · Bastion 0 · quotidien 3/5 4/5 · semaine 3/7 · piste 86 % · Sceau→Renaître 0 min
+J 40 étape 140 (monde 7) run 140 niv 70 P 4.51e+10 Ren 2 · Bastion 0 · quotidien 3/5 4/5 · semaine 4/7 · piste 87 % · Sceau→Renaître 0 min
+J 41 étape 140 (monde 7) run 140 niv 71 P 4.65e+10 Ren 2 · Bastion 0 · quotidien 3/5 4/5 · semaine 4/7 · piste 87 % · Sceau→Renaître 0 min
+J 42 étape 140 (monde 7) run 140 niv 71 P 4.74e+10 Ren 2 · Bastion 0 · quotidien 3/5 4/5 · semaine 4/7 · piste 87 % · Sceau→Renaître 0 min
+J 43 étape 140 (monde 7) run 115 niv 51 P 7.01e+9 Ren 3 · Bastion 0 · quotidien 5/5 5/5 · semaine 3/7 · piste 93 % · Sceau→Renaître 0 min
+J 44 étape 140 (monde 7) run 138 niv 67 P 3.36e+10 Ren 3 · Bastion 0 · quotidien 4/5 5/5 · semaine 3/7 · piste 94 % · Sceau→Renaître 0 min
+J 45 étape 140 (monde 7) run 140 niv 70 P 5.85e+10 Ren 3 · Bastion 0 · quotidien 3/5 4/5 · semaine 3/7 · piste 94 % · Sceau→Renaître 0 min
+J 46 étape 140 (monde 7) run 140 niv 71 P 6.12e+10 Ren 3 · Bastion 0 · quotidien 3/5 4/5 · semaine 3/7 · piste 94 % · Sceau→Renaître 0 min
+J 47 étape 140 (monde 7) run 140 niv 73 P 8.14e+10 Ren 3 · Bastion 0 · quotidien 3/5 4/5 · semaine 4/7 · piste 97 % · Sceau→Renaître 0 min
+J 48 étape 144 (monde 8) run 144 niv 73 P 1.28e+11 Ren 3 · Bastion 0 · quotidien 3/5 4/5 · semaine 4/7 · piste 97 % · Sceau→Renaître 0 min
+J 49 étape 150 (monde 8) run 150 niv 74 P 1.32e+11 Ren 3 · Bastion 0 · quotidien 3/5 4/5 · semaine 4/7 · piste 100 % · Sceau→Renaître 0 min
+J 50 étape 150 (monde 8) run 150 niv 75 P 2.43e+11 Ren 3 · Bastion 0 · quotidien 4/5 4/5 · semaine 1/7 · piste 100 % · Sceau→Renaître 0 min
+J 51 étape 150 (monde 8) run 150 niv 76 P 2.72e+11 Ren 3 · Bastion 0 · quotidien 4/5 4/5 · semaine 3/7 · piste 100 % · Sceau→Renaître 0 min
+J 52 étape 150 (monde 8) run 150 niv 76 P 2.80e+11 Ren 3 · Bastion 0 · quotidien 3/5 4/5 · semaine 3/7 · piste 100 % · Sceau→Renaître 0 min
+J 53 étape 150 (monde 8) run 150 niv 77 P 2.85e+11 Ren 3 · Bastion 0 · quotidien 3/5 4/5 · semaine 3/7 · piste 100 % · Sceau→Renaître 0 min
+J 54 étape 150 (monde 8) run 150 niv 77 P 2.96e+11 Ren 3 · Bastion 0 · quotidien 3/5 4/5 · semaine 4/7 · piste 100 % · Sceau→Renaître 0 min
+J 55 étape 150 (monde 8) run 37 niv 23 P 5.53e+8 Ren 4 · Bastion 0 · quotidien 3/5 5/5 · semaine 4/7 · piste 100 % · Sceau→Renaître 0 min
+J 56 étape 150 (monde 8) run 140 niv 65 P 1.86e+11 Ren 4 · Bastion 0 · quotidien 5/5 5/5 · semaine 4/7 · piste 100 % · Sceau→Renaître 0 min
+J 57 étape 150 (monde 8) run 150 niv 72 P 2.61e+11 Ren 4 · Bastion 0 · quotidien 3/5 5/5 · semaine 2/7 · piste 23 % · Sceau→Renaître 0 min
+J 58 étape 155 (monde 8) run 155 niv 74 P 6.15e+11 Ren 4 · Bastion 0 · quotidien 4/5 4/5 · semaine 3/7 · piste 51 % · Sceau→Renaître 0 min
+J 59 étape 155 (monde 8) run 155 niv 75 P 6.95e+11 Ren 4 · Bastion 0 · quotidien 4/5 4/5 · semaine 3/7 · piste 59 % · Sceau→Renaître 0 min
+J 60 étape 155 (monde 8) run 155 niv 77 P 8.41e+11 Ren 4 · Bastion 0 · quotidien 3/5 4/5 · semaine 3/7 · piste 64 % · Sceau→Renaître 0 min
+J 61 étape 155 (monde 8) run 155 niv 78 P 8.73e+11 Ren 4 · Bastion 0 · quotidien 4/5 4/5 · semaine 4/7 · piste 67 % · Sceau→Renaître 0 min
+
+--- Phase 1 ---
+  10 min · étape 12 (monde 1) · niv 7 · P 3.44e+3 · Ren 0
+  20 min · étape 17 (monde 1) · niv 9 · P 5.12e+3 · Ren 0
+  30 min · étape 21 (monde 2) · niv 10 · P 6.09e+3 · Ren 0
+  40 min · étape 25 (monde 2) · niv 11 · P 1.13e+4 · Ren 0
+  50 min · étape 26 (monde 2) · niv 12 · P 1.16e+4 · Ren 0
+  60 min · étape 27 (monde 2) · niv 13 · P 1.47e+4 · Ren 0
+  70 min · étape 30 (monde 2) · niv 14 · P 1.53e+4 · Ren 0
+  81 min · étape 31 (monde 2) · niv 15 · P 1.67e+4 · Ren 0
+  91 min · étape 32 (monde 2) · niv 16 · P 1.91e+4 · Ren 0
+ 101 min · étape 32 (monde 2) · niv 17 · P 2.01e+4 · Ren 0
+ 111 min · étape 32 (monde 2) · niv 17 · P 2.02e+4 · Ren 0
+ 121 min · étape 33 (monde 2) · niv 18 · P 2.05e+4 · Ren 0
+ 131 min · étape 33 (monde 2) · niv 19 · P 2.08e+4 · Ren 0
+ 141 min · étape 33 (monde 2) · niv 19 · P 2.08e+4 · Ren 0
+ 151 min · étape 33 (monde 2) · niv 20 · P 2.11e+4 · Ren 0
+ 161 min · étape 36 (monde 2) · niv 20 · P 2.12e+4 · Ren 0
+ 171 min · étape 37 (monde 2) · niv 20 · P 2.12e+4 · Ren 0
+ 183 min · étape 37 (monde 2) · niv 20 · P 2.25e+4 · Ren 0
+ 193 min · étape 37 (monde 2) · niv 20 · P 2.36e+4 · Ren 0
+ 203 min · étape 37 (monde 2) · niv 20 · P 2.36e+4 · Ren 0
+ 213 min · étape 37 (monde 2) · niv 21 · P 2.39e+4 · Ren 0
+ 223 min · étape 37 (monde 2) · niv 21 · P 2.39e+4 · Ren 0
+ 233 min · étape 37 (monde 2) · niv 21 · P 2.42e+4 · Ren 0
+ 243 min · étape 37 (monde 2) · niv 21 · P 2.48e+4 · Ren 0
+Premier passage dans chaque monde (min) : {"1":1,"2":30}
+Cadence : 0′ +21 (attente max 6′) | 30′ +6 (attente max 15′) | 60′ +5 (attente max 10′) | 90′ +1 (attente max 25′) | 120′ +0 (attente max 30′) | 150′ +4 (attente max 13′) | 180′ +0 (attente max 30′) | 210′ +0 (attente max 30′)
+Sceau « Renaître » affiché 0 min, Mentor 0 min
+0 h 00 déblocage : Équipement
+0 h 01 déblocage : Améliorations
+0 h 04 déblocage : Compétences
+0 h 05 déblocage : Premier compagnon
+0 h 56 déblocage : Forge
+1 h 15 déblocage : Invocation
+4 h 05 déblocage : Donjons
+4 h 07 déblocage : Talents
+4 h 45 déblocage : Défis
+4 h 45 déblocage : Renaissance
+11 h 35 J13 RENAISSANCE n°1 à l'étape 120 (sceau de monde, ×1.27, PAS rentable selon le jeu, +25 fragments)
+25 h 18 J33 RENAISSANCE n°2 à l'étape 140 (mentor, ×1.33, rentable, +30 fragments)
+31 h 29 J43 RENAISSANCE n°3 à l'étape 140 (mentor, ×1.33, rentable, +30 fragments)
+39 h 55 J55 RENAISSANCE n°4 à l'étape 150 (mentor, ×1.35, rentable, +33 fragments)

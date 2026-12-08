@@ -433,6 +433,7 @@ export const patterns1031F = (lookup) => {
     P("Le niveau est commun à toute l'équipe : chaque compagnon obtenu arrive directement au niveau #. Pour progresser encore : les étoiles (copies), l'éveil et les compétences.", "레벨은 팀 전체가 공유합니다: 얻은 모든 동료는 바로 레벨 $1에서 시작합니다. 더 성장하려면 별(중복), 각성, 스킬을 올리세요."),
     P("Le niveau est commun à toute l'équipe : chaque familier obtenu arrive directement au niveau #. Pour progresser encore : les étoiles (copies), l'éveil et les compétences.", "레벨은 팀 전체가 공유합니다: 얻은 모든 펫은 바로 레벨 $1에서 시작합니다. 더 성장하려면 별(중복), 각성, 스킬을 올리세요."),
     P("# gemmes et # autres récompenses", "젬 $1 외 보상 $2개"),
+    P("# gemmes et # autre récompense", "젬 $1 외 보상 $2개"),
     P("# autres à découvrir", "발견할 항목 $1개 더"),
     P("#/# boss découverts · pouvoirs actifs #/#", "보스 $1/$2 발견 · 활성 능력 $3/$4"),
     P("#/# paliers · bonus permanent +# % dégâts et +# % or", "단계 $1/$2 · 영구 보너스 피해 +$3%, 골드 +$4%"),

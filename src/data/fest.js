@@ -39,6 +39,13 @@ export const FEST_RULES = {
     // v10.25 : PV du gardien = dégâts de l'équipe en 30 s au 1er combat de la fête × (0,4 + 0,05 n) : étape 1 à 45 %, étape 10 à 90 %,
     // étape 30 à 1,9 × la force de départ. Avant, le niveau suivait le record : l'étape 1 était souvent impossible.
     guardian: { from: 0.4, per: 0.05 },
+    // Test du grand événement : la courbe ci-dessus ne servait JAMAIS pour un joueur à son record. Les PV du gardien étaient
+    // min(PV du niveau « record × 0,57 à 1,21 », courbe) et le premier terme est des centaines de fois plus petit que 30 s de
+    // dégâts d'un joueur à son record (compte de 7 jours : 1,2 M demandés pour 3,4 Md de force) : les 30 étapes tombaient en
+    // 3 min 30, toutes à 3 étoiles, le premier jour. Maintenant le gardien suit seulement la courbe (force figée au 1er
+    // combat), plus douce au début : étape 1 à 28 % (3 étoiles), étape 10 à 60 %, étape 21 à 98 %, étape 30 à 1,3 × la force
+    // de départ (reliques « Dégâts dans l'Expédition » et progrès des 14 jours pour finir).
+    guardianV2: { from: 0.25, per: 0.035 },
     stageCoins: 14, regionCoins: 60, fragmentStage: 30, bossUnlockStage: 10,
     featuredBonus: 0.25, // +25 % de monnaie aux étapes quand le héros du mois est dans l'équipe
   },

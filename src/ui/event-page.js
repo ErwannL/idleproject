@@ -98,7 +98,7 @@ export function eventPageHtml(state, f, { pc = false, light = null } = {}) {
   };
   const tiles = [
     tile('adventure', 'Expédition', img('icon_map'), exp ? `${exp.stars}/${exp.total} ★ · ${rec.cleared}/${festTotalStages()}` : `${rec.cleared}/${festTotalStages()}`, 'data-action="fest-hub-open" data-value="adventure"', c.chests.length),
-    tile('boss', 'World Boss', img('icon_boss'), boss ? (boss.unlocked ? `${boss.triesLeft}/${boss.perDay} essais` : `🔒 étape ${boss.unlockStage}`) : 'Bientôt', boss ? 'data-action="fest-boss14"' : 'disabled', c.tiers.length),
+    tile('boss', 'World Boss', img('icon_boss'), boss ? (boss.defeated ? 'Vaincu ✓' : boss.unlocked ? `${boss.triesLeft}/${boss.perDay} essais` : `🔒 étape ${boss.unlockStage}`) : 'Bientôt', boss ? 'data-action="fest-boss14"' : 'disabled', c.tiers.length),
     tile('survival', 'Survie', img('icon_heart'), sv ? `Record : vague ${sv.best}` : 'Bientôt', sv ? 'data-action="fest-survival"' : 'disabled', c.waves.length),
     tile('challenges', 'Défis', img('icon_damage'), ch ? `${ch.cleared}/${ch.list.length} réussis` : 'Bientôt', ch ? 'data-action="fest-exp-side" data-value="challenges"' : 'disabled', 0),
     tile('missions', 'Missions', img('icon_book'), c.missions ? `${c.missions} à récupérer` : 'Jour · Événement · Boss', 'data-action="fest-go" data-value="hub:missions"', c.missions),

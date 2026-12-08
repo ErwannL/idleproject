@@ -31,11 +31,14 @@ const starsOf = (state) => expeditionStatus(state)?.byStage ?? {};
 const worldName = (f, wi) => f.regions?.[wi] ?? EXP_WORLDS[wi]?.name ?? `Monde ${wi + 1}`;
 const worldOf = (n) => Math.min(FEST_RULES.map.regions - 1, Math.floor((n - 1) / PER));
 
-// Première étape à faire : la première qui n'a pas 3 étoiles (jamais au-delà de la prochaine étape ouverte). null : tout est à 3 étoiles.
+// Première étape à faire : la prochaine étape jamais franchie ; une fois les 30 franchies, la première qui n'a pas 3 étoiles.
+// null : tout est à 3 étoiles. (Test du grand événement : avant, la course repartait de la 1re étape sans 3 étoiles, donc
+// rejouait 20 étapes déjà franchies à chaque fois que la courbe du gardien rend les 3 étoiles difficiles. Rejouer reste possible sur la carte.)
 export function runStart(state) {
   const cleared = festRecord(state)?.cleared ?? 0;
+  if (cleared < TOTAL) return cleared + 1;
   const by = starsOf(state);
-  for (let n = 1; n <= Math.min(TOTAL, cleared + 1); n++) if ((by[n] ?? 0) < 3) return n;
+  for (let n = 1; n <= TOTAL; n++) if ((by[n] ?? 0) < 3) return n;
   return null;
 }
 

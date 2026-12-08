@@ -53,7 +53,10 @@ export function challengeStatus(state, now = liveNow()) {
 function challengeNumbers(state, c, power, now) {
   const seconds = c.seconds + relicBonus(state, 'challengeSeconds', now);
   const dmg = (challengeMod(c, 'heroDamage') ?? 1) * (1 + relicBonus(state, 'challengeDamage', now));
-  const hp = Math.min(power.hpOf(festStageLevel(state, c.stage)), festGuardianPreview(state, c.stage, now) ?? Infinity) /* v10.25 : force de référence prise à l'Expédition */ * (challengeMod(c, 'enemyHp') ?? 1) * (challengeMod(c, 'instantRage') ? 1.2 : 1);
+  // Test du grand événement : le gardien suit la courbe de l'Expédition (force figée au 1er combat) quand elle est connue ;
+  // avant, min(PV du niveau du record, courbe) rendait chaque Défi gagné « en moins d'une seconde ».
+  const base = festGuardianPreview(state, c.stage, now) ?? power.hpOf(festStageLevel(state, c.stage));
+  const hp = base * (challengeMod(c, 'enemyHp') ?? 1) * (challengeMod(c, 'instantRage') ? 1.2 : 1);
   return { seconds, hp, dealt: power.dps * dmg * seconds };
 }
 // v10.27.0 (D) : aperçu sans rien modifier → { need, have, ratio, win, seconds } ou null.

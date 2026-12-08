@@ -433,6 +433,7 @@ export const patterns1031F = (lookup) => {
     P("Le niveau est commun à toute l'équipe : chaque compagnon obtenu arrive directement au niveau #. Pour progresser encore : les étoiles (copies), l'éveil et les compétences.", "The level is shared by the whole team: every companion you get starts directly at level $1. To progress further: stars (copies), awakening and skills."),
     P("Le niveau est commun à toute l'équipe : chaque familier obtenu arrive directement au niveau #. Pour progresser encore : les étoiles (copies), l'éveil et les compétences.", "The level is shared by the whole team: every pet you get starts directly at level $1. To progress further: stars (copies), awakening and skills."),
     P("# gemmes et # autres récompenses", "$1 gems and $2 more rewards"),
+    P("# gemmes et # autre récompense", "$1 gems and $2 more reward"),
     P("# autres à découvrir", "$1 more to discover"),
     P("#/# boss découverts · pouvoirs actifs #/#", "$1/$2 bosses discovered · active powers $3/$4"),
     P("#/# paliers · bonus permanent +# % dégâts et +# % or", "$1/$2 tiers · permanent bonus +$3% damage and +$4% gold"),

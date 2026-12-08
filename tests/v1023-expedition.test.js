@@ -20,7 +20,10 @@ const strong = { dps: 200, hpOf }; // 1000 / 6000 → 3 étoiles
 const mid = { dps: 60, hpOf }; // 1000 / 1800 → 2 étoiles
 const weak = { dps: 40, hpOf }; // 1000 / 1200 → 1 étoile
 const fresh = () => { resetLive(); const s = createNewState(); s.maxStage = 100; return s; };
-const clearTo = (s, n, p = strong, now = D1) => { for (let i = festRecord(s, now).cleared + 1; i <= n; i++) assert.equal(festFight(s, i, p, now).won, true); };
+// Test du grand événement : le gardien suit la courbe 0,25 + 0,035 n de la force figée au 1er combat (data/fest.js guardianV2).
+// `grow(i)` : un joueur qui progresse assez pour faire 3 étoiles à l'étape i (force de référence : 200).
+const grow = (i) => ({ dps: 200 * Math.max(1, 3 * (0.25 + 0.035 * i)), hpOf });
+const clearTo = (s, n, p = null, now = D1) => { for (let i = festRecord(s, now).cleared + 1; i <= n; i++) assert.equal(festFight(s, i, p ?? grow(i), now).won, true); };
 
 test('C-1 : 1 à 3 étoiles selon le temps restant au combat', () => {
   assert.equal(starsFor(6000, 1000), 3);
@@ -33,7 +36,8 @@ test('C-1 : 1 à 3 étoiles selon le temps restant au combat', () => {
 test('C-1 : festFight note les étoiles, on garde le meilleur en rejouant (sans monnaie)', () => {
   const s = fresh();
   assert.equal(currentFest(D1).kind, 'grand');
-  // v10.25 : le gardien est calé sur la force du 1er combat (40 × 30 s × 0,45 = 540 PV < 1000) → 1200 / 540 : 2 étoiles.
+  // Test du grand événement : force de référence 60 → gardien de l'étape 1 = 60 × 30 s × 0,285 = 513 PV → 1200 / 513 : 2 étoiles.
+  festRecord(s, D1).powerRef = 60;
   const r1 = festFight(s, 1, weak, D1);
   assert.equal(r1.stars.stars, 2);
   const coins = festRecord(s, D1).coins;
@@ -89,7 +93,7 @@ test('C-1 : héros gratuit aux étapes 10, 20, 30 par grantFreeHeroCopy (point d
   setFreeHeroGranter((st, f, key) => { calls.push([f.id, key]); return { id: 'stub', key }; });
   const s2 = fresh();
   const heroes = [];
-  for (let i = 1; i <= 30; i++) { const r = festFight(s2, i, strong, D1); if (r.hero) heroes.push(r.hero.key); }
+  for (let i = 1; i <= 30; i++) { const r = festFight(s2, i, grow(i), D1); if (r.hero) heroes.push(r.hero.key); }
   assert.deepEqual(heroes, [10, 20, 30]);
   assert.deepEqual(calls.map((c) => c[1]), [10, 20, 30]);
   assert.ok(calls.every((c) => c[0] === 'fest-2027-01-g'));
@@ -190,7 +194,8 @@ test('C-1 : CSS PC et téléphone séparés, blocs marqués dans les fichiers pa
 test('v10.25 : gardien de l\'Expédition à la mesure du joueur', () => {
   const s = fresh(); s.records = { ...(s.records ?? {}), bestStage: 480 }; s.maxStage = 5;
   const tough = { dps: 10, hpOf: () => 1e30 }; // l'ancien gardien (niveau du record) est imbattable
-  for (let n = 1; n <= 12; n++) assert.equal(festFight(s, n, tough, D1).won, true, `étape ${n}`);
-  assert.equal(festFight(s, 13, tough, D1).won, false, 'au-delà, il faut progresser');
-  assert.equal(festFight(s, 13, { dps: 20, hpOf: tough.hpOf }, D1).won, true);
+  // Test du grand événement : sans progresser, jusqu'à l'étape 21 (0,25 + 0,035 × 21 = 0,985 de la force de départ).
+  for (let n = 1; n <= 21; n++) assert.equal(festFight(s, n, tough, D1).won, true, `étape ${n}`);
+  assert.equal(festFight(s, 22, tough, D1).won, false, 'au-delà, il faut progresser');
+  assert.equal(festFight(s, 22, { dps: 20, hpOf: tough.hpOf }, D1).won, true);
 });

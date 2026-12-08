@@ -19,6 +19,7 @@ import { grantReward } from './rewards.js';
 import { trackMissions } from './missions.js';
 
 const ER = EVENT_BOSS_RULES;
+export const SCALE_MAX = 1e280; // PV du mois (≤ 2,5e9 × 1,5^version × échelle) toujours finis
 const PHASE_AT = [0.66, 0.33]; // part des PV restants où le boss passe en phase 2, puis 3
 // hpFactor du moteur (barre d'un essai = dégâts mesurés × hpFactor) : sert à retrouver les dégâts d'un essai.
 const GRAND_FIGHT_FACTOR = eventBossDef('frost_colossus')?.fight?.hpFactor ?? 1;
@@ -56,7 +57,9 @@ export function bossScale(perTry) {
   const full = Math.max(1, perTry) * ER.triesPerDay * ER.days;
   const last = EVENT_BOSS_TIERS[EVENT_BOSS_TIERS.length - 1].at;
   const s = (full * ER.fullShare) / last;
-  return Number(Math.min(1e12, Math.max(1e-7, s)).toPrecision(2));
+  // Test du grand événement : plafond relevé (1e12 → 1e280). Avec 1e12, un joueur de fin de partie (plus de ~5e19 dégâts par
+  // essai) vidait la barre des 14 jours en UN essai : boss « vaincu » le 1er jour, plus rien à faire pendant deux semaines.
+  return Number(Math.min(SCALE_MAX, Math.max(1e-7, s)).toPrecision(2));
 }
 export const bossPhase = (hpLeft, hpMax) => {
   const f = hpMax > 0 ? hpLeft / hpMax : 1;
@@ -148,8 +151,12 @@ export function finishEventBoss(state, setup, result, now = liveNow()) {
   if (damage > 0) trackMissions(state, 'boss_damage', damage);
   trackBossMechanics(state, f, result); // v10.24 lot 4bis
   const ready = bossTiers(b.version, b.scale).filter((t) => b.dealt >= t.at && !b.tiers.includes(t.at)).map((t) => t.at);
+  // Test du grand événement : `today` (dégâts du jour, l'écran de fin affichait 0), `currency` (il écrivait « écus » au lieu de
+  // la monnaie du mois) et `name` (titre « Narvalorn vaincu ! » quand la barre du mois est vidée).
+  const today = b.runs.filter((r) => r.day === setup.day).reduce((a, r) => a + r.d, 0);
   return { damage, raw, coins, record: damage > best, best: Math.max(best, damage), tiers, hpLeft, hpMax: b.hpMax,
-    phase: bossPhase(hpLeft, b.hpMax), phaseChanged: bossPhase(hpLeft, b.hpMax) !== phaseBefore, defeated: hpLeft <= 0, ready, event14: true };
+    phase: bossPhase(hpLeft, b.hpMax), phaseChanged: bossPhase(hpLeft, b.hpMax) !== phaseBefore, defeated: hpLeft <= 0, ready, event14: true,
+    today, currency: f.currency ?? '', name: eventBossDef(f.boss)?.name ?? '' };
 }
 
 // Récupère le palier `at` (dégâts cumulés atteints). Renvoie { at, given } ou null.

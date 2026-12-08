@@ -493,11 +493,13 @@ export { festBattleOpen, festBattleSpec };
 
 // ---- World Boss -------------------------------------------------------------------------------------------------
 // Barre de PV du boss dessinée : une marque par phase (seuil de PV restants), avec son nom dessous.
-function bossHpBar(gb) {
+function bossHpBar(gb, left = null) { // left : part des PV restants (World Boss du mois, barre des 14 jours), sinon barre pleine
   const ph = gb.fight?.phases ?? [];
   const marks = ph.map((p) => `<i class="fh-hp-mark" style="left:${Math.round(p.at * 100)}%"></i>`).join('');
   const names = ph.map((p) => `<span class="fh-hp-phase" style="left:${Math.round(p.at * 100)}%"><b class="num">${Math.round(p.at * 100)} %</b><small>${escapeHtml(p.name)}</small></span>`).join('');
-  return `<div class="fh-hp"><div class="fh-hp-bar" role="img" aria-label="PV du boss"><i class="fh-hp-fill"></i>${marks}</div>${ph.length ? `<div class="fh-hp-names">${names}</div>` : ''}</div>`;
+  const fill = left === null ? '' : ` style="width:${(Math.max(0, Math.min(1, left)) * 100).toFixed(1)}%"`;
+  const label = left === null ? 'PV du boss' : `PV du boss : ${Math.round(Math.max(0, Math.min(1, left)) * 100)} % restants`;
+  return `<div class="fh-hp"><div class="fh-hp-bar" role="img" aria-label="${label}"><i class="fh-hp-fill"${fill}></i>${marks}</div>${ph.length ? `<div class="fh-hp-names">${names}</div>` : ''}</div>`;
 }
 
 function bossTab(state, f, hub = {}) {
@@ -517,21 +519,28 @@ function bossTab(state, f, hub = {}) {
           <span>${img('icon_boss')}<small>Palier</small><b class="num">${rep.tiers}/${WORLD_BOSS.tiers.length}</b></span>
           <span>${festCoin(f)}<small>Gagné</small><b class="num">+${formatNumber(rep.coins)}</b></span></span></div>` : '';
   const open = st.open;
+  // Test du grand événement : World Boss du mois (barre commune aux 14 jours, core/event-boss.js). Avant, un boss VAINCU
+  // affichait « Titan verrouillé · Libère l'étape 10 », et l'écran montrait les paliers du jour (25 à 100 %) de l'ancien boss
+  // au lieu des paliers du mois.
+  const e14 = st.event14 ?? null;
+  const monthTiers = e14 ? `<button type="button" class="m-btn fh-month-tiers" data-action="fest-boss14">${img('icon_chest')}<span>Paliers du mois : <b class="num">${e14.tiers.filter((t) => t.ready).length}/${e14.tiers.length}</b>${e14.tiers.some((t) => t.ready && !t.claimed) ? ' · à récupérer' : ''} ›</span></button>` : '';
   const lock = st.pause
     ? `<div class="fh-card fh-lock">${img('icon_lock')} Fermé pendant l'échange.</div>`
-    : `<div class="fh-card fh-lock">${img('icon_lock')}<span>Titan verrouillé</span>
+    : e14?.defeated
+      ? `<div class="fh-card fh-lock fh-beaten"><span>✓ ${escapeHtml(gb.name)} est vaincu ce mois-ci</span>${monthTiers}</div>`
+      : `<div class="fh-card fh-lock">${img('icon_lock')}<span>Titan verrouillé</span>
         <button type="button" class="m-btn" data-action="fest-hub-tab" data-value="adventure">Libère l'étape ${st.unlockStage} ›</button></div>`;
   return `<div class="fh-boss${open ? '' : ' fh-locked'}" style="background-image:linear-gradient(180deg,rgba(5,7,13,.05),rgba(5,7,13,.7)),${bg}">
-    <div class="fh-boss-stage"><span class="fh-boss-fig">${bossArt(f.boss, 'big')}</span>${open ? '' : `<span class="fh-boss-lock">${img('icon_lock')}</span>`}</div>
-    <div class="fh-boss-info"><small>World Boss de la fête</small><b class="fh-boss-name">${escapeHtml(gb.name)}</b>
-      ${bossHpBar(gb)}
+    <div class="fh-boss-stage"><span class="fh-boss-fig">${bossArt(f.boss, 'big')}</span>${open || e14?.defeated ? '' : `<span class="fh-boss-lock">${img('icon_lock')}</span>`}</div>
+    <div class="fh-boss-info"><small>${e14 ? 'World Boss du mois · barre commune aux 14 jours' : 'World Boss de la fête'}</small><b class="fh-boss-name">${escapeHtml(gb.name)}</b>
+      ${bossHpBar(gb, e14 ? e14.hpLeft / Math.max(1, e14.hpMax) : null)}
       ${open ? `<div class="fh-stats"><span>${img('icon_boss')}<small>Tentatives</small><span class="fh-swords" aria-label="${st.left} sur ${st.perDay}">${swords}</span></span>
         <span>${img('icon_trophy')}<small>Record</small><b class="num">${formatNumber(st.best)}</b></span>
         <span>${img('icon_damage')}<small>Aujourd'hui</small><b class="num">${formatNumber(st.today)}</b></span></div>
-        <div class="fh-tiers">${tiers}</div>
+        ${e14 ? monthTiers : `<div class="fh-tiers">${tiers}</div>`}
         <button type="button" class="m-btn-gold fh-attack" data-action="fest-boss" ${st.left ? '' : 'disabled'}>${img('icon_boss')}<span>${st.left ? 'Attaquer' : 'Reviens demain'}</span></button>
         ${report}
-        <small class="fh-help">Combat de ${WORLD_BOSS.seconds} s · +${FEST_RULES.boss.coinsBase} ${escapeHtml(f.currency)} par tentative, +${FEST_RULES.boss.coinsPerTier} par palier.</small>`
+        <small class="fh-help">Combat de ${WORLD_BOSS.seconds} s · +${FEST_RULES.boss.coinsBase} ${escapeHtml(f.currency)} par tentative, +${FEST_RULES.boss.coinsPerTier} par palier${e14 ? ' · chaque essai retire ses dégâts de la barre du mois' : ''}.</small>`
     : lock}
     </div></div>`;
 }

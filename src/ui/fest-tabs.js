@@ -140,7 +140,7 @@ export function riftTab(state, f) {
   let main;
   if (!r.open) main = `${head}<div class="fh-card fh-lock">${img('icon_lock')} Fermée pendant l'échange.</div>`;
   else if (!run) {
-    main = `${head}<div class="fh-card fh-rift-start">${img('icon_map', 'fh-rift-door')}<span><b>Prêt à entrer ?</b><small>Gardien du palier 1 : niv. ${stageLabel(riftFloorLevel(state, 1))}</small>${hearts(FEST_RULES.rift.hearts, FEST_RULES.rift.hearts)}</span>
+    main = `${head}<div class="fh-card fh-rift-start">${img('icon_map', 'fh-rift-door')}<span><b>Prêt à entrer ?</b><small>Gardien du palier 1 : aussi fort que l'étape ${stageLabel(riftFloorLevel(state, 1))}</small>${hearts(FEST_RULES.rift.hearts, FEST_RULES.rift.hearts)}</span>
       <button type="button" class="m-btn-gold" data-action="rift-start" ${r.stock > 0 ? '' : 'disabled'}>${img('icon_damage')}<span>${r.stock > 0 ? 'Entrer (1 entrée)' : 'Plus d\'entrée aujourd\'hui'}</span></button></div>
       <div class="fh-bless-list">${Object.entries(RIFT_BLESSINGS).map(([id, b]) => `<span class="fh-bless-mini">${blessArt(id)}<b>${escapeHtml(b.name)}</b><small>${nb(b.text)}</small></span>`).join('')}</div>`;
   } else if (run.offer) {
@@ -343,6 +343,9 @@ function shopCard(state, f, i, big = false, gold = big) {
   const miss = i.price - coins;
   const sold = !i.left;
   const short = !sold && !i.can;
+  // Test du grand événement : le fragment Légendaire est limité à 1 par mois (partagé avec l'étape 30 de l'Expédition). Avant,
+  // la case disait seulement « Épuisé » à un joueur qui ne l'avait jamais acheté.
+  if (sold && i.give?.ssrFragment) sub = 'Déjà obtenu ce mois-ci (1 par mois : étape 30 de l\'Expédition ou boutique)';
   return `<div class="fh-item${big ? ' feat' : ''}${i.can ? '' : ' off'}${sold ? ' sold' : ''}" data-item="${i.id}"><span class="fh-item-art">${art}</span>
     <span class="fh-item-txt"><b>${name}</b>${qty ? `<span class="fh-qty num">${qty}</span>` : ''}${sub ? `<small>${sub}</small>` : ''}<small class="num">${sold ? 'Épuisé' : `Reste ${i.left}/${i.stock}`}</small></span>
     <button type="button" class="${gold ? 'm-btn-gold' : 'm-btn'}${short ? ' fh-short' : ''}" data-action="fest-buy" data-value="${i.id}" ${i.can ? '' : 'disabled'} aria-label="Acheter pour ${i.price} ${escapeHtml(f.currency)}">${festCoin(f)}<span class="num">${i.price}</span></button>

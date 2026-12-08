@@ -353,19 +353,19 @@ export function festStageLevel(state, n) {
   return Math.max(1, Math.round(best * (R.map.stageScale.from + R.map.stageScale.per * n)));
 }
 // v10.25 : gardien de l'Expédition à la mesure du joueur (force mesurée à son 1er combat de la fête, puis figée).
+// Test du grand événement : courbe `guardianV2` (data/fest.js), seule (plus de min avec les PV du niveau du record).
+const guardianPart = (n) => { const g = R.map.guardianV2 ?? R.map.guardian; return g.from + g.per * n; };
 export function festGuardianHp(state, n, dps, now = liveNow()) {
   const f = currentFest(now);
   if (!f) return Infinity;
   const rec = ensure(state, f);
   if (!(rec.powerRef > 0) && dps > 0) rec.powerRef = dps;
-  const g = R.map.guardian;
-  return Math.max(1, (rec.powerRef || dps || 1) * R.map.fightSeconds * (g.from + g.per * n));
+  return Math.max(1, (rec.powerRef || dps || 1) * R.map.fightSeconds * guardianPart(n));
 }
 export function festGuardianPreview(state, n, now = liveNow()) {
   const f = currentFest(now);
   const ref = f ? ensure(state, f).powerRef : 0;
-  const g = R.map.guardian;
-  return ref > 0 ? ref * R.map.fightSeconds * (g.from + g.per * n) : null;
+  return ref > 0 ? ref * R.map.fightSeconds * guardianPart(n) : null;
 }
 // v10.26.0 (G) : avant le combat, mêmes calculs que festFight (PV du gardien et dégâts en `fightSeconds`), sans rien modifier.
 // `power` = { dps, hpOf(stage) } comme festFight. → { need, have, ratio, win } ou null si la fête n'est pas une grande fête.
@@ -373,9 +373,8 @@ export function festFightPreview(state, n, power, now = liveNow()) {
   const f = currentFest(now);
   if (!f || f.kind !== 'grand' || !(power?.dps >= 0)) return null;
   const ref = ensure(state, f).powerRef;
-  const g = R.map.guardian;
-  const newHp = Math.max(1, (ref > 0 ? ref : power.dps || 1) * R.map.fightSeconds * (g.from + g.per * n));
-  const need = Math.min(power.hpOf(festStageLevel(state, n)), newHp);
+  const newHp = Math.max(1, (ref > 0 ? ref : power.dps || 1) * R.map.fightSeconds * guardianPart(n));
+  const need = power.dps > 0 || ref > 0 ? newHp : power.hpOf(festStageLevel(state, n)); // test du grand événement : la courbe seule
   const have = power.dps * R.map.fightSeconds * (1 + relicBonus(state, 'expeditionDamage', now));
   return { need, have, ratio: need > 0 ? have / need : 1, win: have >= need };
 }
@@ -390,7 +389,8 @@ export function festFight(state, n, power, now = liveNow()) {
   // v10.23 lot C-1 : une étape déjà franchie se rejoue pour les étoiles (sans monnaie).
   const replay = n >= 1 && n <= rec.cleared;
   if ((!replay && n !== rec.cleared + 1) || n > festTotalStages()) return { error: 'locked' };
-  const hp = Math.min(power.hpOf(festStageLevel(state, n)), festGuardianHp(state, n, power.dps, now)); // v10.25 : jamais plus dur qu'avant
+  // Test du grand événement : la courbe seule (avant : min avec les PV du niveau du record, toujours bien plus faibles).
+  const hp = power.dps > 0 || ensure(state, f).powerRef > 0 ? festGuardianHp(state, n, power.dps, now) : power.hpOf(festStageLevel(state, n));
   const dealt = power.dps * R.map.fightSeconds * (1 + relicBonus(state, 'expeditionDamage', now)); // v10.23 lot C-1 : relique
   if (dealt < hp) return { won: false, dealt, hp };
   const stars = expeditionStars(state, f, n, dealt, hp); // v10.23 lot C-1

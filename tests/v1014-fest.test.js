@@ -120,7 +120,9 @@ test('grande fête : Carte du héros (bonus du héros du mois), World Boss dès 
   s.companions.equipped = ['seraphine']; // v10.23 lot C-4 : vedette de février
   const r2 = festFight(s, 2, strong, t);
   assert.equal(r2.reward.coins, Math.round(FEST_RULES.map.stageCoins * (1 + FEST_RULES.map.featuredBonus)));
-  for (let n = 3; n <= 30; n += 1) assert.ok(festFight(s, n, strong, t).won);
+  // Test du grand événement : le gardien suit la force de départ (étape 30 = 1,3 ×) → le héros doit progresser.
+  const grown = { dps: 2e12, hpOf: () => 1 };
+  for (let n = 3; n <= 30; n += 1) assert.ok(festFight(s, n, grown, t).won);
   assert.equal(s.economy.wallet.ssrFragment, 1, 'fragment à l\'étape 30');
   assert.equal(festFight(s, 1, { dps: 0, hpOf: () => 1 }, t).won, false); // v10.23 lot C-1 : une étape franchie se rejoue (étoiles), sans monnaie
   assert.equal(festFight(s, 31, strong, t).error, 'locked');

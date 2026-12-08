@@ -8,6 +8,9 @@ import { WORLD_BOSS, WorldBossFight } from '../core/world-boss.js';
 import { WorldBossScene, PHASE_COLORS } from '../render/world-boss-scene.js';
 import { formatNumber } from '../core/format.js';
 import { walletIcon } from './panels/shop.js';
+import { festCoin } from './panels/event.js'; // test du grand événement : monnaie du mois sur l'écran de fin
+import { currentFest } from '../core/fest.js';
+const festCoinIcon = () => { const f = currentFest(); return f ? festCoin(f) : walletIcon('eventCoins'); };
 import { reduceMotion } from './prefs.js';
 import { escapeHtml, icon } from './common.js';
 import { companionById } from '../core/companions.js';
@@ -64,6 +67,26 @@ export function endHtml(sum, left, WORLD_BOSS) { // v10.3.1 : repris par le Boss
         <button class="btn btn-primary wb-close" type="button">Fermer</button></div></div>`;
   }
   const tiers = WORLD_BOSS.tiers.map((t, i) => `<span class="wb-tier${i < sum.tiers ? ' on' : ''}"><b class="num">${pct(t)}</b>${i < sum.tiers ? ' ✓' : ''}</span>`).join('');
+  // Test du grand événement : World Boss du mois (barre commune aux 14 jours). Avant : « Dégâts du jour 0 », « +15 écus »
+  // (au lieu de Flocons) et « Plus de tentative aujourd'hui » quand le boss venait d'être VAINCU.
+  if (sum.event14) {
+    const leftPct = sum.hpMax > 0 ? Math.max(0, Math.min(100, (sum.hpLeft / sum.hpMax) * 100)) : 0;
+    const title = sum.defeated ? `${escapeHtml(sum.name || 'Le boss')} est vaincu !` : sum.record ? 'Nouveau record !' : 'Tentative terminée';
+    const foot = sum.defeated ? '<span class="muted">Barre du mois vidée : récupère tes paliers (Récompenses).</span>'
+      : left > 0 ? `<button class="btn btn-gold wb-again" type="button"><span>Réessayer</span> (<b class="num">${left}</b>)</button>` : '<span class="muted">Plus de tentative aujourd\'hui : reviens demain.</span>';
+    return `<div class="wb-end-card">
+      <div class="wb-end-title"><span${sum.record || sum.defeated ? ' class="wb-record"' : ''}>${title}</span></div>
+      <div class="wb-end-dmg"><span>Dégâts de la tentative</span><b class="num">${formatNumber(sum.damage)}</b></div>
+      <div class="wb-end-grid">
+        <div><span>Meilleur essai</span><b class="num">${formatNumber(sum.best)}</b></div>
+        <div><span>Dégâts du jour</span><b class="num">${formatNumber(sum.today ?? sum.damage)}</b></div>
+      </div>
+      <p class="muted">Barre du mois : <b class="num">${leftPct < 1 && leftPct > 0 ? '< 1' : Math.round(leftPct)} %</b> restants</p>
+      <div class="wb-end-coins">${festCoinIcon()}<b class="num">+${formatNumber(sum.coins)}</b> <span>${escapeHtml(sum.currency || 'monnaie de la fête')}</span></div>
+      <div class="wb-end-btns">${foot}
+        <button class="btn btn-primary wb-close" type="button">Fermer</button></div>
+    </div>`;
+  }
   return `<div class="wb-end-card">
       <div class="wb-end-title">${sum.record ? '<span class="wb-record">Nouveau record !</span>' : '<span>Tentative terminée</span>'}</div>
       <div class="wb-end-dmg"><span>Dégâts de la tentative</span><b class="num">${formatNumber(sum.damage)}</b></div>
