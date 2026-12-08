@@ -37,6 +37,9 @@ import { EXP_WORLDS } from '../render/fest-battle-scene.js';
 import { BG } from '../render/bg.js';
 import { festGuardian } from '../render/fest-battle-scene.js';
 import { expeditionStatus } from '../core/event-expedition.js';
+import { eventBossStatus } from '../core/event-boss.js'; // v10.39 : pastilles calculées au même endroit (festBadges)
+import { COMPANION_ROLES } from '../data/synergies.js';
+import { onExpedition, teamSlotsOf } from '../core/companions.js';
 import { challengePreview, challengeStatus } from '../core/event-challenges.js';
 import { ROLES } from '../data/synergies.js';
 import { BOSSES, ENEMIES } from '../data/enemies.js';
@@ -52,6 +55,7 @@ const TABS = {
     { id: 'boss', label: 'World Boss', art: null },
     { id: 'rift', label: 'Brèche', art: `${A1014}fest_tab_rift.png` },
     { id: 'survival', label: 'Survie', art: null }, // v10.23 lot C-3 : Survie des Compagnons (icône : dessin à faire)
+    { id: 'challenges', label: 'Défis', art: null, icon: 'icon_damage' }, // v10.39 : les Défis ont leur onglet, au même rang que la tuile de la page Événement
     { id: 'missions', label: 'Missions', art: `${A1014}fest_tab_missions.png` },
     { id: 'shop', label: 'Boutique', art: `${A1014}fest_tab_shop.png` },
   ],
@@ -155,22 +159,55 @@ export function renderFestHub(ui) {
   }
 }
 
+
+// v10.39 : PASTILLES ROUGES, calculées ici et nulle part ailleurs (le hub et la page Événement lisent la même liste).
+// Règle : d'abord ce qu'il y a à récupérer ; à défaut, ce qu'il reste à jouer aujourd'hui (essais du boss, de la Survie).
+// Renvoie { adventure, boss, rift, survival, challenges, missions, shop, path, secondary } (nombres, 0 = pas de pastille).
+export function festBadges(state, f, now = liveNow()) {
+  const safe = (fn, dflt = null) => { try { return fn(); } catch { return dflt; } };
+  const missions = safe(() => festMissionList(festMissions(state, now)).filter((x) => x.ready).length, 0);
+  const rift = safe(() => riftStatus(state, now));
+  const steps = safe(() => [...festSummonSteps(state, now), ...festPath(state, now)].filter((s) => s.reached && !s.claimed).length, 0);
+  const chests = safe(() => expeditionStatus(state, now)?.chests?.filter((c) => c.ready).length ?? 0, 0);
+  const wb = safe(() => festBossStatus(state, now));
+  const month = safe(() => eventBossStatus(state, now));
+  const tiers = month?.tiers?.filter((t) => t.ready && !t.claimed).length ?? 0;
+  const sv = safe(() => survivalStatus(state, now));
+  const waves = sv?.rewards?.filter((x) => x.ready).length ?? 0;
+  const ch = safe(() => challengeStatus(state, now));
+  return {
+    missions,
+    rift: rift?.open && rift.stock > 0 && !rift.run ? rift.stock : 0,
+    adventure: steps + chests,
+    path: steps,
+    boss: tiers || (wb?.open ? wb.left : 0),
+    survival: sv?.open ? waves || (sv.run ? 0 : sv.triesLeft) : 0,
+    challenges: ch?.play ? ch.list.filter((c) => c.open && !c.done).length : 0,
+    shop: 0,
+    secondary: safe(() => secondaryReadyCount(state), 0) + (f?.kind === 'light' && rift?.open && rift.stock > 0 && !rift.run ? 1 : 0), // v10.23 lot D-1
+  };
+}
+
+// v10.39 : EMPLACEMENT du « résumé du jour » (en haut du hub). La donnée vient de core/fest.js (agent 7) ; tant qu'elle manque,
+// rien ne s'affiche. Forme attendue : { items: [{ text, tab }], done } où `tab` = onglet du hub à ouvrir ; `done` = tout est fait.
+export function daySummaryHtml(sum) {
+  if (!sum || (!sum.done && !sum.items?.length)) return '';
+  if (sum.done) return '<div class="fh-day done" role="status"><b>Tout est fait pour aujourd\'hui ✓</b></div>';
+  const items = sum.items.map((i) => `<button type="button" class="fh-day-it" data-action="fest-hub-tab" data-value="${escapeHtml(i.tab)}">${escapeHtml(i.text)}</button>`).join('');
+  return `<div class="fh-day" role="status"><small>Aujourd'hui :</small>${items}</div>`;
+}
+// Source du résumé : à brancher sur la fonction de core/fest.js quand elle existera (le chef transmet son nom).
+const daySummaryOf = (state, f, now) => null; // eslint-disable-line no-unused-vars
+
 function hubHtml(state, f, tab, hub = {}) {
   const now = liveNow();
   const rec = festRecord(state);
   const timer = f.phase === 'play' ? `⏳ ${festLeft(f.playEnd - now)}` : `🔁 Échange · ${festLeft(f.end - now)}`;
   const bg = tab === 'rift' || (tab === 'secondary' && f.secondaryMode === 'rift') /* v10.23 lot D-1 */ ? `${A1014}fest_rift_bg.png` : f.art?.key ?? (f.kind === 'grand' ? bgOf(f.zone) : `${A106}event_lights_key.png`);
-  const m = festMissions(state);
-  const missionsReady = festMissionList(m).filter((x) => x.ready).length;
-  const rift = riftStatus(state);
-  const steps = [...festSummonSteps(state), ...festPath(state)].filter((s) => s.reached && !s.claimed).length;
-  const wb = festBossStatus(state);
-  const badge = { missions: missionsReady, rift: rift?.open && rift.stock > 0 && !rift.run ? rift.stock : 0, adventure: steps, path: steps, boss: wb?.open ? wb.left : 0,
-    secondary: secondaryReadyCount(state) + (f.kind === 'light' && rift?.open && rift.stock > 0 && !rift.run ? 1 : 0) }; // v10.23 lot D-1
-  { const sv = survivalStatus(state); badge.survival = sv?.open ? sv.rewards.filter((x) => x.ready).length || (sv.run ? 0 : sv.triesLeft) : 0; } // v10.23 lot C-3
-  const navOn = tab === 'challenges' ? 'adventure' : tab; // v10.27.0 (D) : la page des Défis dépend de l'Aventure
+  const badge = festBadges(state, f, now); // v10.39 : une seule fonction pour le hub et la page Événement
+  const navOn = tab; // v10.39 : les Défis ont leur onglet
   const nav = tabsOf(f, state).map((t) => { // v10.23 lot D-1 : tabsOf
-    const art = t.id === 'boss' ? bossArt(f.boss, 'mini') : !t.art ? img('icon_heart') : `<img class="px" src="${t.art}" alt="">`;
+    const art = t.id === 'boss' ? bossArt(f.boss, 'mini') : !t.art ? img(t.icon ?? 'icon_heart') : `<img class="px" src="${t.art}" alt="">`;
     return `<button type="button" class="fh-tab${t.id === navOn ? ' on' : ''}" data-action="fest-hub-tab" data-value="${t.id}" aria-pressed="${t.id === navOn}">
       <span class="fh-tab-art">${art}</span><b>${t.label}</b>${badge[t.id] ? `<i class="fh-badge num">${badge[t.id]}</i>` : ''}</button>`;
   }).join('');
@@ -190,8 +227,9 @@ function hubHtml(state, f, tab, hub = {}) {
       <button type="button" class="fh-close" data-action="fest-hub-close" aria-label="Fermer">✕</button>
     </header>
     ${pause}
+    ${daySummaryHtml(daySummaryOf(state, f, now))}
     <main class="fh-main">${body(state, f, hub)}</main>
-    <nav class="fh-nav">${nav}</nav>`;
+    <nav class="fh-nav${tabsOf(f, state).length > 6 ? ' fh-n7' : ''}">${nav}</nav>`;
 }
 
 // Fiche « ? » : la fête en 4 lignes (rythme, monnaie, échange, conversion en éclats).
@@ -344,7 +382,7 @@ function adventure(state, f, hub = {}) {
     ? `<div class="fh-card fh-fight${lost ? ' lost' : ''}${shake}">
         <span class="fh-fight-info"><span class="fh-fight-top"><span class="fh-foe-pic">${guardianImg(g, 'fh-foe-img')}</span><span class="fh-fight-name"><b>Étape ${sel}${replay ? ' · déjà franchie' : ''}</b><small>${escapeHtml(f.regions?.[ri] ?? '')} · ${escapeHtml(g.rank)} : ${escapeHtml(g.name)}</small>${starLine}</span>${back}</span>
           ${powerGauge(state, sel, M.fightSeconds) || `<span class="fh-power">${(() => { const hp = festGuardianPreview(state, sel); return hp ? `Gardien : ${formatNumber(hp)} PV max` : 'Gardien à ta mesure'; })()}</span><small>combat de ${M.fightSeconds} s</small>`}</span>
-        <span class="fh-fight-btns">${lost ? '<button type="button" class="m-btn fh-upgrade" data-action="fest-hub-go" data-value="forge">Améliorer ›</button>' : ''}${quick}
+        <span class="fh-fight-btns">${lost ? '<button type="button" class="m-btn fh-upgrade" data-action="open-tab" data-value="forge">Améliorer ›</button>' : ''}${quick}
           <button type="button" class="m-btn-gold${replay ? '' : ' fh-run'}" data-action="${replay ? 'fest-fight' : 'fest-run'}"${replay ? ` data-value="${sel}"` : ''} ${open ? '' : 'disabled'}>${img('icon_map')}<span>${replay ? 'Rejouer' : `Partir en expédition › Étape ${runFrom}`}</span></button></span></div>` /* v10.28.0 B2 : course continue */
     : '<div class="fh-card good">Carte terminée : bravo !</div>';
   // Bonus du héros du mois : badge vert dans l'équipe, sinon il propose de le mettre dans l'équipe ou de l'invoquer.
@@ -352,7 +390,7 @@ function adventure(state, f, hub = {}) {
   const pct = `+${Math.round(M.featuredBonus * 100)} % de ${escapeHtml(f.currency)}`;
   const owned = Boolean(state.companions?.owned?.[f.featured]);
   const badge = bonus ? `<span class="fh-bonus on"><b>✓ ${pct}</b><small>Dans l'équipe</small></span>`
-    : open ? `<button type="button" class="fh-bonus act" data-action="fest-hub-go" data-value="${owned ? 'companions' : 'summon'}"><b>${pct}</b><small>${owned ? 'Mettre dans l\'équipe ›' : 'Invoquer ›'}</small></button>`
+    : open ? `<button type="button" class="fh-bonus act" data-action="open-tab" data-value="${owned ? 'companions' : 'summon'}"><b>${pct}</b><small>${owned ? 'Mettre dans l\'équipe ›' : 'Invoquer ›'}</small></button>`
       : `<span class="fh-bonus"><b>${pct}</b><small>avec le héros dans l'équipe</small></span>`;
   // v10.27.0 (B4) : sur PC, la fiche de combat passe à droite, sous le héros du mois : les 3 régions se voient en entier.
   const pc = pcScreen();
@@ -424,6 +462,34 @@ function challengesTab(state, f) {
 }
 
 // ---- v10.27.0 : actions de l'Expédition et des Défis (appelées par ui.js) ---------------------------------------------
+// v10.39 : sortir de l'écran de la fête vers un onglet du jeu. Si la page Événement est ouverte dessous, elle est fermée aussi :
+// restée ouverte (ui.events), elle gardait la scène « couverte » (main.js) : la petite vue du combat en haut restait figée, noire.
+function leaveTo(ui, tab) {
+  closeFestHub(ui);
+  if (ui.events) { ui.events = null; ui.root?.querySelector('.ev1023')?.remove(); }
+  ui.openTab(tab);
+}
+
+// v10.39 : « Préparer l'équipe » d'un défi. `value` = 'mage' (seulement des Mages) ou '!healer' (aucun Soutien).
+// Calcule les personnages à mettre ou retirer ; ne touche pas à la partie. Les familiers ne comptent pas (comme teamProblem).
+// Renvoie { remove: [ids], add: [ids], team: [ids finals], role, without, none } (none : aucun personnage possédé du bon rôle).
+export function challengeTeamPlan(state, value) {
+  const without = String(value).startsWith('!');
+  const role = String(value).replace('!', '');
+  const owned = state.companions?.owned ?? {};
+  const equipped = state.companions?.equipped ?? [];
+  const rank = (id) => (owned[id]?.stars ?? 0) * 1000 + (owned[id]?.level ?? 1);
+  const allies = Object.keys(owned).filter((id) => COMPANION_ROLES[id] && owned[id]);
+  const fits = (id) => (without ? COMPANION_ROLES[id] !== role : COMPANION_ROLES[id] === role);
+  const slots = teamSlotsOf(state).ally;
+  const keep = equipped.filter((id) => COMPANION_ROLES[id] && fits(id));
+  const pool = allies.filter((id) => fits(id) && !keep.includes(id) && !onExpedition(state, id)).sort((a, b) => rank(b) - rank(a));
+  const add = pool.slice(0, Math.max(0, slots - keep.length));
+  const remove = equipped.filter((id) => COMPANION_ROLES[id] && !fits(id));
+  const none = !keep.length && !add.length;
+  return { remove, add, team: [...equipped.filter((id) => !remove.includes(id)), ...add], role, without, none };
+}
+
 // Renvoie true si l'action est traitée.
 export function festHubAction(ui, action, value) {
   const hub = ui.festHub;
@@ -431,7 +497,7 @@ export function festHubAction(ui, action, value) {
     case 'fest-fight': { // « Combattre » / « Rejouer » : le combat à l'écran
       const n = Number(value);
       const r = openFestBattle(ui, { kind: 'stage', n }, {
-        upgrade: () => { closeFestHub(ui); ui.openTab('forge'); },
+        upgrade: () => leaveTo(ui, 'forge'),
         done: (res) => {
           if (!ui.festHub) return;
           ui.festHub.lost = res?.won === false ? { n, at: Date.now() } : null;
@@ -447,7 +513,7 @@ export function festHubAction(ui, action, value) {
     }
     case 'fest-run': { // v10.28.0 B2 : « Partir en expédition » : course continue d'étape en étape
       const r = openExpeditionRun(ui, {
-        upgrade: () => { closeFestHub(ui); ui.openTab('forge'); },
+        upgrade: () => leaveTo(ui, 'forge'),
         done: () => { if (!ui.festHub) return; ui.festHub.sel = 0; ui.festHub.lost = null; ui.invalidate(); renderFestHub(ui); },
       });
       if (r?.error === 'pause') ui.toast('Échange en cours : les combats sont fermés.');
@@ -468,22 +534,24 @@ export function festHubAction(ui, action, value) {
     case 'fest-challenge': {
       if (!value) { if (ui.festHub) festHubTab(ui, 'challenges'); else openFestHub(ui, 'challenges'); return true; }
       const r = openFestBattle(ui, { kind: 'challenge', id: value }, {
-        upgrade: () => { closeFestHub(ui); ui.openTab('forge'); },
+        upgrade: () => leaveTo(ui, 'forge'),
         done: () => { ui.invalidate(); if (ui.festHub) renderFestHub(ui); },
       });
       if (r?.error === 'team') ui.toast(r.problem, '#ff8a6a');
       else if (r?.error === 'pause') ui.toast('Échange en cours : les combats sont fermés.');
       return true;
     }
-    case 'fest-team-prep': { // « Préparer l'équipe » : Compagnons, filtre du rôle posé (Mages, ou « sans Soutien »)
-      const v = ui.view;
-      v.compRole = value || null;
-      v.compRar = null; v.compEl = null;
-      v.compTab = 'ally';
-      const role = String(value).replace('!', '');
-      ui.toast(String(value).startsWith('!') ? `Défi : retire les ${ROLES[role]?.label ?? role}s de l'équipe` : `Défi : garde seulement des ${ROLES[role]?.label ?? role}s dans l'équipe`, '#f2d083');
-      closeFestHub(ui);
-      ui.openTab('companions');
+    case 'fest-team-prep': { // v10.39 : « Préparer l'équipe » compose l'équipe du défi et reste sur la page des Défis
+      const plan = challengeTeamPlan(ui.state, value);
+      const label = ROLES[plan.role]?.label ?? plan.role;
+      if (plan.none) { ui.toast(`Tu n'as aucun ${label} à mettre dans l'équipe.`, '#ff8a6a'); return true; }
+      // Retire d'abord (la place se libère), puis ajoute les meilleurs : les actions du jeu enregistrent et rafraîchissent.
+      for (const id of plan.remove) ui.actions.toggleCompanion(id);
+      for (const id of plan.add) ui.actions.toggleCompanion(id);
+      const n = plan.team.filter((id) => COMPANION_ROLES[id]).length;
+      ui.toast(plan.without ? `Équipe prête : plus aucun ${label}.` : `Équipe prête : ${n} ${label}${n > 1 ? 's' : ''}.`, '#9fe0a0');
+      ui.invalidate();
+      if (ui.festHub) renderFestHub(ui);
       return true;
     }
     default: return false;

@@ -1,0 +1,28 @@
+/* v10.39 (agent 5, événement : cohérence) : 7 tuiles sur la page Événement (Brèche ajoutée), 7 onglets dans le hub (Défis ajouté),
+   emplacements du résumé du jour et des meilleurs essais. Sélecteurs à 6 × #app pour passer devant v1038-cadres.css. */
+
+/* Page Événement, PC : 4 colonnes × 2 rangées ; la Boutique (7e tuile) prend deux colonnes pour fermer la grille. */
+#app#app#app#app#app#app:not(.m-phone) .ev1023.ev-page .ev-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; }
+#app#app#app#app#app#app:not(.m-phone) .ev1023.ev-page .ev-tile.t-shop { grid-column: span 2; }
+/* Page Événement, téléphone : 2 colonnes ; la Boutique, seule sur la dernière rangée, prend la largeur entière. */
+#app#app#app#app#app#app.m-phone .ev1023 .ev-tile.t-shop { grid-column: span 2; }
+
+/* Hub, téléphone : 7 onglets = 4 puis 3 (au lieu de 3 + 3 + 1), chacun avec l'icône au-dessus du nom, 44 px de haut au moins. */
+#app#app#app#app#app#app.m-phone .fest-hub .fh-nav.fh-n7 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#app#app#app#app#app#app.m-phone .fest-hub .fh-nav.fh-n7 > .fh-tab { flex-direction: column; gap: 1px; min-height: 48px; padding: 3px 1px; }
+#app#app#app#app#app#app.m-phone .fest-hub .fh-nav.fh-n7 > .fh-tab b { font-size: 11px; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#app#app#app#app#app#app.m-phone .fest-hub .fh-nav.fh-n7 > .fh-tab .fh-tab-art { transform: scale(.8); margin: -3px 0; }
+
+/* Résumé du jour (haut du hub) : une ligne de boutons ; rien s'il n'y a pas de donnée. */
+#app#app#app#app#app#app .fest-hub .fh-day { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 12px; background: rgba(11,17,36,.92); border-bottom: 1.5px solid #2c3a66; }
+#app#app#app#app#app#app .fest-hub .fh-day small { color: #b9c4e0; font-size: 12px; }
+#app#app#app#app#app#app .fest-hub .fh-day .fh-day-it { min-height: 44px; padding: 4px 10px; border-radius: 999px; border: 1.5px solid #c9a14a; background: #1a2347; color: #fff; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+#app#app#app#app#app#app .fest-hub .fh-day.done b { color: #9fe0a0; font-size: 13px; }
+
+/* Meilleurs essais du mois (écran de fin du World Boss du mois). */
+.wb-top { margin: 6px 0; text-align: left; }
+.wb-top > span { display: block; font-size: 12px; color: #b9c4e0; margin-bottom: 2px; }
+.wb-top ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.wb-top li { display: grid; grid-template-columns: 22px 1fr auto auto; align-items: center; gap: 8px; font-size: 13px; padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,.05); }
+.wb-top li.wb-top-new { background: rgba(255,210,63,.18); outline: 1px solid #ffd23f; }
+.wb-top li i { font-style: normal; font-size: 11px; font-weight: 800; color: #ffd23f; }

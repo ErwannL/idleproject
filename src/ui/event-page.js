@@ -6,7 +6,7 @@
 // Actions des autres lots, branchées par leur nom : fest-hub-open (Carte, Missions, Boutique), fest-boss14 (C-2),
 // fest-survival (C-3), fest-exp-side challenges (C-1), fest-exp-chest (C-1), fest-boss14-tier (C-2), fest-survival claim (C-3).
 import { grandBoss } from '../data/grand-bosses.js';
-import { festMissions, festRecord, festTotalStages } from '../core/fest.js';
+import { festMissions, festRecord, festTotalStages, riftStatus } from '../core/fest.js';
 import { revealInfo } from '../core/event-heroes.js';
 import { expeditionStatus } from '../core/event-expedition.js';
 import { eventBossStatus } from '../core/event-boss.js';
@@ -17,11 +17,12 @@ import { festCycleAt } from '../data/fest.js';
 import { SECONDARY_MODES } from '../data/seasons/index.js';
 import { escapeHtml, formatNumber, img } from './common.js';
 import { festCoin, festGive, festLeft, unitArt, unitName } from './panels/event.js';
-import { bossArt } from './fest-hub.js';
+import { bossArt, festBadges } from './fest-hub.js';
 
 const safe = (fn) => { try { return fn(); } catch { return null; } };
 
-// Ce qui est à récupérer, par source (pastilles rouges).
+// Ce qui est à récupérer, par source (bouton « Récompenses »). v10.39 : les pastilles des tuiles viennent de festBadges (fest-hub.js),
+// la même fonction que celle des onglets du hub : plus de chiffres différents d'un écran à l'autre.
 export function pageClaimables(state, now = liveNow()) {
   const exp = safe(() => expeditionStatus(state, now));
   const boss = safe(() => eventBossStatus(state, now));
@@ -89,20 +90,24 @@ export function eventPageHtml(state, f, { pc = false, light = null } = {}) {
   const boss = c.boss;
   const sv = c.sv;
   const ch = safe(() => challengeStatus(state, now));
+  const rift = safe(() => riftStatus(state, now));
+  const B = festBadges(state, f, now); // v10.39 : pastilles identiques à celles du hub
   // v10.24 lot 4 : 6 tuiles illustrées (art.tiles, PixelLab) ; sans dessin, l'icône du jeu comme avant.
-  const T = f.art?.tiles ?? {};
+  const T = { rift: 'assets/ui/art1014/fest_rift_bg.png', ...(f.art?.tiles ?? {}) }; // v10.39 : la Brèche n'a pas de tuile propre au mois : le décor de la Brèche
   const tile = (id, label, icon, sub, attrs, n) => {
     const art = T[id];
     return `<button type="button" class="ev-tile t-${id}${art ? ' drawn' : ''}" ${attrs}>${art ? `<span class="ev-tile-art" style="background-image:url(${art})"></span>` : icon}
       <span class="ev-tile-txt"><b>${label}</b><small>${sub}</small></span>${badge(n)}</button>`;
   };
+  // v10.39 : mêmes modes, dans le même ordre que les onglets du hub : Expédition, World Boss, Brèche, Survie, Défis, Missions, Boutique.
   const tiles = [
-    tile('adventure', 'Expédition', img('icon_map'), exp ? `${exp.stars}/${exp.total} ★ · ${rec.cleared}/${festTotalStages()}` : `${rec.cleared}/${festTotalStages()}`, 'data-action="fest-hub-open" data-value="adventure"', c.chests.length),
-    tile('boss', 'World Boss', img('icon_boss'), boss ? (boss.defeated ? 'Vaincu ✓' : boss.unlocked ? `${boss.triesLeft}/${boss.perDay} essais` : `🔒 étape ${boss.unlockStage}`) : 'Bientôt', boss ? 'data-action="fest-boss14"' : 'disabled', c.tiers.length),
-    tile('survival', 'Survie', img('icon_heart'), sv ? `Record : vague ${sv.best}` : 'Bientôt', sv ? 'data-action="fest-survival"' : 'disabled', c.waves.length),
-    tile('challenges', 'Défis', img('icon_damage'), ch ? `${ch.cleared}/${ch.list.length} réussis` : 'Bientôt', ch ? 'data-action="fest-exp-side" data-value="challenges"' : 'disabled', 0),
-    tile('missions', 'Missions', img('icon_book'), c.missions ? `${c.missions} à récupérer` : 'Jour · Événement · Boss', 'data-action="fest-go" data-value="hub:missions"', c.missions),
-    tile('shop', 'Boutique', festCoin(f), escapeHtml(f.currency), 'data-action="fest-go" data-value="hub:shop"', 0),
+    tile('adventure', 'Expédition', img('icon_map'), exp ? `${exp.stars}/${exp.total} ★ · ${rec.cleared}/${festTotalStages()}` : `${rec.cleared}/${festTotalStages()}`, 'data-action="fest-hub-open" data-value="adventure"', B.adventure),
+    tile('boss', 'World Boss', img('icon_boss'), boss ? (boss.unlocked ? `${boss.triesLeft}/${boss.perDay} essais` : `🔒 étape ${boss.unlockStage}`) : 'Bientôt', boss ? 'data-action="fest-boss14"' : 'disabled', B.boss),
+    tile('rift', 'Brèche', img('icon_dungeon'), rift?.open ? (rift.stock > 0 ? `${rift.stock} essai${rift.stock > 1 ? 's' : ''}` : 'Reviens demain') : rift ? '🔒 fermée' : 'Bientôt', rift ? 'data-action="fest-go" data-value="hub:rift"' : 'disabled', B.rift),
+    tile('survival', 'Survie', img('icon_heart'), sv ? `Record : vague ${sv.best}` : 'Bientôt', sv ? 'data-action="fest-survival"' : 'disabled', B.survival),
+    tile('challenges', 'Défis', img('icon_damage'), ch ? `${ch.cleared}/${ch.list.length} réussis` : 'Bientôt', ch ? 'data-action="fest-exp-side" data-value="challenges"' : 'disabled', B.challenges),
+    tile('missions', 'Missions', img('icon_book'), B.missions ? `${B.missions} à récupérer` : 'Jour · Événement · Boss', 'data-action="fest-go" data-value="hub:missions"', B.missions),
+    tile('shop', 'Boutique', festCoin(f), escapeHtml(f.currency), 'data-action="fest-go" data-value="hub:shop"', B.shop),
   ].join('');
   const feat = f.featured;
   const featInfo = revealInfo(feat);
