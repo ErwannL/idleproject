@@ -1,0 +1,254 @@
+[
+ {
+  "mode": "avant",
+  "size": "1920x1080",
+  "level": 1,
+  "id": "aurora_blade",
+  "imgs": []
+ },
+ {
+  "mode": "avant",
+  "size": "1920x1080",
+  "level": 1,
+  "id": "snow_hunter",
+  "imgs": []
+ },
+ {
+  "mode": "avant",
+  "size": "1920x1080",
+  "level": 1,
+  "errors": []
+ },
+ {
+  "mode": "avant",
+  "size": "1920x1080",
+  "level": 20,
+  "id": "aurora_blade",
+  "imgs": [
+   {
+    "src": "assets/hd/px/awake/ally_aurora_blade.webp",
+    "ok": false,
+    "w": 0,
+    "h": 136
+   }
+  ]
+ },
+ {
+  "mode": "avant",
+  "size": "1920x1080",
+  "level": 20,
+  "id": "snow_hunter",
+  "imgs": [
+   {
+    "src": "assets/hd/px/awake/ally_snow_hunter.webp",
+    "ok": false,
+    "w": 0,
+    "h": 147
+   }
+  ]
+ },
+ {
+  "mode": "avant",
+  "size": "1920x1080",
+  "page": "festival",
+  "ysolde": "assets/ui/art1022/aurora_ysolde.png"
+ },
+ {
+  "mode": "avant",
+  "size": "1920x1080",
+  "level": 20,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ {
+  "mode": "avant",
+  "size": "1366x768",
+  "level": 1,
+  "id": "aurora_blade",
+  "imgs": []
+ },
+ {
+  "mode": "avant",
+  "size": "1366x768",
+  "level": 1,
+  "id": "snow_hunter",
+  "imgs": []
+ },
+ {
+  "mode": "avant",
+  "size": "1366x768",
+  "level": 1,
+  "errors": []
+ },
+ {
+  "mode": "avant",
+  "size": "1366x768",
+  "level": 20,
+  "id": "aurora_blade",
+  "imgs": [
+   {
+    "src": "assets/hd/px/awake/ally_aurora_blade.webp",
+    "ok": false,
+    "w": 0,
+    "h": 108
+   }
+  ]
+ },
+ {
+  "mode": "avant",
+  "size": "1366x768",
+  "level": 20,
+  "id": "snow_hunter",
+  "imgs": [
+   {
+    "src": "assets/hd/px/awake/ally_snow_hunter.webp",
+    "ok": false,
+    "w": 0,
+    "h": 108
+   }
+  ]
+ },
+ {
+  "mode": "avant",
+  "size": "1366x768",
+  "page": "festival",
+  "ysolde": "assets/ui/art1022/aurora_ysolde.png"
+ },
+ {
+  "mode": "avant",
+  "size": "1366x768",
+  "level": 20,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ {
+  "mode": "avant",
+  "size": "390x844",
+  "level": 1,
+  "id": "aurora_blade",
+  "imgs": []
+ },
+ {
+  "mode": "avant",
+  "size": "390x844",
+  "level": 1,
+  "id": "snow_hunter",
+  "imgs": []
+ },
+ {
+  "mode": "avant",
+  "size": "390x844",
+  "level": 1,
+  "errors": []
+ },
+ {
+  "mode": "avant",
+  "size": "390x844",
+  "level": 20,
+  "id": "aurora_blade",
+  "imgs": [
+   {
+    "src": "assets/hd/px/awake/ally_aurora_blade.webp",
+    "ok": false,
+    "w": 0,
+    "h": 146
+   }
+  ]
+ },
+ {
+  "mode": "avant",
+  "size": "390x844",
+  "level": 20,
+  "id": "snow_hunter",
+  "imgs": [
+   {
+    "src": "assets/hd/px/awake/ally_snow_hunter.webp",
+    "ok": false,
+    "w": 0,
+    "h": 146
+   }
+  ]
+ },
+ {
+  "mode": "avant",
+  "size": "390x844",
+  "page": "festival",
+  "ysolde": "assets/ui/art1022/aurora_ysolde.png"
+ },
+ {
+  "mode": "avant",
+  "size": "390x844",
+  "level": 20,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ {
+  "mode": "avant",
+  "size": "347x768",
+  "level": 1,
+  "id": "aurora_blade",
+  "imgs": []
+ },
+ {
+  "mode": "avant",
+  "size": "347x768",
+  "level": 1,
+  "id": "snow_hunter",
+  "imgs": []
+ },
+ {
+  "mode": "avant",
+  "size": "347x768",
+  "level": 1,
+  "errors": []
+ },
+ {
+  "mode": "avant",
+  "size": "347x768",
+  "level": 20,
+  "id": "aurora_blade",
+  "imgs": [
+   {
+    "src": "assets/hd/px/awake/ally_aurora_blade.webp",
+    "ok": false,
+    "w": 0,
+    "h": 146
+   }
+  ]
+ },
+ {
+  "mode": "avant",
+  "size": "347x768",
+  "level": 20,
+  "id": "snow_hunter",
+  "imgs": [
+   {
+    "src": "assets/hd/px/awake/ally_snow_hunter.webp",
+    "ok": false,
+    "w": 0,
+    "h": 146
+   }
+  ]
+ },
+ {
+  "mode": "avant",
+  "size": "347x768",
+  "page": "festival",
+  "ysolde": "assets/ui/art1022/aurora_ysolde.png"
+ },
+ {
+  "mode": "avant",
+  "size": "347x768",
+  "level": 20,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ }
+]
