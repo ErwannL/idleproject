@@ -1,12 +1,25 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.38.0 — Nouveaux cadres de menus, fenêtres qui ne sautent plus
+## Ascendrya v10.39.0 — Envie de revenir, Bastion plus clair, grand événement revu
+
+- **Retour au jeu** : un coffre du Camp s'ouvre et révèle les objets un par un, avec ▲ « +X % puissance » ou la jauge de fusion (« 3/5 → Mythique »), les objets fondus en or et « Tout équiper ». Jusqu'à 8 objets après une longue absence.
+- **Chasse intelligente** : bloqué sur une étape, le héros recule là où il gagne le plus, puis retente le record (bandeau sur la scène, « Retenter maintenant », réglage dans ⚙ › Interface). Une amélioration est garantie après 30 min de jeu actif, et les renforts passent au nouvel objet équipé pour la moitié des éclats.
+- **Bastion** : on voit où travaille chaque ouvrier, ce que perd un bâtiment quand on le déplace, le métier conseillé, « Remplacer qui ? » quand les places sont pleines et « Réorganiser au mieux ».
+- **Grand événement** : tuile Brèche et onglet Défis, mêmes pastilles sur la page et le hub, résumé du jour, 5 meilleurs essais du World Boss du mois, Brèche aux monstres de la région, or qui suit ta progression, courbe de l'Expédition revue (environ 20 étapes le 1er jour). « Préparer l'équipe » compose l'équipe du défi.
+- **Compagnons** : Bram, Hivria, Ysolde et Nouki redessinés au style des autres ; éveils recadrés avec leur liseré, plus jamais de case vide au niveau 20.
+- **Confort** : fenêtres Reliques et Récompenses plus larges sur PC, noms entiers sur les cartes d'invocation, flèche en bas du récapitulatif de course.
+
+<details>
+<summary>Ascendrya v10.38.0 — Nouveaux cadres de menus, fenêtres qui ne sautent plus</summary>
+
 
 - **Nouveaux cadres** : boutons en relief, contours épais, titres détourés sur une plaque dorée, onglets du haut bleus (l'onglet choisi en jaune), ✕ rouge sur le coin du panneau, barre du bas avec l'onglet choisi qui ressort. Sur PC et téléphone.
 - **Écran Équipement (téléphone)** : panneau crème, cases d'objets aux couleurs de leur rareté, écart de puissance sous chaque objet du sac, bouton principal vert.
 - **Détails de l'objet (téléphone)** : la fiche passe devant la scène ; seules les statistiques défilent, le bloc Améliorer / Reforger / Changer et son bouton restent en place. Les coûts montent ce qu'il faut en gros et « tu as … » en petit.
 - **La fiche ne saute plus** : elle ne remonte plus toute seule quand on descend dedans, et ne clignote plus ni ne se décale après « Améliorer ».
 - **Coûts et onglets du haut** : « 12 M/18,4 K » n'est plus coupé ; les onglets du haut restent lisibles sur un téléphone étroit.
+
+</details>
 
 <details>
 <summary>Ascendrya v10.37.0 — Menus, fiche équipement sur téléphone, équilibrage</summary>
