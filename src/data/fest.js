@@ -45,7 +45,16 @@ export const FEST_RULES = {
     // 3 min 30, toutes à 3 étoiles, le premier jour. Maintenant le gardien suit seulement la courbe (force figée au 1er
     // combat), plus douce au début : étape 1 à 28 % (3 étoiles), étape 10 à 60 %, étape 21 à 98 %, étape 30 à 1,3 × la force
     // de départ (reliques « Dégâts dans l'Expédition » et progrès des 14 jours pour finir).
-    guardianV2: { from: 0.25, per: 0.035 },
+    // v10.39 (agent 7) : vérifiée sur 3 comptes simulés (tools/sim-compte.mjs, graines 1 à 3 ; force de l'équipe relevée chaque
+    // soir) : avec la droite 0,25 + 0,035 n (étape 30 = 1,3 × la force de départ), les 30 étapes tombaient au jour 2 à 5 pour
+    // TOUS les comptes (la force double en quelques jours, même après 30 jours de jeu). Une droite ne peut pas donner à la fois
+    // ≈ 20 étapes le 1er jour et l'étape 30 vers les jours 8 à 10 : la courbe devient géométrique, la force demandée DOUBLE
+    // toutes les 10 étapes : étape 1 à 0,27 (3 étoiles), étape 10 à 0,5, étape 20 à 1 (la force de départ), étape 30 à 2.
+    // Résultats (relique +10 % dès l'étape 5) : 1er jour 21 à 23 étapes ; étape 30 au jour 5, 6 et 10 pour le compte de 30 jours
+    // (Renaissance pendant l'événement), 2 à 4 pour le compte de 7 jours (il double sa force en 2 jours), 1 à 3 au jour 46 ;
+    // étoiles à la fin : 90 pour les comptes de 7 et 46 jours, 78 à 86 pour celui de 30 jours (sa Renaissance coupe 1 à 2 jours).
+    // part(n) = from × 2^(n / double) (sans `double` : l'ancienne droite from + per × n).
+    guardianV2: { from: 0.25, double: 10 },
     stageCoins: 14, regionCoins: 60, fragmentStage: 30, bossUnlockStage: 10,
     featuredBonus: 0.25, // +25 % de monnaie aux étapes quand le héros du mois est dans l'équipe
   },
@@ -68,6 +77,14 @@ export const FEST_RULES = {
     coins: { base: 6, per: 2 }, // palier n gagné : 6 + 2 n (avant bénédictions)
     firstClear: { 5: { ticketLimited: 1 }, 10: { ticketLimited: 2, gems: 200 } }, // une fois par fête
   },
+  // v10.39 : OR QUI SUIT LA PROGRESSION (core/fest.js festGoldFor). Un montant d'or fixe de l'événement (20 000, 50 000)
+  // devient un plancher : le joueur reçoit au moins `minutesPer10k` minutes de son gain d'or actuel par tranche de 10 000
+  // (20 000 → 30 min, 50 000 → 75 min). Une minute de chasse ≈ `killsPerMinute` ennemis de l'étape de la partie, avec les
+  // bonus d'or du héros. Mesuré avec le vrai moteur (offline.js measureFarmRate) : comptes de 7 jours (graines 1 et 2), la
+  // meilleure étape de chasse rapporte 3e5 à 5e5 or/min, l'estimation donne 2,2e5 et 5,4e5 ; compte de 30 jours 6,5e6 pour
+  // 1,3e7 ; fin de jeu (tests/fixtures/endgame.json) 2,2e17 pour 7,7e16. Exemple : 20 000 → 6,7e6 au jour 7, 3,8e8 au
+  // jour 30, 2,3e18 en fin de jeu (débutant : 20 000).
+  gold: { killsPerMinute: 20, minutesPer10k: 15 },
   leftoverShards: 10, // monnaie restante à la fin de l'échange : convertie en éclats (10 par pièce), jamais perdue
   // Missions du jour : 3 tirées chaque jour dans la liste de la fête (même tirage pour tous les joueurs).
   dailyCount: 3,

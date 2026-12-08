@@ -37,6 +37,12 @@ import { claimSurvivalWave, survivalStatus } from './event-survival.js';
 import { claimStarChest, expeditionStatus } from './event-expedition.js';
 import { challengeStatus } from './event-challenges.js';
 // fin v10.24 lot 4bis
+// v10.39 : or qui suit la progression, monstres de la Brèche pris dans la région du mois
+import { levelForStage, referenceKillGold } from './combat.js';
+import { computeHeroStats } from './stats.js';
+import { ZONES } from '../data/zones.js';
+import { BOSSES, ENEMIES } from '../data/enemies.js';
+import { grandBoss } from '../data/grand-bosses.js';
 
 const DAY = FEST_DAY;
 const R = FEST_RULES;
@@ -144,7 +150,7 @@ export function festMissions(state, now = liveNow()) {
       if (m0.pct && !(hpMax > 0)) return null; // pas de World Boss du mois : pas d'objectif chiffrable
       const p = Math.min(m.n, rec.goals[m.id] ?? 0);
       const done = rec.claimed.includes(m.id);
-      return { ...m, label: missionLabel(m), p, done, ready: !done && p >= m.n, tab: FEST_MISSION_TYPES[m.type].tab, list: k };
+      return { ...m, ...festGoldOf(state, m.give) /* v10.39 : or qui suit la progression */, label: missionLabel(m), p, done, ready: !done && p >= m.n, tab: FEST_MISSION_TYPES[m.type].tab, list: k };
     }).filter(Boolean);
   }
   // Missions du mode secondaire (Faille, Tour : core/event-tower.js, lot D-1), réutilisées telles quelles ; `d1` : réclamées par claimWeek2.
@@ -354,7 +360,8 @@ export function festStageLevel(state, n) {
 }
 // v10.25 : gardien de l'Expédition à la mesure du joueur (force mesurée à son 1er combat de la fête, puis figée).
 // Test du grand événement : courbe `guardianV2` (data/fest.js), seule (plus de min avec les PV du niveau du record).
-const guardianPart = (n) => { const g = R.map.guardianV2 ?? R.map.guardian; return g.from + g.per * n; };
+// v10.39 : courbe géométrique (`double` : la force demandée double toutes les `double` étapes) ; sans, la droite d'avant.
+export const guardianPart = (n) => { const g = R.map.guardianV2 ?? R.map.guardian; return g.double > 0 ? g.from * 2 ** (n / g.double) : g.from + g.per * n; };
 export function festGuardianHp(state, n, dps, now = liveNow()) {
   const f = currentFest(now);
   if (!f) return Infinity;
@@ -788,4 +795,121 @@ function settleAurora(state, rec) {
   rec.fest.aurora.gold = gold;
   rec.fest.aurora.converted = coins;
   return gold;
+}
+
+// ---- v10.39 : plaisir de jeu et économie de l'événement ---------------------------------------------------------------
+// 1) OR QUI SUIT LA PROGRESSION. Les récompenses d'or de l'événement (20 000 pour 10 % du World Boss, 50 000 à la vague
+// 10 de Survie) ne valaient rien en fin de jeu. Chaque montant fixe devient un PLANCHER : le joueur reçoit au moins
+// `minutesPer10k` minutes de son gain d'or actuel par tranche de 10 000 (FEST_RULES.gold, data/fest.js), dans la même
+// unité que les autres récompenses d'or du jeu (« ennemis de l'étape » : Roue du jour, Rencontres, Aurores), avec les
+// bonus d'or réels du héros (Butin d'or, Renaissances, bâtiments : stats.js goldPct et goldMult). Calcul instantané.
+// Or gagné en une minute de chasse à l'étape actuelle de la partie (maxStage), avec les bonus d'or du héros.
+export function festGoldPerMinute(state) {
+  const stage = Math.max(1, state?.maxStage ?? 1);
+  let bonus = 1;
+  try { const st = computeHeroStats(state); bonus = (1 + (st.goldPct ?? 0) / 100) * (st.goldMult ?? 1); } catch { bonus = 1; }
+  const v = R.gold.killsPerMinute * referenceKillGold(levelForStage(stage)) * (Number.isFinite(bonus) && bonus > 0 ? bonus : 1);
+  return Number.isFinite(v) ? Math.max(0, v) : 0;
+}
+// Minutes d'or que vaut un montant fixe de l'événement (20 000 → 30 min avec 15 min par tranche de 10 000).
+export const festGoldMinutes = (gold) => Math.round((Math.max(0, gold) / 10000) * R.gold.minutesPer10k * 10) / 10;
+// Or réellement versé pour un montant fixe : le plus grand des deux (le montant fixe reste un plancher pour les débutants).
+export function festGoldFor(state, gold) {
+  if (!(gold > 0)) return 0;
+  const v = Math.max(Math.floor(gold), Math.floor(festGoldMinutes(gold) * festGoldPerMinute(state)));
+  return Math.min(v, 1e300);
+}
+// Récompense `give` avec son or mis à l'échelle (copie ; inchangée sans or). Sert aux missions de l'événement et à la
+// Survie (core/event-survival.js) : la liste montre le même montant que celui qui est versé.
+export function festScaleGive(state, give) {
+  if (!give || !(give.gold > 0)) return give;
+  return { ...give, gold: festGoldFor(state, give.gold) };
+}
+// Pour une ligne de mission : { give } mis à l'échelle, `goldMinutes` (minutes d'or annoncées) et `goldBase` (plancher).
+function festGoldOf(state, give) {
+  if (!give || !(give.gold > 0)) return {};
+  return { give: festScaleGive(state, give), goldMinutes: festGoldMinutes(give.gold), goldBase: give.gold };
+}
+
+// 2) RÉSUMÉ DU JOUR (en haut du hub) : ce qui reste à faire aujourd'hui ; chaque élément mène à son onglet.
+// → null hors fête, Festival des Aurores ou échange ; sinon { items, done, text } :
+//   items : [{ id, tab, n, of, label }] dans l'ordre boss, Survie, Brèche, Défis, missions (seulement ce qui reste) ;
+//   done  : true quand il ne reste rien (le hub affiche alors « Tout est fait pour aujourd'hui ✓ ») ;
+//   text  : « Aujourd'hui : 2/3 essais de boss · 1 Survie · 3 missions à récupérer ».
+// `tab` : onglet du hub (data-action="fest-hub-tab" data-value=tab). Petite fête : Brèche du secondaire et missions.
+const plural = (n, one, many) => (n > 1 ? many : one);
+export function festToday(state, now = liveNow()) {
+  const f = currentFest(now);
+  if (!f || f.kind === 'aurora' || !playing(f)) return null;
+  const items = [];
+  const add = (id, tab, n, of, label) => { if (n > 0) items.push({ id, tab, n, of, label }); };
+  if (f.kind === 'grand') {
+    const wb = sv0(() => festBossStatus(state, now));
+    if (wb?.open && wb.left > 0) add('boss', 'boss', wb.left, wb.perDay, `${wb.left}/${wb.perDay} ${plural(wb.left, 'essai', 'essais')} de boss`);
+    const sv = sv0(() => survivalStatus(state, now));
+    if (sv?.open) {
+      if (sv.run) add('survival', 'survival', 1, 1, 'Survie en cours');
+      else add('survival', 'survival', sv.triesLeft, sv.triesMax, `${sv.triesLeft} Survie`);
+    }
+  }
+  const rift = riftHere(f) ? sv0(() => riftStatus(state, now)) : null;
+  const riftTab = f.kind === 'light' ? 'secondary' : 'rift';
+  if (rift?.open) {
+    if (rift.run) add('rift', riftTab, 1, 1, 'Brèche en cours');
+    else add('rift', riftTab, rift.stock, rift.maxStock, `${rift.stock} ${plural(rift.stock, 'entrée', 'entrées')} de Brèche`);
+  }
+  if (f.kind === 'grand') {
+    const ch = sv0(() => challengeStatus(state, now));
+    // Défi ouvert et jamais tenté (un défi raté une fois ne revient pas chaque jour dans le résumé).
+    const todo = (ch?.list ?? []).filter((c) => c.open && !c.done && !(c.best > 0)).length;
+    add('challenges', 'challenges', todo, ch?.list?.length ?? 0, `${todo} ${plural(todo, 'nouveau défi', 'nouveaux défis')}`);
+  }
+  const ready = festMissionList(sv0(() => festMissions(state, now))).filter((x) => x.ready && !x.d1).length;
+  add('missions', 'missions', ready, ready, `${ready} ${plural(ready, 'mission', 'missions')} à récupérer`);
+  const done = items.length === 0;
+  return { items, done, text: done ? 'Tout est fait pour aujourd\'hui ✓' : `Aujourd'hui : ${items.map((i) => i.label).join(' · ')}` };
+}
+
+// 4) BRÈCHE AUX COULEURS DU MOIS : ses gardiens sont les monstres de la région du mois (celle de l'Expédition et du World
+// Boss : data/grand-bosses.js `zone`). Paliers impairs : 2 monstres, pairs : 3, en rotation dans la liste de la région ;
+// dernier palier : le grand boss de la région (son boss de rang le plus fort). → [{ sprite, id, name, boss }]
+// (sprite : clé d'image ; id : clé de data/enemies.js). Région inconnue : l'ancienne Brèche (créatures du néant).
+export function riftZoneOf(f) {
+  if (!f) return null;
+  let id = null;
+  try { id = f.boss ? grandBoss(f.boss)?.zone : null; } catch { id = null; }
+  if (!id && Number.isInteger(f.zone)) id = ZONES[f.zone]?.id ?? null;
+  return ZONES.find((z) => z.id === id) ?? null;
+}
+const voidFoe = (id, boss = false) => ({ sprite: id, id, name: (BOSSES[id] ?? ENEMIES[id])?.name ?? 'Gardien du néant', boss });
+const voidFoes = (floor, floors) => (floor >= floors ? [voidFoe('boss_void_emperor', true)]
+  : (floor % 2 ? ['hard_void_knight', 'ash_wraith'] : ['ash_wraith', 'hard_void_knight', 'ash_wraith']).map((id) => voidFoe(id)));
+export function riftFoesOf(f, floor, floors = RF().floors) {
+  const z = riftZoneOf(f);
+  const pool = (z?.enemies ?? []).filter((id) => ENEMIES[id]?.sprite && id !== 'ogre');
+  if (!z || pool.length < 2) return voidFoes(floor, floors);
+  if (floor >= floors) {
+    const big = ['hard', 'mid', 'mini'].map((k) => z.tierBosses?.[k]).find((id) => id && BOSSES[id]?.sprite);
+    return big ? [{ sprite: BOSSES[big].sprite, id: big, name: BOSSES[big].name, boss: true }] : voidFoes(floor, floors);
+  }
+  return Array.from({ length: floor % 2 ? 2 : 3 }, (_, i) => {
+    const id = pool[(floor - 1 + i) % pool.length];
+    return { sprite: ENEMIES[id].sprite, id, name: ENEMIES[id].name, boss: false };
+  });
+}
+// Combat du palier en cours, sans rien changer (mêmes calculs que riftFight) : { floor, floors, level, seconds, need,
+// have, win, hearts, foes, zone } ou null (pas de course, ou bénédiction à choisir). Sert à montrer la Brèche comme
+// l'Expédition (ui/fest-battle.js) : même scène, même moteur, décor de la région du mois.
+export function riftPreview(state, power, now = liveNow()) {
+  const f = currentFest(now);
+  if (!riftHere(f) || !(power?.dps >= 0)) return null;
+  const r = riftRec(ensure(state, f), now);
+  const run = r.run;
+  if (!run || run.offer) return null;
+  const n = run.floor;
+  const level = riftFloorLevel(state, n);
+  const need = power.hpOf(level);
+  const have = power.dps * riftSeconds(run) * riftDamageMult(run);
+  return { floor: n, floors: RF().floors, level, seconds: riftSeconds(run), need, have, win: have >= need, hearts: run.hearts,
+    foes: riftFoesOf(f, n, RF().floors), zone: riftZoneOf(f)?.id ?? null };
 }

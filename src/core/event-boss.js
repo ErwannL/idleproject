@@ -75,7 +75,7 @@ function rec14(state, f) {
 
 // État du boss du mois : null hors grand événement à World Boss du mois.
 //   { boss (fiche), version, hpMax, hpLeft, dealt, phase (1..3), triesLeft, perDay, open, defeated, unlockStage,
-//     tiers: [{ at, ready, claimed, give }], ranking: [{ rank, d, day }] }
+//     tiers: [{ at, ready, claimed, give }], ranking: [{ rank, d, day }], top: eventBossTop (v10.39 : 5 meilleurs essais) }
 // Tant que le premier essai n'a pas eu lieu, l'échelle n'est pas fixée : `scale` 0, paliers et PV de référence (×1).
 export function eventBossStatus(state, now = liveNow()) {
   const f = eventBossFest(now);
@@ -98,6 +98,7 @@ export function eventBossStatus(state, now = liveNow()) {
     phase: bossPhase(hpLeft, hpMax), triesLeft: open ? Math.max(0, perDay - used) : 0, perDay, used, open, playing, unlocked, unlockStage, defeated,
     tiers: bossTiers(b.version, scale).map((t) => ({ ...t, ready: b.dealt >= t.at, claimed: b.tiers.includes(t.at) })),
     ranking: eventBossRanking(state, now),
+    top: eventBossTop(state, now), // v10.39 : les 5 meilleurs essais du mois (objectif personnel)
   };
 }
 
@@ -107,6 +108,29 @@ export function eventBossRanking(state, now = liveNow()) {
   if (!f) return [];
   const b = rec14(state, f).fest.boss14;
   return [...b.runs].sort((x, y) => y.d - x.d).map((r, i) => ({ rank: i + 1, d: r.d, day: r.day }));
+}
+
+// v10.39 : OBJECTIF PERSONNEL du World Boss du mois : ses `n` meilleurs essais du mois (5 par défaut), du plus fort au
+// plus faible. → [{ rank, d (dégâts), day ('AAAA-MM-JJ'), eventDay (jour de l'événement, 1 à 14), record (le n° 1),
+// isNew (l'essai qui vient de finir, quand `mark` = { d, day } est donné : finishEventBoss) }].
+// Liste vide : pas encore d'essai ce mois-ci (ou pas de World Boss du mois).
+export const BOSS_TOP = 5;
+const DAY_MS = 86400000;
+const eventDayOf = (f, day) => {
+  const t = Date.parse(`${day}T12:00:00`);
+  if (!Number.isFinite(t) || !(f?.start > 0)) return null;
+  return Math.max(1, Math.floor((t - f.start) / DAY_MS) + 1);
+};
+export function eventBossTop(state, now = liveNow(), n = BOSS_TOP, mark = null) {
+  const f = eventBossFest(now);
+  if (!f) return [];
+  const runs = [...rec14(state, f).fest.boss14.runs].sort((x, y) => y.d - x.d).slice(0, n);
+  let marked = false;
+  return runs.map((r, i) => {
+    const isNew = Boolean(mark && !marked && r.d === mark.d && r.day === mark.day);
+    if (isNew) marked = true;
+    return { rank: i + 1, d: r.d, day: r.day, eventDay: eventDayOf(f, r.day), record: i === 0, isNew };
+  });
 }
 
 // Lance un essai. `hpOf()` : PV de la barre d'un essai (core/world-boss.js bossHpForDay). Renvoie le `setup` du combat
@@ -144,6 +168,7 @@ export function finishEventBoss(state, setup, result, now = liveNow()) {
   b.dealt += damage;
   const hpLeft = b.hpMax - b.dealt;
   const best = b.runs.reduce((m, r) => Math.max(m, r.d), 0);
+  const firstTry = b.runs.length === 0;
   b.runs = [...b.runs, { d: damage, day: setup.day }].sort((x, y) => y.d - x.d).slice(0, ER.ranking);
   rec.boss.best = Math.max(rec.boss.best ?? 0, damage); // même record que le World Boss des Fêtes (écran de la fête)
   const tiers = result?.tiers ?? 0;
@@ -154,9 +179,14 @@ export function finishEventBoss(state, setup, result, now = liveNow()) {
   // Test du grand événement : `today` (dégâts du jour, l'écran de fin affichait 0), `currency` (il écrivait « écus » au lieu de
   // la monnaie du mois) et `name` (titre « Narvalorn vaincu ! » quand la barre du mois est vidée).
   const today = b.runs.filter((r) => r.day === setup.day).reduce((a, r) => a + r.d, 0);
+  const top = eventBossTop(state, now, BOSS_TOP, { d: damage, day: setup.day });
   return { damage, raw, coins, record: damage > best, best: Math.max(best, damage), tiers, hpLeft, hpMax: b.hpMax,
     phase: bossPhase(hpLeft, b.hpMax), phaseChanged: bossPhase(hpLeft, b.hpMax) !== phaseBefore, defeated: hpLeft <= 0, ready, event14: true,
-    today, currency: f.currency ?? '', name: eventBossDef(f.boss)?.name ?? '' };
+    today, currency: f.currency ?? '', name: eventBossDef(f.boss)?.name ?? '',
+    // v10.39 : objectif personnel. `top` : les 5 meilleurs essais du mois (l'essai fini marqué isNew) ; `rank` : sa place
+    // dans ce top (null s'il n'y entre pas) ; `prevBest` : l'ancien record ; `firstTry` : premier essai du mois (pas de
+    // « nouveau record » à fêter, seulement le premier score) ; `record` (déjà là) : l'essai bat l'ancien record.
+    top, rank: top.find((r) => r.isNew)?.rank ?? null, prevBest: best, firstTry };
 }
 
 // Récupère le palier `at` (dégâts cumulés atteints). Renvoie { at, given } ou null.
