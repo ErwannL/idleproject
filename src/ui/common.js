@@ -10,6 +10,7 @@ import { setById } from '../core/sets.js';
 import { simSpeed } from '../core/cheats.js';
 import { formatDecimal, formatNumber } from '../core/format.js';
 import { isUpgrade } from '../core/inventory.js';
+import { fusionProgress } from '../core/forge.js'; // v10.39 (G)
 import { rewardText } from '../core/rewards.js';
 import { itemBase, rarityById } from '../core/loot.js';
 import { itemIconUrl, spriteUrl } from '../render/pixel.js';
@@ -250,4 +251,43 @@ export function whyOff(text, where = null) {
 export function lackText(n, one, many) {
   const k = Math.max(0, Math.ceil(n));
   return `Il te manque ${formatNumber(k)} ${k > 1 ? many : one}`;
+}
+
+// --- v10.39 (G) : jauge de fusion, affichée partout où l'on voit un objet ---
+// Texte court d'une jauge : « 3/5 → Mythique ». null : cet objet n'a pas de jauge.
+export function fusionGaugeText(fp) {
+  if (!fp || !(fp.need > 0)) return null;
+  return `${Math.min(fp.have, fp.need)}/${fp.need} → ${rarityLabel(fp.next)}`;
+}
+// Jauge (barre + texte). À 5/5 elle brille et mène à la Forge (bouton). `fp` : fusionProgress ou marque.fusion.
+export function fusionGaugeHtml(fp, { link = true, cls = '' } = {}) {
+  const text = fusionGaugeText(fp);
+  if (!text) return '';
+  const pct = Math.round(Math.max(0, Math.min(1, fp.have / fp.need)) * 100);
+  const inner = `<span class="fg-bar"><i style="width:${pct}%"></i></span><span class="fg-text">${escapeHtml(text)}</span>`;
+  const label = escapeHtml(`Fusion : ${text}${fp.ready ? ' (prêt)' : ''}`);
+  return fp.ready && link
+    ? `<button type="button" class="fusion-gauge ready r-${fp.next} ${cls}" data-action="open-tab" data-value="forge" title="${label}" aria-label="${label} : ouvrir la Forge">${inner}</button>`
+    : `<span class="fusion-gauge${fp.ready ? ' ready' : ''} r-${fp.next} ${cls}" title="${label}" role="img" aria-label="${label}">${inner}</span>`;
+}
+// « +12,5 % puissance » (une décimale, virgule) ; null sous 0,05 %.
+export function gainPctText(pct) {
+  if (!Number.isFinite(pct) || Math.abs(pct) < 0.05) return null;
+  const a = Math.abs(pct);
+  return `${pct > 0 ? '+' : '−'}${a >= 1000 ? formatNumber(a) : String(Math.round(a * 10) / 10).replace('.', ',')} % puissance`;
+}
+// Marque d'un objet (markItem) : ▲ vert et « +X % puissance » si c'est une amélioration, sinon sa jauge de fusion.
+export function markHtml(mark, opts = {}) {
+  if (!mark) return '';
+  if (mark.isUpgrade) {
+    const t = gainPctText(mark.gainPct);
+    return `<span class="mk-up" title="Meilleur que l'équipement porté"><b aria-hidden="true">▲</b> ${t ? escapeHtml(t) : 'Amélioration'}</span>`;
+  }
+  return fusionGaugeHtml(mark.fusion, opts);
+}
+// Jauge d'un objet pour la fiche, le sac et la bulle du coffre (calcule la progression).
+export function itemGaugeHtml(state, item, opts = {}) {
+  let fp = null;
+  try { fp = state && item ? fusionProgress(state, item) : null; } catch { fp = null; }
+  return fusionGaugeHtml(fp, opts);
 }

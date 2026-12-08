@@ -24,7 +24,7 @@ import { setById, setCounts } from '../../core/sets.js';
 import { STASH_SIZE } from '../../core/stash.js';
 import { invFeatureOpen } from '../../core/unlocks.js';
 import { animCanvas } from '../animator.js';
-import { affixText, effectText, escapeHtml, formatDecimal, formatNumber, img, rarityLabel } from '../common.js';
+import { affixText, effectText, escapeHtml, formatDecimal, formatNumber, img, itemGaugeHtml, rarityLabel } from '../common.js';
 import { mBar, mBtn, mBtnGold, mChip, mEmpty, mGrid, mModes, mStat, mTile, mTitle } from '../mobile-kit.js';
 import { majorLine, unitTodo } from './equip-sheet.js';
 import { companionStill } from './expeditions.js';
@@ -220,7 +220,7 @@ function itemDetail(ui, state, ctx) {
   const oldTag = '';
   const head = `<div class="de-head">${mTile(item, { size: 110, plus: ups ? `+${ups}` : '' })}
       <div class="de-hid"><b class="de-name r-${item.rarity}">${e(item.name)}</b><div class="em-pills">${rarPill(item.rarity)}${pill('slot', unit && wearUnit ? slotName(wearUnit, eqSlot(item)) : HERO_SLOTS[hslot] ?? '')}${base.signature ? pill('anc', 'Ancestral') : ''}</div>
-        ${pv.max ? `<div class="em-lvl"><span>Renfort +${pv.level} <small>/ ${pv.max}</small></span>${mBar(ratio(pv.level, pv.max))}</div>` : ''}</div></div>${oldTag}${betterEquipBtn(item, flags, mode)}`;
+        ${pv.max ? `<div class="em-lvl"><span>Renfort +${pv.level} <small>/ ${pv.max}</small></span>${mBar(ratio(pv.level, pv.max))}</div>` : ''}${wearer ? '' : itemGaugeHtml(state, item)}</div></div>${oldTag}${betterEquipBtn(item, flags, mode)}`; // v10.39 (G) : jauge de fusion
   // Statistiques : la principale en grand, puis les autres, les effets spéciaux (avec leur icône) et le grand effet.
   const entries = Object.entries(item.stats);
   const mainKey = item.stats.damage != null ? 'damage' : item.stats.maxHp != null ? 'maxHp' : entries[0]?.[0];

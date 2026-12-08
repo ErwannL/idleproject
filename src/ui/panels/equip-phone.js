@@ -29,7 +29,7 @@ import { STASH_SIZE, stashSets } from '../../core/stash.js';
 import { computeHeroStats } from '../../core/stats.js';
 import { invFeatureOpen } from '../../core/unlocks.js';
 import { animCanvas } from '../animator.js';
-import { affixText, effectText, escapeHtml, formatDecimal, formatNumber, hdArt, img, rarityLabel } from '../common.js';
+import { affixText, effectText, escapeHtml, formatDecimal, formatNumber, hdArt, img, itemGaugeHtml, rarityLabel } from '../common.js';
 import { awakeArtUrl } from '../../data/hd-px.js'; // v10.39
 import { mBar, mBtn, mBtnGold, mChip, mCost, mEmpty, mGrid, mModes, mSheet, mStat, mTile, mTitle } from '../mobile-kit.js';
 import { compareList, majorLine, pctText, unitTodo } from './equip-sheet.js';
@@ -564,7 +564,7 @@ function itemSheet(ui, state, ctx) {
   const oldTag = weak ? `<div class="em-old" role="note"><b>${e(weakLabel(state, item))}</b>${mBtn('Trouver mieux ›', { action: 'find-better', value: hslot, cls: 'auto' })}</div>` : '';
   const head = `<div class="em-top em-swipe">${nav}<div class="em-head">${mTile(item, { size: 96, plus: ups ? `+${ups}` : '' })}
       <div class="em-hid"><b class="em-name">${e(item.name)}</b><div class="em-pills">${rarPill(item.rarity)}${pill('slot', wearUnit ? slotName(wearUnit, eqSlot(item)) : HERO_SLOTS[hslot] ?? '')}${base.signature ? pill('role', 'Ancestral') : ''}</div>
-        ${pv.max ? `<span class="em-lvl">Renfort +${pv.level} <small>/ ${pv.max}</small></span>` : ''}</div>
+        ${pv.max ? `<span class="em-lvl">Renfort +${pv.level} <small>/ ${pv.max}</small></span>` : ''}${wearer ? '' : itemGaugeHtml(state, item)}</div>
       <div class="em-hact">${lock}${more}</div></div>${menu}</div>${oldTag}${betterEquipBtn(item, flags, mode)}`;
   // Statistiques : la principale en grand, puis les autres, les effets spéciaux et le grand effet.
   const entries = Object.entries(item.stats);
