@@ -6,7 +6,7 @@
 //   - config live connue (core/live.js) : un élément d'événement de type « fest » et sa feuille (params.sheet) ;
 //   - serveur jamais joint : le calendrier de data/fest.js (festAt), à l'heure locale.
 // Progression : state.economy.events[<id de la fête>] (même enregistrement que les autres événements) + son champ `fest`.
-import { FEST_DAY, FEST_MISSIONS, FEST_MISSION_TYPES, FEST_RULES, FEST_SHOPS, LIGHT_PATH, RIFT_BLESSINGS, festAt, festSheet, previewOpen, previewSheet } from '../data/fest.js';
+import { FEST_DAY, FEST_MISSIONS, FEST_MISSION_TYPES, FEST_RULES, FEST_SHOPS, LIGHT_PATH, RIFT_BLESSINGS, festAt, festMonth, festSheet, previewOpen, previewSheet } from '../data/fest.js';
 import { UNITS } from '../data/banners.js'; // v10.22 : permanents + Ysolde et Nouki (data/festival-units.js)
 import { TIER_OF } from '../data/economy.js';
 import { eventParams } from '../data/live-catalog.js';
@@ -874,7 +874,10 @@ export function festToday(state, now = liveNow()) {
 // Boss : data/grand-bosses.js `zone`). Paliers impairs : 2 monstres, pairs : 3, en rotation dans la liste de la région ;
 // dernier palier : le grand boss de la région (son boss de rang le plus fort). → [{ sprite, id, name, boss }]
 // (sprite : clé d'image ; id : clé de data/enemies.js). Région inconnue : l'ancienne Brèche (créatures du néant).
-export function riftZoneOf(f) {
+// v10.39 : la petite fête (Faille du secondaire) n'a ni boss ni région à elle : elle prend celles du grand événement du même mois.
+export function riftHostOf(f) { return f?.kind === 'light' && !f.boss && !Number.isInteger(f.zone) ? festMonth(f.index)?.grand ?? f : f; }
+export function riftZoneOf(f0) {
+  const f = riftHostOf(f0);
   if (!f) return null;
   let id = null;
   try { id = f.boss ? grandBoss(f.boss)?.zone : null; } catch { id = null; }
