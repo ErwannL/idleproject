@@ -225,7 +225,7 @@ test('serveur : Aurorax refuse le 4e essai du jour, garde le meilleur score, tra
   for (let i = 0; i < 5; i++) assert.equal((await call('POST', '/api/worldboss/report', { mode: 'event', event: 'fest-2027-02-g', damage: 1e9, power: 1e6 }, tokens[1])).status, 200);
 });
 
-test('Ysolde et Nouki : fiches, rôles, éléments, liens, sprites recolorés', async () => {
+test('Ysolde et Nouki : fiches, rôles, éléments, liens, sprites (v10.39 : vrais dessins, plus recolorés)', async () => {
   const ys = companionById('aurora_blade'), no = companionById('snow_hunter');
   assert.ok(ys && no);
   assert.deepEqual([ys.rarity, unitElement(ys.id), COMPANION_ROLES[ys.id]], ['legendary', 'light', 'assassin']);
@@ -241,7 +241,7 @@ test('Ysolde et Nouki : fiches, rôles, éléments, liens, sprites recolorés', 
   const { SPRITES } = await import('../src/render/sprites.js');
   await import('../src/render/ally-anim.js');
   assert.ok(SPRITES.ally_aurora_blade && SPRITES.ally_snow_hunter);
-  assert.notDeepEqual(SPRITES.ally_aurora_blade.pal, SPRITES.ally_rose_blade.pal, 'recoloré');
+  assert.notDeepEqual(SPRITES.ally_aurora_blade.pal, SPRITES.ally_rose_blade.pal, 'dessin propre');
 });
 
 test('aucun des deux ne tue un boss en un coup (compétence, ultime, liens actifs, 6 exemplaires)', () => {

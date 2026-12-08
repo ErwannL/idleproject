@@ -1,5 +1,6 @@
-// v10.22 (3.4) : sprites PROVISOIRES d'Ysolde et de Nouki (aucun dessin n'existe encore) : copies recolorées des sprites
-// d'alliés existants (data/festival-units.js, FESTIVAL_RECOLOR : sprite source, rotation de teinte, saturation).
+// v10.22 (3.4) : sprites PROVISOIRES (aucun dessin n'existe encore) : copies recolorées des sprites d'alliés existants
+// (data/festival-units.js, FESTIVAL_RECOLOR ; data/event-units.js, EVENT_RECOLOR : sprite source, rotation de teinte,
+// saturation). v10.39 : Ysolde et Nouki ont leurs vrais sprites (plus de copie) ; Pompon et les personnages du mois restent.
 // Toutes les images de la source sont copiées (repos, marche, attaque, sort…) sous le nouveau nom, palette recolorée ;
 // les animations (ALLY_ANIMS) suivent. Appelé au chargement des animations et quand les animations en plus arrivent
 // (render/ally-anim.js). Les vrais sprites, une fois dessinés, prennent le pas (une image déjà présente n'est jamais

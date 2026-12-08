@@ -1,0 +1,222 @@
+[
+ {
+  "mode": "apres",
+  "size": "1920x1080",
+  "equipped": [
+   "aurora_blade",
+   "snow_hunter",
+   "squire"
+  ],
+  "cards": [
+   {
+    "id": "aurora_blade",
+    "cls": "dc-u-btn r-legendary",
+    "r": {
+     "x": 619.09375,
+     "y": 276.375,
+     "width": 140,
+     "height": 140,
+     "top": 276.375,
+     "right": 759.09375,
+     "bottom": 416.375,
+     "left": 619.09375
+    },
+    "imgs": [
+     "IMG:data:image/png;base64,iVBORw0K"
+    ]
+   },
+   {
+    "id": "snow_hunter",
+    "cls": "dc-u-btn r-epic",
+    "r": {
+     "x": 799.984375,
+     "y": 276.375,
+     "width": 140,
+     "height": 140,
+     "top": 276.375,
+     "right": 939.984375,
+     "bottom": 416.375,
+     "left": 799.984375
+    },
+    "imgs": [
+     "IMG:data:image/png;base64,iVBORw0K"
+    ]
+   },
+   {
+    "id": "snow_hunter",
+    "cls": "dc-rank",
+    "r": {
+     "x": 828.453125,
+     "y": 421.375,
+     "width": 83.078125,
+     "height": 25.375,
+     "top": 421.375,
+     "right": 911.53125,
+     "bottom": 446.75,
+     "left": 828.453125
+    },
+    "imgs": []
+   },
+   {
+    "id": "aurora_blade",
+    "cls": "dc-card r-legendary sel in",
+    "r": {
+     "x": 675.140625,
+     "y": 683.625,
+     "width": 121.5625,
+     "height": 122.375,
+     "top": 683.625,
+     "right": 796.703125,
+     "bottom": 806,
+     "left": 675.140625
+    },
+    "imgs": [
+     "IMG:data:image/png;base64,iVBORw0K"
+    ]
+   },
+   {
+    "id": "snow_hunter",
+    "cls": "dc-card r-epic in",
+    "r": {
+     "x": 806.703125,
+     "y": 683.625,
+     "width": 121.578125,
+     "height": 122.375,
+     "top": 683.625,
+     "right": 928.28125,
+     "bottom": 806,
+     "left": 806.703125
+    },
+    "imgs": [
+     "IMG:data:image/png;base64,iVBORw0K"
+    ]
+   },
+   {
+    "id": "aurora_blade",
+    "cls": "dc-play",
+    "r": {
+     "x": 1378.5,
+     "y": 212,
+     "width": 159.828125,
+     "height": 40,
+     "top": 212,
+     "right": 1538.328125,
+     "bottom": 252,
+     "left": 1378.5
+    },
+    "imgs": []
+   },
+   {
+    "id": "aurora_blade",
+    "cls": "m-btn",
+    "r": {
+     "x": 1364,
+     "y": 833.25,
+     "width": 480.5,
+     "height": 45,
+     "top": 833.25,
+     "right": 1844.5,
+     "bottom": 878.25,
+     "left": 1364
+    },
+    "imgs": []
+   },
+   {
+    "id": "aurora_blade",
+    "cls": "m-btn",
+    "r": {
+     "x": 1364,
+     "y": 888.25,
+     "width": 234,
+     "height": 45,
+     "top": 888.25,
+     "right": 1598,
+     "bottom": 933.25,
+     "left": 1364
+    },
+    "imgs": []
+   }
+  ],
+  "errors": []
+ },
+ {
+  "mode": "apres",
+  "size": "390x844",
+  "equipped": [
+   "aurora_blade",
+   "snow_hunter",
+   "squire"
+  ],
+  "cards": [
+   {
+    "id": "aurora_blade",
+    "cls": "mt-bu-btn r-legendary",
+    "r": {
+     "x": 92.796875,
+     "y": 378.609375,
+     "width": 66.8125,
+     "height": 72,
+     "top": 378.609375,
+     "right": 159.609375,
+     "bottom": 450.609375,
+     "left": 92.796875
+    },
+    "imgs": [
+     "IMG:data:image/png;base64,iVBORw0K"
+    ]
+   },
+   {
+    "id": "snow_hunter",
+    "cls": "mt-bu-btn r-epic",
+    "r": {
+     "x": 161.609375,
+     "y": 378.609375,
+     "width": 66.796875,
+     "height": 72,
+     "top": 378.609375,
+     "right": 228.40625,
+     "bottom": 450.609375,
+     "left": 161.609375
+    },
+    "imgs": [
+     "IMG:data:image/png;base64,iVBORw0K"
+    ]
+   },
+   {
+    "id": "aurora_blade",
+    "cls": "mt-ucard r-legendary in",
+    "r": {
+     "x": 18,
+     "y": 1061,
+     "width": 112.65625,
+     "height": 165,
+     "top": 1061,
+     "right": 130.65625,
+     "bottom": 1226,
+     "left": 18
+    },
+    "imgs": [
+     "IMG:http://localhost:45379/assets/"
+    ]
+   },
+   {
+    "id": "snow_hunter",
+    "cls": "mt-ucard r-epic in",
+    "r": {
+     "x": 138.65625,
+     "y": 1061,
+     "width": 112.671875,
+     "height": 165,
+     "top": 1061,
+     "right": 251.328125,
+     "bottom": 1226,
+     "left": 138.65625
+    },
+    "imgs": [
+     "IMG:http://localhost:45379/assets/"
+    ]
+   }
+  ],
+  "errors": []
+ }
+]
