@@ -1,6 +1,8 @@
 // v9.7.1 : 한국어 — 화면 구도, 전리품 가방, 간소화된 메뉴. ./ko.js 끝에 연결.
 let LK = () => null;
 export const EXACT_971 = {
+  "vaincu en": "처치 시간",
+  "moins d'une seconde": "1초 미만",
   "Gardien trop solide : l'ascension s'arrête.": "수호자가 너무 강해요: 등반이 끝나요.",
   "PV restants du gardien :": "남은 수호자 체력:",
   "Défaite : l'ascension s'arrête.": "패배: 등반이 끝나요.",

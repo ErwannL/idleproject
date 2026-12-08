@@ -1,6 +1,8 @@
 // v9.7.1 : anglais du cadrage, du sac de butin et des menus allégés. Branché à la fin de ./en.js.
 let LK = () => null;
 export const EXACT_971 = {
+  "vaincu en": "defeated in",
+  "moins d'une seconde": "less than a second",
   "Gardien trop solide : l'ascension s'arrête.": "Guardian too strong: the climb ends.",
   "PV restants du gardien :": "Guardian HP left:",
   "Défaite : l'ascension s'arrête.": "Defeat: the climb ends.",

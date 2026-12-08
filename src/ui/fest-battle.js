@@ -117,7 +117,7 @@ function endHtml(s, sim, r) {
   const won = Boolean(r?.won);
   const lines = [];
   if (r?.error) lines.push(`<p class="fb-end-msg">${escapeHtml(r.problem ?? (r.error === 'pause' ? 'Échange en cours : les combats sont fermés.' : 'Combat impossible pour le moment.'))}</p>`);
-  else if (won) lines.push(`<p class="fb-end-msg">${escapeHtml(s.guardian.name)} vaincu ${(sim.realKill ?? sim.fought) < 1 ? 'en <b>moins d\'une seconde</b>' : `en <b class="num">${fmtS(sim.realKill ?? sim.fought)}</b>`}</p>`);
+  else if (won) lines.push(`<p class="fb-end-msg"><b>${escapeHtml(s.guardian.name)}</b> <span>vaincu en</span> ${(sim.realKill ?? sim.fought) < 1 ? '<b>moins d\'une seconde</b>' : `<b class="num">${fmtS(sim.realKill ?? sim.fought)}</b>`}</p>`); // v10.39 : nom, phrase et durée en morceaux séparés (traduisibles)
   else if (s.kind === 'tower') lines.push(`<p class="fb-end-msg">Gardien trop solide : l'ascension s'arrête.</p><small class="fb-end-sub">PV restants du gardien : <b class="num">${Math.round(sim.frac * 100)} %</b></small>`); // v10.39
   else if (s.kind === 'rift') lines.push(`<p class="fb-end-msg">Il restait <b class="num">${Math.round(sim.frac * 100)} %</b> des PV du gardien. ${r?.end ? 'Plus de cœur : la course s\'arrête.' : `−1 cœur : encore <b class="num">${Math.max(0, r?.hearts ?? 0)}</b> ${(r?.hearts ?? 0) > 1 ? 'cœurs' : 'cœur'}.`}</p>`); // v10.39
   else lines.push(`<p class="fb-end-msg">Il restait <b class="num">${Math.round(sim.frac * 100)} %</b> des PV du gardien. Renforce ton équipe et reviens.</p>`);
