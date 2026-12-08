@@ -116,7 +116,7 @@ import { dungeonRooms } from '../core/dungeon.js'; // v9.6.2
 import { RESOURCE_WHERE, SKILL_RESOURCES } from '../data/progression.js'; // v9.3.9 (2.6)
 import { coin, effectText, escapeHtml, fold, glyph, hdArt, icon, img, itemFrame, markHtml, missingText, rewardIcons } from './common.js';
 import { CHEST_SRC, GLOW, RANK } from '../render/loot-chest.js'; // v10.39 (E)
-import { smartHuntView } from '../core/smart-hunt.js'; // v10.39 (F)
+import { setSmartHunt, smartHuntView } from '../core/smart-hunt.js'; // v10.39 (F)
 import { GAME_VERSION } from '../version.js';
 import { mutationById } from '../core/mutations.js';
 import boss from './panels/boss.js';
@@ -1829,6 +1829,7 @@ export class UI {
     if (action === 'cinematics') this.actions.setCinematics(el.checked);
     if (action === 'screen-shake') this.actions.setShake(el.checked); // v9.3.9
     if (action === 'simple-mode') this.actions.setSimple(el.checked); // v9.7.1 (lot 5)
+    if (action === 'smart-hunt') { setSmartHunt(this.state, el.checked); this.invalidate(); } // v10.39 : réglage ⚙ « Chasse intelligente »
     if (action === 'combat-assist') this.actions.setCombatAssist(el.value); // v9.7.1 (lot 2)
     if (action === 'auto-equip') this.actions.setAutoEquip(el.checked); // v10.9 (7 ter)
     if (action === 'skill-names') this.actions.setSkillNames(el.checked); // v9.7.1 (lot A)

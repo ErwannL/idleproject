@@ -112,3 +112,16 @@ test('feuille v1039-retour.css : toutes les règles ont 6 × #app, calme respect
   assert.match(css, /reduce-motion \.rw-card/);
   assert.match(css, /reduce-motion \.fusion-gauge\.ready/);
 });
+
+test('v10.39 (chef) : réglage ⚙ « Chasse intelligente » branché sur setSmartHunt, PC et téléphone', async () => {
+  const { readFileSync } = await import('node:fs');
+  const opt = readFileSync('src/ui/panels/options.js', 'utf8');
+  const ui = readFileSync('src/ui/ui.js', 'utf8');
+  assert.equal((opt.match(/'smart-hunt'|data-action="smart-hunt"/g) ?? []).length, 2, 'un interrupteur PC et un téléphone');
+  assert.match(ui, /action === 'smart-hunt'\) \{ setSmartHunt\(this\.state, el\.checked\)/);
+  const { setSmartHunt, smartHuntEnabled } = await import('../src/core/smart-hunt.js');
+  const s = { ui: {} };
+  assert.equal(smartHuntEnabled(s), true);
+  setSmartHunt(s, false); assert.equal(smartHuntEnabled(s), false);
+  setSmartHunt(s, true); assert.equal(smartHuntEnabled(s), true);
+});
