@@ -11,6 +11,7 @@ import { activeClass, canEquip, classWeaponBases, weaponClass } from './classes.
 import { usefulSetPiece } from './sets.js';
 import { forgePerks } from './bastion-base.js'; // v10.3 (10.5) : la Forge du forgeron améliore les chiffres de la Forge
 import { computeHeroStats } from './stats.js'; // v10.3 (8) : Puissance avant → après d'un renforcement
+import { smartHuntRetryNow } from './smart-hunt.js'; // v10.39 (A) : un renfort relance tout de suite l'essai du record
 
 // tier 'rare' : Rare ou mieux (or + éclats) ; 'epic' : Épique ou mieux (or + plus d'éclats ; v9.1.3 : plus d'essences).
 export function craftCost(state, balance = BALANCE, tier = 'rare') {
@@ -265,6 +266,7 @@ export function upgradeItem(state, id, _rng = null, balance = BALANCE) {
   state.materials.shards -= cost.shards;
   applyUpgrade(item, stat, balance);
   trackMissions(state, 'upgrades', 1);
+  if (Object.values(state.equipment ?? {}).includes(item)) smartHuntRetryNow(state); // v10.39 (A)
   return stat;
 }
 
@@ -545,4 +547,112 @@ export function upgradeAllHeroWhy(state, balance = BALANCE) {
   if (useful.some((r) => r.preview.canPay)) return null;
   const r = useful[0].preview;
   return r.lack.shards > 0 ? `Il manque ${r.lack.shards} éclat${r.lack.shards > 1 ? 's' : ''}` : 'Il manque de l\'or';
+}
+
+// --- v10.39 (envie de revenir, C) : jauge de fusion d'un objet ---
+// Raretés dont l'écran montre la jauge (Épique → Légendaire, Légendaire → Mythique, Mythique → Astral).
+export const FUSION_GAUGE_RARITIES = ['epic', 'legendary', 'mythic'];
+/**
+ * Place d'un objet dans la prochaine fusion de sa place et de sa rareté (ex. arme Légendaire 3/5 → Mythique).
+ * @param {object} state
+ * @param {object} item objet (du sac, du butin à venir ou du retour hors ligne ; un objet porté compte aussi)
+ * @param {object} [balance]
+ * @param {Function} [keep] protection de fusionKeep(state) déjà calculée (facultatif : à passer pour plusieurs objets)
+ * @returns {null | { have: number, need: number, next: string, chance: number, ready: boolean, slot: string, rarity: string }}
+ *   have = objets utilisables pour cette fusion, cet objet compris (les objets protégés — renforcés, meilleurs que
+ *   l'équipé, verrouillés… — ne comptent pas, sauf celui-ci) ; need = taille de la fusion (5 Épiques, 5 Légendaires,
+ *   3 Mythiques) ; next = rareté obtenue ; chance = chance de la mise complète en % (jauge de pitié comprise) ;
+ *   ready = have ≥ need. null : rareté sans jauge, objet ancestral ou rareté non fusionnable.
+ */
+export function fusionProgress(state, item, balance = BALANCE, keep = null) {
+  if (!item || !FUSION_GAUGE_RARITIES.includes(item.rarity) || !fusionRule(item.rarity, balance) || itemBase(item.baseId)?.signature) return null;
+  const need = fusionSize(item.rarity, balance);
+  const pool = fusionPool(state, item.slot, item.rarity, keep ?? fusionKeep(state));
+  const self = pool.some((i) => i.id === item.id) || item.locked ? 0 : 1;
+  const have = pool.length + self;
+  return { have, need, next: RARITIES[rarityIndex(item.rarity) + 1].id, chance: fusionChance(state, item.slot, item.rarity, need, balance), ready: have >= need, slot: item.slot, rarity: item.rarity };
+}
+
+// --- v10.39 (D) : héritage des renforts ---
+// À l'équipement d'un objet de même place et de rareté au moins égale, les renforts de l'objet porté passent au nouveau,
+// dans la limite de maxUpgrades de sa rareté (et de la place qui lui reste) ; l'ancien les perd (jamais de renfort créé
+// ni perdu : ce qui ne passe pas reste sur l'ancien). Coût : 50 % des éclats dépensés pour les niveaux transmis (coût
+// de base, sans la remise de la Forge du forgeron). Pas assez d'éclats : rien n'est transmis (et isUpgrade compare l'objet nu).
+export const INHERIT = { shardShare: 0.5 };
+const shardsOfLevels = (from, to, balance) => { let s = 0; for (let n = from + 1; n <= to; n++) s += Math.max(1, Math.ceil(balance.forge.upgradeShards * n)); return s; };
+/**
+ * Ce que l'équipement de `item` à la place de l'objet porté transmettrait.
+ * @returns {null | { from: object, levels: number, shards: number, canPay: boolean }} null : rien à transmettre
+ *   (place vide, même objet, rareté plus basse, objet porté sans renfort, nouvel objet déjà au maximum).
+ */
+export function inheritPlan(state, item, balance = BALANCE) {
+  if (!item || !state?.equipment || !canEquip(state, item)) return null;
+  const worn = state.equipment[heroSlot(item)];
+  if (!worn || worn.id === item.id || rarityIndex(item.rarity) < rarityIndex(worn.rarity)) return null;
+  const have = worn.upgrades ?? 0;
+  const levels = Math.min(have, maxUpgrades(item, balance, state) - (item.upgrades ?? 0));
+  if (!(levels > 0) || !upgradableStats(item).length) return null;
+  const shards = Math.ceil(INHERIT.shardShare * shardsOfLevels(have - levels, have, balance));
+  return { from: worn, levels, shards, canPay: (state.materials?.shards ?? 0) >= shards };
+}
+// Copie de `item` avec les renforts qu'il hériterait (l'objet lui-même s'il n'hérite de rien ou si les éclats manquent).
+// Sert aux comparaisons (isUpgrade, equipBest, heroGains) : la flèche verte tient compte de l'héritage.
+export function withInherited(state, item, balance = BALANCE) {
+  const plan = inheritPlan(state, item, balance);
+  if (!plan?.canPay) return item;
+  const copy = structuredClone(item);
+  for (let i = 0; i < plan.levels; i++) { const stat = nextUpgradeStat(copy); if (!stat) break; applyUpgrade(copy, stat, balance); }
+  return copy;
+}
+// Retire le dernier renfort d'un objet (la statistique la plus renforcée ; égalité : la dernière de upgradableStats).
+function removeUpgrade(item, balance) {
+  const stats = upgradableStats(item);
+  let top = null;
+  for (const s of stats) if ((item.boosts?.[s] ?? 0) > 0 && (top === null || (item.boosts[s] ?? 0) >= (item.boosts[top] ?? 0))) top = s;
+  if (!top) return false;
+  item.boosts = { ...item.boosts, [top]: item.boosts[top] - 1 };
+  if (!item.boosts[top]) delete item.boosts[top];
+  item.upgrades = Math.max(0, (item.upgrades ?? 0) - 1);
+  // refreshItemStats ne remet pas un effet spécial à sa valeur d'origine quand son renfort retombe à 0.
+  (item.affixes ?? []).forEach((a, i) => { if (Number.isFinite(a.base) && !item.boosts?.[`affix:${i}`]) a.value = a.base; });
+  refreshItemStats(item, balance);
+  return true;
+}
+/**
+ * Transmet les renforts de l'objet porté à `item` (appelé par equipItem juste avant l'échange). Paie les éclats.
+ * @returns {null | { levels: number, shards: number, from: string }} ce qui a été transmis (from = id de l'ancien objet).
+ */
+export function applyInheritance(state, item, balance = BALANCE) {
+  const plan = inheritPlan(state, item, balance);
+  if (!plan?.canPay) return null;
+  let moved = 0;
+  for (let i = 0; i < plan.levels; i++) {
+    const stat = nextUpgradeStat(item);
+    if (!stat || !removeUpgrade(plan.from, balance)) break;
+    applyUpgrade(item, stat, balance);
+    moved += 1;
+  }
+  if (!moved) return null;
+  const shards = moved === plan.levels ? plan.shards : Math.ceil(INHERIT.shardShare * shardsOfLevels((plan.from.upgrades ?? 0), (plan.from.upgrades ?? 0) + moved, balance));
+  state.materials.shards -= shards;
+  return { levels: moved, shards, from: plan.from.id };
+}
+
+/**
+ * Marque d'un objet pour l'écran (retour hors ligne, coffre, sac).
+ * @returns {{ isUpgrade: boolean, gainPct: number|null, fusion: object|null, inherit: object|null }}
+ *   isUpgrade = meilleur pour le héros (héritage des renforts compris) ; gainPct = gain de Puissance en % s'il était
+ *   équipé (null : le héros ne peut pas le porter) ; fusion = fusionProgress ; inherit = { levels, shards } transmis à l'équipement.
+ */
+export function markItem(state, item, balance = BALANCE, keep = null) {
+  const hero = canEquip(state, item);
+  const up = hero && isUpgrade(state, item, balance);
+  let gainPct = null;
+  if (hero) {
+    const cur = computeHeroStats(state, balance).combatPower;
+    const inh = withInherited(state, item, balance);
+    gainPct = cur > 0 ? (computeHeroStats(state, balance, { ...state.equipment, [heroSlot(item)]: inh }).combatPower / cur - 1) * 100 : 0;
+  }
+  const plan = hero ? inheritPlan(state, item, balance) : null;
+  return { isUpgrade: Boolean(up), gainPct, fusion: fusionProgress(state, item, balance, keep), inherit: plan?.canPay ? { levels: plan.levels, shards: plan.shards } : null };
 }

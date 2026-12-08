@@ -61,7 +61,7 @@ export function applyLoadout(state, index, balance = BALANCE, itemPower = () => 
     if (!id) continue;
     if (Object.values(state.equipment).some((i) => i?.id === id)) continue; // déjà porté
     if (!fetchToBag(state, id, balance)) { missing += 1; continue; }
-    if (!equipItem(state, id)) refused += 1;
+    if (!equipItem(state, id, { inherit: false })) refused += 1; // v10.39 : changer de tenue ne déplace pas les renforts
   }
   if (Array.isArray(slot.powers)) {
     const wanted = slot.powers.filter((id) => state.powers[id]);

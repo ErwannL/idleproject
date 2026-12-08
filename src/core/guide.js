@@ -239,7 +239,7 @@ function* actionCandidates(state, ctx = {}, balance = BALANCE) {
     const pct = bossRetryPct(state, balance);
     yield { id: 'retry', text: blocking !== null ? `Boss : ${blocking} % de vie restante` : pct >= 100 ? 'Retenter le boss (prêt)' : `Boss trop fort : améliore-toi (${pct} %)`, action: 'retry-boss' };
   }
-  if (!state.autoAdvance && !state.farmBoss) yield { id: 'advance', text: 'Reprendre l\'avance', action: 'advance' };
+  if (!state.autoAdvance && !state.farmBoss && state.smartHunt?.phase !== 'farm') yield { id: 'advance', text: 'Reprendre l\'avance', action: 'advance' }; // v10.39 : pas pendant la Chasse intelligente
   yield goalAction(state, balance);
 }
 

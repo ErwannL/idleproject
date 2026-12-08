@@ -5,7 +5,11 @@
 // PROPOSE la Renaissance (Sceau, Mentor, fenêtre « Comment devenir plus fort ») et chaque Renaissance faite ; missions
 // du jour et de la semaine finies à chaque connexion, avancée de la piste du mois.
 // Le joueur renaît quand le Sceau le lui dit (c'est ce que fait un débutant).
-// Usage : node tools/sim-compte.mjs [--hours 4] [--days 30] [--per 2] [--session 20] [--seed 1] [--json f] [--quiet]
+// Usage : node tools/sim-butin.mjs [--hours 4] [--days 30] [--per 2] [--session 20] [--seed 1] [--json f] [--quiet]
+// v10.39 (envie de revenir) : même partie que tools/sim-compte.mjs (mêmes lignes « J… étape … »), plus le relevé du butin :
+// résumé « Butin (v10.39) » à la fin (améliorations par session des jours 2 à 14, monstres par minute au mur, retours hors
+// ligne, garanties tenues, départs et essais de la Chasse intelligente). GEAR=1 : équipement porté et part des objets neufs
+// meilleurs ; FARMTEST=1 : rendement par étape sous le record ; HUNTLOG=10-11 : journal de la chasse des jours 10 à 11.
 import { writeFileSync } from 'node:fs';
 import { createNewState } from '../src/core/state.js';
 import { changeStage, createCombat, cycleForStage, step, zoneIndexForStage } from '../src/core/combat.js';
@@ -34,6 +38,8 @@ import { isUpgrade } from '../src/core/inventory.js';
 import { reinforce, expeditions, bastion } from '../tools/sim-lib.mjs';
 import { bastionOf, bastionLevel } from '../src/core/bastion.js';
 
+// v10.39 : GUARANTEE_MIN=20 → garantie d'amélioration après 20 min (au lieu de 30) ; SMART_HUNT=0 → Chasse intelligente coupée.
+if (process.env.GUARANTEE_MIN) { const { UPGRADE_GUARANTEE } = await import('../src/core/inventory.js'); UPGRADE_GUARANTEE.seconds = Number(process.env.GUARANTEE_MIN) * 60; }
 // Réglages à l'essai sans toucher balance.js : EARLY_START=0.5 EARLY_UNTIL=60 node tools/sim-compte.mjs …
 if (process.env.EARLY_START) BALANCE.enemyScaling.campaign.early = { until: Number(process.env.EARLY_UNTIL ?? 60), start: Number(process.env.EARLY_START) };
 if (process.env.GATES) { const { WORLD_GATES } = await import('../src/core/seals.js'); for (const k of Object.keys(WORLD_GATES)) delete WORLD_GATES[k]; Object.assign(WORLD_GATES, JSON.parse(process.env.GATES)); }
@@ -51,6 +57,7 @@ const MIDNIGHT = Date.UTC(2026, 11, 7, 0);
 const dt = BALANCE.simulation.tickSeconds;
 
 const state = createNewState(T0, SEED);
+if (process.env.SMART_HUNT === '0') state.ui.smartHunt = false;
 state.unlocks = { done: [], base: { ...state.records } };
 const rng = new Rng(SEED * 97);
 let world = createCombat(state);
@@ -62,7 +69,7 @@ const CLAIM = {
 };
 
 const log = [];
-const L = { drops: [], wev: [], high: [], equips: [], offline: [], upAt: (it) => { try { return isUpgrade(state, it); } catch { return false; } } };
+const L = { drops: [], wev: [], high: [], equips: [], offline: [], sessions: [], guar: [], hunt: [], upAt: (it) => { try { return isUpgrade(state, it); } catch { return false; } } };
 const _equip = equipBest;
 
 const rebirths = [];
@@ -128,7 +135,7 @@ function play(seconds, from) {
   const every = Math.round(5 / dt);
   for (let i = 0, n = Math.round(seconds / dt); i < n; i++) {
     step(state, world, dt, rng);
-    for (const e of world.events) { if (e.type === 'drop') { L.drops.push({ t: playSec, r: e.item.rarity, up: L.upAt(e.item), rec: e.autoRecycled, bag: e.bagged }); } else if (e.type === 'worldEvent') L.wev.push({ t: playSec, k: e.eventType }); else if (e.type === 'highRarity') L.high.push({ t: playSec, r: e.rarity }); }
+    for (const e of world.events) { if (e.type === 'drop') { L.drops.push({ t: playSec, r: e.item.rarity, up: L.upAt(e.item), rec: e.autoRecycled, bag: e.bagged }); } else if (e.type === 'worldEvent') L.wev.push({ t: playSec, k: e.eventType }); else if (e.type === 'highRarity') L.high.push({ t: playSec, r: e.rarity }); else if (e.type === 'guaranteedUpgrade') L.guar.push(playSec); else if (e.type.startsWith('smartHunt')) L.hunt.push({ t: playSec, d: dayNow, k: e.type, stage: e.stage ?? e.record, kills: e.kills, st: state.stage, max: state.maxStage }); else if (process.env.HUNTLOG && (e.type === 'heroDeath' || e.type === 'unlock')) L.hunt.push({ t: playSec, d: dayNow, k: e.type, stage: e.from ?? e.stage }); }
     if (process.env.SIM_EVENTS) for (const e of world.events) evCount[e.type] = (evCount[e.type] ?? 0) + 1;
     world.events.length = 0;
     playSec += dt;
@@ -213,7 +220,9 @@ for (let d = startDay; d < startDay + DAYS; d++) {
     const rb = rebirths.length, sc = proposals.sceauMinutes.size, me = proposals.mentorMinutes.size, st0 = best();
     if (process.env.SIM_DEBUG) console.log('  debug', JSON.stringify({ d: d + 1, h, stage: state.stage, max: state.maxStage, auto: state.autoAdvance, retry: state.bossRetry, farm: state.farmBoss, dungeon: Boolean(state.dungeon), tower: Boolean(state.tower), ch: Boolean(state.challenge), enemies: world.enemies?.length, hp: world.hero?.hp, next: nextAction(state, { now })?.id }));
     for (const k of Object.keys(evCount)) delete evCount[k];
+    const t0s = playSec, kills0 = state.records.kills, gold0 = state.records.goldEarned ?? 0;
     play(SESSION * 60, now);
+    L.sessions.push({ d: d + 1, h, t0: playSec - SESSION * 60, t1: playSec, t0s, kills: state.records.kills - kills0, gold: (state.records.goldEarned ?? 0) - gold0, stage: state.stage, record: state.maxStage, hunt: state.smartHunt?.phase ?? null });
     if (process.env.SIM_EVENTS) console.log('  events', d + 1, h, state.stage, JSON.stringify(evCount), 'enemies', world.enemies.map((e) => `${e.boss ? 'B' : 'e'}${Math.round(e.hp)}`).join(','), 'heroDead', world.hero?.dead, world.hero?.hp);
     last = now + SESSION * 60000;
     const mis = (pid) => { const p = MISSION_PERIODS.find((x) => x.id === pid); const open = openMissions(state, p); return { done: open.filter((m) => missionStatus(state, pid, m).done).length, of: open.length, missing: open.filter((m) => !missionStatus(state, pid, m).done).map((m) => m.label) }; };
@@ -261,3 +270,31 @@ if (process.env.GEAR) {
   for (let i = 0; i < 2000; i++) { const it = generateItem(state, r, { level: levelForStage(state.maxStage), weights: BALANCE.loot.dropRarityWeights }); const u = isUpgrade(state, it); if (u) { ups++; cnt[it.rarity] = (cnt[it.rarity] ?? 0) + 1; } }
   console.log('fresh drops that are upgrades: ', (ups / 20).toFixed(1), '%', JSON.stringify(cnt));
 }
+
+// v10.39 (envie de revenir) : résumé du butin et du rythme au mur.
+{
+  const H1 = HOURS * 3600;
+  const ups = (a, b) => L.drops.filter((x) => x.t >= a && x.t < b);
+  const bucket = (a, b) => { const r = ups(a * 60, b * 60); return `${a}–${b} min : ${r.length} objets, ${r.filter((x) => x.up).length} améliorations`; };
+  console.log('\n--- Butin (v10.39) ---');
+  console.log('Phase 1 :', [bucket(0, 30), bucket(30, 60), bucket(60, 150), bucket(150, HOURS * 60)].join(' | '));
+  const sum = (from, to) => {
+    const ss = L.sessions.filter((x) => x.d >= from && x.d <= to);
+    let drops = 0, up = 0, offUp = 0, offItems = 0;
+    for (const x of ss) { const r = L.drops.filter((y) => y.t >= x.t0 && y.t < x.t1); drops += r.length; up += r.filter((y) => y.up).length; }
+    for (const o of L.offline.filter((x) => x.d >= from && x.d <= to)) { offUp += o.up; offItems += o.items.length; }
+    const kpm = ss.map((x) => x.kills / SESSION);
+    return { n: ss.length, drops, up, offUp, offItems, kpmMin: Math.min(...kpm), kpmAvg: kpm.reduce((a, b) => a + b, 0) / Math.max(1, kpm.length), farm: ss.filter((x) => x.hunt === 'farm').length };
+  };
+  const a = sum(2, 14), w = sum(6, Math.min(14, HOURS / 24 + DAYS + 1));
+  const inS = (t) => L.sessions.some((x) => x.d >= 2 && x.d <= 14 && t >= x.t0 && t < x.t1);
+  console.log(`Garanties tenues : ${L.guar.length} en tout, ${L.guar.filter(inS).length} pendant les sessions des jours 2 à 14 ; chasse : ${L.hunt.filter((x) => x.k === 'smartHuntStart').length} départs, ${L.hunt.filter((x) => x.k === 'smartHuntRetry').length} essais, ${L.hunt.filter((x) => x.k === 'smartHuntEnd').length} records battus pendant un essai`);
+  console.log(`Jours 2 à 14 : ${a.n} sessions, ${a.drops} objets en session dont ${a.up} améliorations (${(a.up / Math.max(1, a.n)).toFixed(2)} par session) ; retours hors ligne : ${a.offItems} objets dont ${a.offUp} améliorations ; total ${((a.up + a.offUp) / Math.max(1, a.n)).toFixed(2)} amélioration(s) par session`);
+  console.log(`Au mur (jours 6 à 14) : ${w.kpmAvg.toFixed(1)} monstres/min en moyenne (min ${w.kpmMin.toFixed(1)}), sessions finies en chasse : ${w.farm}/${w.n}`);
+  const offs = L.offline.filter((x) => x.d >= 2 && x.d <= 14);
+  console.log('Retours hors ligne (j2–14) :', offs.map((o) => `J${o.d} ${o.h}h ${o.items.length} obj/${o.up}▲ ${o.kills} monstres`).join(' · '));
+  const last = L.sessions.filter((x) => x.d <= 15).slice(-6);
+  console.log('Dernières sessions :', last.map((x) => `J${x.d} ${x.h}h ${x.kills} monstres étape ${x.stage}/${x.record} ${x.hunt ?? ''}`).join(' · '));
+}
+
+if (process.env.HUNTLOG) { const [a, b] = process.env.HUNTLOG.split('-').map(Number); for (const x of L.hunt.filter((y) => y.d >= a && y.d <= (b || a))) console.log(`J${x.d} ${(x.t / 60).toFixed(1)} min ${x.k} étape ${x.stage}${x.kills !== undefined ? ` kills ${x.kills}` : ''}${x.max ? ` (${x.st}/${x.max})` : ''}`); }

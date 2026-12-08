@@ -13,7 +13,8 @@ import { trackContracts } from './contracts.js';
 import { completeDungeon, dungeonById, dungeonKill, failDungeon , dungeonRooms, routeHp } from './dungeon.js';
 import { addGold } from './economy.js';
 import { rollEvent } from './events.js';
-import { collectItem, isUpgrade } from './inventory.js';
+import { UPGRADE_GUARANTEE, collectItem, isUpgrade, upgradeGuarantee } from './inventory.js';
+import { huntGain, huntLootLevel, smartHuntTick } from './smart-hunt.js'; // v10.39 (A) : Chasse intelligente
 import { addXp, killXp } from './level.js';
 import { generateItem, makeItem, makeSignatureItem, rarityIndex } from './loot.js';
 import { ITEM_BASES } from '../data/items.js';
@@ -596,14 +597,15 @@ function killEnemy(state, world, enemy, rng, balance, stats, enc) {
   const challengeGold = enc.challenge ? challengeRule(state, 'gold') ?? 1 : 1;
   // v9.6.0 : Voleur vaincu dans les 7 s après son arrivée : or ×3.
   const thief = enemy.behavior === 'thief' && (enemy.arrivedAt === undefined || world.time - enemy.arrivedAt <= 7) ? 3 : 1;
-  const gold = gainGold(state, world, enemy.gold * (1 + stats.goldPct / 100) * (stats.goldMult ?? 1) * wave * boost.gold * challengeGold * thief);
+  const hg = enc.dungeon || enc.tower || enc.challenge || enc.world ? null : huntGain(state); // v10.39 : plafond de la chasse
+  const gold = gainGold(state, world, enemy.gold * (1 + stats.goldPct / 100) * (stats.goldMult ?? 1) * wave * boost.gold * challengeGold * thief * (hg?.gold ?? 1));
   world.counters.kills += 1;
   if (world.major === 'killHeal' && !world.hero.dead) world.hero.hp = Math.min(stats.maxHp, world.hero.hp + stats.maxHp * 0.03); // v9.6.1 : Festin
   state.records.kills += 1;
   if (state.codex) recordKill(state, enemy.type, enemy);
   trackContracts(state, 'kills', 1);
 
-  const xp = killXp(enc.level, enemy.boss || enemy.elite, balance) * (1 + stats.xpPct / 100) * boost.xp;
+  const xp = killXp(enc.level, enemy.boss || enemy.elite, balance) * (1 + stats.xpPct / 100) * boost.xp * (hg?.xp ?? 1);
   world.counters.xp += xp;
   const levels = addXp(state, xp * comboBonus(world), balance); // v9.7.1 (lot 2) : enchaînement
   if (levels > 0) {
@@ -637,16 +639,29 @@ function killEnemy(state, world, enemy, rng, balance, stats, enc) {
     // v9.0.6 : boss réaffronté (boucle, étape déjà franchie) → objet ancestral 5 fois plus rare.
     const farmed = enemy.boss && (Boolean(state.farmBoss) || enc.world || (!enc.dungeon && !enc.tower && !enc.challenge && state.stage < state.maxStage));
     const signature = enemy.boss && rng.next() < balance.loot.signatureChance * (farmed ? 0.2 : 1)
-      ? makeSignatureItem(state, enemy.type, enc.level, rng, balance) : null;
+      ? makeSignatureItem(state, enemy.type, huntLootLevel(state, enc, balance), rng, balance) : null;
     const base = enemy.boss || enemy.elite ? balance.loot.bossMinRarity : 'common';
     const luck = cheatLoot(state).minRarity;
     const minRarity = luck && rarityIndex(luck) > rarityIndex(base) ? luck : base;
-    const roll = () => generateItem(state, rng, { level: enc.level, minRarity, setZone: enc.tower ? null : enc.zoneIndex, weights: common ? balance.loot.dropRarityWeights : null }, balance);
+    // v10.39 (A) : pendant la Chasse intelligente, le butin garde le niveau de l'étape record (le héros s'entraîne plus bas,
+    // ses trouvailles restent à sa hauteur : sinon la chasse ne donnerait que des objets dépassés).
+    const lootLevel = huntLootLevel(state, enc, balance);
+    const roll = (level = lootLevel) => generateItem(state, rng, { level, minRarity, setZone: enc.tower ? null : enc.zoneIndex, weights: common ? balance.loot.dropRarityWeights : null }, balance);
     let item = signature ?? roll();
     // v10.29.0 (D) : le 1er objet a un effet visible : il augmente les Dégâts/s (pas seulement la chance de butin ou l'or).
     const dps0 = learner && firstItem ? computeHeroStats(state, balance).dps : 0;
     const visible = (it) => statsWithItem(state, it, balance).dps > dps0 * 1.01;
     if (learner && firstItem) for (let k = 0; k < 120 && !(canEquip(state, item) && isUpgrade(state, item) && (k >= 90 || visible(item))); k++) item = roll(); // un objet qu'il peut vraiment équiper, et qui le renforce
+    // v10.39 (D) : garantie d'amélioration — 30 min de jeu actif sans amélioration ramassée : ce boss (ou cette élite) donne un
+    // objet meilleur que l'objet porté (héritage des renforts compris). Même méthode que le premier objet du débutant, 120 essais
+    // au plus ; la seconde moitié des essais au niveau du record (l'étape de chasse est plus basse). Pas trouvé : la garantie
+    // reste armée pour le prochain boss ou élite. Jamais dans les combats de mesure.
+    else if (!common && !signature && world.recordEvents !== false && upgradeGuarantee(state).due) {
+      const half = UPGRADE_GUARANTEE.tries / 2;
+      const top = Math.max(lootLevel, levelForStage(Math.max(1, state.maxStage ?? 1), balance));
+      for (let k = 0; k < UPGRADE_GUARANTEE.tries && !(canEquip(state, item) && isUpgrade(state, item, balance)); k++) item = roll(k < half ? lootLevel : top);
+      if (canEquip(state, item) && isUpgrade(state, item, balance)) emit(world, 'guaranteedUpgrade', { rarity: item.rarity, itemId: item.id });
+    }
     dropItem(state, world, item, enemy.x, balance, enemy.id); // v9.2.2 : le rendu part de la position réelle à la mort
   }
   // v10.8 (partie 3) : raretés hautes — méga-boss dès le monde 6 (Mythique 0,5 %), boss d'un donjon Difficile
@@ -977,6 +992,12 @@ export function step(state, world, dt, rng, balance = BALANCE) {
   world.time += dt;
   state.playSeconds = (state.playSeconds ?? 0) + dt;
   tickTimes(state, dt, balance);
+  smartHuntTick(state, world, balance); // v10.39 (A) : sans effet dans les combats de mesure (recordEvents coupé)
+  // v10.39 (D) : garantie d'amélioration armée en campagne : une élite arrive avec la prochaine vague, pour que
+  // l'objet garanti tombe vite même quand le héros chasse loin des boss.
+  if (world.recordEvents !== false && !state.dungeon && !state.tower && !state.challenge && !state.worldRun && !state.worldBossRun && upgradeGuarantee(state).due) {
+    if (!(world.time - (world.guaranteeElite ?? -Infinity) < 300)) { world.guaranteeElite = world.time; world.pendingElite = true; } // au plus une toutes les 5 min
+  } else world.guaranteeElite = null;
   // Positions du pas précédent : le rendu interpole entre les deux (sans effet sur la partie).
   world.prevScroll = world.scroll;
   for (const enemy of world.enemies) {

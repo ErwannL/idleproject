@@ -8,7 +8,7 @@ import { buyUpgrade, upgradeCost } from '../src/core/economy.js';
 import { formatDuration, formatNumber } from '../src/core/format.js';
 import { addToInventory, bulkRecycleCandidates, compareWithEquipped, equipItem, isUpgrade, listInventory, recycleItem } from '../src/core/inventory.js';
 import { makeItem, recycleValue, rollRarity } from '../src/core/loot.js';
-import { applyOfflineRewards, computeOfflineRewards, measureFarmRate } from '../src/core/offline.js';
+import { OFFLINE_LOOT, applyOfflineRewards, computeOfflineRewards, measureFarmRate } from '../src/core/offline.js';
 import { Rng } from '../src/core/rng.js';
 import { BACKUP_KEY, SAVE_KEY, loadGame, saveGame } from '../src/core/save.js';
 import { createNewState, sanitizeState } from '../src/core/state.js';
@@ -226,7 +226,7 @@ test('hors ligne : plafond, horloge reculée et cohérence avec le farm actif', 
   const week = computeOfflineRewards(state, NOW - 7 * 24 * 3600e3, NOW, rng);
   assert.equal(week.capped, true);
   assert.equal(week.countedSeconds, BALANCE.offline.capHours * 3600);
-  assert.ok(week.items.length <= BALANCE.offline.maxItems);
+  assert.ok(week.items.length <= OFFLINE_LOOT.maxItems); // v10.39 (B) : 1 objet par 2 h, 8 au plus
 
   const goldBefore = state.gold;
   const summary = applyOfflineRewards(state, week);

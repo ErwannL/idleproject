@@ -11,6 +11,8 @@ import { canEquip as unitCanEquip, equipGear, gearStats, setGearGenerator, unitG
 import { generateItem } from './loot.js';
 import { levelForStage } from './combat.js';
 import { COMPANIONS } from '../data/companions.js';
+import { applyInheritance, withInherited } from './forge.js'; // v10.39 (D) : héritage des renforts
+import { smartHuntRetryNow } from './smart-hunt.js'; // v10.39 (A) : objet meilleur équipé → nouvel essai du record
 
 // v9.3.4 (f) : butin d'équipement des modes compagnons (Arène, donjons) = objet commun, rangé sans jamais être perdu.
 setGearGenerator((state, rng, opts) => {
@@ -76,11 +78,16 @@ export function addToInventory(state, item, balance = BALANCE) {
   return { added: where === 'bag', stored: where === 'stash', held: where === 'held', recycledGold: 0 };
 }
 
-export function equipItem(state, itemId) {
+// v10.39 (D) : `inherit` (par défaut) : les renforts de l'objet porté passent au nouvel objet (forge.js applyInheritance) ;
+// les tenues (loadouts) l'éteignent. Le dernier héritage est noté dans state.lastInherit ({ itemId, from, levels, shards }).
+export function equipItem(state, itemId, { inherit = true } = {}, balance = BALANCE) {
   const index = state.inventory.findIndex((i) => i.id === itemId);
   if (index < 0) return false;
   const item = state.inventory[index];
   if (!canEquip(state, item)) return false; // v9.0.6 : arme ou objet d'une autre classe
+  const up = isUpgrade(state, item, balance);
+  if (inherit) { const got = applyInheritance(state, item, balance); if (got) state.lastInherit = { itemId: item.id, ...got }; }
+  if (up) smartHuntRetryNow(state); // v10.39 (A)
   const previous = state.equipment[heroSlot(item)];
   state.inventory.splice(index, 1);
   if (previous) state.inventory.splice(index, 0, previous);
@@ -113,7 +120,7 @@ export function heroGains(state, balance = BALANCE, current = computeHeroStats(s
   for (const item of state.inventory) {
     if (!canEquip(state, item)) continue;
     const slot = heroSlot(item);
-    const next = statsWithItem(state, item, balance);
+    const next = statsWithItem(state, withInherited(state, item, balance), balance); // v10.39 (D) : renforts hérités compris
     const pct = current.combatPower > 0 ? (next.combatPower / current.combatPower - 1) * 100 : 0;
     let up;
     if (!state.equipment[slot]) up = true;
@@ -232,6 +239,7 @@ export function recycleForSpace(state, balance = BALANCE) {
 // v9.1.3 (doc3 lot 1) : butin libre (combat, hors ligne). Sac plein : ancestraux et pièces d'ensemble utiles vont au
 // coffre (ou en attente), le reste est recyclé complètement (or + éclats). Avant : tout en or sans éclats.
 export function collectItem(state, item, balance = BALANCE) {
+  if (canEquip(state, item) && isUpgrade(state, item, balance)) noteUpgradeFound(state); // v10.39 (D) : garantie remise à zéro
   trackContracts(state, 'items', 1);
   state.records.itemsFound += 1;
   const kept = intake(state, item, balance);
@@ -260,6 +268,24 @@ export function collectItem(state, item, balance = BALANCE) {
   }
   if (!rule && usefulSetPiece(state, item, itemPower) && storeItem(state, item, balance)) return { added: false, stored: true, recycledGold: 0, freed };
   return { added: false, auto: rule, full: !rule, recycled: true, recycledGold: salvage(state, item, balance), freed };
+}
+
+// --- v10.39 (D) : garantie d'amélioration ---
+// Après 30 min de jeu actif (state.playSeconds) sans amélioration ramassée (butin de combat ou du retour hors ligne
+// meilleur que l'objet porté, héritage des renforts compris), le prochain boss ou élite vaincu donne un objet qui en est
+// une (combat.js, 120 essais au plus). Compteur dans la sauvegarde : state.lootGuarantee = { lastUpgradeAt } (temps de jeu).
+export const UPGRADE_GUARANTEE = { seconds: 1800, tries: 120 };
+export function noteUpgradeFound(state) {
+  state.lootGuarantee = { lastUpgradeAt: state.playSeconds ?? 0 };
+}
+/**
+ * État de la garantie (pour un compte à rebours éventuel).
+ * @returns {{ elapsed: number, remaining: number, due: boolean }} elapsed = secondes de jeu depuis la dernière
+ *   amélioration ramassée ; remaining = secondes avant que la garantie s'arme ; due = le prochain boss ou élite en donne une.
+ */
+export function upgradeGuarantee(state) {
+  const elapsed = Math.max(0, (state.playSeconds ?? 0) - (state.lootGuarantee?.lastUpgradeAt ?? 0));
+  return { elapsed, remaining: Math.max(0, UPGRADE_GUARANTEE.seconds - elapsed), due: elapsed >= UPGRADE_GUARANTEE.seconds };
 }
 
 // Recyclage : or + éclats ; compte pour les contrats.
@@ -308,7 +334,7 @@ export function listInventory(state, { slot = 'all', sortBy = 'rarity', rarity =
 // Différence de statistiques si l'objet était équipé à la place de l'actuel.
 export function compareWithEquipped(state, item, balance = BALANCE) {
   const current = computeHeroStats(state, balance);
-  const next = statsWithItem(state, item, balance);
+  const next = statsWithItem(state, withInherited(state, item, balance), balance); // v10.39 (D)
   return {
     damage: next.damage - current.damage,
     dps: next.dps - current.dps,
@@ -327,7 +353,8 @@ const extras = (s) => s.goldPct + s.xpPct + s.lifesteal + s.thorns + (s.regenPer
 export function isUpgrade(state, item, balance = BALANCE, current = computeHeroStats(state, balance)) {
   if (!canEquip(state, item)) return Boolean(teamUpgradeFor(state, item)); // v9.3.4 (f) : meilleur pour un compagnon
   if (!state.equipment[heroSlot(item)]) return true; // emplacement vide (accessoires en particulier)
-  const next = statsWithItem(state, item, balance);
+  // v10.39 (D) : l'objet est comparé AVEC les renforts qu'il hériterait de l'objet porté (sinon la flèche n'apparaît jamais).
+  const next = statsWithItem(state, withInherited(state, item, balance), balance);
   const score = Math.log(next.dps / current.dps) + Math.log(ehp(next) / ehp(current));
   if (Math.abs(score) > 1e-4) return score > 0;
   return extras(next) > extras(current) + 1e-6;
@@ -358,12 +385,12 @@ export function equipBest(state, balance = BALANCE, profile = state.ui?.gearProf
     for (const item of state.inventory) {
       if (!canEquip(state, item)) continue;
       if (profile === 'balanced' && !isUpgrade(state, item, balance, current)) continue;
-      const next = statsWithItem(state, item, balance);
+      const next = statsWithItem(state, withInherited(state, item, balance), balance); // v10.39 (D)
       const score = state.equipment[heroSlot(item)] ? profileGain(current, next, profile) : Infinity;
       if (profile !== 'balanced' && !(score > 1e-6)) continue;
       if (score > bestScore) { best = item; bestScore = score; }
     }
-    if (!best || !equipItem(state, best.id)) break;
+    if (!best || !equipItem(state, best.id, {}, balance)) break;
     count += 1;
   }
   return count + equipBestTeam(state); // v9.3.4 (f) : toute l'équipe en un clic
