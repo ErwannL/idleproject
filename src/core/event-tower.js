@@ -139,6 +139,21 @@ export function towerFight(state, power, now = liveNow()) {
   if (n >= T.floors) out.end = endClimb(rec, t);
   return out;
 }
+// v10.39 : aperçu du combat de l'étage en cours, SANS rien changer : mêmes calculs que towerFight (même issue).
+// { floor, floors, level, seconds, need, have, win, rule, boss } ou null (pas d'ascension en cours).
+export function towerPreview(state, power, now = liveNow()) {
+  const f = secondary(now, 'tower');
+  if (!f || !modeReady('tower') || !(power?.dps >= 0)) return null;
+  const t = towerRec(festEnsure(state, f), now);
+  if (!t.run) return null;
+  const n = t.run.floor;
+  const rule = towerFloorRule(f.id, n);
+  const level = towerFloorLevel(state, n);
+  const seconds = towerSeconds(rule);
+  const need = power.hpOf(level) * rule.hp;
+  const have = power.dps * seconds * rule.dmg;
+  return { floor: n, floors: T.floors, level, seconds, need, have, win: have >= need, rule, boss: towerFloorBoss(n) };
+}
 export function towerQuit(state, now = liveNow()) {
   const f = secondary(now, 'tower');
   if (!f) return null;

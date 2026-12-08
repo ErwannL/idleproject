@@ -10,8 +10,9 @@ import { FEST_RULES } from '../data/fest.js';
 import { EXPEDITION } from '../data/event-relics.js';
 import { ZONES } from '../data/zones.js';
 import { grandBoss } from '../data/grand-bosses.js';
-import { currentFest, festFightPreview, festRecord, riftHostOf, riftPreview } from '../core/fest.js'; // v10.39 : riftPreview (la Brèche montrée comme l'Expédition)
+import { currentFest, festFightPreview, festRecord, riftHostOf, riftPreview, riftZoneOf } from '../core/fest.js'; // v10.39 : riftPreview (la Brèche montrée comme l'Expédition)
 import { challengePreview, challengeStatus } from '../core/event-challenges.js';
+import { towerPreview } from '../core/event-tower.js'; // v10.39 : Tour des Épreuves
 import { expeditionStatus } from '../core/event-expedition.js';
 import { bossesForStage, enemyStats } from '../core/combat.js';
 import { computeHeroStats } from '../core/stats.js';
@@ -35,7 +36,7 @@ export const festBattleOpen = () => Boolean(open);
 export function festBattleSpec(state, spec, now = undefined) {
   const f = currentFest(now);
   // v10.39 : la Faille de la petite fête (secondaire en mode Brèche) se joue aussi dans cette scène (décor et monstres du mois)
-  if (!f || (f.kind !== 'grand' && !(f.kind === 'light' && spec.kind === 'rift'))) return { error: 'closed' };
+  if (!f || (f.kind !== 'grand' && !(f.kind === 'light' && (spec.kind === 'rift' || spec.kind === 'tower')))) return { error: 'closed' };
   if (f.phase !== 'play') return { error: 'pause' };
   const host = riftHostOf(f); // grand événement du même mois pour la petite fête (région, dessins)
   const per = FEST_RULES.map.stagesPerRegion;
@@ -55,6 +56,17 @@ export function festBattleSpec(state, spec, now = undefined) {
     return { kind: 'rift', floor: p.floor, title: `${f.kind === 'light' ? 'Faille' : 'Brèche'} · palier ${p.floor}/${p.floors}`, sub: host.regions?.[ri] ?? '', region: host.regions?.[ri] ?? '', art: host.art?.regions?.[ri] ?? null, ground: REGION_GROUND[ri],
       guardian: { type: main.id, boss: Boolean(main.boss), name: main.name, rank: main.boss ? 'Boss de la Brèche' : `Gardien du palier ${p.floor}` },
       wave: p.foes.length - 1, waveTypes: p.foes.filter((x) => x !== main).map((x) => x.id), hearts,
+      zone: zi >= 0 ? zi : zone, level: p.level, seconds: p.seconds, need: p.need, have: p.have, win: p.win, stars: false, f, host };
+  }
+  // v10.39 : TOUR DES ÉPREUVES de la petite fête dans la même scène : décor de la région du mois, gardien de l'étage et sa règle.
+  // Issue : celle de towerFight (towerPreview fait les mêmes calculs).
+  if (spec.kind === 'tower') {
+    const p = towerPreview(state, power, now);
+    if (!p) return { error: 'state' };
+    const ri = Math.min(2, Math.floor(((p.floor - 1) * 3) / Math.max(1, p.floors)));
+    const zi = ZONES.findIndex((z) => z.id === riftZoneOf(f)?.id);
+    return { kind: 'tower', floor: p.floor, title: `Tour · étage ${p.floor}/${p.floors}`, sub: host.regions?.[ri] ?? '', region: host.regions?.[ri] ?? '', art: host.art?.regions?.[ri] ?? null, ground: REGION_GROUND[ri],
+      guardian: { type: p.boss.id, boss: true, name: p.boss.name, rank: `Gardien de l'étage ${p.floor}` }, rule: p.rule,
       zone: zi >= 0 ? zi : zone, level: p.level, seconds: p.seconds, need: p.need, have: p.have, win: p.win, stars: false, f, host };
   }
   if (spec.kind === 'challenge') {
@@ -95,7 +107,7 @@ function hudHtml(s) {
       <div class="fb-end hidden" role="dialog" aria-modal="true" aria-label="Bilan du combat"></div></div>
     <footer class="fb-foot">
       <span class="fb-track" aria-hidden="true"><i class="fb-track-fill"></i>${cuts}</span>
-      <span class="fb-rule">${s.stars ? `3 étoiles si le gardien tombe en moins de ${Math.round(s.seconds * EXPEDITION.starCuts[0])} s, 2 en moins de ${Math.round(s.seconds * EXPEDITION.starCuts[1])} s` : s.kind === 'rift' ? `Vaincre le gardien en ${Math.round(s.seconds)} s · défaite : −1 cœur (${s.hearts} ${s.hearts > 1 ? 'restants' : 'restant'})` : `Vaincre le gardien en ${Math.round(s.seconds)} s`}</span>
+      <span class="fb-rule">${s.stars ? `3 étoiles si le gardien tombe en moins de ${Math.round(s.seconds * EXPEDITION.starCuts[0])} s, 2 en moins de ${Math.round(s.seconds * EXPEDITION.starCuts[1])} s` : s.kind === 'rift' ? `Vaincre le gardien en ${Math.round(s.seconds)} s · défaite : −1 cœur (${s.hearts} ${s.hearts > 1 ? 'restants' : 'restant'})` : s.kind === 'tower' ? `<b>${escapeHtml(s.rule.name)}</b> <span>${escapeHtml(s.rule.text)}</span> <span>Défaite : l'ascension s'arrête.</span>` : `Vaincre le gardien en ${Math.round(s.seconds)} s`}</span>
       <button type="button" class="m-btn fb-skip">Passer <small>(Échap)</small></button>
     </footer></div>`;
 }
@@ -106,6 +118,7 @@ function endHtml(s, sim, r) {
   const lines = [];
   if (r?.error) lines.push(`<p class="fb-end-msg">${escapeHtml(r.problem ?? (r.error === 'pause' ? 'Échange en cours : les combats sont fermés.' : 'Combat impossible pour le moment.'))}</p>`);
   else if (won) lines.push(`<p class="fb-end-msg">${escapeHtml(s.guardian.name)} vaincu ${(sim.realKill ?? sim.fought) < 1 ? 'en <b>moins d\'une seconde</b>' : `en <b class="num">${fmtS(sim.realKill ?? sim.fought)}</b>`}</p>`);
+  else if (s.kind === 'tower') lines.push(`<p class="fb-end-msg">Gardien trop solide : l'ascension s'arrête.</p><small class="fb-end-sub">PV restants du gardien : <b class="num">${Math.round(sim.frac * 100)} %</b></small>`); // v10.39
   else if (s.kind === 'rift') lines.push(`<p class="fb-end-msg">Il restait <b class="num">${Math.round(sim.frac * 100)} %</b> des PV du gardien. ${r?.end ? 'Plus de cœur : la course s\'arrête.' : `−1 cœur : encore <b class="num">${Math.max(0, r?.hearts ?? 0)}</b> ${(r?.hearts ?? 0) > 1 ? 'cœurs' : 'cœur'}.`}</p>`); // v10.39
   else lines.push(`<p class="fb-end-msg">Il restait <b class="num">${Math.round(sim.frac * 100)} %</b> des PV du gardien. Renforce ton équipe et reviens.</p>`);
   let stars = '';
@@ -117,13 +130,14 @@ function endHtml(s, sim, r) {
   const gifts = [];
   if (won && s.kind === 'rift' && r.coins) gifts.push(`<span class="fb-gift">${festCoin(f)}<b class="num">+${formatNumber(r.coins)}</b><small>${escapeHtml(f.currency)}</small></span>`); // v10.39 : Brèche
   if (won && s.kind === 'rift' && r.given && Object.keys(r.given).length) gifts.push(`<span class="fb-gift">${festGive(r.given)}</span><small class="fb-end-sub">Première fois au palier ${r.floor}</small>`);
+  if (won && s.kind === 'tower' && r.coins) gifts.push(`<span class="fb-gift">${festCoin(f)}<b class="num">+${formatNumber(r.coins)}</b><small>${escapeHtml(f.currency)}</small></span>`); // v10.39 : Tour
   if (won && r.reward?.coins) gifts.push(`<span class="fb-gift">${festCoin(f)}<b class="num">+${formatNumber(r.reward.coins)}</b><small>${escapeHtml(f.currency)}</small></span>`);
   if (won && r.reward?.given && Object.keys(r.reward.given).length) gifts.push(`<span class="fb-gift">${festGive(r.reward.given)}</span>`);
   if (won && r.relic) gifts.push(`<span class="fb-gift">${img('icon_chest')}<small>Relique : ${escapeHtml(r.relic.name ?? '')}</small></span>`);
   if (won && r.hero) gifts.push(`<span class="fb-gift">${img('icon_summon')}<small>${escapeHtml(r.hero.name ?? '')} ${r.hero.isNew ? 'rejoint la troupe' : `: ${r.hero.stars}★`}</small></span>`);
   if (won && (r.replay || r.again)) gifts.push(`<small class="fb-end-sub">${r.again ? 'Défi déjà réussi : récompense déjà reçue' : 'Étape déjà franchie : pas de monnaie, seulement les étoiles'}</small>`);
   const title = r?.error ? 'Combat annulé' : won ? 'Victoire !' : 'Défaite';
-  const btns = won || r?.error || s.kind === 'rift' ? '<button type="button" class="m-btn-gold fb-close">Continuer</button>'
+  const btns = won || r?.error || s.kind === 'rift' || s.kind === 'tower' ? '<button type="button" class="m-btn-gold fb-close">Continuer</button>'
     : '<button type="button" class="m-btn fb-up">Améliorer le héros ›</button><button type="button" class="m-btn-gold fb-close">Retour</button>';
   return `<div class="fb-end-card ${won ? 'win' : 'lose'}"><b class="fb-end-title">${title}</b>${stars}${lines.join('')}${gifts.length ? `<div class="fb-gifts">${gifts.join('')}</div>` : ''}<div class="fb-end-btns">${btns}</div></div>`;
 }
@@ -182,7 +196,7 @@ export function openFestBattle(ui, spec, hooks = {}) {
     cancelAnimationFrame(ctx.raf);
     ctx.raf = 0;
     // La récompense : une seule fois, par l'action habituelle (mêmes règles que le calcul instantané d'avant).
-    const r = s.kind === 'rift' ? ui.actions.riftFight(true) /* v10.39 */ : s.kind === 'challenge' ? ui.actions.festChallenge(s.id) : ui.actions.festFight(s.n);
+    const r = s.kind === 'tower' ? ui.actions.eventTowerFight() /* v10.39 */ : s.kind === 'rift' ? ui.actions.riftFight(true) /* v10.39 */ : s.kind === 'challenge' ? ui.actions.festChallenge(s.id) : ui.actions.festFight(s.n);
     ctx.result = r;
     q('.fb-skip').classList.add('hidden');
     hud(0);

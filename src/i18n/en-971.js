@@ -1,6 +1,9 @@
 // v9.7.1 : anglais du cadrage, du sac de butin et des menus allégés. Branché à la fin de ./en.js.
 let LK = () => null;
 export const EXACT_971 = {
+  "Gardien trop solide : l'ascension s'arrête.": "Guardian too strong: the climb ends.",
+  "PV restants du gardien :": "Guardian HP left:",
+  "Défaite : l'ascension s'arrête.": "Defeat: the climb ends.",
   "son effet marche quand même. Toutes tes places sont prises.": "its effect still works. All your slots are taken.",
   "bon métier, +20 %": "good trade, +20%",
   "(bon métier, +20 %)": "(good trade, +20%)",
