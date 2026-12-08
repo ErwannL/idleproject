@@ -98,7 +98,7 @@ export class FestBattleSim {
 
   // Dégâts montrés à l'instant t (barre de vie du gardien).
   get dealt() {
-    if (this.win) return Math.min(this.need, (this.need * Math.min(this.time, this.killAt)) / this.killAt);
+    if (this.win) return this.time >= this.killAt ? this.need : Math.min(this.need, (this.need * this.time) / this.killAt); // v10.39 : exactement 0 PV à la chute (arrondi)
     return (this.have * Math.min(this.time, this.seconds)) / this.seconds;
   }
   get frac() { return Math.max(0, 1 - this.dealt / this.need); }

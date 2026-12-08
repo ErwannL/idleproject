@@ -8,7 +8,7 @@
 // (SURVIVAL_RULES.unitShare × son multiplicateur).
 // Missions : trackMissions('survival_wave', +n) seulement quand le record monte (jamais compté deux fois).
 import { SURVIVAL_REWARDS, SURVIVAL_RULES, SURVIVAL_UPGRADES } from '../data/event-survival.js';
-import { currentFest, festEnsure } from './fest.js';
+import { currentFest, festEnsure, festGoldMinutes, festScaleGive } from './fest.js'; // v10.39 : or qui suit la progression
 import { companionById, companionMultiplier } from './companions.js';
 import { grantReward } from './rewards.js';
 import { dayKey } from './income.js';
@@ -60,7 +60,7 @@ export function survivalStatus(state, now = liveNow()) {
   return {
     open: playing(f), tries: s.tries, triesMax: max, triesLeft: Math.max(0, max - s.tries), best: s.best, bestUnit: s.bestUnit,
     run: s.run, featured: survivalFeatured(f), pickEvery: S.pickEvery,
-    rewards: Object.entries(SURVIVAL_REWARDS).map(([w, give]) => ({ wave: Number(w), give, ready: s.best >= Number(w) && !s.claimed.includes(Number(w)), claimed: s.claimed.includes(Number(w)) })),
+    rewards: Object.entries(SURVIVAL_REWARDS).map(([w, give]) => ({ wave: Number(w), give: festScaleGive(state, give), ...(give.gold > 0 ? { goldMinutes: festGoldMinutes(give.gold) } : {}), ready: s.best >= Number(w) && !s.claimed.includes(Number(w)), claimed: s.claimed.includes(Number(w)) })),
   };
 }
 
@@ -168,5 +168,5 @@ export function claimSurvivalWave(state, wave, now = liveNow()) {
   const give = SURVIVAL_REWARDS[w];
   if (!give || s.best < w || s.claimed.includes(w)) return null;
   s.claimed.push(w);
-  return { wave: w, given: grantReward(state, give) };
+  return { wave: w, given: grantReward(state, festScaleGive(state, give)) }; // v10.39 : or à l'échelle du joueur
 }

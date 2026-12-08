@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { riftFoeGroups } from '../src/ui/fest-tabs.js';
 import { FEST_RULES } from '../src/data/fest.js';
+import { riftFoesOf } from '../src/core/fest.js'; // v10.39 : Brèche aux monstres de la région du mois
 
 const tabs = readFileSync(new URL('../src/ui/fest-tabs.js', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../src/ui/fest1014.css', import.meta.url), 'utf8');
@@ -15,11 +16,12 @@ test('chaque palier a au moins un monstre nommé en français avec son dessin', 
     assert.ok(g.length >= 1, `palier ${n}`);
     for (const m of g) { assert.ok(m.sprite && m.name && m.name !== 'Gardien du néant', `palier ${n}: ${m.sprite}`); assert.ok(m.count >= 1); }
   }
-  assert.equal(riftFoeGroups(1)[0].name, 'Chevalier du néant');
+  assert.equal(riftFoesOf(null, 1)[0].name, 'Chevalier du néant'); // v10.39 : sans région du mois, les créatures du néant d'avant
 });
 test('palier 10 : le boss est seul, marqué boss, et une récompense de première victoire existe', () => {
   const g = riftFoeGroups(10);
-  assert.equal(g.length, 1); assert.equal(g[0].boss, true); assert.equal(g[0].name, 'Empereur du Néant');
+  assert.equal(g.length, 1); assert.equal(g[0].boss, true);
+  assert.equal(riftFoesOf(null, 10)[0].name, 'Empereur du Néant'); // v10.39 : sinon, le grand boss de la région du mois
   assert.ok(FEST_RULES.rift.firstClear[10]);
   assert.equal(riftFoeGroups(9).some((m) => m.boss), false);
 });

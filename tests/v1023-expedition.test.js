@@ -20,7 +20,8 @@ const strong = { dps: 200, hpOf }; // 1000 / 6000 → 3 étoiles
 const mid = { dps: 60, hpOf }; // 1000 / 1800 → 2 étoiles
 const weak = { dps: 40, hpOf }; // 1000 / 1200 → 1 étoile
 const fresh = () => { resetLive(); const s = createNewState(); s.maxStage = 100; return s; };
-// Test du grand événement : le gardien suit la courbe 0,25 + 0,035 n de la force figée au 1er combat (data/fest.js guardianV2).
+// Test du grand événement : le gardien suit la courbe guardianV2 (data/fest.js) de la force figée au 1er combat.
+// v10.39 : 0,25 × 2^(n/10) ; `grow(i)` garde l'ancienne marge (3 étoiles jusqu'à l'étape 16, victoire jusqu'à 30).
 // `grow(i)` : un joueur qui progresse assez pour faire 3 étoiles à l'étape i (force de référence : 200).
 const grow = (i) => ({ dps: 200 * Math.max(1, 3 * (0.25 + 0.035 * i)), hpOf });
 const clearTo = (s, n, p = null, now = D1) => { for (let i = festRecord(s, now).cleared + 1; i <= n; i++) assert.equal(festFight(s, i, p ?? grow(i), now).won, true); };
@@ -194,8 +195,8 @@ test('C-1 : CSS PC et téléphone séparés, blocs marqués dans les fichiers pa
 test('v10.25 : gardien de l\'Expédition à la mesure du joueur', () => {
   const s = fresh(); s.records = { ...(s.records ?? {}), bestStage: 480 }; s.maxStage = 5;
   const tough = { dps: 10, hpOf: () => 1e30 }; // l'ancien gardien (niveau du record) est imbattable
-  // Test du grand événement : sans progresser, jusqu'à l'étape 21 (0,25 + 0,035 × 21 = 0,985 de la force de départ).
-  for (let n = 1; n <= 21; n++) assert.equal(festFight(s, n, tough, D1).won, true, `étape ${n}`);
-  assert.equal(festFight(s, 22, tough, D1).won, false, 'au-delà, il faut progresser');
-  assert.equal(festFight(s, 22, { dps: 20, hpOf: tough.hpOf }, D1).won, true);
+  // v10.39 : sans progresser, jusqu'à l'étape 20 (0,25 × 2^(20/10) = 1 × la force de départ ; data/fest.js guardianV2).
+  for (let n = 1; n <= 20; n++) assert.equal(festFight(s, n, tough, D1).won, true, `étape ${n}`);
+  assert.equal(festFight(s, 21, tough, D1).won, false, 'au-delà, il faut progresser');
+  assert.equal(festFight(s, 21, { dps: 20, hpOf: tough.hpOf }, D1).won, true);
 });

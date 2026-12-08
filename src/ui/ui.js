@@ -169,6 +169,7 @@ import { openEventBoss } from './event-boss.js'; // v10.23 lot C-2 : World Boss 
 import { closeEventsScreen, openEventPage, openEventsScreen, renderEventsScreen } from './events-screen.js';
 import { currentFest } from '../core/fest.js'; // v10.24.3 : onglet Événement → page du grand événement
 import { riftFoes, showFight } from './fight-show.js';
+import { festBattleOpen, openFestBattle } from './fest-battle.js'; // v10.39 : la Brèche dans la scène de l'Expédition
 import { playSurvivalRun } from './survival-arena.js'; // v10.31 M : Survie sur une vraie carte // v10.24.4 : combats visibles (Brèche, Survie)
 import { survivalStatus } from '../core/event-survival.js'; // v10.24.4
 import { rewardsHtml as eventRewardsHtml } from './event-page.js';
@@ -1384,7 +1385,17 @@ export class UI {
       case 'fest-hub-close': closeFestHub(this); this.invalidate(); break;
       case 'rift-start': if (el.closest('#modal')) this.closeModal(); a.riftStart(); break;
       case 'rift-fight': { // v10.14.1 : fin de course → fenêtre « Brèche terminée » (palier, record, « Encore une fois »)
-        if (this.root?.querySelector('.fs-overlay')) break; // v10.24.4 : un combat est déjà à l'écran
+        if (this.root?.querySelector('.fs-overlay') || festBattleOpen()) break; // v10.24.4 : un combat est déjà à l'écran
+        // v10.39 : grand événement : la Brèche se joue dans la même scène que l'Expédition (ui/fest-battle.js, décor et
+        // monstres de la région du mois) ; la fin de course ouvre toujours « Brèche terminée ».
+        if (this.festHub) {
+          const ob = openFestBattle(this, { kind: 'rift' }, { done: (r0) => {
+            if (r0?.end) riftEnd(this, r0.end, r0.given);
+            this.invalidate();
+            renderFestHub(this);
+          } });
+          if (!ob?.error) { renderFestHub(this); break; }
+        }
         const r = a.riftFight(true);
         if (!r || r.error) break;
         const after = () => {

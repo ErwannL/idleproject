@@ -65,7 +65,7 @@ export function riftFoeGroups(floor, floors = FEST_RULES.rift.floors) {
   for (const f of riftFoes(floor, floors)) {
     const g = out.find((x) => x.sprite === f.sprite);
     if (g) g.count += 1;
-    else out.push({ sprite: f.sprite, name: (BOSSES[f.sprite] ?? ENEMIES[f.sprite])?.name ?? 'Gardien du néant', count: 1, boss: !!f.boss });
+    else out.push({ sprite: f.sprite, name: f.name ?? (BOSSES[f.sprite] ?? ENEMIES[f.sprite])?.name ?? 'Gardien du néant', count: 1, boss: !!f.boss }); // v10.39 : nom donné par riftFoesOf (monstres du mois)
   }
   return out;
 }

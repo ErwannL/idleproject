@@ -5,6 +5,7 @@
 // la barre finit exactement où le calcul l'a laissée (0 si victoire, sinon 1 − dégâts / PV).
 import { escapeHtml, formatNumber, img } from './common.js';
 import { reduceMotion } from './prefs.js'; // v10.24.4 : réglage « mouvement réduit » du jeu
+import { currentFest, riftFoesOf } from '../core/fest.js'; // v10.39 : Brèche aux monstres de la région du mois
 
 const CSS = `
 #app .fs-overlay { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(5,8,20,.82); padding: 12px; }
@@ -63,10 +64,11 @@ export function style() {
   document.head.appendChild(s);
 }
 
-// Sprites des gardiens : Brèche (créatures du néant, l'Empereur au dernier palier) et Survie (meutes, l'Alpha toutes les 10 vagues).
-export function riftFoes(floor, floors = 10) {
-  if (floor >= floors) return [{ sprite: 'boss_void_emperor', boss: true }];
-  return floor % 2 ? [{ sprite: 'hard_void_knight' }, { sprite: 'ash_wraith' }] : [{ sprite: 'ash_wraith' }, { sprite: 'hard_void_knight' }, { sprite: 'ash_wraith' }];
+// Sprites des gardiens : Brèche et Survie (meutes, l'Alpha toutes les 10 vagues).
+// v10.39 : la Brèche prend les monstres de la région du mois (core/fest.js riftFoesOf : ceux de l'Expédition, le grand boss
+// de la région au dernier palier) ; sans région connue, les créatures du néant d'avant. { sprite, id, name, boss }.
+export function riftFoes(floor, floors = 10, f = currentFest()) {
+  return riftFoesOf(f, floor, floors);
 }
 export function survivalFoes(wave) {
   if (wave % 10 === 0) return [{ sprite: 'boss_alpha_wolf', boss: true }];
