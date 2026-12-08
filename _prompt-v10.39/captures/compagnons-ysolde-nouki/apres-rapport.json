@@ -1,0 +1,394 @@
+[
+ {
+  "mode": "apres",
+  "size": "1920x1080",
+  "level": 1,
+  "id": "aurora_blade",
+  "imgs": [
+   {
+    "src": "assets/hd/px/ally_aurora_blade.webp",
+    "ok": true,
+    "w": 119,
+    "h": 136
+   }
+  ]
+ },
+ {
+  "mode": "apres",
+  "size": "1920x1080",
+  "level": 1,
+  "id": "snow_hunter",
+  "imgs": [
+   {
+    "src": "assets/hd/px/ally_snow_hunter.webp",
+    "ok": true,
+    "w": 115,
+    "h": 136
+   }
+  ]
+ },
+ {
+  "mode": "apres",
+  "size": "1920x1080",
+  "level": 1,
+  "errors": []
+ },
+ {
+  "mode": "apres",
+  "size": "1920x1080",
+  "level": 20,
+  "id": "aurora_blade",
+  "imgs": [
+   {
+    "src": "assets/hd/px/awake/ally_aurora_blade.webp",
+    "ok": true,
+    "w": 118,
+    "h": 136
+   }
+  ]
+ },
+ {
+  "mode": "apres",
+  "size": "1920x1080",
+  "level": 20,
+  "id": "snow_hunter",
+  "imgs": [
+   {
+    "src": "assets/hd/px/awake/ally_snow_hunter.webp",
+    "ok": true,
+    "w": 126,
+    "h": 147
+   }
+  ]
+ },
+ {
+  "mode": "apres",
+  "size": "1920x1080",
+  "page": "festival",
+  "ysolde": "assets/ui/art1022/aurora_ysolde.png"
+ },
+ {
+  "mode": "apres",
+  "size": "1920x1080",
+  "level": 20,
+  "errors": []
+ },
+ {
+  "mode": "apres",
+  "size": "1366x768",
+  "level": 1,
+  "id": "aurora_blade",
+  "imgs": [
+   {
+    "src": "assets/hd/px/ally_aurora_blade.webp",
+    "ok": true,
+    "w": 95,
+    "h": 108
+   }
+  ]
+ },
+ {
+  "mode": "apres",
+  "size": "1366x768",
+  "level": 1,
+  "id": "snow_hunter",
+  "imgs": [
+   {
+    "src": "assets/hd/px/ally_snow_hunter.webp",
+    "ok": true,
+    "w": 91,
+    "h": 108
+   }
+  ]
+ },
+ {
+  "mode": "apres",
+  "size": "1366x768",
+  "level": 1,
+  "errors": []
+ },
+ {
+  "mode": "apres",
+  "size": "1366x768",
+  "level": 20,
+  "id": "aurora_blade",
+  "imgs": [
+   {
+    "src": "assets/hd/px/awake/ally_aurora_blade.webp",
+    "ok": true,
+    "w": 94,
+    "h": 108
+   }
+  ]
+ },
+ {
+  "mode": "apres",
+  "size": "1366x768",
+  "level": 20,
+  "id": "snow_hunter",
+  "imgs": [
+   {
+    "src": "assets/hd/px/awake/ally_snow_hunter.webp",
+    "ok": true,
+    "w": 92,
+    "h": 108
+   }
+  ]
+ },
+ {
+  "mode": "apres",
+  "size": "1366x768",
+  "page": "festival",
+  "ysolde": "assets/ui/art1022/aurora_ysolde.png"
+ },
+ {
+  "mode": "apres",
+  "size": "1366x768",
+  "level": 20,
+  "errors": []
+ },
+ {
+  "mode": "apres",
+  "size": "390x844",
+  "level": 1,
+  "id": "aurora_blade",
+  "imgs": [
+   {
+    "src": "assets/hd/px/thumb/ally_aurora_blade.webp",
+    "ok": true,
+    "w": 139,
+    "h": 158
+   },
+   {
+    "src": "assets/hd/px/thumb/ally_snow_hunter.webp",
+    "ok": true,
+    "w": 134,
+    "h": 158
+   },
+   {
+    "src": "assets/hd/px/ally_aurora_blade.webp",
+    "ok": true,
+    "w": 128,
+    "h": 146
+   }
+  ]
+ },
+ {
+  "mode": "apres",
+  "size": "390x844",
+  "level": 1,
+  "id": "snow_hunter",
+  "imgs": [
+   {
+    "src": "assets/hd/px/thumb/ally_aurora_blade.webp",
+    "ok": true,
+    "w": 139,
+    "h": 158
+   },
+   {
+    "src": "assets/hd/px/thumb/ally_snow_hunter.webp",
+    "ok": true,
+    "w": 134,
+    "h": 158
+   },
+   {
+    "src": "assets/hd/px/ally_snow_hunter.webp",
+    "ok": true,
+    "w": 123,
+    "h": 146
+   }
+  ]
+ },
+ {
+  "mode": "apres",
+  "size": "390x844",
+  "level": 1,
+  "errors": []
+ },
+ {
+  "mode": "apres",
+  "size": "390x844",
+  "level": 20,
+  "id": "aurora_blade",
+  "imgs": [
+   {
+    "src": "assets/hd/px/thumb/ally_aurora_blade.webp",
+    "ok": true,
+    "w": 139,
+    "h": 158
+   },
+   {
+    "src": "assets/hd/px/thumb/ally_snow_hunter.webp",
+    "ok": true,
+    "w": 134,
+    "h": 158
+   },
+   {
+    "src": "assets/hd/px/awake/ally_aurora_blade.webp",
+    "ok": true,
+    "w": 127,
+    "h": 146
+   }
+  ]
+ },
+ {
+  "mode": "apres",
+  "size": "390x844",
+  "level": 20,
+  "id": "snow_hunter",
+  "imgs": [
+   {
+    "src": "assets/hd/px/thumb/ally_aurora_blade.webp",
+    "ok": true,
+    "w": 139,
+    "h": 158
+   },
+   {
+    "src": "assets/hd/px/thumb/ally_snow_hunter.webp",
+    "ok": true,
+    "w": 134,
+    "h": 158
+   },
+   {
+    "src": "assets/hd/px/awake/ally_snow_hunter.webp",
+    "ok": true,
+    "w": 125,
+    "h": 146
+   }
+  ]
+ },
+ {
+  "mode": "apres",
+  "size": "390x844",
+  "page": "festival",
+  "ysolde": "assets/ui/art1022/aurora_ysolde.png"
+ },
+ {
+  "mode": "apres",
+  "size": "390x844",
+  "level": 20,
+  "errors": []
+ },
+ {
+  "mode": "apres",
+  "size": "347x768",
+  "level": 1,
+  "id": "aurora_blade",
+  "imgs": [
+   {
+    "src": "assets/hd/px/thumb/ally_aurora_blade.webp",
+    "ok": true,
+    "w": 118,
+    "h": 134
+   },
+   {
+    "src": "assets/hd/px/thumb/ally_snow_hunter.webp",
+    "ok": true,
+    "w": 113,
+    "h": 134
+   },
+   {
+    "src": "assets/hd/px/ally_aurora_blade.webp",
+    "ok": true,
+    "w": 128,
+    "h": 146
+   }
+  ]
+ },
+ {
+  "mode": "apres",
+  "size": "347x768",
+  "level": 1,
+  "id": "snow_hunter",
+  "imgs": [
+   {
+    "src": "assets/hd/px/thumb/ally_aurora_blade.webp",
+    "ok": true,
+    "w": 118,
+    "h": 134
+   },
+   {
+    "src": "assets/hd/px/thumb/ally_snow_hunter.webp",
+    "ok": true,
+    "w": 113,
+    "h": 134
+   },
+   {
+    "src": "assets/hd/px/ally_snow_hunter.webp",
+    "ok": true,
+    "w": 123,
+    "h": 146
+   }
+  ]
+ },
+ {
+  "mode": "apres",
+  "size": "347x768",
+  "level": 1,
+  "errors": []
+ },
+ {
+  "mode": "apres",
+  "size": "347x768",
+  "level": 20,
+  "id": "aurora_blade",
+  "imgs": [
+   {
+    "src": "assets/hd/px/thumb/ally_aurora_blade.webp",
+    "ok": true,
+    "w": 118,
+    "h": 134
+   },
+   {
+    "src": "assets/hd/px/thumb/ally_snow_hunter.webp",
+    "ok": true,
+    "w": 113,
+    "h": 134
+   },
+   {
+    "src": "assets/hd/px/awake/ally_aurora_blade.webp",
+    "ok": true,
+    "w": 127,
+    "h": 146
+   }
+  ]
+ },
+ {
+  "mode": "apres",
+  "size": "347x768",
+  "level": 20,
+  "id": "snow_hunter",
+  "imgs": [
+   {
+    "src": "assets/hd/px/thumb/ally_aurora_blade.webp",
+    "ok": true,
+    "w": 118,
+    "h": 134
+   },
+   {
+    "src": "assets/hd/px/thumb/ally_snow_hunter.webp",
+    "ok": true,
+    "w": 113,
+    "h": 134
+   },
+   {
+    "src": "assets/hd/px/awake/ally_snow_hunter.webp",
+    "ok": true,
+    "w": 125,
+    "h": 146
+   }
+  ]
+ },
+ {
+  "mode": "apres",
+  "size": "347x768",
+  "page": "festival",
+  "ysolde": "assets/ui/art1022/aurora_ysolde.png"
+ },
+ {
+  "mode": "apres",
+  "size": "347x768",
+  "level": 20,
+  "errors": []
+ }
+]
