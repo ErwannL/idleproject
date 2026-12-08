@@ -114,7 +114,9 @@ import { guideDay } from '../core/guide.js'; // v9.6.2
 import { rushSlots } from '../core/rushes.js'; // v9.6.3
 import { dungeonRooms } from '../core/dungeon.js'; // v9.6.2
 import { RESOURCE_WHERE, SKILL_RESOURCES } from '../data/progression.js'; // v9.3.9 (2.6)
-import { coin, effectText, escapeHtml, fold, glyph, hdArt, icon, img, itemFrame, missingText, rewardIcons } from './common.js';
+import { coin, effectText, escapeHtml, fold, glyph, hdArt, icon, img, itemFrame, markHtml, missingText, rewardIcons } from './common.js';
+import { CHEST_SRC, GLOW, RANK } from '../render/loot-chest.js'; // v10.39 (E)
+import { smartHuntView } from '../core/smart-hunt.js'; // v10.39 (F)
 import { GAME_VERSION } from '../version.js';
 import { mutationById } from '../core/mutations.js';
 import boss from './panels/boss.js';
@@ -2090,6 +2092,7 @@ export class UI {
         this.banner(`Vaincu… retour à l'étape ${stageLabel(event.to)}`, 'lose');
         // v9.9 (K4) : défaite contre un boss d'étape → Conseil du mentor (au plus une fois toutes les 3 minutes).
         if (event.boss && performance.now() - (this.mentorAt ?? -1e9) > 180000) { this.mentorAt = performance.now(); setTimeout(() => this.mentorScreen('Défaite', `Record : étape ${stageLabel(state.maxStage)}`), 1500); }
+        if (smartHuntView(state)) break; // v10.39 (F) : pendant la Chasse intelligente, le bandeau de la scène explique ; pas de message « Le héros reste… » ni « refait l'étape précédente »
         this.news(state?.autoAdvance === false ? 'Le héros reste sur l\'étape : améliore-le puis appuie sur « Avancer ».'
           : event.boss ? 'Normal : le héros s\'entraîne à l\'étape d\'avant et retentera le boss quand il sera 15 % plus fort. Pour aller plus vite : améliore tes dégâts.'
             : 'Le héros refait l\'étape précédente puis retente automatiquement.', null, 2);
@@ -3697,7 +3700,8 @@ export class UI {
       return;
     }
     // Rapport de retour : les objets Épiques et Légendaires sont mis en avant.
-    const rare = summary.items.filter((i) => i.rarity === 'epic' || i.rarity === 'legendary');
+    const chest = summary.items.length > 0; // v10.39 (E) : le Coffre du Camp remplace la case « Objets rares »
+    const rare = chest ? [] : summary.items.filter((i) => i.rarity === 'epic' || i.rarity === 'legendary');
     const items = summary.items.filter((i) => !rare.includes(i)).map((i) => itemFrame(i, { tag: 'div' })).join('');
     const rareItems = rare.map((i) => itemFrame(i, { tag: 'div' })).join('');
     const mats = summary.materials ?? {};
@@ -3720,6 +3724,7 @@ export class UI {
     const free = st && (st.expeditions?.slots ?? []).filter(Boolean).length === 0 && Object.keys(st.companions?.owned ?? {}).length >= 5;
     this.openModal(`<div class="rw-banner"><div class="rw-camp">${team.map((c) => img(c.sprite)).join('')}<span class="camp-flame">🔥</span><span class="rw-zz">z z</span></div>
         <div class="rw-title"><small>${summary.hours ? 'Chasse rapide' : 'Récit du Camp'}</small><b>${summary.hours ? `${summary.hours} h` : formatDuration(summary.elapsedSeconds)}</b></div>
+        ${summary.huntStage ? `<p class="rw-story rw-hunt">Chasse intelligente : butin mesuré à l'étape ${stageLabel(summary.huntStage)}.</p>` : ''}
         ${team[0] && !summary.hours ? `<p class="rw-story">${escapeHtml(team[0].name)} : « Pendant ton absence, on a tenu l'étape ${stageLabel(summary.stage)}. »</p>` : ''}
         <details class="rw-info"><summary aria-label="Détails">i</summary>
           <p>Ennemis vaincus : ~${formatNumber(summary.kills)} · Objets : ${summary.items.length - summary.autoRecycledCount}${recycled ? ` (+${recycled} convertis en or)` : ''}</p>
@@ -3731,13 +3736,78 @@ export class UI {
         </details></div>
         <div class="rw-lines"><div><span>Étape</span><b>${stageLabel(summary.stage)}</b></div>
           <div><span>Or</span><b>+${formatNumber(summary.totalGold)}</b>${this.canDoubleOffline(summary) ? `<i>→</i><b class="good">+${formatNumber(summary.totalGold * 2)}</b>` : ''}</div></div>
+        ${chest ? this.offlineChestHtml(summary) : ''}
         <div class="rw-tiles">${tiles}</div>
         ${paused ? `<p class="bad rw-note">${escapeHtml(paused)} reprend à ton retour.</p>` : ''}
         ${free ? '<button class="btn small rw-exp" data-action="open-tab" data-value="expeditions">⛺ Envoyer tes compagnons en expédition</button>' : ''}
         <div class="rw-actions"><button class="btn btn-gold rw-claim" data-action="offline-claim">Récupérer</button>
           ${this.canDoubleOffline(summary) ? `<button class="btn rw-x2" data-action="offline-double">×2 <small>gratuit 1×/jour</small></button>` : ''}</div>`);
     this.lastOffline = summary;
+    if (chest) this.offlineChestWire(summary);
     uiFx.offlineFx(this.$('modal-card'), { gold: 0, gems: 0, shards: 0 }, { gold: summary.totalGold, gems: summary.gems ?? 0, shards: mats.shards ?? 0 }); // v9.2.7 : seulement les monnaies qui volent vers leurs compteurs
+  }
+
+  // v10.39 (E) : le Coffre du Camp. Un appui l'ouvre ; les objets en sortent un par un, du moins rare au plus rare
+  // (≈ 0,3 s chacun, un appui passe tout) ; sur chacun, ▲ « +X % puissance » ou sa jauge de fusion ; en dessous, ce qui a
+  // été fondu en or. « Réduire les animations » : tout est affiché d'un coup, sans ouverture animée.
+  offlineChestOrder(summary) {
+    const rank = (i) => RANK.indexOf(i.rarity);
+    return summary.items.map((item, k) => ({ item, mark: summary.marks?.[k] ?? null, k })).sort((a, b) => (rank(a.item) - rank(b.item)) || (a.k - b.k));
+  }
+  offlineChestHtml(summary) {
+    const calm = reduceMotion();
+    const rows = this.offlineChestOrder(summary);
+    const cards = rows.map(({ item, mark, k }, n) => {
+      const up = Boolean(mark?.isUpgrade);
+      const tag = markHtml(mark);
+      const hot = RANK.indexOf(item.rarity) >= RANK.indexOf('legendary');
+      return `<li class="rw-card r-${item.rarity}${up ? ' is-up' : ''}${hot ? ' hot' : ''}${summary.guaranteed === k ? ' guaranteed' : ''}${calm ? ' shown' : ''}" data-n="${n}" style="--glow:${GLOW[item.rarity] ?? GLOW.common}">
+        ${itemFrame(item, { tag: 'div' })}<b class="rw-cname">${escapeHtml(item.name)}</b>${tag ? `<span class="rw-cmark">${tag}</span>` : ''}</li>`;
+    }).join('');
+    const melted = summary.melted > 0
+      ? `<p class="rw-melted"><b>${formatNumber(summary.melted)}</b> ${summary.melted > 1 ? 'autres objets fondus' : 'autre objet fondu'} : <b class="good">+${formatNumber(summary.meltedGold)}</b> or</p>` : '';
+    const open = calm ? ' open' : '';
+    return `<section class="rw-chest${open}" aria-label="Coffre du Camp">
+      <button type="button" class="rw-chest-btn" data-rwc="open" ${calm ? 'hidden' : ''} aria-label="Ouvrir le coffre du Camp"><img class="px rw-chest-img" src="${CHEST_SRC}" alt=""><span>Touche le coffre pour l'ouvrir</span></button>
+      <div class="rw-reveal"${calm ? '' : ' hidden'}><ul class="rw-cards">${cards}</ul>${melted}
+        ${rows.some((r) => r.mark?.isUpgrade) ? '<button type="button" class="btn btn-primary rw-equip" data-rwc="equip">Tout équiper</button>' : ''}</div></section>`;
+  }
+  offlineChestWire(summary) {
+    const card = this.$('modal-card');
+    const box = card?.querySelector('.rw-chest');
+    if (!box) return;
+    const lis = [...box.querySelectorAll('.rw-card')];
+    const bell = (n) => { if (box.querySelectorAll('.rw-card.hot')[0] && lis[n]?.classList.contains('hot')) { this.sound?.play?.('chestBell', { rarity: lis[n].className.match(/r-(\w+)/)?.[1] }); } };
+    let timer = 0;
+    const showAll = () => { clearInterval(timer); lis.forEach((li) => li.classList.add('shown')); box.classList.add('done'); };
+    const open = () => {
+      if (box.classList.contains('open')) { if (!box.classList.contains('done')) showAll(); return; }
+      box.classList.add('open');
+      box.querySelector('.rw-chest-btn').hidden = true;
+      box.querySelector('.rw-reveal').hidden = false;
+      if (reduceMotion()) { showAll(); return; }
+      let n = 0;
+      timer = setInterval(() => {
+        if (!box.isConnected) { clearInterval(timer); return; }
+        const li = lis[n]; if (!li) { showAll(); return; }
+        li.classList.add('shown'); bell(n); n += 1;
+        if (n >= lis.length) { clearInterval(timer); box.classList.add('done'); }
+      }, 300);
+    };
+    box.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-rwc]');
+      if (b?.dataset.rwc === 'equip') {
+        // Les objets du retour attendent dans le sac de butin : les améliorations passent dans le sac d'Équipement, puis « Équipement rapide ».
+        const st = this.state;
+        const ids = new Set(summary.items.filter((_, k) => summary.marks?.[k]?.isUpgrade).map((i) => i.id));
+        for (const it of [...(st?.lootBag ?? [])]) if (ids.has(it.id) && st.inventory.length < (BALANCE.loot?.inventorySize ?? 1e9)) { st.lootBag.splice(st.lootBag.indexOf(it), 1); st.inventory.push(it); }
+        this.actions.quickEquip?.('hero');
+        b.disabled = true; b.textContent = 'Équipé';
+        return;
+      }
+      if (b?.dataset.rwc === 'open' || !box.classList.contains('open') || !box.classList.contains('done')) open();
+    });
+    if (box.classList.contains('open')) box.classList.add('done');
   }
 
   // v9.8 (J2) : bandeau de quête sur la scène — la mission du jour la plus avancée et sa récompense en grosse icône ;
