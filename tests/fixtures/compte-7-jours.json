@@ -1,0 +1,4635 @@
+{
+ "version": 13,
+ "createdAt": 1796630400000,
+ "lastSaved": 1796630400000,
+ "pace": 108,
+ "gold": 8993451,
+ "upgrades": {
+  "damage": 116,
+  "attackSpeed": 103,
+  "vitality": 109,
+  "crit": 50,
+  "armor": 0,
+  "defense": 0,
+  "regen": 0,
+  "goldFind": 0,
+  "critDamage": 51,
+  "doubleAttack": 48,
+  "lifesteal": 0,
+  "companionPower": 0,
+  "dodge": 0,
+  "bossDamage": 0,
+  "xpGain": 0
+ },
+ "stage": 101,
+ "maxStage": 111,
+ "kills": 15,
+ "autoAdvance": false,
+ "farmBoss": null,
+ "equipment": {
+  "weapon": {
+   "id": "it851",
+   "baseId": "greatsword",
+   "name": "Espadon",
+   "slot": "weapon",
+   "rarity": "legendary",
+   "level": 103,
+   "stats": {
+    "damage": 1267,
+    "attackSpeed": -10
+   },
+   "affixes": [
+    {
+     "type": "lifesteal",
+     "value": 4.1,
+     "base": 3
+    },
+    {
+     "type": "damageVsBossPct",
+     "value": 35.4,
+     "base": 26
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 10,
+   "boosts": {
+    "damage": 4,
+    "affix:0": 3,
+    "affix:1": 3
+   }
+  },
+  "helmet": {
+   "id": "it569",
+   "baseId": "iron_helm",
+   "name": "Heaume de chevalier",
+   "slot": "helmet",
+   "rarity": "legendary",
+   "level": 100,
+   "stats": {
+    "maxHp": 2131,
+    "armor": 11.4
+   },
+   "affixes": [
+    {
+     "type": "thorns",
+     "value": 49.6,
+     "base": 40
+    },
+    {
+     "type": "goldPct",
+     "value": 22.3,
+     "base": 18
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 10,
+   "boosts": {
+    "maxHp": 3,
+    "armor": 3,
+    "affix:0": 2,
+    "affix:1": 2
+   },
+   "cls": "defender"
+  },
+  "armor": {
+   "id": "it1421",
+   "baseId": "plate_armor",
+   "name": "Cuirasse de plates",
+   "slot": "armor",
+   "rarity": "legendary",
+   "level": 109,
+   "stats": {
+    "maxHp": 2781,
+    "armor": 34.3,
+    "attackSpeed": -4
+   },
+   "affixes": [
+    {
+     "type": "thorns",
+     "value": 43.4,
+     "base": 35
+    },
+    {
+     "type": "regenPct",
+     "value": 3.1,
+     "base": 2.5
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 10,
+   "boosts": {
+    "maxHp": 3,
+    "armor": 3,
+    "affix:0": 2,
+    "affix:1": 2
+   },
+   "cls": "defender",
+   "major": "teamHaste"
+  },
+  "amulet": {
+   "id": "it337",
+   "baseId": "drop_earrings_sapphire",
+   "name": "Pendants de saphir",
+   "slot": "earring",
+   "rarity": "legendary",
+   "level": 87,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "dropChance",
+     "value": 12
+    },
+    {
+     "type": "thorns",
+     "value": 39.4,
+     "base": 29
+    },
+    {
+     "type": "regenPct",
+     "value": 3,
+     "base": 2.2
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 10,
+   "boosts": {
+    "main": 4,
+    "affix:1": 3,
+    "affix:2": 3
+   }
+  },
+  "ring": {
+   "id": "it364",
+   "baseId": "signet_ring_amethyst",
+   "name": "Chevalière d'améthyste",
+   "slot": "ring",
+   "rarity": "legendary",
+   "level": 90,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "damageVsBossPct",
+     "value": 59
+    },
+    {
+     "type": "lifesteal",
+     "value": 6.8,
+     "base": 5
+    },
+    {
+     "type": "thorns",
+     "value": 42.2,
+     "base": 31
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 10,
+   "boosts": {
+    "main": 4,
+    "affix:1": 3,
+    "affix:2": 3
+   }
+  },
+  "bracelet": {
+   "id": "it576",
+   "baseId": "thorn_bracelet_amethyst",
+   "name": "Bracelet épineux d'améthyste",
+   "slot": "bracelet",
+   "rarity": "legendary",
+   "level": 100,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "thorns",
+     "value": 74
+    },
+    {
+     "type": "regenPct",
+     "value": 2.6,
+     "base": 1.9
+    },
+    {
+     "type": "damageVsNormalPct",
+     "value": 28.6,
+     "base": 21
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 10,
+   "boosts": {
+    "main": 4,
+    "affix:1": 3,
+    "affix:2": 3
+   }
+  }
+ },
+ "inventory": [
+  {
+   "id": "it1",
+   "baseId": "short_sword",
+   "name": "Épée courte",
+   "slot": "weapon",
+   "rarity": "common",
+   "level": 1,
+   "stats": {
+    "damage": 5
+   },
+   "affixes": [],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {}
+  },
+  {
+   "id": "it16",
+   "baseId": "scythe",
+   "name": "Faux",
+   "slot": "weapon",
+   "rarity": "common",
+   "level": 24,
+   "stats": {
+    "damage": 16,
+    "attackSpeed": -4
+   },
+   "affixes": [],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "support"
+  },
+  {
+   "id": "it18",
+   "baseId": "mage_robe",
+   "name": "Robe de mage",
+   "slot": "armor",
+   "rarity": "common",
+   "level": 24,
+   "stats": {
+    "maxHp": 55,
+    "damage": 4
+   },
+   "affixes": [],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "support"
+  },
+  {
+   "id": "it4",
+   "baseId": "hoop_earrings_ruby",
+   "name": "Créoles de rubis",
+   "slot": "earring",
+   "rarity": "rare",
+   "level": 3,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "lifesteal",
+     "value": 2.2
+    },
+    {
+     "type": "damageVsBossPct",
+     "value": 12.4,
+     "base": 10
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 5,
+   "boosts": {
+    "main": 3,
+    "affix:1": 2
+   },
+   "cls": "defender"
+  },
+  {
+   "id": "it193",
+   "baseId": "iron_helm",
+   "name": "Heaume de chevalier",
+   "slot": "helmet",
+   "rarity": "rare",
+   "level": 61,
+   "stats": {
+    "maxHp": 189,
+    "armor": 3.2
+   },
+   "affixes": [
+    {
+     "type": "goldPct",
+     "value": 6,
+     "base": 6
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "defender"
+  },
+  {
+   "id": "it213",
+   "baseId": "cloth_tunic",
+   "name": "Tabard de croisé",
+   "slot": "armor",
+   "rarity": "rare",
+   "level": 65,
+   "stats": {
+    "maxHp": 318
+   },
+   "affixes": [
+    {
+     "type": "regenPct",
+     "value": 0.7
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "desert",
+   "cls": "attacker"
+  },
+  {
+   "id": "it236",
+   "baseId": "hoop_earrings_emerald",
+   "name": "Créoles d'émeraude",
+   "slot": "earring",
+   "rarity": "rare",
+   "level": 73,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "lifesteal",
+     "value": 2.8
+    },
+    {
+     "type": "damageVsBossPct",
+     "value": 11
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "desert",
+   "cls": "defender"
+  },
+  {
+   "id": "it246",
+   "baseId": "pendant_amethyst",
+   "name": "Pendentif d'améthyste",
+   "slot": "amulet",
+   "rarity": "rare",
+   "level": 73,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "regenPct",
+     "value": 1.4
+    },
+    {
+     "type": "dropChance",
+     "value": 1.8
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "defender"
+  },
+  {
+   "id": "it190",
+   "baseId": "horned_helm",
+   "name": "Casque à cornes",
+   "slot": "helmet",
+   "rarity": "rare",
+   "level": 59,
+   "stats": {
+    "maxHp": 107,
+    "armor": 4.8
+   },
+   "affixes": [
+    {
+     "type": "critChance",
+     "value": 4,
+     "base": 4
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "defender"
+  },
+  {
+   "id": "it295",
+   "baseId": "hoop_earrings_amethyst",
+   "name": "Créoles d'améthyste",
+   "slot": "earring",
+   "rarity": "rare",
+   "level": 89,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "lifesteal",
+     "value": 3
+    },
+    {
+     "type": "thorns",
+     "value": 14
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "mountains",
+   "cls": "defender"
+  },
+  {
+   "id": "it305",
+   "baseId": "necklace_emerald",
+   "name": "Collier d'émeraude",
+   "slot": "amulet",
+   "rarity": "rare",
+   "level": 89,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "critChance",
+     "value": 6
+    },
+    {
+     "type": "dropChance",
+     "value": 1.6
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "defender"
+  },
+  {
+   "id": "it247",
+   "baseId": "horned_helm",
+   "name": "Casque à cornes",
+   "slot": "helmet",
+   "rarity": "legendary",
+   "level": 73,
+   "stats": {
+    "maxHp": 423,
+    "armor": 12.6
+   },
+   "affixes": [
+    {
+     "type": "goldPct",
+     "value": 23,
+     "base": 23
+    },
+    {
+     "type": "dropChance",
+     "value": 5,
+     "base": 5
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {}
+  },
+  {
+   "id": "it318",
+   "baseId": "hoop_earrings_amethyst",
+   "name": "Créoles d'améthyste",
+   "slot": "earring",
+   "rarity": "legendary",
+   "level": 91,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "lifesteal",
+     "value": 8
+    },
+    {
+     "type": "goldPct",
+     "value": 20,
+     "base": 20
+    },
+    {
+     "type": "regenPct",
+     "value": 2,
+     "base": 2
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "defender",
+   "major": "killHeal"
+  },
+  {
+   "id": "it336",
+   "baseId": "necklace_amethyst",
+   "name": "Collier d'améthyste",
+   "slot": "amulet",
+   "rarity": "legendary",
+   "level": 92,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "critChance",
+     "value": 16
+    },
+    {
+     "type": "dropChance",
+     "value": 4,
+     "base": 4
+    },
+    {
+     "type": "goldPct",
+     "value": 23,
+     "base": 23
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {}
+  },
+  {
+   "id": "it310",
+   "baseId": "horned_helm",
+   "name": "Casque à cornes",
+   "slot": "helmet",
+   "rarity": "legendary",
+   "level": 89,
+   "stats": {
+    "maxHp": 679,
+    "armor": 12.6
+   },
+   "affixes": [
+    {
+     "type": "regenPct",
+     "value": 2.4,
+     "base": 2.4
+    },
+    {
+     "type": "critChance",
+     "value": 9,
+     "base": 9
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "defender",
+   "major": "elemEdge"
+  },
+  {
+   "id": "it408",
+   "baseId": "iron_helm",
+   "name": "Heaume de chevalier",
+   "slot": "helmet",
+   "rarity": "legendary",
+   "level": 98,
+   "stats": {
+    "maxHp": 1477,
+    "armor": 8.4
+   },
+   "affixes": [
+    {
+     "type": "goldPct",
+     "value": 20,
+     "base": 20
+    },
+    {
+     "type": "regenPct",
+     "value": 1.9,
+     "base": 1.9
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {}
+  },
+  {
+   "id": "it574",
+   "baseId": "thorn_bracelet_ruby",
+   "name": "Bracelet épineux de rubis",
+   "slot": "bracelet",
+   "rarity": "rare",
+   "level": 100,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "thorns",
+     "value": 19
+    },
+    {
+     "type": "critChance",
+     "value": 3
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "defender"
+  },
+  {
+   "id": "it389",
+   "baseId": "thorn_bracelet_sapphire",
+   "name": "Bracelet épineux de saphir",
+   "slot": "bracelet",
+   "rarity": "epic",
+   "level": 98,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "thorns",
+     "value": 31
+    },
+    {
+     "type": "dropChance",
+     "value": 2.9,
+     "base": 2.9
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "defender"
+  },
+  {
+   "id": "it584",
+   "baseId": "signet_ring_emerald",
+   "name": "Chevalière d'émeraude",
+   "slot": "ring",
+   "rarity": "epic",
+   "level": 100,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "damageVsBossPct",
+     "value": 26
+    },
+    {
+     "type": "thorns",
+     "value": 22
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "defender"
+  },
+  {
+   "id": "it590",
+   "baseId": "cloth_tunic",
+   "name": "Tabard de croisé",
+   "slot": "armor",
+   "rarity": "rare",
+   "level": 100,
+   "stats": {
+    "maxHp": 896
+   },
+   "affixes": [
+    {
+     "type": "goldPct",
+     "value": 9
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "defender"
+  },
+  {
+   "id": "it837",
+   "baseId": "signet_ring_amethyst",
+   "name": "Chevalière d'améthyste",
+   "slot": "ring",
+   "rarity": "epic",
+   "level": 102,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "damageVsBossPct",
+     "value": 26
+    },
+    {
+     "type": "thorns",
+     "value": 24
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "defender"
+  },
+  {
+   "id": "it865",
+   "baseId": "drop_earrings_emerald",
+   "name": "Pendants d'émeraude",
+   "slot": "earring",
+   "rarity": "epic",
+   "level": 106,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "dropChance",
+     "value": 5
+    },
+    {
+     "type": "critChance",
+     "value": 5
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "defender"
+  },
+  {
+   "id": "it869",
+   "baseId": "necklace_amethyst",
+   "name": "Collier d'améthyste",
+   "slot": "amulet",
+   "rarity": "legendary",
+   "level": 100,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "critChance",
+     "value": 17
+    },
+    {
+     "type": "damageVsBossPct",
+     "value": 21
+    },
+    {
+     "type": "damageVsNormalPct",
+     "value": 28
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "cursed",
+   "cls": "attacker"
+  },
+  {
+   "id": "it870",
+   "baseId": "signet_ring_emerald",
+   "name": "Chevalière d'émeraude",
+   "slot": "ring",
+   "rarity": "epic",
+   "level": 100,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "damageVsBossPct",
+     "value": 26
+    },
+    {
+     "type": "lifesteal",
+     "value": 2.5
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "defender"
+  },
+  {
+   "id": "it873",
+   "baseId": "short_sword",
+   "name": "Épée courte",
+   "slot": "weapon",
+   "rarity": "rare",
+   "level": 106,
+   "stats": {
+    "damage": 178
+   },
+   "affixes": [
+    {
+     "type": "damageVsNormalPct",
+     "value": 8
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "defender"
+  },
+  {
+   "id": "it876",
+   "baseId": "band_ring_amethyst",
+   "name": "Anneau d'améthyste",
+   "slot": "ring",
+   "rarity": "rare",
+   "level": 106,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "goldPct",
+     "value": 16
+    },
+    {
+     "type": "thorns",
+     "value": 14
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "defender"
+  },
+  {
+   "id": "it877",
+   "baseId": "hoop_earrings_ruby",
+   "name": "Créoles de rubis",
+   "slot": "earring",
+   "rarity": "legendary",
+   "level": 106,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "lifesteal",
+     "value": 9
+    },
+    {
+     "type": "goldPct",
+     "value": 17
+    },
+    {
+     "type": "critChance",
+     "value": 8
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {}
+  },
+  {
+   "id": "it878",
+   "baseId": "band_ring_amethyst",
+   "name": "Anneau d'améthyste",
+   "slot": "ring",
+   "rarity": "rare",
+   "level": 106,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "goldPct",
+     "value": 16
+    },
+    {
+     "type": "damageVsNormalPct",
+     "value": 9
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "mountains",
+   "cls": "attacker"
+  },
+  {
+   "id": "it919",
+   "baseId": "hunter_bracelet_sapphire",
+   "name": "Bracelet du chasseur de saphir",
+   "slot": "bracelet",
+   "rarity": "epic",
+   "level": 107,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "damageVsNormalPct",
+     "value": 27
+    },
+    {
+     "type": "critChance",
+     "value": 6
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "support"
+  },
+  {
+   "id": "it933",
+   "baseId": "drop_earrings_amethyst",
+   "name": "Pendants d'améthyste",
+   "slot": "earring",
+   "rarity": "epic",
+   "level": 108,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "dropChance",
+     "value": 5
+    },
+    {
+     "type": "regenPct",
+     "value": 1.3
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "attacker"
+  },
+  {
+   "id": "it943",
+   "baseId": "plate_armor",
+   "name": "Cuirasse de plates",
+   "slot": "armor",
+   "rarity": "legendary",
+   "level": 108,
+   "stats": {
+    "maxHp": 1985,
+    "armor": 25.2,
+    "attackSpeed": -4
+   },
+   "affixes": [
+    {
+     "type": "regenPct",
+     "value": 2
+    },
+    {
+     "type": "dropChance",
+     "value": 4
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "support",
+   "major": "killHeal"
+  },
+  {
+   "id": "it945",
+   "baseId": "iron_helm",
+   "name": "Heaume de chevalier",
+   "slot": "helmet",
+   "rarity": "epic",
+   "level": 108,
+   "stats": {
+    "maxHp": 1229,
+    "armor": 5.2
+   },
+   "affixes": [
+    {
+     "type": "goldPct",
+     "value": 11
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "defender",
+   "major": "elemEdge"
+  },
+  {
+   "id": "it947",
+   "baseId": "short_sword",
+   "name": "Épée courte",
+   "slot": "weapon",
+   "rarity": "legendary",
+   "level": 108,
+   "stats": {
+    "damage": 496
+   },
+   "affixes": [
+    {
+     "type": "lifesteal",
+     "value": 4
+    },
+    {
+     "type": "damageVsNormalPct",
+     "value": 29
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {}
+  },
+  {
+   "id": "it1199",
+   "baseId": "mace",
+   "name": "Massue",
+   "slot": "weapon",
+   "rarity": "rare",
+   "level": 109,
+   "stats": {
+    "damage": 273,
+    "maxHp": 390,
+    "attackSpeed": -4
+   },
+   "affixes": [
+    {
+     "type": "damageVsBossPct",
+     "value": 10
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "mountains",
+   "cls": "support"
+  },
+  {
+   "id": "it320",
+   "baseId": "plate_armor",
+   "name": "Cuirasse de plates",
+   "slot": "armor",
+   "rarity": "legendary",
+   "level": 92,
+   "stats": {
+    "maxHp": 1237,
+    "armor": 25.2,
+    "attackSpeed": -4
+   },
+   "affixes": [
+    {
+     "type": "damageVsNormalPct",
+     "value": 24,
+     "base": 24
+    },
+    {
+     "type": "dropChance",
+     "value": 5,
+     "base": 5
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "defender",
+   "major": "teamHaste"
+  },
+  {
+   "id": "it1427",
+   "baseId": "drop_earrings_amethyst",
+   "name": "Pendants d'améthyste",
+   "slot": "earring",
+   "rarity": "epic",
+   "level": 109,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "dropChance",
+     "value": 5
+    },
+    {
+     "type": "thorns",
+     "value": 25
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "defender"
+  },
+  {
+   "id": "it1433",
+   "baseId": "horned_helm",
+   "name": "Casque à cornes",
+   "slot": "helmet",
+   "rarity": "rare",
+   "level": 109,
+   "stats": {
+    "maxHp": 467,
+    "armor": 4.8
+   },
+   "affixes": [
+    {
+     "type": "goldPct",
+     "value": 9
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "support"
+  },
+  {
+   "id": "it1434",
+   "baseId": "spear",
+   "name": "Lance",
+   "slot": "weapon",
+   "rarity": "epic",
+   "level": 103,
+   "stats": {
+    "damage": 318,
+    "attackSpeed": 13
+   },
+   "affixes": [
+    {
+     "type": "goldPct",
+     "value": 13
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "support"
+  },
+  {
+   "id": "it1435",
+   "baseId": "mage_robe",
+   "name": "Robe de mage",
+   "slot": "armor",
+   "rarity": "rare",
+   "level": 109,
+   "stats": {
+    "maxHp": 1091,
+    "damage": 78
+   },
+   "affixes": [
+    {
+     "type": "damageVsNormalPct",
+     "value": 9
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "support"
+  },
+  {
+   "id": "it1439",
+   "baseId": "leather_hood",
+   "name": "Bassinet",
+   "slot": "helmet",
+   "rarity": "legendary",
+   "level": 109,
+   "stats": {
+    "maxHp": 1534
+   },
+   "affixes": [
+    {
+     "type": "regenPct",
+     "value": 2.3
+    },
+    {
+     "type": "critChance",
+     "value": 9
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {}
+  },
+  {
+   "id": "it1440",
+   "baseId": "plate_armor",
+   "name": "Cuirasse de plates",
+   "slot": "armor",
+   "rarity": "legendary",
+   "level": 107,
+   "stats": {
+    "maxHp": 1928,
+    "armor": 25.2,
+    "attackSpeed": -4
+   },
+   "affixes": [
+    {
+     "type": "goldPct",
+     "value": 17
+    },
+    {
+     "type": "damageVsNormalPct",
+     "value": 24
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {}
+  },
+  {
+   "id": "it1441",
+   "baseId": "necklace_ruby",
+   "name": "Collier de rubis",
+   "slot": "amulet",
+   "rarity": "legendary",
+   "level": 109,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "critChance",
+     "value": 17
+    },
+    {
+     "type": "lifesteal",
+     "value": 4
+    },
+    {
+     "type": "damageVsNormalPct",
+     "value": 22
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {}
+  }
+ ],
+ "lootBag": [
+  {
+   "id": "it1443",
+   "baseId": "chainmail",
+   "name": "Harnois",
+   "slot": "armor",
+   "rarity": "epic",
+   "level": 109,
+   "stats": {
+    "maxHp": 1582,
+    "armor": 10.4
+   },
+   "affixes": [
+    {
+     "type": "thorns",
+     "value": 17
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "defender"
+  },
+  {
+   "id": "it1444",
+   "baseId": "iron_helm",
+   "name": "Heaume de chevalier",
+   "slot": "helmet",
+   "rarity": "epic",
+   "level": 109,
+   "stats": {
+    "maxHp": 1266,
+    "armor": 5.2
+   },
+   "affixes": [
+    {
+     "type": "regenPct",
+     "value": 1.5
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "attacker"
+  },
+  {
+   "id": "it1445",
+   "baseId": "dagger",
+   "name": "Dague",
+   "slot": "weapon",
+   "rarity": "epic",
+   "level": 109,
+   "stats": {
+    "damage": 190,
+    "attackSpeed": 31.2
+   },
+   "affixes": [
+    {
+     "type": "goldPct",
+     "value": 13
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "cls": "attacker"
+  },
+  {
+   "id": "it1452",
+   "baseId": "mace",
+   "name": "Massue",
+   "slot": "weapon",
+   "rarity": "epic",
+   "level": 111,
+   "stats": {
+    "damage": 470,
+    "maxHp": 672,
+    "attackSpeed": -4
+   },
+   "affixes": [
+    {
+     "type": "goldPct",
+     "value": 14
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "cursed",
+   "cls": "defender"
+  },
+  {
+   "id": "it1453",
+   "baseId": "necklace_ruby",
+   "name": "Collier de rubis",
+   "slot": "amulet",
+   "rarity": "epic",
+   "level": 111,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "critChance",
+     "value": 11
+    },
+    {
+     "type": "goldPct",
+     "value": 13
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "cursed",
+   "cls": "support"
+  },
+  {
+   "id": "it1454",
+   "baseId": "thorn_bracelet_emerald",
+   "name": "Bracelet épineux d'émeraude",
+   "slot": "bracelet",
+   "rarity": "epic",
+   "level": 111,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "thorns",
+     "value": 33
+    },
+    {
+     "type": "regenPct",
+     "value": 1.4
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "cursed",
+   "cls": "support",
+   "major": "elemEdge"
+  }
+ ],
+ "nextItemId": 1455,
+ "rngSeed": 1,
+ "records": {
+  "goldEarned": 861485782,
+  "kills": 181528,
+  "bossesDefeated": 41,
+  "itemsFound": 5887,
+  "rebirths": 0,
+  "contractsDone": 0,
+  "summons": 0,
+  "bestStage": 111,
+  "bestLevel": 60,
+  "equips": 47,
+  "recycled": 252,
+  "manualCasts": 0,
+  "guards": 0
+ },
+ "ui": {
+  "slotFilter": "all",
+  "sortBy": "gain",
+  "autoRecycle": "off",
+  "recycle": {
+   "mode": "full",
+   "rarities": [
+    "common"
+   ],
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "amulet",
+    "earring",
+    "ring",
+    "bracelet"
+   ]
+  },
+  "notify": {
+   "loot": true,
+   "boss": true,
+   "events": true
+  },
+  "focus": false,
+  "guideDay": {
+   "day": "2026-12-8",
+   "done": [
+    "c-arena",
+    "c-challenge",
+    "c-tower"
+   ],
+   "skips": {}
+  }
+ },
+ "level": 60,
+ "xp": 104959.5754610314,
+ "skills": {
+  "quick": 6,
+  "whirl": 5,
+  "cry": 3,
+  "knight_1": 3,
+  "archer_1": 3,
+  "pyromancer_1": 2,
+  "berserker_1": 2,
+  "lancer_1": 2,
+  "paladin_1": 2,
+  "assassin_1": 2,
+  "crossbowman_1": 2,
+  "stormcaller_1": 2,
+  "holy": 3,
+  "knight_2": 3,
+  "archer_2": 2,
+  "pyromancer_2": 2,
+  "berserker_2": 2,
+  "lancer_2": 2,
+  "paladin_2": 2,
+  "assassin_2": 2,
+  "crossbowman_2": 2,
+  "stormcaller_2": 2,
+  "necromancer_1": 2,
+  "necromancer_2": 2
+ },
+ "skillAuto": true,
+ "powers": {
+  "slime_king": {
+   "current": "gel_heart",
+   "pending": null,
+   "victories": 1,
+   "rerolls": 0,
+   "sinceHigh": 0,
+   "charges": 0,
+   "masteryClaimed": 0
+  },
+  "spectral_queen": {
+   "current": "ghost_touch",
+   "pending": null,
+   "victories": 1,
+   "rerolls": 0,
+   "sinceHigh": 0,
+   "charges": 0,
+   "masteryClaimed": 0
+  },
+  "alpha_wolf": {
+   "current": "bloodlust",
+   "pending": null,
+   "victories": 12,
+   "rerolls": 0,
+   "sinceHigh": 0,
+   "charges": 3,
+   "masteryClaimed": 0
+  },
+  "ash_dragon": {
+   "current": "hoard_heat",
+   "pending": null,
+   "victories": 1,
+   "rerolls": 0,
+   "sinceHigh": 0,
+   "charges": 0,
+   "masteryClaimed": 0
+  },
+  "fallen_knight": {
+   "current": "black_vow",
+   "pending": null,
+   "victories": 1,
+   "rerolls": 0,
+   "sinceHigh": 0,
+   "charges": 0,
+   "masteryClaimed": 0
+  }
+ },
+ "equippedPowers": [
+  "slime_king",
+  "spectral_queen"
+ ],
+ "fragments": 1,
+ "talents": {
+  "core": 5,
+  "combat_1_0": 3,
+  "hunt_1_0": 3,
+  "resources_1_0": 3,
+  "special_1_0": 3,
+  "arcane_1_0": 3,
+  "survival_1_0": 3,
+  "combat_2_0": 1,
+  "combat_3_0": 3,
+  "combat_4_0": 3,
+  "combat_5_1": 2,
+  "combat_4_1": 3,
+  "combat_5_2": 2,
+  "combat_4_2": 3,
+  "combat_3_2": 3,
+  "combat_6_1": 2,
+  "combat_6_0": 2,
+  "combat_6_3": 2,
+  "combat_6_4": 2,
+  "combat_7_0": 1,
+  "combat_7_1": 1,
+  "combat_7_3": 1,
+  "combat_7_4": 1,
+  "combat_8_1": 1,
+  "combat_8_2": 1,
+  "combat_8_3": 1,
+  "combat_8_4": 1,
+  "combat_2_1": 1,
+  "combat_9_1": 1,
+  "combat_9_0": 1,
+  "combat_9_2": 1,
+  "combat_9_4": 1,
+  "combat_9_5": 1,
+  "hunt_2_0": 1,
+  "hunt_3_0": 3,
+  "hunt_4_0": 3,
+  "hunt_5_1": 2,
+  "hunt_4_1": 3,
+  "hunt_5_2": 2,
+  "hunt_4_2": 3,
+  "hunt_3_2": 3,
+  "hunt_6_1": 2,
+  "hunt_6_0": 2,
+  "hunt_6_3": 2,
+  "hunt_6_4": 2,
+  "hunt_7_0": 1,
+  "hunt_7_1": 1,
+  "hunt_7_3": 1,
+  "hunt_7_4": 1,
+  "hunt_8_1": 1,
+  "hunt_8_2": 1,
+  "hunt_8_3": 1,
+  "hunt_8_4": 1,
+  "hunt_2_1": 1,
+  "hunt_9_1": 1,
+  "hunt_9_0": 1,
+  "hunt_9_2": 1,
+  "hunt_9_4": 1,
+  "hunt_9_5": 1,
+  "resources_2_0": 1,
+  "resources_3_0": 3,
+  "resources_4_0": 3,
+  "resources_5_1": 2,
+  "resources_4_1": 3,
+  "resources_5_2": 2,
+  "resources_4_2": 3,
+  "resources_3_2": 3,
+  "resources_6_1": 2,
+  "resources_6_0": 2,
+  "resources_6_3": 2,
+  "resources_6_4": 2,
+  "resources_7_0": 1,
+  "resources_7_1": 1,
+  "resources_7_3": 1,
+  "resources_7_4": 1,
+  "resources_8_1": 1,
+  "resources_8_2": 1,
+  "resources_8_3": 1,
+  "resources_8_4": 1,
+  "resources_2_1": 1,
+  "resources_9_1": 1,
+  "resources_9_0": 1,
+  "resources_9_2": 1,
+  "resources_9_4": 1,
+  "resources_9_5": 1,
+  "special_2_0": 1,
+  "special_3_0": 3,
+  "special_4_0": 2,
+  "special_5_1": 1,
+  "special_4_1": 2,
+  "special_5_2": 1,
+  "special_4_2": 2,
+  "special_3_2": 3,
+  "special_6_1": 1,
+  "special_6_0": 1,
+  "special_6_3": 1,
+  "special_6_4": 1
+ },
+ "heroes": {
+  "active": "knight",
+  "owned": {
+   "knight": {
+    "stars": 1
+   }
+  }
+ },
+ "companions": {
+  "owned": {
+   "priestess": {
+    "stars": 6,
+    "level": 20,
+    "story": true
+   },
+   "shadow": {
+    "stars": 6,
+    "level": 1
+   },
+   "lancer": {
+    "stars": 6,
+    "level": 1
+   },
+   "hivria": {
+    "stars": 3,
+    "level": 1
+   },
+   "pyromancer": {
+    "stars": 6,
+    "level": 1
+   },
+   "dwarf": {
+    "stars": 6,
+    "level": 1
+   },
+   "elf_archer": {
+    "stars": 5,
+    "level": 1
+   },
+   "mercenary": {
+    "stars": 6,
+    "level": 1
+   },
+   "witch": {
+    "stars": 6,
+    "level": 1
+   },
+   "high_priest": {
+    "stars": 6,
+    "level": 1
+   },
+   "shadow_lord": {
+    "stars": 1,
+    "level": 1
+   },
+   "azure_paladin": {
+    "stars": 6,
+    "level": 1
+   },
+   "barbarian": {
+    "stars": 6,
+    "level": 1
+   },
+   "ninja": {
+    "stars": 2,
+    "level": 1
+   },
+   "squire": {
+    "stars": 6,
+    "level": 1
+   },
+   "rose_blade": {
+    "stars": 6,
+    "level": 1
+   },
+   "ranger": {
+    "stars": 6,
+    "level": 1
+   }
+  },
+  "equipped": [
+   "priestess",
+   "shadow",
+   "hivria"
+  ],
+  "teamLevel": {
+   "ally": 20,
+   "pet": 1
+  }
+ },
+ "seals": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "gems": 292,
+ "keys": 2,
+ "materials": {
+  "shards": 54363,
+  "grimoire": 895,
+  "ascension": 186,
+  "mastery": 81,
+  "tears": 0
+ },
+ "summon": {
+  "total": 174,
+  "pity": {
+   "limited": {
+    "ssr": 11,
+    "sr": 1,
+    "guaranteed": false
+   },
+   "permanent": {
+    "ssr": 0,
+    "sr": 0
+   },
+   "pet": {
+    "ssr": 0,
+    "sr": 0
+   }
+  },
+  "wishlist": [],
+  "history": [
+   {
+    "id": "priestess",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723628017
+   },
+   {
+    "id": "barbarian",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723628007
+   },
+   {
+    "id": "shadow",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723627997
+   },
+   {
+    "id": "ranger",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723625202
+   },
+   {
+    "id": "ranger",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723625195
+   },
+   {
+    "id": "dwarf",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723625188
+   },
+   {
+    "id": "pyromancer",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723625180
+   },
+   {
+    "id": "priestess",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723625167
+   },
+   {
+    "id": "squire",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723625167
+   },
+   {
+    "id": "squire",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723625167
+   },
+   {
+    "id": "dwarf",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723625167
+   },
+   {
+    "id": "hivria",
+    "kind": "companion",
+    "rarity": "legendary",
+    "pool": "limited",
+    "at": 1796723625167
+   },
+   {
+    "id": "shadow",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723625167
+   },
+   {
+    "id": "barbarian",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723625167
+   },
+   {
+    "id": "witch",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723625167
+   },
+   {
+    "id": "barbarian",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723625167
+   },
+   {
+    "id": "azure_paladin",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723625167
+   },
+   {
+    "id": "rose_blade",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723622076
+   },
+   {
+    "id": "dwarf",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723622063
+   },
+   {
+    "id": "mercenary",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723622050
+   },
+   {
+    "id": "mercenary",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723619227
+   },
+   {
+    "id": "mercenary",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723619220
+   },
+   {
+    "id": "witch",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723619214
+   },
+   {
+    "id": "shadow",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723619207
+   },
+   {
+    "id": "witch",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723619200
+   },
+   {
+    "id": "pyromancer",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723619193
+   },
+   {
+    "id": "ranger",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723619179
+   },
+   {
+    "id": "high_priest",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723619179
+   },
+   {
+    "id": "lancer",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723619179
+   },
+   {
+    "id": "ranger",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723619179
+   },
+   {
+    "id": "azure_paladin",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723619179
+   },
+   {
+    "id": "barbarian",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723619179
+   },
+   {
+    "id": "shadow",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723619179
+   },
+   {
+    "id": "dwarf",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723619179
+   },
+   {
+    "id": "azure_paladin",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723619179
+   },
+   {
+    "id": "pyromancer",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723619179
+   },
+   {
+    "id": "squire",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723617031
+   },
+   {
+    "id": "azure_paladin",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723617020
+   },
+   {
+    "id": "dwarf",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723616334
+   },
+   {
+    "id": "pyromancer",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723616322
+   },
+   {
+    "id": "priestess",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723613832
+   },
+   {
+    "id": "barbarian",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723613822
+   },
+   {
+    "id": "witch",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723613811
+   },
+   {
+    "id": "lancer",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723613802
+   },
+   {
+    "id": "elf_archer",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723613782
+   },
+   {
+    "id": "ranger",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723613782
+   },
+   {
+    "id": "azure_paladin",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723613782
+   },
+   {
+    "id": "high_priest",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723613782
+   },
+   {
+    "id": "pyromancer",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723613782
+   },
+   {
+    "id": "azure_paladin",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723613782
+   },
+   {
+    "id": "lancer",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723613782
+   },
+   {
+    "id": "elf_archer",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723613782
+   },
+   {
+    "id": "dwarf",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723613782
+   },
+   {
+    "id": "squire",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723613782
+   },
+   {
+    "id": "priestess",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723611422
+   },
+   {
+    "id": "rose_blade",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723611416
+   },
+   {
+    "id": "squire",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723611416
+   },
+   {
+    "id": "rose_blade",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723611416
+   },
+   {
+    "id": "rose_blade",
+    "kind": "companion",
+    "rarity": "epic",
+    "pool": "limited",
+    "at": 1796723611416
+   },
+   {
+    "id": "priestess",
+    "kind": "companion",
+    "rarity": "rare",
+    "pool": "limited",
+    "at": 1796723611416
+   }
+  ]
+ },
+ "economy": {
+  "wallet": {
+   "ticketLimited": 18,
+   "ticketPermanent": 9,
+   "ticketPet": 13,
+   "ssrFragment": 0,
+   "eventCoins": 0
+  },
+  "ledger": {
+   "month": "2026-12",
+   "counts": {
+    "login": 8,
+    "boss": 1,
+    "missions": 1
+   },
+   "got": {
+    "loginDaily": {
+     "ticketLimited": 16,
+     "ticketPermanent": 8
+    },
+    "bossDaily": {
+     "ticketLimited": 1
+    },
+    "dungeonDaily": {
+     "ticketPet": 1
+    },
+    "trackTier": {
+     "ticketPet": 9
+    },
+    "missionsDaily": {
+     "ticketLimited": 1,
+     "ticketPermanent": 1
+    },
+    "login@5": {
+     "ticketPet": 3
+    }
+   },
+   "last": {
+    "login": "2026-12-14",
+    "boss": "2026-12-08",
+    "dungeon": "2026-12-08",
+    "missions": "2026-12-08"
+   }
+  },
+  "events": {
+   "fest-2026-12-p": {
+    "cleared": 0,
+    "coins": 0,
+    "bought": {},
+    "goals": {
+     "g_login": 8,
+     "g_kills": 6000,
+     "g_bosses": 40,
+     "g_upgrades": 40,
+     "g_summons": 40,
+     "g_dungeons": 12
+    },
+    "claimed": [],
+    "boss": {
+     "day": "",
+     "used": 0,
+     "best": 0
+    },
+    "fragment": false,
+    "fest": {
+     "earned": 0,
+     "steps": [],
+     "summons": 174,
+     "daily": {
+      "day": "2026-12-08",
+      "p": {
+       "login": 8,
+       "gold": 659904058,
+       "kills": 181528,
+       "items": 366,
+       "rareLoot": 195,
+       "stages": 4967,
+       "bosses": 112,
+       "upgrades": 90,
+       "recycle": 252,
+       "summons": 174,
+       "dungeons": 76
+      },
+      "done": []
+     },
+     "trickle": {
+      "day": "",
+      "got": 0,
+      "kills": 0
+     },
+     "until": 1797206400000,
+     "settled": false,
+     "boss14": {
+      "boss": "frost_colossus",
+      "version": 0,
+      "scale": 0,
+      "hpMax": 0,
+      "dealt": 0,
+      "day": "",
+      "used": 0,
+      "tiers": [],
+      "runs": []
+     },
+     "story": {
+      "claimed": [],
+      "p": {}
+     },
+     "exp": {
+      "stars": {},
+      "chests": [],
+      "relics": {
+       "owned": {},
+       "equipped": [
+        null,
+        null,
+        null
+       ],
+       "found": []
+      },
+      "challenges": {
+       "done": [],
+       "best": {}
+      }
+     },
+     "survival": {
+      "day": "2026-12-08",
+      "tries": 0,
+      "best": 0,
+      "bestUnit": "",
+      "claimed": [],
+      "run": null
+     }
+    }
+   }
+  },
+  "store": {
+   "purchases": {},
+   "spentCents": 0,
+   "subs": {}
+  },
+  "legacyLook": null
+ },
+ "cosmetics": {
+  "themes": {}
+ },
+ "contracts": [
+  {
+   "id": 1,
+   "type": "rareLoot",
+   "target": 3,
+   "progress": 3,
+   "reward": {
+    "gems": 25,
+    "shards": 10
+   },
+   "rare": false
+  },
+  {
+   "id": 2,
+   "type": "items",
+   "target": 20,
+   "progress": 20,
+   "reward": {
+    "gems": 20,
+    "shards": 10
+   },
+   "rare": false
+  },
+  {
+   "id": 3,
+   "type": "bosses",
+   "target": 2,
+   "progress": 2,
+   "reward": {
+    "gems": 30,
+    "keys": 1
+   },
+   "rare": false
+  }
+ ],
+ "nextContractId": 3,
+ "inbox": [
+  {
+   "id": 1,
+   "type": "chest",
+   "stage": 12,
+   "reward": {
+    "gold": 270,
+    "shards": 5
+   },
+   "item": {
+    "id": "it8",
+    "baseId": "greatsword",
+    "name": "Espadon",
+    "slot": "weapon",
+    "rarity": "epic",
+    "level": 12,
+    "stats": {
+     "damage": 36,
+     "attackSpeed": -10
+    },
+    "affixes": [
+     {
+      "type": "goldPct",
+      "value": 13
+     }
+    ],
+    "effect": null,
+    "locked": false,
+    "upgrades": 0,
+    "boosts": {},
+    "cls": "defender"
+   }
+  },
+  {
+   "id": 2,
+   "type": "chest",
+   "stage": 21,
+   "reward": {
+    "gold": 480,
+    "shards": 5
+   },
+   "item": {
+    "id": "it14",
+    "baseId": "signet_ring_sapphire",
+    "name": "Chevalière de saphir",
+    "slot": "ring",
+    "rarity": "rare",
+    "level": 21,
+    "stats": {},
+    "affixes": [
+     {
+      "type": "damageVsBossPct",
+      "value": 10
+     },
+     {
+      "type": "goldPct",
+      "value": 9
+     }
+    ],
+    "effect": null,
+    "locked": false,
+    "upgrades": 0,
+    "boosts": {},
+    "cls": "defender"
+   }
+  },
+  {
+   "id": 3,
+   "type": "gems",
+   "stage": 22,
+   "reward": {
+    "gems": 7
+   }
+  },
+  {
+   "id": 4,
+   "type": "gems",
+   "stage": 26,
+   "reward": {
+    "gems": 7
+   }
+  },
+  {
+   "id": 5,
+   "type": "gems",
+   "stage": 37,
+   "reward": {
+    "gems": 11
+   }
+  },
+  {
+   "id": 6,
+   "type": "gems",
+   "stage": 28,
+   "reward": {
+    "gems": 6
+   }
+  },
+  {
+   "id": 7,
+   "type": "chest",
+   "stage": 28,
+   "reward": {
+    "gold": 780,
+    "shards": 5
+   },
+   "item": {
+    "id": "it83",
+    "baseId": "circlet",
+    "name": "Diadème",
+    "slot": "helmet",
+    "rarity": "rare",
+    "level": 28,
+    "stats": {
+     "maxHp": 36,
+     "damage": 7
+    },
+    "affixes": [
+     {
+      "type": "goldPct",
+      "value": 8
+     }
+    ],
+    "effect": null,
+    "locked": false,
+    "upgrades": 0,
+    "boosts": {},
+    "cls": "defender"
+   }
+  },
+  {
+   "id": 8,
+   "type": "wanderer",
+   "stage": 36,
+   "reward": {
+    "shards": 30,
+    "gems": 30
+   },
+   "item": {
+    "id": "it85",
+    "baseId": "greatsword",
+    "name": "Espadon",
+    "slot": "weapon",
+    "rarity": "legendary",
+    "level": 36,
+    "stats": {
+     "damage": 118,
+     "attackSpeed": -10
+    },
+    "affixes": [
+     {
+      "type": "lifesteal",
+      "value": 4
+     },
+     {
+      "type": "damageVsBossPct",
+      "value": 29
+     }
+    ],
+    "effect": null,
+    "locked": false,
+    "upgrades": 0,
+    "boosts": {},
+    "cls": "defender"
+   }
+  }
+ ],
+ "nextEventId": 8,
+ "dungeon": null,
+ "dungeonsCleared": {
+  "crypt": 8,
+  "sanctuary": 6,
+  "furnace": 11,
+  "glacier": 18,
+  "citadel": 33
+ },
+ "dungeonBest": {
+  "crypt": 0,
+  "sanctuary": 0,
+  "furnace": 0,
+  "glacier": 0,
+  "citadel": 0
+ },
+ "tower": null,
+ "towerBest": 0,
+ "bossRetry": null,
+ "achievements": {
+  "claimed": {
+   "kills1": true,
+   "stage1": true,
+   "dun1": true,
+   "team1": true,
+   "boss1": true,
+   "item1": true,
+   "kills2": true,
+   "lvl1": true,
+   "gold1": true,
+   "team2": true,
+   "dun2": true,
+   "item2": true,
+   "stage2": true
+  }
+ },
+ "towerLast": null,
+ "towerHistory": [],
+ "dungeonRuns": {
+  "crypt:easy": {
+   "last": {
+    "won": true,
+    "room": 6,
+    "rooms": 5,
+    "bossHpPct": null,
+    "progress": 6,
+    "seconds": 0,
+    "level": 16,
+    "heroLevel": 21,
+    "at": 1796723578470,
+    "gear": [
+     {
+      "baseId": "greatsword",
+      "name": "Espadon",
+      "rarity": "epic",
+      "level": 25,
+      "upgrades": 6
+     },
+     {
+      "baseId": "iron_helm",
+      "name": "Heaume de chevalier",
+      "rarity": "epic",
+      "level": 9,
+      "upgrades": 6
+     },
+     {
+      "baseId": "plate_armor",
+      "name": "Cuirasse de plates",
+      "rarity": "epic",
+      "level": 21,
+      "upgrades": 6
+     },
+     {
+      "baseId": "hoop_earrings_ruby",
+      "name": "Créoles de rubis",
+      "rarity": "rare",
+      "level": 3,
+      "upgrades": 5
+     },
+     {
+      "baseId": "signet_ring_emerald",
+      "name": "Chevalière d'émeraude",
+      "rarity": "rare",
+      "level": 32,
+      "upgrades": 5
+     },
+     {
+      "baseId": "thorn_bracelet_sapphire",
+      "name": "Bracelet épineux de saphir",
+      "rarity": "epic",
+      "level": 26,
+      "upgrades": 6
+     }
+    ],
+    "team": [
+     "priestess",
+     "shadow"
+    ]
+   },
+   "best": {
+    "won": true,
+    "room": 6,
+    "rooms": 5,
+    "bossHpPct": null,
+    "progress": 6,
+    "seconds": 0,
+    "level": 14,
+    "heroLevel": 18,
+    "at": 1796723577492,
+    "gear": [
+     {
+      "baseId": "greatsword",
+      "name": "Espadon",
+      "rarity": "epic",
+      "level": 25,
+      "upgrades": 1
+     },
+     {
+      "baseId": "iron_helm",
+      "name": "Heaume de chevalier",
+      "rarity": "epic",
+      "level": 9,
+      "upgrades": 1
+     },
+     {
+      "baseId": "plate_armor",
+      "name": "Cuirasse de plates",
+      "rarity": "epic",
+      "level": 21,
+      "upgrades": 1
+     },
+     {
+      "baseId": "hoop_earrings_ruby",
+      "name": "Créoles de rubis",
+      "rarity": "rare",
+      "level": 3,
+      "upgrades": 1
+     },
+     {
+      "baseId": "band_ring_ruby",
+      "name": "Anneau de rubis",
+      "rarity": "rare",
+      "level": 20,
+      "upgrades": 0
+     },
+     {
+      "baseId": "thorn_bracelet_sapphire",
+      "name": "Bracelet épineux de saphir",
+      "rarity": "epic",
+      "level": 26,
+      "upgrades": 1
+     }
+    ],
+    "team": [
+     "priestess",
+     "shadow"
+    ]
+   },
+   "tries": 8
+  },
+  "sanctuary:easy": {
+   "last": {
+    "won": true,
+    "room": 6,
+    "rooms": 5,
+    "bossHpPct": null,
+    "progress": 6,
+    "seconds": 0,
+    "level": 22,
+    "heroLevel": 31,
+    "at": 1796723589339,
+    "gear": [
+     {
+      "baseId": "greatsword",
+      "name": "Espadon",
+      "rarity": "epic",
+      "level": 40,
+      "upgrades": 10
+     },
+     {
+      "baseId": "iron_helm",
+      "name": "Heaume de chevalier",
+      "rarity": "epic",
+      "level": 9,
+      "upgrades": 10
+     },
+     {
+      "baseId": "plate_armor",
+      "name": "Cuirasse de plates",
+      "rarity": "epic",
+      "level": 21,
+      "upgrades": 10
+     },
+     {
+      "baseId": "pendant_ruby",
+      "name": "Pendentif de rubis",
+      "rarity": "rare",
+      "level": 38,
+      "upgrades": 5
+     },
+     {
+      "baseId": "signet_ring_emerald",
+      "name": "Chevalière d'émeraude",
+      "rarity": "rare",
+      "level": 32,
+      "upgrades": 5
+     },
+     {
+      "baseId": "thorn_bracelet_sapphire",
+      "name": "Bracelet épineux de saphir",
+      "rarity": "epic",
+      "level": 26,
+      "upgrades": 10
+     }
+    ],
+    "team": [
+     "priestess",
+     "shadow"
+    ]
+   },
+   "best": {
+    "won": true,
+    "room": 6,
+    "rooms": 5,
+    "bossHpPct": null,
+    "progress": 6,
+    "seconds": 0,
+    "level": 21,
+    "heroLevel": 31,
+    "at": 1796723588596,
+    "gear": [
+     {
+      "baseId": "greatsword",
+      "name": "Espadon",
+      "rarity": "epic",
+      "level": 40,
+      "upgrades": 10
+     },
+     {
+      "baseId": "iron_helm",
+      "name": "Heaume de chevalier",
+      "rarity": "epic",
+      "level": 9,
+      "upgrades": 10
+     },
+     {
+      "baseId": "plate_armor",
+      "name": "Cuirasse de plates",
+      "rarity": "epic",
+      "level": 21,
+      "upgrades": 10
+     },
+     {
+      "baseId": "pendant_ruby",
+      "name": "Pendentif de rubis",
+      "rarity": "rare",
+      "level": 38,
+      "upgrades": 5
+     },
+     {
+      "baseId": "signet_ring_emerald",
+      "name": "Chevalière d'émeraude",
+      "rarity": "rare",
+      "level": 32,
+      "upgrades": 5
+     },
+     {
+      "baseId": "thorn_bracelet_sapphire",
+      "name": "Bracelet épineux de saphir",
+      "rarity": "epic",
+      "level": 26,
+      "upgrades": 10
+     }
+    ],
+    "team": [
+     "priestess",
+     "shadow"
+    ]
+   },
+   "tries": 6
+  },
+  "furnace:easy": {
+   "last": {
+    "won": true,
+    "room": 7,
+    "rooms": 6,
+    "bossHpPct": null,
+    "progress": 7,
+    "seconds": 0,
+    "level": 47,
+    "heroLevel": 65,
+    "at": 1796723598733,
+    "gear": [
+     {
+      "baseId": "greatsword",
+      "name": "Espadon",
+      "rarity": "legendary",
+      "level": 54,
+      "upgrades": 10
+     },
+     {
+      "baseId": "horned_helm",
+      "name": "Casque à cornes",
+      "rarity": "rare",
+      "level": 59,
+      "upgrades": 5
+     },
+     {
+      "baseId": "plate_armor",
+      "name": "Cuirasse de plates",
+      "rarity": "epic",
+      "level": 41,
+      "upgrades": 0
+     },
+     {
+      "baseId": "pendant_ruby",
+      "name": "Pendentif de rubis",
+      "rarity": "rare",
+      "level": 38,
+      "upgrades": 5
+     },
+     {
+      "baseId": "band_ring_sapphire",
+      "name": "Anneau de saphir",
+      "rarity": "epic",
+      "level": 62,
+      "upgrades": 5
+     },
+     {
+      "baseId": "hunter_bracelet_ruby",
+      "name": "Bracelet du chasseur de rubis",
+      "rarity": "rare",
+      "level": 40,
+      "upgrades": 5
+     }
+    ],
+    "team": [
+     "priestess",
+     "shadow"
+    ]
+   },
+   "best": {
+    "won": true,
+    "room": 7,
+    "rooms": 6,
+    "bossHpPct": null,
+    "progress": 7,
+    "seconds": 0,
+    "level": 42,
+    "heroLevel": 54,
+    "at": 1796723596337,
+    "gear": [
+     {
+      "baseId": "greatsword",
+      "name": "Espadon",
+      "rarity": "epic",
+      "level": 40,
+      "upgrades": 10
+     },
+     {
+      "baseId": "iron_helm",
+      "name": "Heaume de chevalier",
+      "rarity": "rare",
+      "level": 61,
+      "upgrades": 0
+     },
+     {
+      "baseId": "mage_robe",
+      "name": "Robe de mage",
+      "rarity": "legendary",
+      "level": 31,
+      "upgrades": 10
+     },
+     {
+      "baseId": "pendant_ruby",
+      "name": "Pendentif de rubis",
+      "rarity": "rare",
+      "level": 38,
+      "upgrades": 5
+     },
+     {
+      "baseId": "signet_ring_emerald",
+      "name": "Chevalière d'émeraude",
+      "rarity": "rare",
+      "level": 32,
+      "upgrades": 5
+     },
+     {
+      "baseId": "hunter_bracelet_ruby",
+      "name": "Bracelet du chasseur de rubis",
+      "rarity": "rare",
+      "level": 40,
+      "upgrades": 5
+     }
+    ],
+    "team": [
+     "priestess",
+     "shadow"
+    ]
+   },
+   "tries": 11
+  },
+  "glacier:easy": {
+   "last": {
+    "won": true,
+    "room": 7,
+    "rooms": 6,
+    "bossHpPct": null,
+    "progress": 7,
+    "seconds": 0,
+    "level": 51,
+    "heroLevel": 84,
+    "at": 1796723606442,
+    "gear": [
+     {
+      "baseId": "greatsword",
+      "name": "Espadon",
+      "rarity": "legendary",
+      "level": 75,
+      "upgrades": 10
+     },
+     {
+      "baseId": "horned_helm",
+      "name": "Casque à cornes",
+      "rarity": "legendary",
+      "level": 89,
+      "upgrades": 10
+     },
+     {
+      "baseId": "plate_armor",
+      "name": "Cuirasse de plates",
+      "rarity": "legendary",
+      "level": 92,
+      "upgrades": 10
+     },
+     {
+      "baseId": "hoop_earrings_amethyst",
+      "name": "Créoles d'améthyste",
+      "rarity": "legendary",
+      "level": 91,
+      "upgrades": 10
+     },
+     {
+      "baseId": "band_ring_amethyst",
+      "name": "Anneau d'améthyste",
+      "rarity": "epic",
+      "level": 38,
+      "upgrades": 10
+     },
+     {
+      "baseId": "thorn_bracelet_sapphire",
+      "name": "Bracelet épineux de saphir",
+      "rarity": "epic",
+      "level": 26,
+      "upgrades": 10
+     }
+    ],
+    "team": [
+     "priestess",
+     "shadow",
+     "hivria"
+    ]
+   },
+   "best": {
+    "won": true,
+    "room": 7,
+    "rooms": 6,
+    "bossHpPct": null,
+    "progress": 7,
+    "seconds": 0,
+    "level": 49,
+    "heroLevel": 78,
+    "at": 1796723601066,
+    "gear": [
+     {
+      "baseId": "greatsword",
+      "name": "Espadon",
+      "rarity": "legendary",
+      "level": 75,
+      "upgrades": 10
+     },
+     {
+      "baseId": "horned_helm",
+      "name": "Casque à cornes",
+      "rarity": "legendary",
+      "level": 73,
+      "upgrades": 5
+     },
+     {
+      "baseId": "plate_armor",
+      "name": "Cuirasse de plates",
+      "rarity": "epic",
+      "level": 80,
+      "upgrades": 10
+     },
+     {
+      "baseId": "hoop_earrings_ruby",
+      "name": "Créoles de rubis",
+      "rarity": "epic",
+      "level": 35,
+      "upgrades": 10
+     },
+     {
+      "baseId": "band_ring_amethyst",
+      "name": "Anneau d'améthyste",
+      "rarity": "epic",
+      "level": 38,
+      "upgrades": 10
+     },
+     {
+      "baseId": "thorn_bracelet_sapphire",
+      "name": "Bracelet épineux de saphir",
+      "rarity": "epic",
+      "level": 26,
+      "upgrades": 10
+     }
+    ],
+    "team": [
+     "priestess",
+     "shadow",
+     "hivria"
+    ]
+   },
+   "tries": 18
+  },
+  "citadel:easy": {
+   "last": {
+    "won": true,
+    "room": 8,
+    "rooms": 7,
+    "bossHpPct": null,
+    "progress": 8,
+    "seconds": 0,
+    "level": 59,
+    "heroLevel": 103,
+    "at": 1796723627970,
+    "gear": [
+     {
+      "baseId": "greatsword",
+      "name": "Espadon",
+      "rarity": "legendary",
+      "level": 103,
+      "upgrades": 10
+     },
+     {
+      "baseId": "iron_helm",
+      "name": "Heaume de chevalier",
+      "rarity": "legendary",
+      "level": 100,
+      "upgrades": 10
+     },
+     {
+      "baseId": "plate_armor",
+      "name": "Cuirasse de plates",
+      "rarity": "legendary",
+      "level": 109,
+      "upgrades": 10
+     },
+     {
+      "baseId": "drop_earrings_sapphire",
+      "name": "Pendants de saphir",
+      "rarity": "legendary",
+      "level": 87,
+      "upgrades": 10
+     },
+     {
+      "baseId": "signet_ring_amethyst",
+      "name": "Chevalière d'améthyste",
+      "rarity": "legendary",
+      "level": 90,
+      "upgrades": 10
+     },
+     {
+      "baseId": "thorn_bracelet_amethyst",
+      "name": "Bracelet épineux d'améthyste",
+      "rarity": "legendary",
+      "level": 100,
+      "upgrades": 10
+     }
+    ],
+    "team": [
+     "priestess",
+     "shadow",
+     "hivria"
+    ]
+   },
+   "best": {
+    "won": true,
+    "room": 8,
+    "rooms": 7,
+    "bossHpPct": null,
+    "progress": 8,
+    "seconds": 0,
+    "level": 52,
+    "heroLevel": 90,
+    "at": 1796723608946,
+    "gear": [
+     {
+      "baseId": "greatsword",
+      "name": "Espadon",
+      "rarity": "legendary",
+      "level": 75,
+      "upgrades": 10
+     },
+     {
+      "baseId": "horned_helm",
+      "name": "Casque à cornes",
+      "rarity": "legendary",
+      "level": 89,
+      "upgrades": 10
+     },
+     {
+      "baseId": "plate_armor",
+      "name": "Cuirasse de plates",
+      "rarity": "legendary",
+      "level": 92,
+      "upgrades": 10
+     },
+     {
+      "baseId": "drop_earrings_sapphire",
+      "name": "Pendants de saphir",
+      "rarity": "legendary",
+      "level": 87,
+      "upgrades": 10
+     },
+     {
+      "baseId": "band_ring_amethyst",
+      "name": "Anneau d'améthyste",
+      "rarity": "epic",
+      "level": 38,
+      "upgrades": 10
+     },
+     {
+      "baseId": "thorn_bracelet_sapphire",
+      "name": "Bracelet épineux de saphir",
+      "rarity": "epic",
+      "level": 26,
+      "upgrades": 10
+     }
+    ],
+    "team": [
+     "priestess",
+     "shadow",
+     "hivria"
+    ]
+   },
+   "tries": 33
+  }
+ },
+ "missions": {
+  "daily": {
+   "key": "2026-12-14",
+   "progress": {
+    "login": 1,
+    "kills": 300,
+    "recycle": 8,
+    "bosses": 3,
+    "summons": 3
+   },
+   "claimed": [
+    "login",
+    "kills",
+    "summons",
+    "recycle",
+    "bosses"
+   ],
+   "bonus": true,
+   "tier": 0
+  },
+  "weekly": {
+   "key": "2026-12-14",
+   "progress": {
+    "logins": 1,
+    "kills": 2000,
+    "bosses": 8,
+    "dungeons": 4,
+    "summons": 10,
+    "rareLoot": 22
+   },
+   "claimed": [
+    "kills",
+    "summons",
+    "dungeons"
+   ],
+   "bonus": false,
+   "tier": 0
+  },
+  "track": {
+   "key": "2026-12",
+   "progress": {
+    "logins": 8,
+    "kills": 15000,
+    "rareLoot": 130,
+    "bosses": 87,
+    "upgrades": 43,
+    "summons": 50,
+    "dungeons": 17
+   },
+   "claimed": 9
+  },
+  "login": {
+   "lastDay": "2026-12-14",
+   "days": 8,
+   "claimed": 8
+  }
+ },
+ "prestige": {
+  "count": 0,
+  "stars": 0,
+  "perks": {}
+ },
+ "rushes": {
+  "levels": {},
+  "active": {},
+  "cooldown": {},
+  "auto": false
+ },
+ "cheats": {
+  "effects": [],
+  "reveal": false,
+  "speeds": []
+ },
+ "loadouts": [
+  {
+   "name": "Chasse aux monstres",
+   "team": null,
+   "gear": null
+  },
+  {
+   "name": "Farm économique",
+   "team": null,
+   "gear": null
+  },
+  {
+   "name": "Chasse aux boss",
+   "team": null,
+   "gear": null
+  }
+ ],
+ "fusionPity": {
+  "weapon|legendary": 12,
+  "armor|legendary": 4
+ },
+ "codex": {
+  "kills": {
+   "boar": 73,
+   "mandrake": 77,
+   "goblin": 91,
+   "slime": 72,
+   "mini_goblin_warlord": 1,
+   "mid_boar_titan": 1,
+   "hard_scarecrow": 1,
+   "slime_king": 1,
+   "slime_blue": 475,
+   "goblin_shaman": 463,
+   "mushroom_green": 467,
+   "wolf": 486,
+   "mushroom": 499,
+   "mini_treant": 1,
+   "wraith": 139,
+   "skeleton": 99,
+   "bat": 74,
+   "spectral_queen": 1,
+   "hard_werewolf": 3,
+   "alpha_wolf": 12,
+   "rotting_dryad": 1,
+   "golem": 76,
+   "skeleton_shield": 78,
+   "mini_crystal_golem": 1,
+   "mid_crystal_bat": 1,
+   "mummy": 260,
+   "goblin_armored": 223,
+   "scorpion": 239,
+   "skeleton_archer": 215,
+   "slime_fire": 74,
+   "magma_colossus": 1,
+   "mini_pharaoh": 1,
+   "mid_sand_worm": 3,
+   "hard_anubis": 3,
+   "ash_dragon": 1,
+   "ice_wolf": 895,
+   "slime_ice": 891,
+   "ogre": 844,
+   "yeti": 861,
+   "mini_frost_witch": 1,
+   "frost_wyrm": 1,
+   "mid_mammoth": 1,
+   "hard_frost_giant": 1,
+   "lich": 64,
+   "imp": 58,
+   "obsidian_tyrant": 1,
+   "fallen_knight": 1,
+   "mini_reaper": 1,
+   "mid_hellhound": 1
+  },
+  "items": {
+   "short_sword": 1,
+   "mage_robe": 1,
+   "hoop_earrings_ruby": 1,
+   "circlet": 1,
+   "iron_helm": 1,
+   "hunter_bracelet_ruby": 1,
+   "band_ring_ruby": 1,
+   "plate_armor": 1,
+   "pendant_amethyst": 1,
+   "chainmail": 1,
+   "scythe": 1,
+   "drop_earrings_amethyst": 1,
+   "horned_helm": 1,
+   "signet_ring_emerald": 1,
+   "greatsword": 1,
+   "thorn_bracelet_sapphire": 1,
+   "band_ring_sapphire": 1,
+   "heavy_crossbow": 1,
+   "queen_veil": 1,
+   "storm_wand": 1,
+   "signet_ring_sapphire": 1,
+   "katar": 1,
+   "cloth_tunic": 1,
+   "necklace_amethyst": 1,
+   "battle_axe": 1,
+   "hoop_earrings_sapphire": 1,
+   "pendant_emerald": 1,
+   "thorn_bracelet_amethyst": 1,
+   "mage_staff": 1,
+   "crossbow": 1,
+   "drop_earrings_emerald": 1,
+   "fire_staff": 1,
+   "pendant_ruby": 1,
+   "drop_earrings_sapphire": 1,
+   "hunter_bracelet_amethyst": 1,
+   "hunter_bracelet_sapphire": 1,
+   "leather_hood": 1,
+   "hoop_earrings_emerald": 1,
+   "war_hammer": 1,
+   "drop_earrings_ruby": 1,
+   "signet_ring_amethyst": 1,
+   "thorn_bracelet_emerald": 1,
+   "mace": 1,
+   "hunter_bracelet_emerald": 1,
+   "hoop_earrings_amethyst": 1,
+   "short_bow": 1,
+   "thorn_bracelet_ruby": 1,
+   "whip": 1,
+   "pendant_sapphire": 1,
+   "halberd": 1,
+   "necklace_emerald": 1,
+   "band_ring_amethyst": 1,
+   "jackal_crossbow": 1,
+   "necklace_ruby": 1,
+   "long_bow": 1,
+   "necklace_sapphire": 1,
+   "band_ring_emerald": 1,
+   "storm_scepter": 1,
+   "soul_reaper": 1,
+   "dagger": 1,
+   "spear": 1
+  },
+  "claimed": {},
+  "elite": {
+   "slime": 1,
+   "mushroom_green": 2,
+   "slime_blue": 2,
+   "wolf": 2,
+   "mushroom": 1,
+   "golem": 1,
+   "slime_ice": 4,
+   "yeti": 2,
+   "ice_wolf": 2,
+   "ogre": 2
+  },
+  "mutants": {
+   "armored": 28,
+   "vampire": 24,
+   "giant": 22,
+   "regen": 26,
+   "frenzied": 15,
+   "split": 32
+  },
+  "mutantOf": {
+   "goblin": 1,
+   "slime": 1,
+   "slime_blue": 1,
+   "mushroom_green": 1,
+   "goblin_shaman": 1,
+   "wolf": 1,
+   "mushroom": 1,
+   "bat": 1,
+   "skeleton": 1,
+   "mummy": 1,
+   "goblin_armored": 1,
+   "skeleton_archer": 1,
+   "scorpion": 1,
+   "slime_ice": 1,
+   "ice_wolf": 1,
+   "ogre": 1,
+   "yeti": 1,
+   "lich": 1,
+   "slime_fire": 1,
+   "wraith": 1
+  },
+  "itemRar": {
+   "short_sword:common": 1,
+   "mage_robe:epic": 1,
+   "hoop_earrings_ruby:rare": 1,
+   "circlet:epic": 1,
+   "iron_helm:epic": 1,
+   "hunter_bracelet_ruby:rare": 1,
+   "short_sword:rare": 1,
+   "band_ring_ruby:rare": 1,
+   "plate_armor:epic": 1,
+   "pendant_amethyst:epic": 1,
+   "mage_robe:rare": 1,
+   "chainmail:rare": 1,
+   "scythe:common": 1,
+   "drop_earrings_amethyst:common": 1,
+   "mage_robe:common": 1,
+   "horned_helm:rare": 1,
+   "signet_ring_emerald:rare": 1,
+   "greatsword:epic": 1,
+   "thorn_bracelet_sapphire:epic": 1,
+   "greatsword:rare": 1,
+   "band_ring_sapphire:rare": 1,
+   "heavy_crossbow:epic": 1,
+   "queen_veil:epic": 1,
+   "storm_wand:epic": 1,
+   "band_ring_ruby:epic": 1,
+   "signet_ring_sapphire:rare": 1,
+   "katar:rare": 1,
+   "cloth_tunic:common": 1,
+   "cloth_tunic:epic": 1,
+   "necklace_amethyst:epic": 1,
+   "chainmail:epic": 1,
+   "battle_axe:epic": 1,
+   "hoop_earrings_sapphire:rare": 1,
+   "hoop_earrings_ruby:epic": 1,
+   "pendant_emerald:epic": 1,
+   "thorn_bracelet_amethyst:rare": 1,
+   "mage_staff:common": 1,
+   "circlet:common": 1,
+   "crossbow:common": 1,
+   "drop_earrings_emerald:common": 1,
+   "cloth_tunic:rare": 1,
+   "horned_helm:common": 1,
+   "fire_staff:rare": 1,
+   "pendant_ruby:rare": 1,
+   "drop_earrings_sapphire:common": 1,
+   "hunter_bracelet_amethyst:rare": 1,
+   "short_sword:epic": 1,
+   "hunter_bracelet_sapphire:rare": 1,
+   "pendant_emerald:common": 1,
+   "iron_helm:rare": 1,
+   "leather_hood:common": 1,
+   "hoop_earrings_emerald:rare": 1,
+   "greatsword:common": 1,
+   "war_hammer:common": 1,
+   "drop_earrings_ruby:common": 1,
+   "signet_ring_amethyst:rare": 1,
+   "hunter_bracelet_sapphire:common": 1,
+   "thorn_bracelet_emerald:rare": 1,
+   "mace:rare": 1,
+   "iron_helm:legendary": 1,
+   "hunter_bracelet_emerald:rare": 1,
+   "plate_armor:common": 1,
+   "pendant_emerald:rare": 1,
+   "mace:legendary": 1,
+   "hoop_earrings_amethyst:rare": 1,
+   "drop_earrings_ruby:epic": 1,
+   "drop_earrings_ruby:rare": 1,
+   "short_bow:epic": 1,
+   "mage_robe:legendary": 1,
+   "hoop_earrings_sapphire:common": 1,
+   "battle_axe:rare": 1,
+   "plate_armor:rare": 1,
+   "band_ring_sapphire:common": 1,
+   "horned_helm:epic": 1,
+   "signet_ring_sapphire:common": 1,
+   "thorn_bracelet_ruby:rare": 1,
+   "whip:rare": 1,
+   "iron_helm:common": 1,
+   "mage_staff:rare": 1,
+   "pendant_amethyst:rare": 1,
+   "signet_ring_emerald:common": 1,
+   "drop_earrings_sapphire:rare": 1,
+   "circlet:rare": 1,
+   "necklace_amethyst:common": 1,
+   "drop_earrings_amethyst:rare": 1,
+   "short_bow:rare": 1,
+   "storm_wand:rare": 1,
+   "pendant_sapphire:rare": 1,
+   "hunter_bracelet_sapphire:epic": 1,
+   "leather_hood:epic": 1,
+   "greatsword:legendary": 1,
+   "halberd:epic": 1,
+   "necklace_amethyst:rare": 1,
+   "mage_staff:epic": 1,
+   "necklace_emerald:epic": 1,
+   "thorn_bracelet_amethyst:common": 1,
+   "thorn_bracelet_sapphire:common": 1,
+   "war_hammer:rare": 1,
+   "battle_axe:common": 1,
+   "signet_ring_amethyst:epic": 1,
+   "drop_earrings_emerald:epic": 1,
+   "horned_helm:legendary": 1,
+   "band_ring_amethyst:epic": 1,
+   "jackal_crossbow:legendary": 1,
+   "thorn_bracelet_amethyst:epic": 1,
+   "hunter_bracelet_amethyst:common": 1,
+   "pendant_ruby:epic": 1,
+   "crossbow:rare": 1,
+   "drop_earrings_sapphire:epic": 1,
+   "short_bow:common": 1,
+   "heavy_crossbow:rare": 1,
+   "circlet:legendary": 1,
+   "plate_armor:legendary": 1,
+   "necklace_ruby:rare": 1,
+   "necklace_emerald:rare": 1,
+   "signet_ring_emerald:epic": 1,
+   "hoop_earrings_amethyst:epic": 1,
+   "long_bow:legendary": 1,
+   "war_hammer:legendary": 1,
+   "band_ring_amethyst:rare": 1,
+   "hoop_earrings_amethyst:legendary": 1,
+   "short_sword:legendary": 1,
+   "hunter_bracelet_ruby:epic": 1,
+   "necklace_sapphire:epic": 1,
+   "cloth_tunic:legendary": 1,
+   "necklace_amethyst:legendary": 1,
+   "drop_earrings_sapphire:legendary": 1,
+   "band_ring_ruby:common": 1,
+   "whip:common": 1,
+   "band_ring_sapphire:epic": 1,
+   "scythe:rare": 1,
+   "band_ring_emerald:common": 1,
+   "storm_scepter:epic": 1,
+   "halberd:legendary": 1,
+   "signet_ring_amethyst:legendary": 1,
+   "chainmail:common": 1,
+   "leather_hood:rare": 1,
+   "pendant_sapphire:common": 1,
+   "band_ring_emerald:rare": 1,
+   "soul_reaper:epic": 1,
+   "dagger:legendary": 1,
+   "hunter_bracelet_emerald:common": 1,
+   "pendant_sapphire:epic": 1,
+   "thorn_bracelet_sapphire:rare": 1,
+   "band_ring_emerald:epic": 1,
+   "thorn_bracelet_amethyst:legendary": 1,
+   "drop_earrings_amethyst:epic": 1,
+   "storm_scepter:rare": 1,
+   "hoop_earrings_ruby:common": 1,
+   "war_hammer:epic": 1,
+   "signet_ring_emerald:legendary": 1,
+   "crossbow:epic": 1,
+   "hoop_earrings_emerald:epic": 1,
+   "chainmail:legendary": 1,
+   "necklace_ruby:legendary": 1,
+   "drop_earrings_ruby:legendary": 1,
+   "spear:common": 1,
+   "necklace_sapphire:rare": 1,
+   "band_ring_amethyst:common": 1,
+   "short_bow:legendary": 1,
+   "hoop_earrings_ruby:legendary": 1,
+   "pendant_ruby:common": 1,
+   "hunter_bracelet_ruby:common": 1,
+   "soul_reaper:common": 1,
+   "necklace_ruby:common": 1,
+   "pendant_amethyst:common": 1,
+   "mace:epic": 1,
+   "drop_earrings_emerald:rare": 1,
+   "hunter_bracelet_emerald:epic": 1,
+   "storm_scepter:common": 1,
+   "necklace_ruby:epic": 1,
+   "spear:epic": 1,
+   "leather_hood:legendary": 1,
+   "dagger:epic": 1,
+   "thorn_bracelet_emerald:epic": 1
+  },
+  "encClaimed": 0
+ },
+ "playSeconds": 31498.14999968189,
+ "times": {
+  "where": {
+   "0:1": 1535.1999999991515,
+   "1:1": 12632.44999995642,
+   "2:1": 1198.5999999994576,
+   "3:1": 2242.049999999391,
+   "4:1": 11688.89999997015,
+   "5:1": 1902.7999999988172
+  },
+  "modes": {
+   "campaign": 31199.999999686228,
+   "dungeon": 298.1500000000335,
+   "tower": 0,
+   "challenge": 0
+  },
+  "run": 31498.14999968189,
+  "transcendRun": 31498.14999968189,
+  "rebirthRuns": [],
+  "bestRebirth": 0,
+  "transcendRuns": [],
+  "bestTranscend": 0,
+  "firstZone": {
+   "0": 0.05,
+   "1": 1346.649999999323,
+   "2": 8767.300000012665,
+   "3": 15395.099999916218,
+   "4": 17713.74999988248,
+   "5": 25842.49999976419
+  },
+  "offline": 614400,
+  "sessions": 0,
+  "longestSession": 31498.14999968189,
+  "session": 31498.14999968189
+ },
+ "expeditions": {
+  "slots": [
+   {
+    "companionId": "azure_paladin",
+    "type": "journey",
+    "start": 1797235200000,
+    "end": 1797278400000,
+    "reward": {
+     "gold": 34129633,
+     "shards": 3614,
+     "gems": 491,
+     "keys": 2,
+     "fragments": 38
+    }
+   },
+   {
+    "companionId": "barbarian",
+    "type": "journey",
+    "start": 1797235200000,
+    "end": 1797278400000,
+    "reward": {
+     "gold": 34129633,
+     "shards": 3614,
+     "gems": 491,
+     "keys": 2,
+     "fragments": 38
+    }
+   },
+   {
+    "companionId": "witch",
+    "type": "journey",
+    "start": 1797235200000,
+    "end": 1797278400000,
+    "reward": {
+     "gold": 31504277,
+     "shards": 3336,
+     "gems": 454,
+     "keys": 2,
+     "fragments": 35
+    }
+   }
+  ],
+  "done": 21,
+  "last": [
+   {
+    "companionId": "azure_paladin",
+    "type": "journey"
+   },
+   {
+    "companionId": "barbarian",
+    "type": "journey"
+   },
+   {
+    "companionId": "witch",
+    "type": "journey"
+   }
+  ]
+ },
+ "challenge": null,
+ "challengeWeek": null,
+ "arena": null,
+ "companionGear": {
+  "equipped": {
+   "priestess": {
+    "weapon": {
+     "id": "it316",
+     "baseId": "war_hammer",
+     "name": "Marteau de guerre",
+     "slot": "weapon",
+     "rarity": "legendary",
+     "level": 91,
+     "stats": {
+      "damage": 661,
+      "attackSpeed": -14
+     },
+     "affixes": [
+      {
+       "type": "damageVsNormalPct",
+       "value": 24
+      },
+      {
+       "type": "goldPct",
+       "value": 17
+      }
+     ],
+     "effect": null,
+     "locked": false,
+     "upgrades": 0,
+     "boosts": {},
+     "set": "mountains",
+     "cls": "support",
+     "major": "critSplash"
+    },
+    "armor": {
+     "id": "it105",
+     "baseId": "iron_helm",
+     "name": "Heaume de chevalier",
+     "slot": "helmet",
+     "rarity": "legendary",
+     "level": 40,
+     "stats": {
+      "maxHp": 266,
+      "armor": 8.4
+     },
+     "affixes": [
+      {
+       "type": "goldPct",
+       "value": 21
+      },
+      {
+       "type": "thorns",
+       "value": 33
+      }
+     ],
+     "effect": null,
+     "locked": false,
+     "upgrades": 0,
+     "boosts": {},
+     "set": "forest",
+     "cls": "support"
+    },
+    "accessory": {
+     "id": "it38",
+     "baseId": "necklace_amethyst",
+     "name": "Collier d'améthyste",
+     "slot": "amulet",
+     "rarity": "epic",
+     "level": 21,
+     "stats": {},
+     "affixes": [
+      {
+       "type": "critChance",
+       "value": 6
+      },
+      {
+       "type": "damageVsBossPct",
+       "value": 17
+      }
+     ],
+     "effect": null,
+     "locked": false,
+     "upgrades": 0,
+     "boosts": {},
+     "cls": "support"
+    }
+   },
+   "shadow": {
+    "accessory": {
+     "id": "it855",
+     "baseId": "drop_earrings_ruby",
+     "name": "Pendants de rubis",
+     "slot": "earring",
+     "rarity": "legendary",
+     "level": 104,
+     "stats": {},
+     "affixes": [
+      {
+       "type": "dropChance",
+       "value": 9
+      },
+      {
+       "type": "goldPct",
+       "value": 17
+      },
+      {
+       "type": "damageVsNormalPct",
+       "value": 24
+      }
+     ],
+     "effect": null,
+     "locked": false,
+     "upgrades": 0,
+     "boosts": {},
+     "cls": "attacker",
+     "major": "elemEdge"
+    },
+    "armor": {
+     "id": "it283",
+     "baseId": "circlet",
+     "name": "Diadème",
+     "slot": "helmet",
+     "rarity": "legendary",
+     "level": 78,
+     "stats": {
+      "maxHp": 409,
+      "damage": 82
+     },
+     "affixes": [
+      {
+       "type": "critChance",
+       "value": 8
+      },
+      {
+       "type": "goldPct",
+       "value": 20
+      }
+     ],
+     "effect": null,
+     "locked": false,
+     "upgrades": 0,
+     "boosts": {},
+     "cls": "attacker",
+     "major": "critSplash"
+    },
+    "weapon": {
+     "id": "it41",
+     "baseId": "battle_axe",
+     "name": "Hache de guerre",
+     "slot": "weapon",
+     "rarity": "epic",
+     "level": 21,
+     "stats": {
+      "damage": 38,
+      "attackSpeed": -8
+     },
+     "affixes": [
+      {
+       "type": "damageVsBossPct",
+       "value": 14
+      }
+     ],
+     "effect": null,
+     "locked": false,
+     "upgrades": 0,
+     "boosts": {},
+     "set": "caves",
+     "cls": "attacker"
+    }
+   }
+  }
+ },
+ "challengeBest": 0,
+ "challengeHistory": [],
+ "talentRespecs": 0,
+ "transcend": {
+  "count": 0,
+  "stars": 0,
+  "keptRebirths": 0,
+  "perks": {}
+ },
+ "stash": [
+  {
+   "id": "it29",
+   "baseId": "band_ring_ruby",
+   "name": "Anneau de rubis",
+   "slot": "ring",
+   "rarity": "epic",
+   "level": 18,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "goldPct",
+     "value": 15
+    },
+    {
+     "type": "critChance",
+     "value": 5
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "caves",
+   "cls": "defender",
+   "major": "teamHaste"
+  },
+  {
+   "id": "it89",
+   "baseId": "greatsword",
+   "name": "Espadon",
+   "slot": "weapon",
+   "rarity": "epic",
+   "level": 38,
+   "stats": {
+    "damage": 78,
+    "attackSpeed": -10
+   },
+   "affixes": [
+    {
+     "type": "goldPct",
+     "value": 14
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "forest",
+   "cls": "defender"
+  },
+  {
+   "id": "it128",
+   "baseId": "iron_helm",
+   "name": "Heaume de chevalier",
+   "slot": "helmet",
+   "rarity": "rare",
+   "level": 41,
+   "stats": {
+    "maxHp": 104,
+    "armor": 3.2
+   },
+   "affixes": [
+    {
+     "type": "regenPct",
+     "value": 0.9
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "forest",
+   "cls": "defender"
+  },
+  {
+   "id": "it122",
+   "baseId": "drop_earrings_ruby",
+   "name": "Pendants de rubis",
+   "slot": "earring",
+   "rarity": "epic",
+   "level": 31,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "dropChance",
+     "value": 3
+    },
+    {
+     "type": "goldPct",
+     "value": 13
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "forest",
+   "cls": "defender"
+  },
+  {
+   "id": "it156",
+   "baseId": "signet_ring_emerald",
+   "name": "Chevalière d'émeraude",
+   "slot": "ring",
+   "rarity": "rare",
+   "level": 40,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "damageVsBossPct",
+     "value": 11
+    },
+    {
+     "type": "dropChance",
+     "value": 1.8
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "forest",
+   "cls": "defender"
+  },
+  {
+   "id": "it166",
+   "baseId": "drop_earrings_sapphire",
+   "name": "Pendants de saphir",
+   "slot": "earring",
+   "rarity": "rare",
+   "level": 45,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "dropChance",
+     "value": 2.3
+    },
+    {
+     "type": "thorns",
+     "value": 13
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "caves",
+   "cls": "defender"
+  },
+  {
+   "id": "it171",
+   "baseId": "horned_helm",
+   "name": "Casque à cornes",
+   "slot": "helmet",
+   "rarity": "rare",
+   "level": 52,
+   "stats": {
+    "maxHp": 87,
+    "armor": 4.8
+   },
+   "affixes": [
+    {
+     "type": "critChance",
+     "value": 4
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "caves",
+   "cls": "defender"
+  },
+  {
+   "id": "it199",
+   "baseId": "chainmail",
+   "name": "Harnois",
+   "slot": "armor",
+   "rarity": "rare",
+   "level": 54,
+   "stats": {
+    "maxHp": 192,
+    "armor": 6.4
+   },
+   "affixes": [
+    {
+     "type": "regenPct",
+     "value": 0.7
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "desert",
+   "cls": "defender"
+  },
+  {
+   "id": "it238",
+   "baseId": "circlet",
+   "name": "Diadème",
+   "slot": "helmet",
+   "rarity": "rare",
+   "level": 73,
+   "stats": {
+    "maxHp": 134,
+    "damage": 27
+   },
+   "affixes": [
+    {
+     "type": "thorns",
+     "value": 13
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "desert",
+   "cls": "defender"
+  },
+  {
+   "id": "it240",
+   "baseId": "pendant_emerald",
+   "name": "Pendentif d'émeraude",
+   "slot": "amulet",
+   "rarity": "epic",
+   "level": 65,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "regenPct",
+     "value": 2.1
+    },
+    {
+     "type": "lifesteal",
+     "value": 2.8
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "desert",
+   "cls": "defender",
+   "major": "killHeal"
+  },
+  {
+   "id": "it211",
+   "baseId": "cloth_tunic",
+   "name": "Tabard de croisé",
+   "slot": "armor",
+   "rarity": "epic",
+   "level": 62,
+   "stats": {
+    "maxHp": 473
+   },
+   "affixes": [
+    {
+     "type": "dropChance",
+     "value": 3
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "forest"
+  },
+  {
+   "id": "it1321",
+   "baseId": "circlet",
+   "name": "Diadème",
+   "slot": "helmet",
+   "rarity": "epic",
+   "level": 109,
+   "stats": {
+    "maxHp": 633,
+    "damage": 127
+   },
+   "affixes": [
+    {
+     "type": "goldPct",
+     "value": 12
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "mountains",
+   "cls": "defender"
+  },
+  {
+   "id": "it268",
+   "baseId": "pendant_ruby",
+   "name": "Pendentif de rubis",
+   "slot": "amulet",
+   "rarity": "epic",
+   "level": 84,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "regenPct",
+     "value": 2.4
+    },
+    {
+     "type": "lifesteal",
+     "value": 2.7
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "mountains",
+   "cls": "defender"
+  },
+  {
+   "id": "it856",
+   "baseId": "greatsword",
+   "name": "Espadon",
+   "slot": "weapon",
+   "rarity": "rare",
+   "level": 104,
+   "stats": {
+    "damage": 336,
+    "attackSpeed": -10
+   },
+   "affixes": [
+    {
+     "type": "critChance",
+     "value": 4
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "mountains",
+   "cls": "defender"
+  },
+  {
+   "id": "it934",
+   "baseId": "mage_robe",
+   "name": "Robe de mage",
+   "slot": "armor",
+   "rarity": "epic",
+   "level": 108,
+   "stats": {
+    "maxHp": 1721,
+    "damage": 123
+   },
+   "affixes": [
+    {
+     "type": "thorns",
+     "value": 21
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "mountains",
+   "cls": "defender"
+  },
+  {
+   "id": "it598",
+   "baseId": "signet_ring_emerald",
+   "name": "Chevalière d'émeraude",
+   "slot": "ring",
+   "rarity": "legendary",
+   "level": 100,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "damageVsBossPct",
+     "value": 42
+    },
+    {
+     "type": "damageVsNormalPct",
+     "value": 29
+    },
+    {
+     "type": "dropChance",
+     "value": 5
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "cursed"
+  },
+  {
+   "id": "it589",
+   "baseId": "mage_robe",
+   "name": "Robe de mage",
+   "slot": "armor",
+   "rarity": "epic",
+   "level": 94,
+   "stats": {
+    "maxHp": 1138,
+    "damage": 81
+   },
+   "affixes": [
+    {
+     "type": "dropChance",
+     "value": 3
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "cursed",
+   "cls": "defender"
+  },
+  {
+   "id": "it591",
+   "baseId": "circlet",
+   "name": "Diadème",
+   "slot": "helmet",
+   "rarity": "epic",
+   "level": 94,
+   "stats": {
+    "maxHp": 406,
+    "damage": 81
+   },
+   "affixes": [
+    {
+     "type": "goldPct",
+     "value": 11
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "cursed",
+   "cls": "defender"
+  },
+  {
+   "id": "it853",
+   "baseId": "necklace_ruby",
+   "name": "Collier de rubis",
+   "slot": "amulet",
+   "rarity": "legendary",
+   "level": 102,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "critChance",
+     "value": 17
+    },
+    {
+     "type": "goldPct",
+     "value": 17
+    },
+    {
+     "type": "thorns",
+     "value": 29
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "cursed"
+  },
+  {
+   "id": "it952",
+   "baseId": "hunter_bracelet_emerald",
+   "name": "Bracelet du chasseur d'émeraude",
+   "slot": "bracelet",
+   "rarity": "epic",
+   "level": 108,
+   "stats": {},
+   "affixes": [
+    {
+     "type": "damageVsNormalPct",
+     "value": 27
+    },
+    {
+     "type": "lifesteal",
+     "value": 2.9
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "mountains",
+   "cls": "defender"
+  },
+  {
+   "id": "it1436",
+   "baseId": "short_sword",
+   "name": "Épée courte",
+   "slot": "weapon",
+   "rarity": "epic",
+   "level": 103,
+   "stats": {
+    "damage": 265
+   },
+   "affixes": [
+    {
+     "type": "damageVsBossPct",
+     "value": 13
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {},
+   "set": "cursed",
+   "cls": "defender"
+  }
+ ],
+ "museum": {
+  "queen_veil": {
+   "id": "it26",
+   "baseId": "queen_veil",
+   "name": "Voile de la Reine",
+   "slot": "armor",
+   "rarity": "epic",
+   "level": 18,
+   "stats": {
+    "maxHp": 150
+   },
+   "affixes": [
+    {
+     "type": "dropChance",
+     "value": 3
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {}
+  },
+  "jackal_crossbow": {
+   "id": "it249",
+   "baseId": "jackal_crossbow",
+   "name": "Arbalète du Chacal",
+   "slot": "weapon",
+   "rarity": "legendary",
+   "level": 75,
+   "stats": {
+    "damage": 337
+   },
+   "affixes": [
+    {
+     "type": "damageVsBossPct",
+     "value": 15
+    }
+   ],
+   "effect": null,
+   "locked": false,
+   "upgrades": 0,
+   "boosts": {}
+  }
+ },
+ "bounty": {
+  "day": "2026-12-14",
+  "zone": 5,
+  "type": "slime_fire",
+  "target": 150,
+  "start": 47,
+  "claimed": false
+ },
+ "heroClass": "knight",
+ "worlds": {},
+ "worldRun": null,
+ "unlocks": {
+  "done": [
+   "equipment",
+   "upgrades",
+   "skills",
+   "companion",
+   "forge",
+   "summon",
+   "dungeons",
+   "talents",
+   "challenges",
+   "rebirth"
+  ],
+  "base": {
+   "goldEarned": 8109519,
+   "kills": 37313,
+   "bossesDefeated": 25,
+   "itemsFound": 151,
+   "rebirths": 0,
+   "contractsDone": 0,
+   "summons": 0,
+   "bestStage": 62,
+   "bestLevel": 42,
+   "equips": 21,
+   "recycled": 84,
+   "manualCasts": 0,
+   "guards": 0
+  }
+ },
+ "smartHunt": {
+  "phase": "farm",
+  "stage": 101,
+  "record": 111,
+  "since": 31233.54999968574,
+  "retryAt": 31533.54999968574,
+  "power": 386412018,
+  "manualUntil": 0,
+  "recordKills": 3,
+  "nudge": false,
+  "cache": {
+   "at": 31233.54999968574,
+   "record": 111,
+   "result": {
+    "stage": 101,
+    "record": 111,
+    "back": 10,
+    "ok": true,
+    "killsPerMin": 18,
+    "secondsPerKill": 3.3333333333333335,
+    "goldPerMin": 750432,
+    "itemsPerHour": 120,
+    "ratio": {
+     "gold": 8.532872444454553,
+     "kills": 9,
+     "items": null,
+     "xp": 5.106867007767136
+    },
+    "rows": [
+     {
+      "stage": 111,
+      "back": 0,
+      "killsPerMin": 2,
+      "secondsPerKill": 30,
+      "goldPerMin": 87946,
+      "itemsPerHour": 0,
+      "xpPerMin": 5049.7404057961885,
+      "died": false
+     },
+     {
+      "stage": 108,
+      "back": 3,
+      "killsPerMin": 6,
+      "secondsPerKill": 10,
+      "goldPerMin": 237696,
+      "itemsPerHour": 0,
+      "xpPerMin": 12780.973049233067,
+      "died": false
+     },
+     {
+      "stage": 104,
+      "back": 7,
+      "killsPerMin": 10,
+      "secondsPerKill": 6,
+      "goldPerMin": 296518,
+      "itemsPerHour": 0,
+      "xpPerMin": 16981.556099842106,
+      "died": false
+     },
+     {
+      "stage": 101,
+      "back": 10,
+      "killsPerMin": 18,
+      "secondsPerKill": 3.3333333333333335,
+      "goldPerMin": 750432,
+      "itemsPerHour": 120,
+      "xpPerMin": 25788.35267614918,
+      "died": false
+     }
+    ],
+    "at": 31233.54999968574
+   }
+  }
+ },
+ "herald": {
+  "progress": {
+   "kills": 181528,
+   "rareLoot": 195,
+   "stages": 4967,
+   "skills": 59,
+   "bosses": 112,
+   "upgrades": 90,
+   "recycle": 252,
+   "summons": 174,
+   "dungeons": 76,
+   "expeditions": 24
+  },
+  "done": 0
+ },
+ "lootGuarantee": {
+  "lastUpgradeAt": 30071.799999702645
+ },
+ "recordAt": 31173.449999686614,
+ "lastInherit": {
+  "itemId": "it1421",
+  "levels": 10,
+  "shards": 55,
+  "from": "it320"
+ },
+ "worldDeaths": {
+  "1": 9,
+  "2": 14,
+  "3": 23,
+  "4": 2
+ },
+ "daybook": {
+  "day": "2026-12-08",
+  "counts": {
+   "dungeons": 6
+  },
+  "chest": false
+ },
+ "sealNews": {
+  "zone": 5,
+  "by": "dungeon"
+ },
+ "towerWeek": {
+  "week": "2026-12-07",
+  "best": 0,
+  "climbs": 0,
+  "extra": 0
+ },
+ "towerDay": {
+  "day": "2026-12-08",
+  "climbs": 0
+ }
+}

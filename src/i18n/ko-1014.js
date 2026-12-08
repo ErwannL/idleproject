@@ -127,7 +127,42 @@ export const EXACT_1014 = {
   'Légendaire garanti dans 100 invocations': '100회 소환 안에 전설 확정',
 };
 
+// v10.39 : rôles de la Brèche et de l'équipe (agent 5, agent 7) et motifs à nombres des textes v10.39.
+const ROLE_KO = { Gardien: '수호자', Archer: '궁수', Mage: '마법사', Assassin: '암살자', Soutien: '지원가', Berserker: '광전사' };
+const ROLE_RE = 'Gardien|Archer|Mage|Assassin|Soutien|Berserker';
 export const patterns1014 = (lookup = () => null) => { LK = lookup; return [
+  // ---- v10.39 : Bastion (agent 1)
+  [/^Tes (\d+) places d'ouvrier sont prises\.$/, (m) => `일꾼 자리 ${m[1]}개가 모두 찼어요.`],
+  [/^Prochaine place : (.+)\.$/, (m) => { const x = LK(m[1]) ?? m[1]; return `다음 자리: ${x}.`; }],
+  [/^Bastion niveau (\d+)$/, (m) => `요새 ${m[1]}레벨`],
+  [/^Âge ([IVX]+)$/, (m) => `시대 ${m[1]}`],
+  [/^Toutes tes places d'ouvrier sont prises \(prochaine place : (.+)\)$/, (m) => { const x = LK(m[1]) ?? m[1]; return `일꾼 자리가 모두 찼어요 (다음 자리: ${x})`; }],
+  [/^Tes (\d+) places sont prises\. Choisis l'ouvrier qui laisse sa place à (.+) :$/, (m) => { const x = LK(m[2]) ?? m[2]; return `자리 ${m[1]}개가 모두 찼어요. ${x} 자리를 내줄 일꾼을 고르세요:`; }],
+  [/^Sans ouvrier : (.+)\. Toutes tes places sont prises\.$/, (m) => { const x = LK(m[1]); return x === null ? null : `일꾼 없음: ${x}. 자리가 모두 찼어요.`; }],
+  [/^Ailleurs : (.+)$/,(m) => { const x = LK(m[1]) ?? m[1]; return `다른 곳: ${x}`; }],
+  [/^Déplacer (.+) ici \?$/, (m) => { const x = LK(m[1]) ?? m[1]; return `여기로 ${x} 이동할까요?`; }],
+  [/^(.+) tournera à 50 % et son chantier s'arrêtera\.$/, (m) => { const x = LK(m[1]) ?? m[1]; return `${x}: 50%로 돌아가고 공사가 멈춰요.`; }],
+  [/^(.+) tournera à 50 %\.$/, (m) => { const x = LK(m[1]) ?? m[1]; return `${x}: 50%로 돌아가요.`; }],
+  [/^(.+) s'arrêtera : son chantier attendra un ouvrier\.$/, (m) => { const x = LK(m[1]) ?? m[1]; return `${x}: 멈추고, 공사는 일꾼을 기다려요.`; }],
+  [/^Ouvriers réorganisés : (\d+) bâtiments? changés?$/, (m) => `일꾼 재배치: 건물 ${m[1]}곳 변경`],
+  [/^Libres \((\d+)\)$/, (m) => `대기 (${m[1]})`],
+  [/^Au travail \((\d+)\)$/, (m) => `작업 중 (${m[1]})`],
+  [/^Équipe \/ expédition \((\d+)\)$/, (m) => `팀 / 원정 (${m[1]})`],
+  // ---- v10.39 : Défis et équipe (agent 5), Brèche et World Boss (agent 7)
+  [new RegExp(`^Tu n'as aucun (${ROLE_RE}) à mettre dans l'équipe\\.$`), (m) => `팀에 넣을 ${ROLE_KO[m[1]]} 동료가 없어요.`],
+  [new RegExp(`^Équipe prête : plus aucun (${ROLE_RE})\\.$`), (m) => `팀 준비 완료: ${ROLE_KO[m[1]]} 없음.`],
+  [new RegExp(`^Équipe prête : (\\d+) (${ROLE_RE})\\.$`), (m) => `팀 준비 완료: ${ROLE_KO[m[2]]} ${m[1]}명.`],
+  [/^(\d+) essais?$/, (m) => `${m[1]}회`],
+  [/^Jour (\d+)$/, (m) => `${m[1]}일차`],
+  [/^(\d+)\/(\d+) essais? de boss$/, (m) => `보스 도전 ${m[1]}/${m[2]}회`],
+  [/^(\d+) Survie$/, (m) => `생존 ${m[1]}회`],
+  [/^(\d+) entrées? de Brèche$/, (m) => `틈새 입장 ${m[1]}회`],
+  [/^(\d+) nouveaux? défis?$/, (m) => `새 도전 ${m[1]}개`],
+  [/^(\d+) missions? à récupérer$/, (m) => `받을 미션 ${m[1]}개`],
+  [/^Brèche · palier (\d+)\/(\d+)$/, (m) => `틈새 · ${m[1]}/${m[2]}층`],
+  [/^Gardien du palier (\d+)$/, (m) => `${m[1]}층 수호자`],
+  [/^Vaincre le gardien en (\d+) s · défaite : −1 cœur \((\d+) restants?\)$/, (m) => `${m[1]}초 안에 수호자 격파 · 패배: 하트 −1 (${m[2]}개 남음)`],
+  [/^−1 cœur : encore (\d+) cœurs?\.$/, (m) => `하트 −1: ${m[1]}개 남았어요.`],
   // ---- 시간
   [/^(\d+) j (\d+) h$/, (m) => `${m[1]}일 ${m[2]}시간`],
   [/^(\d+) h (\d{2})$/, (m) => `${m[1]}시간 ${m[2]}분`],

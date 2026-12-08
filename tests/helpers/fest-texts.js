@@ -81,6 +81,15 @@ export function festTexts() {
     'Combats, boss et missions sont fermés. Dépense ta monnaie : ce qui reste à la fin sera converti en éclats (10 par pièce).',
     'La monnaie tombe en jouant (monstres et boss, 25 par jour au plus) et avec les missions. Dépenser ne fait pas reculer sur le sentier.',
     '×1 : 1 ticket de compagnon', '×10 : 10 tickets de compagnon');
+  // v10.39 (agents 5 et 7) : hub et page Événement, Défis, Brèche, Survie, World Boss du mois
+  out.push(
+    'Reviens demain', '🔒 fermée', 'Brèche', '1 essai', '2 essais', 'Défis', "Tu n'as aucun Mage à mettre dans l'équipe.",
+    'Équipe prête : plus aucun Mage.', 'Équipe prête : 3 Mage.', 'Équipe prête : 1 Gardien.', "Aujourd'hui : 2/3 essais de boss · 1 Survie · 3 missions à récupérer",
+    "Tout est fait pour aujourd'hui ✓", 'Barre du mois', 'Meilleurs essais du mois', 'Jour 3', 'PV du boss du mois',
+    'Survie en cours', 'Brèche en cours', 'Boss de la Brèche', "Plus de cœur : la course s'arrête.", '2/3 essais de boss', '2 Survie',
+    '3 entrées de Brèche', '2 nouveaux défis', '1 nouveau défi', '3 missions à récupérer', 'Brèche · palier 2/5', 'Gardien du palier 3',
+    'Vaincre le gardien en 30 s · défaite : −1 cœur (2 restants)', 'Vaincre le gardien en 30 s · défaite : −1 cœur (1 restant)',
+    '−1 cœur : encore 2 cœurs.', '−1 cœur : encore 1 cœur.', 'Première fois au palier 4');
   out.push(...festNotifications());
   return [...new Set(out)];
 }

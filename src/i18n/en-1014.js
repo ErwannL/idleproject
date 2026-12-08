@@ -132,7 +132,42 @@ export const EXACT_1014 = {
   'Légendaire garanti dans 100 invocations': 'Legendary guaranteed within 100 summons',
 };
 
+// v10.39 : rôles de la Brèche et de l'équipe (agent 5, agent 7) et motifs à nombres des textes v10.39.
+const ROLE_EN = { Gardien: 'guardian', Archer: 'archer', Mage: 'mage', Assassin: 'assassin', Soutien: 'support', Berserker: 'berserker' };
+const ROLE_RE = 'Gardien|Archer|Mage|Assassin|Soutien|Berserker';
 export const patterns1014 = (lookup = () => null) => { LK = lookup; return [
+  // ---- v10.39 : Bastion (agent 1)
+  [/^Tes (\d+) places d'ouvrier sont prises\.$/, (m) => `Your ${m[1]} worker slots are taken.`],
+  [/^Prochaine place : (.+)\.$/, (m) => { const x = LK(m[1]) ?? m[1]; return `Next slot: ${x}.`; }],
+  [/^Bastion niveau (\d+)$/, (m) => `Bastion level ${m[1]}`],
+  [/^Âge ([IVX]+)$/, (m) => `Age ${m[1]}`],
+  [/^Toutes tes places d'ouvrier sont prises \(prochaine place : (.+)\)$/, (m) => { const x = LK(m[1]) ?? m[1]; return `All your worker slots are taken (next slot: ${x})`; }],
+  [/^Tes (\d+) places sont prises\. Choisis l'ouvrier qui laisse sa place à (.+) :$/, (m) => { const x = LK(m[2]) ?? m[2]; return `Your ${m[1]} slots are taken. Choose the worker who gives up their slot for ${x}:`; }],
+  [/^Sans ouvrier : (.+)\. Toutes tes places sont prises\.$/, (m) => { const x = LK(m[1]); return x === null ? null : `Without a worker: ${x}. All your slots are taken.`; }],
+  [/^Ailleurs : (.+)$/,(m) => { const x = LK(m[1]) ?? m[1]; return `Elsewhere: ${x}`; }],
+  [/^Déplacer (.+) ici \?$/, (m) => { const x = LK(m[1]) ?? m[1]; return `Move ${x} here?`; }],
+  [/^(.+) tournera à 50 % et son chantier s'arrêtera\.$/, (m) => { const x = LK(m[1]) ?? m[1]; return `${x} will run at 50% and its building work will stop.`; }],
+  [/^(.+) tournera à 50 %\.$/, (m) => { const x = LK(m[1]) ?? m[1]; return `${x} will run at 50%.`; }],
+  [/^(.+) s'arrêtera : son chantier attendra un ouvrier\.$/, (m) => { const x = LK(m[1]) ?? m[1]; return `${x} will stop: its building work will wait for a worker.`; }],
+  [/^Ouvriers réorganisés : (\d+) bâtiments? changés?$/, (m) => `Workers reorganised: ${m[1]} building${plural(m[1])} changed`],
+  [/^Libres \((\d+)\)$/, (m) => `Free (${m[1]})`],
+  [/^Au travail \((\d+)\)$/, (m) => `Working (${m[1]})`],
+  [/^Équipe \/ expédition \((\d+)\)$/, (m) => `Team / expedition (${m[1]})`],
+  // ---- v10.39 : Défis et équipe (agent 5), Brèche et World Boss (agent 7)
+  [new RegExp(`^Tu n'as aucun (${ROLE_RE}) à mettre dans l'équipe\\.$`), (m) => `You have no ${ROLE_EN[m[1]]} to put in the team.`],
+  [new RegExp(`^Équipe prête : plus aucun (${ROLE_RE})\\.$`), (m) => `Team ready: no ${ROLE_EN[m[1]]} left.`],
+  [new RegExp(`^Équipe prête : (\\d+) (${ROLE_RE})\\.$`), (m) => `Team ready: ${m[1]} ${ROLE_EN[m[2]]}${plural(m[1])}.`],
+  [/^(\d+) essais?$/, (m) => `${m[1]} ${Number(m[1]) > 1 ? 'tries' : 'try'}`],
+  [/^Jour (\d+)$/, (m) => `Day ${m[1]}`],
+  [/^(\d+)\/(\d+) essais? de boss$/, (m) => `${m[1]}/${m[2]} boss ${Number(m[1]) > 1 ? 'tries' : 'try'}`],
+  [/^(\d+) Survie$/, (m) => `${m[1]} Survival`],
+  [/^(\d+) entrées? de Brèche$/, (m) => `${m[1]} Breach entr${Number(m[1]) > 1 ? 'ies' : 'y'}`],
+  [/^(\d+) nouveaux? défis?$/, (m) => `${m[1]} new challenge${plural(m[1])}`],
+  [/^(\d+) missions? à récupérer$/, (m) => `${m[1]} mission${plural(m[1])} to claim`],
+  [/^Brèche · palier (\d+)\/(\d+)$/, (m) => `Breach · floor ${m[1]}/${m[2]}`],
+  [/^Gardien du palier (\d+)$/, (m) => `Floor ${m[1]} guardian`],
+  [/^Vaincre le gardien en (\d+) s · défaite : −1 cœur \((\d+) restants?\)$/, (m) => `Defeat the guardian in ${m[1]} s · defeat: −1 heart (${m[2]} left)`],
+  [/^−1 cœur : encore (\d+) cœurs?\.$/, (m) => `−1 heart: ${m[1]} left.`],
   // ---- temps
   [/^(\d+) j (\d+) h$/, (m) => `${m[1]}d ${m[2]}h`],
   [/^(\d+) h (\d{2})$/, (m) => `${m[1]}h ${m[2]}m`],
