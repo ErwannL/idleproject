@@ -30,6 +30,7 @@ import { computeHeroStats } from '../../core/stats.js';
 import { invFeatureOpen } from '../../core/unlocks.js';
 import { animCanvas } from '../animator.js';
 import { affixText, effectText, escapeHtml, formatDecimal, formatNumber, hdArt, img, rarityLabel } from '../common.js';
+import { awakeArtUrl } from '../../data/hd-px.js'; // v10.39
 import { mBar, mBtn, mBtnGold, mChip, mCost, mEmpty, mGrid, mModes, mSheet, mStat, mTile, mTitle } from '../mobile-kit.js';
 import { compareList, majorLine, pctText, unitTodo } from './equip-sheet.js';
 import { companionPortrait, companionStill } from './expeditions.js';
@@ -155,7 +156,7 @@ function whoRow(state, ctx) {
 // Le personnage en grand (mêmes illustrations qu'avant).
 export function bigArt(state, ctx) {
   const { unit, sel } = ctx;
-  if (unit) return isAwakened(state, unit.id) ? `<img class="hd-art eq-art px-hd" src="assets/hd/px/awake/ally_${unit.id}.webp" alt="" loading="lazy">` : hdArt(unit, 'eq-art') || companionPortrait(unit, true);
+  if (unit) return isAwakened(state, unit.id) && awakeArtUrl(unit.id) ? `<img class="hd-art eq-art px-hd" src="${awakeArtUrl(unit.id)}" alt="" loading="lazy">` : hdArt(unit, 'eq-art') || companionPortrait(unit, true);
   const look = ctx.look;
   const prev = sel.item && canEquip(state, sel.item) && !wearerOf(state, sel.item.id) ? { ...state.equipment, [heroSlot(sel.item)]: sel.item } : state.equipment;
   return `${look ? hdArt(look, 'eq-art') : ''}<span class="eq-live">${animCanvas('hero', 64, 64, 3, `data-big="1" data-preview="${e(JSON.stringify(prev))}"`)}</span>`;

@@ -16,6 +16,7 @@ import { companionProfile } from '../../core/arena.js';
 import { computeHeroStats } from '../../core/stats.js';
 import { skillTextAt } from '../../data/companion-skills.js';
 import { effectText, escapeHtml, formatNumber, hdArt, icon, img, rarityLabel } from '../common.js';
+import { awakeArtUrl } from '../../data/hd-px.js'; // v10.39
 import { showcaseSlot } from '../showcase.js';
 import { companionPortrait } from './expeditions.js';
 import { mBar, mModes, mSheet, mStat } from '../mobile-kit.js'; // v10.12 : fiche du compagnon sur téléphone
@@ -128,7 +129,7 @@ export function unitPopup(ui, state, c, { actions, gear }) {
     .map(([k, l]) => `<button class="btn chip-btn${k === tab ? ' active' : ''}" data-action="unit-tab" data-value="${k}" role="tab" aria-selected="${k === tab}">${l}</button>`).join('');
   // v9.9 (K17) : Éveil (niveau maximal) — illustration éveillée et sort de son élément.
   const awake = owned && isAwakened(state, c.id);
-  const art = awake ? `<img class="hd-art up-art px-hd awake-art" src="assets/hd/px/awake/ally_${c.id}.webp" alt="" loading="lazy">` : hdArt(c, 'up-art') || companionPortrait(c, true);
+  const art = awakeArtUrl(c.id) && awake ? `<img class="hd-art up-art px-hd awake-art" src="${awakeArtUrl(c.id)}" alt="" loading="lazy">` : hdArt(c, 'up-art') || companionPortrait(c, true);
   const body = tab === 'gear' && owned ? gear() : tab === 'story' ? historyTab(state, c)
     : `${skillIcons(ui, state, c, own)}${skillBubble(ui, state, c, own, Boolean(owned))}`;
   return `<div class="unit-pop-backdrop" data-action="close-sheet"></div>
@@ -180,7 +181,7 @@ export function unitSheetPhone(ui, state, c, { actions, gear, close = 'close-she
     ...(owned && c.kind === 'ally' && !noGear ? [{ id: 'gear', label: 'Équipement', icon: 'icon_helm', action: 'unit-tab', value: 'gear' }] : []),
     { id: 'story', label: 'Histoire', icon: 'icon_book', action: 'unit-tab', value: 'story' }];
   const awake = owned && isAwakened(state, c.id);
-  const art = awake ? `<img class="hd-art up-art px-hd awake-art" src="assets/hd/px/awake/ally_${c.id}.webp" alt="" loading="lazy">` : hdArt(c, 'up-art') || companionPortrait(c, true);
+  const art = awakeArtUrl(c.id) && awake ? `<img class="hd-art up-art px-hd awake-art" src="${awakeArtUrl(c.id)}" alt="" loading="lazy">` : hdArt(c, 'up-art') || companionPortrait(c, true);
   const body = tab === 'gear' && owned ? gear() : tab === 'story' ? historyTab(state, c) : `${skillIcons(ui, state, c, own)}${skillBubble(ui, state, c, own, Boolean(owned))}`;
   const main = dps > 0 || (!heal && !guard) ? ['icon_damage', 'Dégâts/s', formatNumber(dps)] : !heal ? ['icon_shield', 'Dégâts reçus', `−${guard} %`] : ['icon_heart', 'Soin/s', formatNumber(heal)];
   const pic = ui.view.unitShow === c.id ? showcaseSlot('unit', c.id) : `<button type="button" class="mt-portrait-btn" data-action="unit-show" data-value="${c.id}" aria-label="Voir l'animation">${owned ? art : `<span class="up-silhouette">${art}</span>`}</button>`;
