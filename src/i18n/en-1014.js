@@ -136,6 +136,21 @@ export const EXACT_1014 = {
 const ROLE_EN = { Gardien: 'guardian', Archer: 'archer', Mage: 'mage', Assassin: 'assassin', Soutien: 'support', Berserker: 'berserker' };
 const ROLE_RE = 'Gardien|Archer|Mage|Assassin|Soutien|Berserker';
 export const patterns1014 = (lookup = () => null) => { LK = lookup; return [
+  // ---- v10.39 : Coffre du Camp, fusion, Chasse intelligente (agent 10, textes du chef)
+  [/^Fusion (\d+)\/(\d+)$/, (m) => `Fusion ${m[1]}/${m[2]}`],
+  [/^([+−]\d+(?:[,.]\d+)?) % de vitesse ici$/, (m) => `${m[1]}% speed here`],
+  [/^travaille (.+) : touche pour le déplacer ici$/, (m) => `works at ${LK(m[1]) ?? m[1]}: tap to move here`],
+  [/^(\d+) autres objets fondus : \+(.+) or$/, (m) => `${m[1]} other items melted: +${d(m[2])} gold`],
+  [/^1 autre objet fondu : \+(.+) or$/, (m) => `1 other item melted: +${d(m[1])} gold`],
+  [/^([+−])(.+) % puissance$/, (m) => `${m[1]}${d(m[2])}% power`],
+  [/^Fusion : (\d+)\/(\d+) → (.+?)( \(prêt\))?$/, (m) => { const x = LK(m[3]); return x === null ? null : `Fusion: ${m[1]}/${m[2]} → ${x}${m[4] ? ' (ready)' : ''}`; }],
+  [/^(\d+)\/(\d+) → (.+)$/, (m) => { const x = LK(m[3]); return x === null ? null : `${m[1]}/${m[2]} → ${x}`; }],
+  [/^(.+) : ouvrir la Forge$/, (m) => { const x = LK(m[1]); return x === null ? null : `${x}: open the Forge`; }],
+  [/^Butin (rare|épique|légendaire) ! (.+)$/, (m) => { const x = LK(m[2]); const k = { rare: 'Rare', épique: 'Epic', légendaire: 'Legendary' }[m[1]]; return x === null ? null : `${k} loot! ${x}`; }],
+  [/^Chasse intelligente : butin mesuré à l'étape (.+)\.$/, (m) => `Smart Hunt: loot measured at stage ${m[1]}.`],
+  [/^Le héros s'entraîne à l'étape (.+?)(?: · ×(\d+) monstres)?$/, (m) => `The hero trains at stage ${m[1]}${m[2] ? ` · ×${m[2]} monsters` : ''}`],
+  [/^Nouvel essai du record dans (\d+:\d+)$/, (m) => `New record attempt in ${m[1]}`],
+  [/^Le héros retente le record \(étape (.+)\)$/, (m) => `The hero retries the record (stage ${m[1]})`],
   // ---- v10.39 : Bastion (agent 1)
   [/^Tes (\d+) places d'ouvrier sont prises\.$/, (m) => `Your ${m[1]} worker slots are taken.`],
   [/^Prochaine place : (.+)\.$/, (m) => { const x = LK(m[1]) ?? m[1]; return `Next slot: ${x}.`; }],

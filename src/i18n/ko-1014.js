@@ -131,6 +131,21 @@ export const EXACT_1014 = {
 const ROLE_KO = { Gardien: '수호자', Archer: '궁수', Mage: '마법사', Assassin: '암살자', Soutien: '지원가', Berserker: '광전사' };
 const ROLE_RE = 'Gardien|Archer|Mage|Assassin|Soutien|Berserker';
 export const patterns1014 = (lookup = () => null) => { LK = lookup; return [
+  // ---- v10.39 : Coffre du Camp, fusion, Chasse intelligente (agent 10, textes du chef)
+  [/^Fusion (\d+)\/(\d+)$/, (m) => `합성 ${m[1]}/${m[2]}`],
+  [/^([+−]\d+(?:[,.]\d+)?) % de vitesse ici$/, (m) => `${m[1]}% 속도 (여기)`],
+  [/^travaille (.+) : touche pour le déplacer ici$/, (m) => `${LK(m[1]) ?? m[1]}에서 일하는 중: 눌러서 여기로 옮기기`],
+  [/^(\d+) autres objets fondus : \+(.+) or$/, (m) => `아이템 ${m[1]}개 분해: 골드 +${d(m[2])}`],
+  [/^1 autre objet fondu : \+(.+) or$/, (m) => `아이템 1개 분해: 골드 +${d(m[1])}`],
+  [/^([+−])(.+) % puissance$/, (m) => `${m[1]}${d(m[2])}% 전투력`],
+  [/^Fusion : (\d+)\/(\d+) → (.+?)( \(prêt\))?$/, (m) => { const x = LK(m[3]); return x === null ? null : `합성: ${m[1]}/${m[2]} → ${x}${m[4] ? ' (준비 완료)' : ''}`; }],
+  [/^(\d+)\/(\d+) → (.+)$/, (m) => { const x = LK(m[3]); return x === null ? null : `${m[1]}/${m[2]} → ${x}`; }],
+  [/^(.+) : ouvrir la Forge$/, (m) => { const x = LK(m[1]); return x === null ? null : `${x}: 대장간 열기`; }],
+  [/^Butin (rare|épique|légendaire) ! (.+)$/, (m) => { const x = LK(m[2]); const k = { rare: '희귀', épique: '에픽', légendaire: '전설' }[m[1]]; return x === null ? null : `${k} 전리품! ${x}`; }],
+  [/^Chasse intelligente : butin mesuré à l'étape (.+)\.$/, (m) => `스마트 사냥: 스테이지 ${m[1]}에서 전리품 측정.`],
+  [/^Le héros s'entraîne à l'étape (.+?)(?: · ×(\d+) monstres)?$/, (m) => `영웅이 스테이지 ${m[1]}에서 훈련 중${m[2] ? ` · 몬스터 ×${m[2]}` : ''}`],
+  [/^Nouvel essai du record dans (\d+:\d+)$/, (m) => `${m[1]} 뒤 기록 재도전`],
+  [/^Le héros retente le record \(étape (.+)\)$/, (m) => `영웅이 기록에 재도전 (스테이지 ${m[1]})`],
   // ---- v10.39 : Bastion (agent 1)
   [/^Tes (\d+) places d'ouvrier sont prises\.$/, (m) => `일꾼 자리 ${m[1]}개가 모두 찼어요.`],
   [/^Prochaine place : (.+)\.$/, (m) => { const x = LK(m[1]) ?? m[1]; return `다음 자리: ${x}.`; }],

@@ -39,7 +39,7 @@ export const patterns103a = (lookup = () => null) => { LK = lookup; return [
   [/^(\d+) en Réserve$/, (m) => `${m[1]} to Storage`],
   [/^(\d+) en attente : sac et Réserve pleins$/, (m) => `${m[1]} on hold: bag and Storage full`],
   [/^(.+) \((\d+) en attente : sac et Réserve pleins\)$/, (m) => `${tr(m[1])} (${m[2]} on hold: bag and Storage full)`],
-  [/^(.+) rangé dans la Réserve \(ensemble « (.+) »\)$/, (m) => `${m[1]} stored in Storage (set “${tr(m[2])}”)`],
+  [/^(.+) rangé dans la Réserve \(ensemble « (.+) »\)$/, (m) => `${tr(m[1])} stored in Storage (set “${tr(m[2])}”)`],
   [/^(\d+) récompenses? avec un objet en attente \(sac et Réserve pleins\) : Objectifs › À récupérer\.$/, (m) => `${m[1]} reward${m[1] === '1' ? '' : 's'} with an item on hold (bag and Storage full): Goals › Claims.`],
   [/^S'ouvre à l'étape (.+), avec un compagnon$/, (m) => `Opens at stage ${m[1]}, with one companion`],
 ]; };

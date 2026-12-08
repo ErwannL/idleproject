@@ -39,7 +39,7 @@ export const patterns103a = (lookup = () => null) => { LK = lookup; return [
   [/^(\d+) en Réserve$/, (m) => `보관함 ${m[1]}개`],
   [/^(\d+) en attente : sac et Réserve pleins$/, (m) => `${m[1]}개 대기 중: 가방과 보관함이 가득 참`],
   [/^(.+) \((\d+) en attente : sac et Réserve pleins\)$/, (m) => `${tr(m[1])} (${m[2]}개 대기: 가방·보관함 가득)`],
-  [/^(.+) rangé dans la Réserve \(ensemble « (.+) »\)$/, (m) => `${m[1]} 보관함에 보관 (세트 「${tr(m[2])}」)`],
+  [/^(.+) rangé dans la Réserve \(ensemble « (.+) »\)$/, (m) => `${tr(m[1])} 보관함에 보관 (세트 「${tr(m[2])}」)`],
   [/^(\d+) récompenses? avec un objet en attente \(sac et Réserve pleins\) : Objectifs › À récupérer\.$/, (m) => `아이템이 대기 중인 보상 ${m[1]}개 (가방·보관함 가득): 목표 › 받을 보상.`],
   [/^S'ouvre à l'étape (.+), avec un compagnon$/, (m) => `${m[1]} 스테이지에 열려요 (동료 1명 필요)`],
 ]; };
