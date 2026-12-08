@@ -15,7 +15,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45 # tests dans le vrai jeu (Playwright) : environ 20 min
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,4 +33,11 @@ jobs:
         with:
           path: ~/.npm
           key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      # Les tests dans le vrai jeu (Playwright + Chromium) et les contrôles d'images (Python + Pillow, numpy) en ont besoin.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow numpy
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
       - run: npm test
