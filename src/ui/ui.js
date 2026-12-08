@@ -7,7 +7,7 @@ import { survivalEnd } from './event-survival.js'; // v10.23 lot C-3
 import { openExpSide, refreshExpSide } from './event-expedition.js'; // v10.23 lot C-1
 import { towerEnd } from './event-tower.js'; // v10.23 lot D-1 : Tour des Épreuves (événement secondaire)
 import { auroraAction } from './panels/aurora-modes.js'; // v10.22 (3.5) : modes du Festival des Aurores
-import campPanel, { bastionAction, bastionBadge, bastionLiveKey, openBastion } from './panels/camp.js'; // v9.7.1 (lot 6) · v10.3 : le Bastion
+import campPanel, { bastionAction, bastionBadge, bastionLiveKey, openBastion, tradeRows } from './panels/camp.js'; // v9.7.1 (lot 6) · v10.3 : le Bastion
 import { keepTabsVisible } from './keep-tabs.js'; // v10.36 (test des menus)
 import { HudQuests } from './hud-quests.js'; // v10.6 (partie 2)
 import { buildCombatConsole, placeBoostGroup } from './combat-console.js'; // v10.13 (lot 8) : console du bas de l'écran de combat
@@ -3505,7 +3505,8 @@ export class UI {
           ${step(HELP_ART[this.tab] ? `<img class="px" src="assets/ui/art98/${HELP_ART[this.tab]}.png" alt="">` : img(SUB_ICONS[this.tab] ?? 'icon_star'), 'C\'est quoi ?', h.short)}
           ${step(img('icon_bolt'), 'Comment ?', device || sentences[0] || '')}
           ${step(img('icon_chest'), 'Ça rapporte', sentences[device ? 0 : 1] || '')}</div>
-          ${h.more ? fold(this, `help-${this.tab}`, 'En savoir plus', `<div>${h.more}</div>${h.env ? `<div>${h.env}</div>` : ''}`) : ''}</div>` : ''; // v9.2.1 : env
+          ${this.tab === 'camp' ? `<div class="hp-trades"><b>Quel métier pour quel bâtiment (+20 %)</b>${tradeRows(state).map((r) => `<div><b>${escapeHtml(r.label)}</b> : ${escapeHtml(r.builds.map((b) => b.name).join(', '))}</div>`).join('')}</div>` : ''}
+          ${h.more ? fold(this, `help-${this.tab}`, 'En savoir plus', `<div>${h.more}</div>${h.env ? `<div>${h.env}</div>` : ''}`) : ''}</div>` : ''; // v9.2.1 : env · v10.39 : métiers du Bastion
     // v9.3.9 (2.5) : même écran → mise à jour sur place (la fiche ouverte ne se referme plus, rien ne saute).
     // v9.8 (J3) : bannière illustrée en tête des écrans de lieu (chargée à la demande).
     const BANNER = { tower: 'tower', expeditions: 'expedition_map', summon: 'summon_circle', event: 'event_market', tree: 'talent_tree' };

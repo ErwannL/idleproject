@@ -48,7 +48,7 @@ test('3 : les pastilles de la page et du hub viennent de la même fonction festB
   const b = festBadges(s, f, D8);
   assert.deepEqual(a, b);
   for (const k of ['adventure', 'boss', 'rift', 'survival', 'challenges', 'missions', 'shop']) assert.equal(typeof a[k], 'number', k);
-  // les Défis ouverts mais pas réussis comptent ; un défi réussi ne compte plus
+  // les Défis ouverts jamais tentés comptent (v10.39 : comme le résumé du jour) ; un défi réussi ou déjà tenté ne compte plus
   assert.equal(a.challenges, EVENT_CHALLENGES.filter((c) => c.day <= f.day).length);
 });
 

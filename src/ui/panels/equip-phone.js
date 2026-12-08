@@ -15,13 +15,12 @@ import { companionProfile } from '../../core/arena.js';
 import { activeClass, canEquip, weaponClass } from '../../core/classes.js';
 import { STAR_TIERS, companionById, companionUpgradeCost, heroElement, isAwakened, skillKillGold, unitLevel } from '../../core/companions.js';
 import { upgradeAllGearWhy, bestGearFor, canEquip as unitCanEquip, classLabel, gearScore, gearStats, gearStatsWith, gearUpgradePreview, slotName, statText, unitGear, unitGearStats, wearerOf } from '../../core/companion-gear.js';
-import { elementBadge, unitElement } from '../../core/elements.js';
+import { elementBadge } from '../../core/elements.js';
 import { formatStat } from '../../core/format.js';
 import { heroById } from '../../core/heroes.js';
 import { WEAK_GAIN_PCT, upgradeAllHeroWhy, canReforge, canRetype, canTargetReroll, fusableRarities, reforgeCost, retypeCost, targetRerollChoices, targetRerollCost, upgradeGainPct, upgradePreview, upgradeRanking, weakLabel } from '../../core/forge.js';
 import { GEAR_PROFILES, KEEP_AFFIX_LABELS, RECYCLE_MODES, bulkRecycleCandidates, isUpgrade, recycleRules, teamUpgradeFor } from '../../core/inventory.js';
 import { BIND_MODES } from '../../core/loadouts.js';
-import { xpForLevel } from '../../core/level.js';
 import { itemBase, recycleLevelOf, recycleMaterials, recycleValue } from '../../core/loot.js';
 import { skillLevels } from '../../core/progression.js';
 import { setById, setCounts } from '../../core/sets.js';
@@ -162,31 +161,6 @@ export function bigArt(state, ctx) {
   return `${look ? hdArt(look, 'eq-art') : ''}<span class="eq-live">${animCanvas('hero', 64, 64, 3, `data-big="1" data-preview="${e(JSON.stringify(prev))}"`)}</span>`;
 }
 
-// Bloc personnage : hauteur fixe (176 px).
-export function characterBlock(state, ctx) {
-  const { unit, st } = ctx;
-  const level = unit ? unitLevel(state, unit.id) : state.level;
-  const pct = unit ? ratio(level, COMPANION_RULES.maxLevel) : ratio(state.xp, xpForLevel(state.level));
-  const power = unit ? unitPower(state, unit) : st.combatPower;
-  const n = unit ? bestGearFor(state, unit.id).length : ctx.plan.changes.length;
-  const quick = n
-    ? `<button type="button" class="em-quick" data-action="eq-quick" data-value="${ctx.who}" aria-label="Équipement rapide : ${n} objet${n > 1 ? 's' : ''} à équiper" title="Équipement rapide">${ICON_SWAP}<i class="m-bang">${n}</i></button>`
-    : '<span class="em-quick done" title="Le meilleur est porté" aria-label="Le meilleur est porté">✓</span>';
-  let name, pills;
-  if (unit) {
-    name = unit.name;
-    pills = `${rarPill(unit.rarity)}${elementBadge(unitElement(unit.id))}${pill('role', GEAR_CLASSES[gearClassOf(unit)].label)}`;
-  } else {
-    const cls = activeClass(state);
-    name = 'Héros';
-    pills = pill('role', cls.name, ` style="--pc:${e(cls.color ?? '#9fb0d8')}"`);
-  }
-  return `<section class="em-char" aria-label="${e(name)}"><div class="em-art"><div class="em-art-in">${bigArt(state, ctx)}</div>${quick}</div>
-    <div class="em-id"><b class="em-cname">${e(name)}</b><div class="em-pills">${pills}</div>
-      <div class="em-lv"><span>Niv. ${level}</span>${mBar(pct)}</div>
-      <div class="m-card em-pow">${img('icon_damage')}<span>Puissance</span><b class="m-power">${e(num(power))}</b></div></div></section>`;
-}
-
 // v10.19 (3.3) : le personnage en une ligne : mini-portrait de 56 px, « Héros Chevalier · Niv. 153 », « Puissance … »,
 // et à droite « 4 objets meilleurs ▲ » en vert.
 const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
@@ -198,7 +172,10 @@ function charLine(state, ctx) {
   const n = bestCount(state, ctx);
   const name = unit ? unit.name : 'Héros';
   const role = unit ? GEAR_CLASSES[gearClassOf(unit)].label : activeClass(state).name;
-  const art = unit ? companionStill(unit) : animCanvas('hero', 34, 34, 2);
+  // v10.39 : compagnon éveillé (niveau 20) avec son image d'éveil : on la montre dans le mini-portrait (avant, le grand
+  // portrait du téléphone, characterBlock, n'était plus affiché : l'éveil ne se voyait nulle part sur cet écran).
+  const awake = unit && isAwakened(state, unit.id) ? awakeArtUrl(unit.id) : null;
+  const art = awake ? `<img class="hd-art em-awake px-hd" src="${awake}" alt="" loading="lazy">` : unit ? companionStill(unit) : animCanvas('hero', 34, 34, 2);
   const better = n ? `<span class="em-better" aria-label="${n} objet${n > 1 ? 's' : ''} meilleur${n > 1 ? 's' : ''}">${plural(n, 'objet meilleur', 'objets meilleurs')} ▲</span>`
     : '<span class="em-better done">Le meilleur est porté ✓</span>';
   return `<section class="em-line" aria-label="${e(name)}"><span class="em-mini r-${e(unit?.rarity ?? 'common')}">${art}</span>

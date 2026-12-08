@@ -106,58 +106,6 @@ export function historyTab(state, c) { // v10.13 : aussi dans la fiche PC (compa
     ${syn.length ? `<div class="section-title">Synergies</div>${syn.map((s) => `<p><b>${escapeHtml(s.name)}</b> : ${escapeHtml(s.text)}</p>`).join('')}` : ''}</div>`;
 }
 
-// ctx : { actions (HTML des 2 boutons), gear (fonction → HTML de l'onglet Équipement) }.
-export function unitPopup(ui, state, c, { actions, gear }) {
-  const owned = state.companions.owned[c.id];
-  const own = owned ?? { stars: 1, level: 1 };
-  const el = unitElement(c.id);
-  const role = COMPANION_ROLES[c.id];
-  const p = profile(state, c);
-  const hero = computeHeroStats(state);
-  const dps = companionSkills({ ...state, companions: { ...state.companions, owned: { ...state.companions.owned, [c.id]: own } } }, c.id)
-    .filter((sk) => sk.type === 'hit' || sk.type === 'burst').reduce((s, sk) => s + (hero.damage * sk.value * companionSkillMultiplier(state, c, sk.type, false, undefined, own)) / sk.every, 0);
-  // v9.8 (A) : un soutien n'affiche plus « 0 Dégâts » : son soin par seconde (part des PV max du héros).
-  const heal = companionSkills({ ...state, companions: { ...state.companions, owned: { ...state.companions.owned, [c.id]: own } } }, c.id)
-    .filter((sk) => sk.type === 'heal').reduce((t, sk) => t + (hero.maxHp * sk.value * companionSkillMultiplier(state, c, 'heal', false, undefined, own)) / 100 / sk.every, 0);
-  // v9.8.1 (A) : un gardien n'affiche plus « 0 Dégâts/s » : la meilleure protection de ses compétences.
-  const guard = Math.round(Math.max(0, ...companionSkills({ ...state, companions: { ...state.companions, owned: { ...state.companions.owned, [c.id]: own } } }, c.id)
-    .filter((sk) => sk.type === 'shield').map((sk) => sk.value)));
-  const copies = Math.min(COMPANION_RULES.maxCopies, own.stars ?? 1);
-  const nextStep = copies < COMPANION_RULES.maxCopies ? `Prochaine copie : +${DUP_BONUS_PCT[copies]} % aux stats${copies + 1 === ULT_UNLOCK_COPIES ? ', ultime Nv 6 à 10' : ''}` : 'Copies au maximum';
-  const tab = ['skills', 'gear', 'story'].includes(ui.view.unitTab) && !(ui.view.unitTab === 'gear' && c.kind !== 'ally') ? ui.view.unitTab : 'skills';
-  const tabs = [['skills', 'Compétences'], ...(owned && c.kind === 'ally' ? [['gear', 'Équipement']] : []) /* v9.3.8 : familier sans équipement */, ['story', 'Histoire']]
-    .map(([k, l]) => `<button class="btn chip-btn${k === tab ? ' active' : ''}" data-action="unit-tab" data-value="${k}" role="tab" aria-selected="${k === tab}">${l}</button>`).join('');
-  // v9.9 (K17) : Éveil (niveau maximal) — illustration éveillée et sort de son élément.
-  const awake = owned && isAwakened(state, c.id);
-  const art = awakeArtUrl(c.id) && awake ? `<img class="hd-art up-art px-hd awake-art" src="${awakeArtUrl(c.id)}" alt="" loading="lazy">` : hdArt(c, 'up-art') || companionPortrait(c, true);
-  const body = tab === 'gear' && owned ? gear() : tab === 'story' ? historyTab(state, c)
-    : `${skillIcons(ui, state, c, own)}${skillBubble(ui, state, c, own, Boolean(owned))}`;
-  return `<div class="unit-pop-backdrop" data-action="close-sheet"></div>
-  <div class="unit-pop r-${c.rarity}" role="dialog" aria-modal="true" aria-label="${escapeHtml(c.name)}">
-    <button class="btn small up-close" data-action="close-sheet" aria-label="Fermer">✕</button>
-    <div class="up-hero el-${el}" style="--ec:${ELEMENTS[el]?.color ?? '#5a6a90'}">
-      ${ui.view.unitShow === c.id ? showcaseSlot('unit', c.id) : `<button class="up-art-btn" data-action="unit-show" data-value="${c.id}" aria-label="Voir l'animation">${owned ? art : `<span class="up-silhouette">${art}</span>`}<span class="up-play">▶ Voir en action</span></button>`}
-      <div class="up-pills"><span class="rar-pill r-${c.rarity}">${rarityLabel(c.rarity)}</span>${elementBadge(el)}<span class="role-pill"${role ? ` style="--rc:${ROLES[role].color}"` : ''}>${role ? `${img(ROLES[role].icon)} ${ROLES[role].label}` : GEAR_CLASSES[gearClassOf(c)].label}</span></div>
-      ${role ? `<div class="up-role muted">${escapeHtml(ROLES[role].does)} ${escapeHtml(ROLES[role].good)}</div>` : ''}
-      <div class="up-stars" aria-label="${copies} copies sur ${COMPANION_RULES.maxCopies}">${'★'.repeat(copies - 1)}<span>${'★'.repeat(COMPANION_RULES.maxCopies - copies)}</span></div>
-    </div>
-    <div class="star-tiers">${[3, 5].map((n) => `<span class="${(owned?.stars ?? 0) >= n ? 'good' : 'muted'}">${n}★ : ${escapeHtml(STAR_TIERS[n].text)}${(owned?.stars ?? 0) >= n ? ' ✓' : ''}</span>`).join(' · ')}</div>
-    ${c.kind === 'ally' ? `<div class="up-awake${awake ? ' on' : ''}">${awake ? `✦ Éveillé · sort « ${escapeHtml(awakenedSkill(c.id).name)} »` : `Éveil au niveau ${AWAKEN_LEVEL} : nouvelle illustration et sort « ${escapeHtml(awakenedSkill(c.id).name)} »`}</div>` : ''}
-    ${owned ? `<div class="up-collect muted">Possédé : +${String(COLLECTION_GOLD_PCT).replace(".", ",")} % or (collection)</div>` : ''}
-    <div class="up-title"><b>${escapeHtml(c.name)}</b><span>${owned ? `Nv ${unitLevel(state, c.id)} / ${COMPANION_RULES.maxLevel}` : 'Pas encore obtenu'}</span></div>
-    ${owned ? '' : '<div class="up-where">Où l\'obtenir : Équipe › Invocation</div>'}
-    <div class="up-stats">${dps > 0 || (!heal && !guard) ? `<span title="Dégâts par seconde de ses compétences">⚔ <b>${formatNumber(dps)}</b><small>Dégâts/s</small></span>`
-      : !heal ? `<span title="Protection de ses compétences (part des dégâts reçus en moins)">🛡 <b>−${guard} %</b><small>Dégâts reçus</small></span>`
-      : `<span title="Soin par seconde de ses compétences (part de la vie du héros)">✚ <b>${formatNumber(heal)}</b><small>Soin/s</small></span>`}
-      <span title="Vie en Arène et en Défis d'équipe (en campagne, l'équipe combat derrière le héros)">❤ <b>${formatNumber(p?.maxHp ?? 0)}</b><small>Vie (Arène)</small></span>
-      <span>⚡ <b>${T(1 / (p?.interval ?? 1))}/s</b><small>Vitesse</small></span></div>
-    ${owned ? `<div class="up-copies"><span>Copies</span><div class="arena-bar"><i style="width:${(copies / COMPANION_RULES.maxCopies) * 100}%;background:var(--gold)"></i></div><b>${copies} / ${COMPANION_RULES.maxCopies}</b><small class="muted">${nextStep}</small></div>` : ''}
-    <div class="up-tabs" role="tablist">${tabs}</div>
-    <div class="up-body">${body}</div>
-    <div class="up-actions">${actions}</div>
-  </div>`;
-}
-
 // v10.12 : fiche du compagnon sur téléphone, dans le gabarit du kit (.m-sheet) : portrait, nom, niveau, 4 statistiques, modes
 // (Compétences · Équipement · Histoire), puis les boutons. Mêmes actions que la fenêtre du PC (unit-tab, skill-pop, close-sheet…).
 // ctx : { actions (HTML des boutons du bas), gear (fonction → HTML de l'équipement), close (action de fermeture) }.
@@ -197,7 +145,7 @@ export function unitSheetPhone(ui, state, c, { actions, gear, close = 'close-she
 }
 
 // v10.13 : chiffres de la fiche PC (Compagnons) : statistique principale (dégâts / soin / protection), vie en Arène, vitesse, copies.
-// Même calcul que unitPopup / unitSheetPhone ci-dessus. Renvoie { main: [icône, libellé, valeur], life, speed, copies }.
+// Même calcul que unitSheetPhone ci-dessus (v10.39 : l'ancienne bulle unitPopup, jamais appelée, est retirée). Renvoie { main: [icône, libellé, valeur], life, speed, copies }.
 export function unitFacts(state, c) {
   const owned = state.companions.owned[c.id];
   const own = owned ?? { stars: 1, level: 1 };

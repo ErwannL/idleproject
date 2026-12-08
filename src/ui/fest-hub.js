@@ -183,7 +183,7 @@ export function festBadges(state, f, now = liveNow()) {
     path: steps,
     boss: tiers || (wb?.open ? wb.left : 0),
     survival: sv?.open ? waves || (sv.run ? 0 : sv.triesLeft) : 0,
-    challenges: ch?.play ? ch.list.filter((c) => c.open && !c.done).length : 0,
+    challenges: ch?.play ? ch.list.filter((c) => c.open && !c.done && !(c.best > 0)).length : 0, // v10.39 : défis jamais tentés (comme le résumé du jour) : un défi raté ne garde pas la pastille
     shop: 0,
     secondary: safe(() => secondaryReadyCount(state), 0) + (f?.kind === 'light' && rift?.open && rift.stock > 0 && !rift.run ? 1 : 0), // v10.23 lot D-1
   };
