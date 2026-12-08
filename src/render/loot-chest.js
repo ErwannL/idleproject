@@ -73,14 +73,16 @@ export function chestShown(state, { arenaOpen = false, sleeping = false } = {}) 
   return state.ui?.lootBag !== false && Array.isArray(state.lootBag) && state.lootBag.length > 0;
 }
 // Bulle : la première fois, puis selon la rareté de l'objet (Rare, Épique, Légendaire et au-delà).
-export function bubbleFor(item, first) {
+export function bubbleFor(item, first, fusion = null) {
   if (first) return 'Butin ! Touche le coffre pour trier';
+  // v10.39 (G) : un Épique ou Légendaire qui rapproche d'une fusion le dit (« Fusion 4/5 → Mythique »), sauf s'il est déjà au rang qui a sa propre bulle.
+  const fuseText = fusion && fusion.need > 0 ? `Fusion ${Math.min(fusion.have, fusion.need)}/${fusion.need}` : null;
   const r = RANK.indexOf(item?.rarity);
   if (r >= RANK.indexOf('ascendant')) return 'Butin ascendant !';
   if (r >= RANK.indexOf('astral')) return 'Butin astral !';
   if (r >= RANK.indexOf('mythic')) return 'Butin mythique !';
-  if (r >= RANK.indexOf('legendary')) return 'Butin légendaire !';
-  if (r >= RANK.indexOf('epic')) return 'Butin épique !';
+  if (r >= RANK.indexOf('legendary')) return fuseText ? `Butin légendaire ! ${fuseText}` : 'Butin légendaire !';
+  if (r >= RANK.indexOf('epic')) return fuseText ? `Butin épique ! ${fuseText}` : 'Butin épique !';
   if (r >= RANK.indexOf('rare')) return 'Butin rare !';
   return null;
 }

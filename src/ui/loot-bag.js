@@ -3,7 +3,11 @@
 // v10.3.1 (plan 10.2, partie 7) : le coffre est dessiné dans la scène (render/loot-chest.js) ; ce bouton reste, invisible,
 // posé exactement sur le coffre dessiné (clic, appui, clavier, lecteurs d'écran ; touche B dans shortcuts.js).
 import { LOOT_BAG_MAX, compareWithEquipped, isUpgrade, lootBagKeepBestChoices, lootBagList, lootBagOn, lootBagSummary, suggestLootDest } from '../core/inventory.js';
-import { escapeHtml, itemPic } from './common.js';
+import { fusionGaugeText, escapeHtml, itemGaugeHtml, itemPic } from './common.js';
+import { fusionProgress, fusionKeep } from '../core/forge.js';
+import { setSmartHunt, smartHuntRetryNow, smartHuntView } from '../core/smart-hunt.js';
+import { reduceMotion } from './prefs.js';
+import { stageLabel } from '../core/combat.js';
 import { LootChest, RANK, bubbleFor, chestShown } from '../render/loot-chest.js';
 
 const DESTS = [['bag', '▲', 'Équiper / garder'], ['stash', '📦', 'Ranger (Réserve)'], ['recycle', '♻', 'Recycler']];
@@ -74,7 +78,9 @@ export class LootBag {
     const st = this.state;
     const first = Boolean(st?.ui && !(st.ui.hints ?? []).includes('loot-chest'));
     if (first) (st.ui.hints ??= []).push('loot-chest');
-    const text = bubbleFor(item, first);
+    let fp = null;
+    try { fp = st && item ? fusionProgress(st, item) : null; } catch { fp = null; } // v10.39 (G)
+    const text = bubbleFor(item, first, fp);
     if (text) this.say(text, 2000, item?.id);
   }
   // Bulle : lue tout de suite par les lecteurs d'écran ; dessinée dans la scène à l'arrivée de l'objet au coffre (v10.4).
@@ -157,6 +163,42 @@ export class LootBag {
       else if (this.open) this.render();
     }
     this.place(shown);
+    this.huntBanner(state, shown);
+  }
+
+  // v10.39 (F) : bandeau de la Chasse intelligente sur la scène (il vit ici : ce module est mis à jour à chaque image).
+  // « Le héros s'entraîne à l'étape 99 · ×6 monstres » + compte à rebours + « Retenter maintenant ». Disparaît au nouveau record.
+  huntBanner(state, shown) {
+    let view = null;
+    try { view = shown && state ? smartHuntView(state) : null; } catch { view = null; }
+    const host = document.getElementById('stage-area');
+    let el = this.hunt;
+    if (!view) { if (el && !el.classList.contains('hidden')) { el.classList.add('hidden'); this.huntKey = ''; } return; }
+    if (!el) {
+      el = this.hunt = document.createElement('div');
+      el.id = 'hunt-banner';
+      el.setAttribute('role', 'status');
+      el.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-hb]');
+        if (!b || !this.state) return;
+        if (b.dataset.hb === 'retry') { smartHuntRetryNow(this.state); this.ui.toast?.('Le héros retente le record dès qu\'il peut.'); this.huntKey = ''; }
+        else if (b.dataset.hb === 'off') { setSmartHunt(this.state, false); this.ui.toast?.('Chasse intelligente coupée.'); this.huntKey = ''; this.hunt.classList.add('hidden'); this.ui.invalidate?.(); }
+      });
+      host?.appendChild(el);
+    }
+    const t = Math.max(0, Math.min(5999, Math.round(view.retryIn)));
+    const clock = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+    const ratio = view.killsRatio && view.killsRatio >= 1.5 ? ` · ×${Math.round(view.killsRatio)} monstres` : '';
+    const key = `${view.phase}|${view.stage}|${view.record}|${clock}|${ratio}`;
+    if (key === this.huntKey && !el.classList.contains('hidden')) return;
+    this.huntKey = key;
+    const cc = document.getElementById('combat-console');
+    if (host && cc) el.style.setProperty('--hb-bottom', `${Math.max(8, Math.round(host.getBoundingClientRect().bottom - cc.getBoundingClientRect().top + 6))}px`); // téléphone : posé juste au-dessus de la console
+    el.className = `hb-${view.phase}${reduceMotion() ? ' calm' : ''}`;
+    el.innerHTML = view.phase === 'farm'
+      ? `<span class="hb-main"><b>Le héros s'entraîne à l'étape ${stageLabel(view.stage)}${ratio}</b><small>Nouvel essai du record dans ${clock}</small></span>
+         <button type="button" class="hb-btn" data-hb="retry">Retenter maintenant</button><button type="button" class="hb-x" data-hb="off" aria-label="Couper la Chasse intelligente" title="Couper la Chasse intelligente">✕</button>`
+      : `<span class="hb-main"><b>Le héros retente le record (étape ${stageLabel(view.record)})</b></span>`;
   }
 
   // Zone de toucher (≥ 44 px) exactement sur le coffre dessiné ; cachée quand la scène ne le dessine pas.
@@ -206,12 +248,16 @@ export class LootBag {
     const items = lootBagList(state);
     const pctOf = (item) => { const d = compareWithEquipped(state, item); return d.dpsBefore > 0 ? (d.dps / d.dpsBefore) * 100 : 0; };
     const fmtPct = (v) => `${v > 0 ? '+' : '−'}${String(Math.round(Math.abs(v) * 10) / 10).replace('.', ',')} %`;
+    const keep = fusionKeep(state);
+    const fuse = (item) => { try { return fusionProgress(state, item, undefined, keep); } catch { return null; } };
     const cells = items.map((item) => {
       const dest = this.destOf(item);
       const pct = pctOf(item);
       const badge = Math.abs(pct) >= 0.05 ? `<span class="lb-gain ${pct > 0 ? 'good' : 'bad'}">${fmtPct(pct)}</span>` : '';
+      const fp = fuse(item); // v10.39 (G) : place dans la prochaine fusion (« 3/5 »)
+      const fuseTag = fp ? `<span class="lb-fuse${fp.ready ? ' ready' : ''}" title="${escapeHtml(`Fusion : ${fusionGaugeText(fp)}`)}">${fp.have}/${fp.need}</span>` : '';
       return `<button class="lb-tile r-${item.rarity}${this.compareId === item.id ? ' sel' : ''}" data-lb="open" data-lb-id="${item.id}" data-id="${item.id}" title="${escapeHtml(item.name)}">
-        <img class="px lb-ico" src="${itemPic(item, 64)}" alt="${escapeHtml(item.name)}">${badge}
+        <img class="px lb-ico" src="${itemPic(item, 64)}" alt="${escapeHtml(item.name)}">${badge}${fuseTag}
         <img class="px lb-dest" src="assets/ui/art106/${DEST_ART[dest]}.png" alt="${DEST_LABEL[dest]}" title="${DEST_LABEL[dest]}"></button>`;
     }).join('');
     const sel = this.compareId && items.find((i) => i.id === this.compareId);
@@ -220,7 +266,7 @@ export class LootBag {
       const pct = pctOf(sel), up = isUpgrade(state, sel), dest = this.destOf(sel);
       pop = `<div class="lb-pop r-${sel.rarity}"><span class="lb-pop-art"><img class="px" src="${itemPic(sel, 104)}" alt=""></span>
         <div class="lb-pop-main"><b class="rarity-text r-${sel.rarity}">${escapeHtml(sel.name)}</b>
-        <div class="lb-verdict ${up ? 'good' : 'bad'}">${up ? `▲ Meilleur${pct > 0.05 ? ` : ${fmtPct(pct)} de dégâts/s` : ''}` : 'Moins bon que l\'objet porté'}</div>
+        <div class="lb-verdict ${up ? 'good' : 'bad'}">${up ? `▲ Meilleur${pct > 0.05 ? ` : ${fmtPct(pct)} de dégâts/s` : ''}` : 'Moins bon que l\'objet porté'}</div>${itemGaugeHtml(state, sel)}
         <div class="lb-dests" role="group">${DESTS.map(([v]) => `<button class="lb-d${dest === v ? ' on' : ''}" data-lb="dest" data-id="${sel.id}" data-value="${v}"><img class="px" src="assets/ui/art106/${DEST_ART[v]}.png" alt="">${v === 'bag' ? (up ? 'Équiper' : 'Garder') : v === 'stash' ? 'Ranger' : 'Recycler'}</button>`).join('')}</div></div></div>`;
     }
     this.sheet.innerHTML = `<header class="lb-head" style="background-image:url(assets/ui/art106/banner_loot.png)"><b>Coffre de butin</b> <span>${items.length} objet${items.length > 1 ? 's' : ''}</span>

@@ -1,1 +1,71 @@
-/* v10.39 : envie de revenir, écran de retour et bandeau de chasse (agent 9). */
+/* v10.39 : envie de revenir, écran de retour, bandeau de chasse et jauge de fusion (agent 9).
+   Toutes les règles ont 6 × #app : elles passent devant v1038-cadres.css (5 × #app). Mise en page seulement. */
+
+/* ── E. Coffre du Camp (écran de retour) ── */
+#app#app#app#app#app#app .rw-chest { margin: 6px 0 4px; text-align: center; }
+#app#app#app#app#app#app .rw-chest-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; min-height: 44px; padding: 6px 8px; border: 2px solid #c9962e; border-radius: 12px; background: #1b1408cc; color: #ffe9b0; font: inherit; font-weight: 800; cursor: pointer; }
+#app#app#app#app#app#app .rw-chest-btn[hidden], #app#app#app#app#app#app .rw-reveal[hidden] { display: none; }
+#app#app#app#app#app#app .rw-chest-img { width: 84px; height: auto; image-rendering: pixelated; filter: drop-shadow(0 0 10px #ffb02088); animation: rw-chest-hop 1.4s ease-in-out infinite; }
+#app#app#app#app#app#app .rw-chest-btn:hover .rw-chest-img, #app#app#app#app#app#app .rw-chest-btn:focus-visible .rw-chest-img { filter: drop-shadow(0 0 16px #ffd24acc); }
+@keyframes rw-chest-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+#app#app#app#app#app#app .rw-cards { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+#app#app#app#app#app#app .rw-card { display: flex; flex-direction: column; align-items: center; gap: 2px; width: calc(25% - 5px); min-width: 72px; min-height: 92px; padding: 5px 3px; box-sizing: border-box; border: 1px solid #ffffff22; border-radius: 10px; background: #0c0a12cc; opacity: 0; transform: translateY(8px) scale(.9); pointer-events: none; }
+#app#app#app#app#app#app .rw-card.shown { opacity: 1; transform: none; pointer-events: auto; transition: opacity .25s ease, transform .25s ease; box-shadow: 0 0 10px var(--glow, #fff4), inset 0 0 8px #0006; border-color: var(--glow, #fff4); }
+#app#app#app#app#app#app .rw-card.hot.shown { animation: rw-flash .7s ease-out 1; }
+@keyframes rw-flash { 0% { box-shadow: 0 0 0 0 #fff, 0 0 40px 12px var(--glow); } 100% { box-shadow: 0 0 10px var(--glow, #fff4), inset 0 0 8px #0006; } }
+#app#app#app#app#app#app .rw-card .item-frame { width: 52px; height: 52px; flex: none; }
+#app#app#app#app#app#app .rw-card .item-frame img { width: 100%; height: 100%; }
+#app#app#app#app#app#app .rw-cname { max-width: 100%; font-size: 11px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#app#app#app#app#app#app .rw-cmark { font-size: 11px; line-height: 1.2; font-weight: 800; }
+#app#app#app#app#app#app .rw-melted { margin: 6px 0 2px; font-size: 13px; color: #d8cfae; }
+#app#app#app#app#app#app .rw-equip { margin-top: 6px; min-height: 44px; }
+#app#app#app#app#app#app .rw-hunt { opacity: .85; font-size: 12px; }
+#app#app#app#app#app#app.m-phone .rw-chest-img { width: 64px; }
+#app#app#app#app#app#app.reduce-motion .rw-chest-img, #app#app#app#app#app#app.reduce-motion .rw-card, #app#app#app#app#app#app.reduce-motion .rw-card.hot.shown { animation: none; transition: none; }
+
+/* Avec le coffre, le reste de l'écran se compacte pour que « Récupérer » reste visible sans défiler. */
+#app#app#app#app#app#app #modal-card:has(.rw-chest) .rw-banner { padding: 6px 8px 4px; margin-bottom: 4px; }
+#app#app#app#app#app#app #modal-card:has(.rw-chest) .rw-camp { min-height: 34px; }
+#app#app#app#app#app#app #modal-card:has(.rw-chest) .rw-camp img { width: 30px; height: 30px; }
+#app#app#app#app#app#app #modal-card:has(.rw-chest) .rw-story { margin: 2px 0; font-size: 12px; }
+#app#app#app#app#app#app #modal-card:has(.rw-chest) .rw-lines { margin: 4px 0; gap: 2px; }
+#app#app#app#app#app#app #modal-card:has(.rw-chest) .rw-lines div { font-size: 14px; }
+#app#app#app#app#app#app #modal-card:has(.rw-chest) .rw-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 4px 0 6px; }
+#app#app#app#app#app#app #modal-card:has(.rw-chest) .rw-tile { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1px 4px; padding: 4px 2px; }
+#app#app#app#app#app#app #modal-card:has(.rw-chest) .rw-tile img { width: 22px; height: 22px; }
+#app#app#app#app#app#app #modal-card:has(.rw-chest) .rw-tile b { font-size: 13px; }
+#app#app#app#app#app#app #modal-card:has(.rw-chest) .rw-tile small { font-size: 10px; flex-basis: 100%; text-align: center; }
+#app#app#app#app#app#app #modal-card:has(.rw-chest) .rw-chest-img { width: 56px; }
+#app#app#app#app#app#app #modal-card:has(.rw-chest) .rw-chest.open .rw-card { min-height: 0; }
+
+/* ── ▲ « +X % puissance » ── */
+#app#app#app#app#app#app .mk-up { display: inline-flex; align-items: center; gap: 3px; color: #7fe68e; font-weight: 900; }
+#app#app#app#app#app#app .mk-up b { font-size: 12px; }
+
+/* ── G. Jauge de fusion (fiche d'objet, sac, coffre du Camp) ── */
+#app#app#app#app#app#app .fusion-gauge { display: inline-flex; flex-direction: column; align-items: stretch; gap: 2px; min-width: 70px; max-width: 100%; margin: 3px 0 0; padding: 2px 4px; box-sizing: border-box; border: 1px solid #ffffff2e; border-radius: 6px; background: #0009; color: #e8e0c8; font: inherit; font-size: 11px; font-weight: 800; line-height: 1.15; text-align: center; }
+#app#app#app#app#app#app .fusion-gauge .fg-bar { display: block; height: 5px; border-radius: 3px; background: #ffffff1f; overflow: hidden; }
+#app#app#app#app#app#app .fusion-gauge .fg-bar i { display: block; height: 100%; background: linear-gradient(90deg, #b05aff, #ffb020); }
+#app#app#app#app#app#app .fusion-gauge.r-mythic .fg-bar i { background: linear-gradient(90deg, #ffb020, #ff4d4d); }
+#app#app#app#app#app#app .fusion-gauge.ready { border-color: #ffd24a; color: #fff3c0; cursor: pointer; animation: fg-shine 1.6s ease-in-out infinite; }
+#app#app#app#app#app#app .fusion-gauge.ready .fg-bar i { background: #ffd24a; }
+@keyframes fg-shine { 0%, 100% { box-shadow: 0 0 3px #ffd24a66; } 50% { box-shadow: 0 0 12px #ffd24acc; } }
+#app#app#app#app#app#app.reduce-motion .fusion-gauge.ready { animation: none; box-shadow: 0 0 8px #ffd24acc; }
+#app#app#app#app#app#app .lb-fuse { position: absolute; left: 2px; bottom: 2px; padding: 0 4px; border-radius: 5px; background: #000b; color: #e8e0c8; font-size: 10px; font-weight: 900; line-height: 14px; }
+#app#app#app#app#app#app .lb-fuse.ready { background: #ffd24a; color: #2a1c00; }
+#app#app#app#app#app#app .em-hid .fusion-gauge, #app#app#app#app#app#app .de-hid .fusion-gauge { display: flex; width: 100%; max-width: 190px; }
+
+/* ── F. Bandeau de la Chasse intelligente (sur la scène) ── */
+#app#app#app#app#app#app #hunt-banner { position: absolute; z-index: 5; left: 0; right: 0; margin: 0 auto; top: 34%; width: max-content; display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 6px 8px; max-width: calc(100% - 16px); box-sizing: border-box; padding: 5px 8px 5px 12px; border: 2px solid #c9962e; border-radius: 12px; background: #120d06e6; color: #ffe9b0; font-size: 13px; line-height: 1.2; box-shadow: 0 4px 12px #0009; }
+#app#app#app#app#app#app.m-phone #hunt-banner { top: auto; bottom: var(--hb-bottom, 180px); font-size: 12px; padding: 4px 6px 4px 10px; }
+#app#app#app#app#app#app #hunt-banner.hidden { display: none; }
+#app#app#app#app#app#app #hunt-banner .hb-main { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+#app#app#app#app#app#app #hunt-banner .hb-main small { color: #cdbf95; font-size: 11px; }
+#app#app#app#app#app#app #hunt-banner .hb-btn { flex: none; min-height: 36px; padding: 4px 10px; border: 2px solid #ffd24a; border-radius: 10px; background: #3a2a08; color: #fff3c0; font: inherit; font-size: 12px; font-weight: 900; cursor: pointer; }
+#app#app#app#app#app#app #hunt-banner .hb-x { flex: none; width: 36px; min-height: 36px; border: 1px solid #ffffff33; border-radius: 10px; background: #0006; color: #cdbf95; font: inherit; cursor: pointer; }
+#app#app#app#app#app#app #hunt-banner.hb-retry { border-color: #7fe68e; }
+#app#app#app#app#app#app #hunt-banner:not(.calm).hb-farm { animation: hb-in .3s ease-out 1; }
+@keyframes hb-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* « Récupérer » reste visible en bas même si le coffre est plein (8 objets) : le reste défile. */
+#app#app#app#app#app#app #modal-card:has(.rw-chest) .rw-actions { position: sticky; bottom: -1px; z-index: 2; padding: 6px 0 2px; background: linear-gradient(#0000, #151b36 28%); }
