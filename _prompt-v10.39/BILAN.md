@@ -130,5 +130,12 @@ Mesures de l'agent 8 (jours 2 à 14) :
   - Simulations, étapes au jour 60 : 155, 155 et 149 (phase 0 : 155, 156 et 155), donc dans les ±10 %.
   - Renaissances : 3, 2 et 2.
 
+- **Tour des Épreuves** (l'autre mode de la petite fête) : elle se joue aussi dans la scène de l'Expédition.
+  - Décor de la région du mois, gardien de l'étage, règle de l'étage affichée.
+  - Les chiffres ne changent pas : `towerPreview` donne la même issue que `towerFight`.
+  - Captures : `captures/tour-petite-fete/`.
+- **Fin de combat de la Brèche, de la Faille et de la Tour :** « X vaincu en … » est maintenant traduit en anglais et en coréen.
+- **Tests finaux :** `npm test` complet, 1627 tests et 1 échec (`v1034-listes`, sensible à la charge). Ce test passe quand on le relance seul, avec `v1031-traductions` : 8 sur 8.
+
 ## Reste (non corrigé)
-- **Tour des Épreuves** (l'autre mode de la petite fête) : non touchée.
+- Rien, en dehors des 3 points « À décider » ci-dessus (Renaissances, améliorations par session, Expédition), laissés tels quels à ta demande.

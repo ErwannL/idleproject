@@ -7,7 +7,8 @@
 - **Bastion** : on voit où travaille chaque ouvrier, ce que perd un bâtiment quand on le déplace, le métier conseillé, « Remplacer qui ? » quand les places sont pleines et « Réorganiser au mieux ». Les bâtiments s'arrêtent au niveau 10 (avant, le chantier 10 → 11 coûtait sans rien donner) ; l'Âge V s'ouvre à Bastion niveau 100.
 - **Grand événement** : tuile Brèche et onglet Défis, mêmes pastilles sur la page et le hub, résumé du jour, 5 meilleurs essais du World Boss du mois, Brèche aux monstres de la région, or qui suit ta progression, courbe de l'Expédition revue (environ 20 étapes le 1er jour). « Préparer l'équipe » compose l'équipe du défi.
 - **Compagnons** : Bram, Hivria, Ysolde et Nouki redessinés au style des autres ; Ysolde et Nouki ont aussi leurs propres sprites de combat ; éveils recadrés avec leur liseré, plus jamais de case vide au niveau 20 (aussi sur l'écran Équipement du téléphone).
-- **Faille de la petite fête** : elle se joue dans la scène de l'Expédition, contre les monstres de la région du mois.
+- **Petite fête** : la Faille et la Tour des Épreuves se jouent dans la scène de l'Expédition, avec le décor et les monstres de la région du mois.
+- **Mythiques, Astraux et Ascendants** : ils se renforcent maintenant à la Forge jusqu'à +10, comme les Légendaires.
 - **Confort** : fenêtres Reliques et Récompenses plus larges sur PC, noms entiers sur les cartes d'invocation, flèche en bas du récapitulatif de course.
 
 <details>
