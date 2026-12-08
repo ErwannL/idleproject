@@ -50,18 +50,18 @@ export const WORKER_RULES = {
 // d'or entre deux connexions : le niveau 2 se paie en une connexion, le niveau 3 demande d'économiser. C'est ce prix
 // qui tient la borne « au plus +25 % de puissance en 7 jours ».
 export const BUILDINGS = [
-  { id: 'forge', name: 'Forge du forgeron', the: 'la Forge du forgeron', stage: 40, trade: 'smith', startLevel: 1, art: 'forge', tool: 'hammer', shards: 1.5,
+  { id: 'forge', short: 'Forge', name: 'Forge du forgeron', the: 'la Forge du forgeron', stage: 40, trade: 'smith', startLevel: 1, art: 'forge', tool: 'hammer', shards: 1.5,
     goldKills: [0, 40_000, 220_000, 450_000, 700_000, 1_000_000, 1_300_000, 1_650_000, 2_000_000, 2_400_000], // v10.8.1 : un peu moins cher (borne des 7 jours tenue)
     role: 'Améliore les chiffres de la Forge et forge des objets sur commande.' },
-  { id: 'library', name: 'Bibliothèque', the: 'la Bibliothèque', stage: 55, trade: 'scholar', art: 'library', tool: 'book', shards: 1,
+  { id: 'library', short: 'Bibliothèque', name: 'Bibliothèque', the: 'la Bibliothèque', stage: 55, trade: 'scholar', art: 'library', tool: 'book', shards: 1,
     role: 'Mène les recherches : des bonus gardés après les Renaissances.' },
-  { id: 'mine', name: 'Mine de cristal', the: 'la Mine de cristal', stage: 70, trade: 'miner', art: 'mine', tool: 'pick', shards: 0.8,
+  { id: 'mine', short: 'Mine', name: 'Mine de cristal', the: 'la Mine de cristal', stage: 70, trade: 'miner', art: 'mine', tool: 'pick', shards: 0.8,
     role: 'Produit des éclats au fil du temps, même jeu fermé.' },
-  { id: 'training', name: 'Camp d\'entraînement', the: 'le Camp d\'entraînement', stage: 85, trade: 'trainer', art: 'training', tool: 'sword', shards: 0.8,
+  { id: 'training', short: 'Camp', name: 'Camp d\'entraînement', the: 'le Camp d\'entraînement', stage: 85, trade: 'trainer', art: 'training', tool: 'sword', shards: 0.8,
     role: 'Les remplaçants s\'entraînent : des grimoires au fil du temps.' },
-  { id: 'expeditions', name: 'Expéditions', the: 'les Expéditions', existing: true, art: 'expeditions',
+  { id: 'expeditions', short: 'Expéditions', name: 'Expéditions', the: 'les Expéditions', existing: true, art: 'expeditions',
     role: 'Les compagnons libres partent chercher des ressources.' },
-  { id: 'trade', name: 'Comptoir', the: 'le Comptoir', bastionLevel: 5, trade: 'merchant', art: 'trade', tool: 'coin', shards: 1,
+  { id: 'trade', short: 'Comptoir', name: 'Comptoir', the: 'le Comptoir', bastionLevel: 5, trade: 'merchant', art: 'trade', tool: 'coin', shards: 1,
     role: 'Échange tes matériaux : éclats, grimoires, pierres et essences.' },
 ];
 
@@ -173,17 +173,17 @@ export const AGE_STEPS = { goldKills: 5_000, goldGrowth: 1.08, shards: 8000, sha
 export const AGE_POWER = { perLevelPct: 4, agePerLevelPct: 1.7 }; // v10.8.1 : ×1,04 par niveau au-delà du 10e
 // Bâtiments des âges (ajoutés à BUILDINGS) : rôle, métier, et l'effet de chaque niveau.
 export const AGE_BUILDINGS = [
-  { id: 'enchant', name: 'Atelier d\'enchantement', the: 'l\'Atelier d\'enchantement', age: 2, trade: 'smith', art: 'enchant', tool: 'hammer', shards: 1.2,
+  { id: 'enchant', short: 'Enchantement', name: 'Atelier d\'enchantement', the: 'l\'Atelier d\'enchantement', age: 2, trade: 'smith', art: 'enchant', tool: 'hammer', shards: 1.2,
     role: 'Relance un effet d\'objet moins cher et grave un effet de plus sur les objets Mythiques et au-delà.', effect: { rerollCostPct: 3 } },
-  { id: 'menagerie', name: 'Ménagerie', the: 'la Ménagerie', age: 2, trade: 'trainer', art: 'menagerie', tool: 'sword', shards: 1,
-    role: 'Tes familiers y travaillent : des essences de maîtrise au fil du temps.', effect: { essencePerHour: 0.08 } },
-  { id: 'observatory', name: 'Observatoire', the: 'l\'Observatoire', age: 3, trade: 'scholar', art: 'observatory', tool: 'book', shards: 1,
+  { id: 'menagerie', short: 'Ménagerie', name: 'Ménagerie', the: 'la Ménagerie', age: 2, trade: 'trainer', art: 'menagerie', tool: 'sword', shards: 1,
+    role: 'Un compagnon Entraîneur s\'occupe des familiers : des essences de maîtrise au fil du temps.', effect: { essencePerHour: 0.08 } },
+  { id: 'observatory', short: 'Observatoire', name: 'Observatoire', the: 'l\'Observatoire', age: 3, trade: 'scholar', art: 'observatory', tool: 'book', shards: 1,
     role: 'Une Prime du Héraut de plus par jour, et la prochaine Faille annoncée.', effect: { bountyPerDay: 1 } },
-  { id: 'runes', name: 'Sanctuaire des runes', the: 'le Sanctuaire des runes', age: 3, trade: 'scholar', art: 'runes', tool: 'book', shards: 1.2,
+  { id: 'runes', short: 'Runes', name: 'Sanctuaire des runes', the: 'le Sanctuaire des runes', age: 3, trade: 'scholar', art: 'runes', tool: 'book', shards: 1.2,
     role: 'Grave des runes sur tes compagnons : +3 % de leur puissance par niveau.', effect: { companionPowerPct: 3 } },
-  { id: 'ascension', name: 'Atelier d\'Ascension', the: 'l\'Atelier d\'Ascension', age: 4, trade: 'smith', art: 'ascension', tool: 'hammer', shards: 1.5,
+  { id: 'ascension', short: 'Ascension', name: 'Atelier d\'Ascension', the: 'l\'Atelier d\'Ascension', age: 4, trade: 'smith', art: 'ascension', tool: 'hammer', shards: 1.5,
     role: '3 objets Astraux de même place et une Larme d\'Ascendrya : un objet Ascendant.', effect: {} },
-  { id: 'wonder', name: 'Merveille de saison', the: 'la Merveille de saison', age: 5, trade: 'merchant', art: 'wonder', tool: 'coin', shards: 2,
+  { id: 'wonder', short: 'Merveille', name: 'Merveille de saison', the: 'la Merveille de saison', age: 5, trade: 'merchant', art: 'wonder', tool: 'coin', shards: 2,
     role: 'Un bâtiment unique qui change à chaque saison : or et expérience.', effect: { goldPct: 5, xpPct: 5 } },
 ];
 for (const b of AGE_BUILDINGS) BUILDINGS.push(b);
