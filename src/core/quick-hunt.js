@@ -13,7 +13,7 @@ export function quickHuntReady(state, now = Date.now()) {
 export function quickHunt(state, rng, now = Date.now(), balance = BALANCE) {
   if (!quickHuntReady(state, now)) return null;
   const day = dayKey(now);
-  const rewards = computeOfflineRewards(state, now - QUICK_HUNT.hours * 3600 * 1000, now, rng, balance);
+  const rewards = computeOfflineRewards(state, now - QUICK_HUNT.hours * 3600 * 1000, now, rng, balance, { quick: true }); // v10.39 (B) : 2 objets
   rewards.elapsedSeconds = 0; // ce n'est pas du temps d'absence (statistiques)
   const summary = applyOfflineRewards(state, rewards, balance);
   state.quickHunt = { day, used: (state.quickHunt?.day === day ? state.quickHunt.used ?? 0 : 0) + 1 };
