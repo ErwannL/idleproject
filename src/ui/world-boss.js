@@ -18,14 +18,24 @@ import { companionById } from '../core/companions.js';
 const STEP = 1 / 60;
 let open = null; // tentative affichée (une seule à la fois)
 
+// v10.39 : part de la barre du mois qui reste pendant un essai : PV restants du mois moins les dégâts déjà infligés par l'essai.
+// `setup` = réponse de startEventBoss ({ boss14, hpLeft, hpMax }). Renvoie null hors World Boss du mois.
+export function monthBarFrac(setup, damage) {
+  if (!setup?.boss14 || !(setup.hpMax > 0)) return null;
+  const left = Math.max(0, setup.hpLeft - Math.max(0, damage));
+  return Math.max(0, Math.min(1, left / setup.hpMax));
+}
+
 const pct = (x) => `${Math.max(0, Math.min(100, Math.round(x * 100)))} %`;
 
-function hudHtml(WORLD_BOSS) { // v9.7.1 (lot 7) : fiche du grand boss affronté
-  const notches = WORLD_BOSS.phases.map((p) => `<i class="wb-notch" style="left:${p.at * 100}%"></i>`).join('');
+function hudHtml(WORLD_BOSS, month = false) { // v9.7.1 (lot 7) : fiche du grand boss affronté
+  // v10.39 : World Boss du mois : la barre du haut est celle du MOIS (les repères de phase d'un essai n'y ont pas leur place).
+  const notches = month ? '' : WORLD_BOSS.phases.map((p) => `<i class="wb-notch" style="left:${p.at * 100}%"></i>`).join('');
   return `<div class="wb-hud">
       <div class="wb-head"><b class="wb-name">${escapeHtml(WORLD_BOSS.name)}</b><span class="wb-layer hidden"><span>Éveil</span> <b class="num"></b></span>
         <span class="wb-time">⏱ <b class="num">60</b></span></div>
-      <div class="wb-bar" role="progressbar" aria-label="PV du boss" aria-valuemin="0" aria-valuemax="100"><i class="wb-lag"></i><i class="wb-fill"></i>${notches}<span class="wb-pct num">100 %</span></div>
+      ${month ? '<small class="wb-month" style="display:block;text-align:center;font-weight:800;letter-spacing:.03em;color:#f2d083">Barre du mois</small>' : ''}
+      <div class="wb-bar" role="progressbar" aria-label="${month ? 'PV du boss du mois' : 'PV du boss'}" aria-valuemin="0" aria-valuemax="100"><i class="wb-lag"></i><i class="wb-fill"></i>${notches}<span class="wb-pct num">100 %</span></div>
       <div class="wb-sub"><span class="wb-phase"><span>Phase</span> <b class="num">0/${WORLD_BOSS.phases.length}</b></span>
         <span class="wb-dmg"><span>Dégâts infligés</span> <b class="num">0</b></span></div>
     </div>
@@ -35,6 +45,14 @@ function hudHtml(WORLD_BOSS) { // v9.7.1 (lot 7) : fiche du grand boss affronté
     <div class="wb-live hidden" aria-live="off"><div class="wb-live-title"><span>Dégâts par membre</span><div class="wb-live-best"></div></div><div class="wb-live-rows"></div>
       <div class="wb-live-title"><span>Paliers de récompense</span></div><div class="wb-live-tiers"></div></div>
     <div class="wb-end hidden" role="dialog" aria-modal="true"></div>`;
+}
+
+// v10.39 : EMPLACEMENT des « 5 meilleurs essais du mois » (agent 7, core/event-boss.js). Ne montre rien si la donnée manque.
+// Forme attendue : [{ rank, d (dégâts), day (jour), record? }] ; la ligne du nouveau record est marquée.
+export function topRunsHtml(runs) {
+  if (!Array.isArray(runs) || !runs.length) return '';
+  const rows = runs.slice(0, 5).map((r, i) => `<li${r.record ? ' class="wb-top-new"' : ''}><span class="num">${r.rank ?? i + 1}</span><b class="num">${formatNumber(r.d)}</b><small>${escapeHtml(String(r.day ?? ''))}</small>${r.record ? '<i>Record</i>' : ''}</li>`).join('');
+  return `<div class="wb-top"><span>Meilleurs essais du mois</span><ol>${rows}</ol></div>`;
 }
 
 export function endHtml(sum, left, WORLD_BOSS) { // v10.3.1 : repris par le Boss commun (ui/arena-boss.js)
@@ -81,6 +99,7 @@ export function endHtml(sum, left, WORLD_BOSS) { // v10.3.1 : repris par le Boss
         <div><span>Meilleur essai</span><b class="num">${formatNumber(sum.best)}</b></div>
         <div><span>Dégâts du jour</span><b class="num">${formatNumber(sum.today ?? sum.damage)}</b></div>
       </div>
+      ${topRunsHtml(sum.top)}
       <p class="muted">Barre du mois : <b class="num">${leftPct < 1 && leftPct > 0 ? '< 1' : Math.round(leftPct)} %</b> restants</p>
       <div class="wb-end-coins">${festCoinIcon()}<b class="num">+${formatNumber(sum.coins)}</b> <span>${escapeHtml(sum.currency || 'monnaie de la fête')}</span></div>
       <div class="wb-end-btns">${foot}
@@ -112,7 +131,8 @@ export function openWorldBoss(state, actions) {
   const fight = new WorldBossFight(state, short ? { ...setup, maxHp: setup.maxHp * window.__wbHpMul } : setup);
   const el = document.createElement('div');
   el.className = `wb-overlay${calm ? ' wb-calm' : ''}`;
-  el.innerHTML = `<canvas class="px wb-canvas" aria-label="World Boss"></canvas>${hudHtml(fight.cfg)}`;
+  const monthBar = monthBarFrac(setup, 0) !== null; // v10.39
+  el.innerHTML = `<canvas class="px wb-canvas" aria-label="World Boss"></canvas>${hudHtml(fight.cfg, monthBar)}`;
   document.body.appendChild(el);
   const canvas = el.querySelector('canvas');
   const scene = new WorldBossScene(canvas, fight, { calm });
@@ -207,20 +227,20 @@ export function openWorldBoss(state, actions) {
 
   const hud = (dt) => {
     const p = fight.progress();
-    const frac = p.frac;
+    const frac = monthBar ? monthBarFrac(setup, fight.damage) : p.frac; // v10.39 : barre du mois
     ctx.lag = Math.max(frac, ctx.lag - dt * 0.35);
-    if (frac > ctx.lag + 0.001 || p.layer !== ctx.shownLayer) ctx.lag = frac;
+    if (frac > ctx.lag + 0.001 || (!monthBar && p.layer !== ctx.shownLayer)) ctx.lag = frac;
     q('.wb-fill').style.width = `${frac * 100}%`;
     q('.wb-lag').style.width = `${ctx.lag * 100}%`;
     q('.wb-bar').style.setProperty('--wb-color', PHASE_COLORS[fight.phase]);
     q('.wb-bar').setAttribute('aria-valuenow', String(Math.round(frac * 100)));
-    q('.wb-pct').textContent = pct(frac);
+    q('.wb-pct').textContent = monthBar && frac > 0.995 && frac < 1 ? '99 %' : pct(frac); // v10.39 : jamais « 100 % » tant qu'il a été touché
     q('.wb-time b').textContent = String(Math.ceil(fight.timeLeft));
     q('.wb-time').classList.toggle('low', fight.timeLeft <= 10);
     q('.wb-dmg b').textContent = formatNumber(fight.damage);
     q('.wb-phase b').textContent = `${fight.phase}/${fight.cfg.phases.length}`;
     el.dataset.phase = String(fight.phase);
-    if (p.layer > 0) { q('.wb-layer').classList.remove('hidden'); q('.wb-layer b').textContent = `×${p.layer + 1}`; }
+    if (!monthBar && p.layer > 0) { q('.wb-layer').classList.remove('hidden'); q('.wb-layer b').textContent = `×${p.layer + 1}`; }
     if (fight.phase > ctx.shownPhase && fight.phase > 0) {
       const ph = fight.cfg.phases[fight.phase - 1];
       // v10.19 (5.5) : Titan du jour : les attaques de phase (4 et 5) ont aussi le bandeau « ATTAQUE + nom ».

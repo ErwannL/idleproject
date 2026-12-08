@@ -173,8 +173,8 @@ test('D : page des Défis : règle en une phrase, icônes avec bulle, jauge, Pr�
   assert.ok(/Ouvre le jour \$\{c\.day\}/.test(page) && /icon_lock/.test(page));
   assert.ok(/data-action="fest-team-prep"/.test(page) && /Préparer l'équipe/.test(page));
   assert.ok(/const gold = c === first;/.test(page), 'un seul bouton doré sur la page');
-  // « Préparer l'équipe » : Compagnons avec le filtre de rôle (PC et téléphone)
-  assert.ok(/v\.compRole = value \|\| null/.test(hub));
+  // « Préparer l'équipe » : v10.39, compose l'équipe du défi (challengeTeamPlan) et reste sur la page ; le filtre de rôle des Compagnons (PC et téléphone) reste disponible
+  assert.ok(/challengeTeamPlan\(ui\.state, value\)/.test(hub));
   const desk = read('src/ui/panels/companions-desk.js');
   assert.ok(/COMPANION_ROLES\[c\.id\] === cr/.test(desk) && /role\|all/.test(desk));
   const phone = read('src/ui/panels/companions.js');
