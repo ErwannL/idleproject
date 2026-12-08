@@ -86,3 +86,19 @@ print(json.dumps(r))`;
     assert.ok(s.size[0] % 6 === 0 && s.size[1] % 6 === 0, `${c} : taille hors grille de 6 px`);
   }
 });
+
+test('v10.39 : les 30 éveils ont leur liseré, donc plus de halo doré .awake-art dans le CSS', { skip: !stats && 'Python + Pillow absents' }, () => {
+  const PYA = `
+import glob, os, json
+import numpy as np
+from PIL import Image
+r = {}
+for f in sorted(glob.glob('assets/hd/px/awake/ally_*.webp')):
+    a = np.array(Image.open(f).convert('RGBA'))[:, :, 3]
+    r[os.path.basename(f)] = [int((a == 200).sum()), int((a == 110).sum())]
+print(json.dumps(r))`;
+  const o = JSON.parse(spawnSync('python3', ['-I', '-c', PYA], { encoding: 'utf8' }).stdout);
+  assert.ok(Object.keys(o).length >= 30);
+  for (const [f, [full, fringe]] of Object.entries(o)) assert.ok(full > 5000 && fringe > 1000, `${f} : liseré absent`);
+  assert.ok(!/\.awake-art\s*\{[^}]*drop-shadow/.test(readFileSync('src/ui/style.css', 'utf8')), 'halo .awake-art encore présent');
+});
