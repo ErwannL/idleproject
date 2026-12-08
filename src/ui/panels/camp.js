@@ -18,6 +18,8 @@ import {
   ordersReady, productionFactor, productionOf, researchCost, researchRemaining, researchSlots, researchStatus, stockOf, tradeLeft,
   tradeOf, tradeOffer, workerBonus, workerBuilding, workerOf, workerSlots, workersPlaced,
   autoReplaceOn, bestFreeWorker, busyWorkers, departedFrom, workerInfo, workerProgress, workerSpeedText, // v10.19 (1) : niveaux d'ouvrier, départ signalé
+  // v10.39 : qui va dans quel bâtiment (états des portraits, places pleines, échange, réorganisation)
+  applyWorkerPlan, bestWorkerPlan, buildingsOfTrade, nextWorkerSlot, removeWorker, slotsFull, swapCandidates, workerChoices, workerLossText, workerNeed,
 } from '../../core/bastion.js';
 import { placedLine, tipSeen } from '../../core/bastion-start.js';
 import { companionById } from '../../core/companions.js';
@@ -107,9 +109,11 @@ function shortReason(reason) {
 
 // v10.12 (carte du Bastion, téléphone) : noms courts sous les bâtiments (le nom entier reste dans le titre et la fiche),
 // durées sans espaces (« 1 h 20 min » → « 1h20 », « 11 min 57 s » → « 11m57 »).
-const SHORT_NAME = { forge: 'Forge', library: 'Bibliothèque', mine: 'Mine', training: 'Camp', trade: 'Marché', expeditions: 'Expéditions', // v10.16 (B3) : mots entiers, jamais de point d'abréviation
-  enchant: 'Enchantement', menagerie: 'Ménagerie', observatory: 'Observatoire', runes: 'Runes', ascension: 'Ascension', wonder: 'Merveille' };
-const shortName = (def) => SHORT_NAME[def.id] ?? def.name;
+// v10.16 (B3) : mots entiers, jamais de point d'abréviation. v10.39 : une seule source de noms courts (data/bastion.js,
+// champ `short`, lu aussi par worker-xp-info.js) : la carte disait « Marché », les portraits « Comptoir ».
+const shortName = (def) => shortBuilding(def.id);
+// v10.39 : il reste une place d'ouvrier ET un compagnon libre (sans poste) : seul cas où un « + » rouge a un sens.
+const canPlaceWorker = (state) => !slotsFull(state) && availableWorkers(state).some((c) => !workerBuilding(state, c.id));
 const phoneName = (def) => shortName(def); // v10.33.0 (D.9) : le nom reste entier (plus de césure « Enchan-tement »)
 function shortTime(txt) {
   return String(txt).replace(/(\d+) h (\d+)( min)?/, '$1h$2').replace(/(\d+) min (\d+)( s)?/, '$1m$2').replace(/(\d+) min\b/, '$1m').replace(/(\d+) j (\d+) h/, '$1j$2h').replace(/(\d+) s\b/, '$1s');
@@ -259,12 +263,20 @@ function plot(ui, state, def, now) {
   const ready = (def.id === 'forge' && ordersReady(state).length) || (productionOf(state, def.id) && stockOf(state, def.id) >= productionOf(state, def.id).cap);
   // v10.31 (O) : les Expéditions n'ont pas d'ouvrier : portrait du compagnon parti en route, sinon « + » rouge.
   const expC = def.existing ? (state.expeditions?.slots ?? []).map((r) => (r?.companionId ? companionById(r.companionId) : null)).find(Boolean) ?? null : null;
-  const missing = def.existing ? !expC : !w;
-  const lvTag = def.existing ? (missing ? '<b class="bs-lvl need">+ Envoyer</b>' : '') : missing ? '<b class="bs-lvl need">+ Ouvrier</b>' : `<b class="bs-lvl">${lv < 1 ? '0' : lv}</b>`;
-  return `<button class="bs-plot${sel ? ' sel' : ''}${missing ? ' idle' : ''}" style="${style}" data-action="bastion-open" data-value="${def.id}" data-building="${def.id}" aria-label="${escapeHtml(def.name)}">
+  // v10.39 : « + » rouge seulement s'il reste une place ET un compagnon libre. Sinon, un bâtiment sans ouvrier garde son
+  // niveau et un petit badge « sans ouvrier » : neutre si son effet marche quand même, ambre s'il tourne à 50 % ou si
+  // son chantier attend (7 places pour 10 bâtiments à l'Âge IV : il y en a toujours sans ouvrier, ce n'est pas une erreur).
+  const empty = def.existing ? !expC : !w;
+  const missing = def.existing ? empty : empty && canPlaceWorker(state);
+  const calm = !def.existing && empty && !missing;
+  const need = calm ? workerNeed(state, def.id) : null;
+  const calmTip = calm ? (need.any ? `Sans ouvrier : ${workerLossText(state, def.id)}. Toutes tes places sont prises.` : 'Sans ouvrier : son effet marche quand même. Toutes tes places sont prises.') : '';
+  const calmBadge = calm ? `<span class="bs-noworker${need.any ? ' warn' : ''}" title="${escapeHtml(calmTip)}">sans ouvrier</span>` : '';
+  const lvTag = def.existing ? (missing ? '<b class="bs-lvl need">+ Envoyer</b>' : '') : missing ? '<b class="bs-lvl need">+ Ouvrier</b>' : calm ? '' : `<b class="bs-lvl">${lv < 1 ? '0' : lv}</b>`;
+  return `<button class="bs-plot${sel ? ' sel' : ''}${missing ? ' idle' : ''}${calm ? ' calm' : ''}" style="${style}" data-action="bastion-open" data-value="${def.id}" data-building="${def.id}" aria-label="${escapeHtml(def.name)}${calm ? ` : ${escapeHtml(calmTip)}` : ''}">
       ${art}${lv >= 1 && !slot?.build ? life(def.id) : ''}${c ? workerSprite(c, def) : ''}
-      ${missing ? `<span class="bs-need" title="${def.existing ? 'Aucun compagnon en expédition : touche pour en envoyer un' : 'Il manque un ouvrier : touche pour en poser un'}"><b>+</b></span>` : ''}${(def.existing ? expC : c) ? `<span class="bs-wport r-${(def.existing ? expC : c).rarity}" title="${escapeHtml(`${(def.existing ? expC : c).name} ${def.existing ? 'est en expédition' : 'travaille ici'}`)}">${companionStill(def.existing ? expC : c)}</span>` : ''}${ready ? '<i class="bs-dot" aria-hidden="true"></i>' : ''}
-      ${PHONE ? `${missing ? `<b class="bs-lvl need bs-pill">${def.existing ? '+ Envoyer' : '+ Ouvrier'}</b>` : def.existing ? '' : `<b class="bs-lvl bs-chip-lv">${lv < 1 ? '0' : lv}</b>`}<span class="bs-tag"><span class="bs-nm">${escapeHtml(phoneName(def))}</span></span>` : `<span class="bs-tag${DESK && missing ? ' stack' : ''}">${lvTag}${DESK ? `<span class="bs-nm">${escapeHtml(shortName(def))}</span>` : escapeHtml(def.name)}</span>`}${job}</button>`;
+      ${missing ? `<span class="bs-need" title="${def.existing ? 'Aucun compagnon en expédition : touche pour en envoyer un' : 'Il manque un ouvrier : touche pour en poser un'}"><b>+</b></span>` : ''}${calmBadge}${(def.existing ? expC : c) ? `<span class="bs-wport r-${(def.existing ? expC : c).rarity}" title="${escapeHtml(`${(def.existing ? expC : c).name} ${def.existing ? 'est en expédition' : 'travaille ici'}`)}">${companionStill(def.existing ? expC : c)}</span>` : ''}${ready ? '<i class="bs-dot" aria-hidden="true"></i>' : ''}
+      ${PHONE ? `${missing ? `<b class="bs-lvl need bs-pill">${def.existing ? '+ Envoyer' : '+ Ouvrier'}</b>` : def.existing || calm ? '' : `<b class="bs-lvl bs-chip-lv">${lv < 1 ? '0' : lv}</b>`}<span class="bs-tag"><span class="bs-nm">${escapeHtml(phoneName(def))}</span></span>` : `<span class="bs-tag${DESK && missing ? ' stack' : ''}">${lvTag}${DESK ? `<span class="bs-nm">${escapeHtml(shortName(def))}</span>` : escapeHtml(def.name)}</span>`}${job}</button>`;
 }
 
 function kickRibbon(ui) {
@@ -642,19 +654,64 @@ function duration(ms, factor) {
   return `<span class="bs-dur" title="${formatDuration(ms / 1000)} sans bonus">${img('icon_timer')} ${formatDuration(ms / factor / 1000)}</span>`;
 }
 
-// Portrait d'un ouvrier possible : un toucher le pose (ou le retire s'il est déjà là). v10.19 (1) : son niveau et son
-// bonus total dans ce bâtiment ; pris dans l'équipe ou en expédition (`busy`) : grisé, avec la raison, sans action.
-function workerCard(state, c, buildingId, best = false, busy = null) {
-  const bonus = workerBonus(state, c.id, buildingId);
-  const at = workerBuilding(state, c.id);
-  const here = at === buildingId;
+// Portrait d'un ouvrier possible. v10.19 (1) : son niveau et son bonus total dans ce bâtiment. v10.39 : un état net par
+// portrait (workerChoices) — toujours son métier en clair (« ✓ » vert si c'est le bon, +20 %) et son bonus ICI :
+//  - « libre » (st-free) : un toucher le pose ;
+//  - « Pas de place » (st-noroom) : toutes les places sont prises : un toucher propose « Remplacer qui ? » ;
+//  - « Ailleurs : Forge » (st-away) : un toucher le déplace (confirmation si son bâtiment s'arrête) ;
+//  - « Ici » : un toucher le retire ;
+//  - « Équipe » / « Expédition » (st-lock) : cadenas, la raison en clair, sans action.
+const LOCK_WHY = { team: 'Dans l\'équipe : retire-le de l\'équipe pour qu\'il travaille', expedition: 'En expédition : il pourra travailler à son retour' };
+function workerCard(state, x, buildingId, best = false) {
+  const { c, status, at, bonus } = x;
   const trade = tradeOf(c.id);
-  const tag = busy ? (busy === 'expedition' ? 'Expédition' : 'Équipe') : (at && !here ? shortBuilding(buildingDef(at).name) : ''); // v10.32 (F)
-  const title = `${c.name} · ${TRADES[trade]?.label ?? ''} · Niv. ${bonus.level} · +${bonus.totalPct} % de vitesse${at && !here ? ` (${buildingDef(at).name})` : ''}${tag ? ` · ${busy ? tag.toLowerCase() : `au travail : ${buildingDef(at).name}`}` : ''}`;
-  const pic = `<span class="bs-wpic">${companionStill(c)}</span><img class="px bs-wtrade" src="${tradeArt(trade)}" alt="">${best ? '<i class="bs-wbest" title="Meilleur choix">★</i>' : ''}<small class="bs-wname">${escapeHtml(c.name.split(/\s+/)[0])}</small>`;
-  if (busy) return `<span class="bs-wcard off r-${c.rarity}" role="img" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}">${pic}<small class="bs-wlv">Niv. ${bonus.level}</small><b class="bs-wtag">${tag}</b></span>`;
-  return `<button class="bs-wcard r-${c.rarity}${here ? ' here' : ''}${bonus.match ? ' match' : ''}${at && !here ? ' busy' : ''}" data-action="bastion-worker" data-value="${buildingId}|${here ? '' : c.id}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}">
-      ${pic}<small class="bs-wlv">Niv. ${bonus.level}</small>${tag ? `<b class="bs-wtag">${escapeHtml(tag)}</b>` : `<b class="bs-wbonus">+${bonus.totalPct} %</b>`}</button>`;
+  const job = TRADES[trade]?.label ?? '';
+  const pic = `<span class="bs-wpic">${companionStill(c)}</span><img class="px bs-wtrade" src="${tradeArt(trade)}" alt="">${best ? '<i class="bs-wbest" title="Meilleur choix">★</i>' : ''}<small class="bs-wname">${escapeHtml(c.name.split(/\s+/)[0])}</small>`
+    + `<small class="bs-wjob${bonus.match ? ' good' : ''}">${bonus.match ? '✓ ' : ''}${escapeHtml(job)}</small>`
+    + `<span class="bs-wrow"><small class="bs-wlv">Niv. ${bonus.level}</small><b class="bs-wbonus">+${bonus.totalPct} %</b></span>`;
+  const where = at ? shortBuilding(at) : '';
+  const tag = { here: 'Ici', free: '', noroom: 'Pas de place', away: `Ailleurs : ${where}`, team: 'Équipe', expedition: 'Expédition' }[status] ?? ''; // v10.32 (F)
+  const say = { here: 'travaille ici : touche pour le retirer', free: 'libre : touche pour le poser ici', noroom: 'libre, mais toutes les places sont prises : touche pour remplacer un ouvrier',
+    away: `travaille ${at ? buildingDef(at).the : 'ailleurs'} : touche pour le déplacer ici`, team: LOCK_WHY.team, expedition: LOCK_WHY.expedition }[status];
+  const title = `${c.name} · ${job}${bonus.match ? ` (bon métier, +${WORKER_RULES.tradeBonusPct} %)` : ''} · Niv. ${bonus.level} · +${bonus.totalPct} % de vitesse ici · ${say}`;
+  if (status === 'team' || status === 'expedition') {
+    return `<span class="bs-wcard off st-lock r-${c.rarity}" role="img" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}">${pic}<b class="bs-wtag">${img('icon_lock')}${tag}</b></span>`;
+  }
+  const action = status === 'away' ? 'bastion-move' : status === 'noroom' ? 'bastion-swap-ask' : 'bastion-worker';
+  const value = status === 'away' ? `${buildingId}|${c.id}|${at}` : `${buildingId}|${status === 'here' ? '' : c.id}`;
+  return `<button class="bs-wcard st-${status} r-${c.rarity}${status === 'here' ? ' here' : ''}${bonus.match ? ' match' : ''}" data-action="${action}" data-value="${value}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}">
+      ${pic}${tag ? `<b class="bs-wtag">${escapeHtml(tag)}</b>` : ''}</button>`;
+}
+
+// v10.39 : confirmations dans la fiche (pas de fenêtre par-dessus) : déplacer un ouvrier qui fait tourner un autre
+// bâtiment, ou, places pleines, choisir qui laisse sa place (« Remplacer qui ? »).
+function moveWarning(state, from) {
+  const n = workerNeed(state, from);
+  const s = shortBuilding(from);
+  if (n.production && n.build) return `${s} tournera à 50 % et son chantier s'arrêtera.`;
+  if (n.production) return `${s} tournera à 50 %.`;
+  return `${s} s'arrêtera : son chantier attendra un ouvrier.`;
+}
+function askBox(ui, state, def) {
+  const ask = ui.view.bastionAsk;
+  if (!ask || ask.building !== def.id) return '';
+  const c = companionById(ask.companion);
+  if (!c) return '';
+  const name = c.name.split(/\s+/)[0];
+  const cancel = '<button type="button" class="btn small" data-action="bastion-ask-cancel">Annuler</button>';
+  if (ask.kind === 'move') {
+    return `<div class="bs-ask" role="alertdialog" aria-labelledby="bs-ask-t"><b id="bs-ask-t">Déplacer ${escapeHtml(name)} ici ?</b><span>${escapeHtml(moveWarning(state, ask.from))}</span>
+      <div class="bs-ask-btns"><button type="button" class="btn btn-gold small" data-action="bastion-move-ok" data-value="${def.id}|${c.id}">Déplacer</button>${cancel}</div></div>`;
+  }
+  const rows = swapCandidates(state, def.id).map((s) => {
+    const w = companionById(s.companionId);
+    return `<button type="button" class="bs-swap-row${s.need.any ? '' : ' free'}" data-action="bastion-swap-ok" data-value="${def.id}|${c.id}|${s.building}">
+        <span class="bs-wpic">${companionStill(w)}</span><span class="grow"><b>${escapeHtml(w?.name.split(/\s+/)[0] ?? '')}</b> <small>${escapeHtml(shortBuilding(s.building))} · +${s.bonus} %</small>
+        <small class="bs-swap-loss">${escapeHtml(s.loss.charAt(0).toUpperCase() + s.loss.slice(1))}</small></span></button>`;
+  }).join('');
+  return `<div class="bs-ask bs-swap" role="alertdialog" aria-labelledby="bs-ask-t"><b id="bs-ask-t">Remplacer qui ?</b>
+      <span>${escapeHtml(`Tes ${workerSlots(state)} places sont prises. Choisis l'ouvrier qui laisse sa place à ${name} :`)}</span>
+      <div class="bs-swap-list">${rows}</div><div class="bs-ask-btns">${cancel}</div></div>`;
 }
 
 // v10.19 (1) : la carte de l'ouvrier en place — métier et niveau, barre d'XP, ce que fait son bonus, puis le détail.
@@ -689,24 +746,36 @@ function workerBlock(ui, state, def) {
   if (!workerOf(state, def.id)) { (state.ui.hints ??= []); if (!state.ui.hints.includes('bastion-worker')) setTimeout(() => state.ui.hints.push('bastion-worker'), 0); } // bulle une seule fois
   const w = workerOf(state, def.id);
   const c = w ? companionById(w) : null;
-  const list = availableWorkers(state).sort((x, y) => workerBonus(state, y.id, def.id).totalPct - workerBonus(state, x.id, def.id).totalPct);
-  const busy = busyWorkers(state);
-  const bestId = !workerOf(state, def.id) ? list.find((x) => !workerBuilding(state, x.id))?.id : null;
-  const full = !c && workersPlaced(state) >= workerSlots(state);
+  // v10.39 : un état par portrait (libre, pas de place, ailleurs, ici, équipe/expédition), dans l'ordre de workerChoices.
+  const all = workerChoices(state, def.id);
+  const list = all.filter((x) => x.status === 'free' || x.status === 'away');
+  const full = !c && slotsFull(state);
+  const need = workerNeed(state, def.id);
+  const bestId = !c && !full ? all.find((x) => x.status === 'free')?.c.id : null; // places pleines : plus d'étoile sur un portrait qu'on ne peut pas poser
   const more = ui.view.bastionMore === def.id;
   const room = typeof innerHeight === 'number' && innerHeight < 820 ? 4 : 9; // fenêtre basse : une rangée de portraits
-  const all = [...list.map((x) => [x, null]), ...busy.map((x) => [x.c, x.why])];
   const shown = more ? all : all.slice(0, all.length > room + 1 ? room : room + 1);
-  const trade = Object.entries(TRADES).find(([, t]) => t.building === def.id)?.[0];
+  // v10.39 : métier conseillé en texte pour TOUS les bâtiments (buildingDef(id).trade ; avant : TRADES[].building, rien
+  // pour les 6 bâtiments des Âges), et ce que fait l'ouvrier ICI.
+  const trade = def.trade;
+  const tradeLine = trade ? `<span class="bs-wadvice"><img class="px bs-tradeico" src="${tradeArt(trade)}" alt="">Métier conseillé : <b>${escapeHtml(TRADES[trade]?.label ?? '')}</b> (+${WORKER_RULES.tradeBonusPct} %)</span>` : '';
+  const roleLine = `<p class="bs-wrole${need.production && !c ? ' drive' : ''}">${need.production ? (c ? `Sans lui : production à ${WORKER_RULES.idlePct} %, pas de chantier.` : `Sans ouvrier : production à ${WORKER_RULES.idlePct} % et aucun chantier.`) : 'Son effet marche sans ouvrier. Un ouvrier sert seulement à l\'améliorer.'}</p>`;
+  const slotsText = () => {
+    const next = nextWorkerSlot(state);
+    return `<div class="bs-full-box" role="status"><b>${escapeHtml(`Tes ${workerSlots(state)} places d'ouvrier sont prises.`)}</b>${next ? `<small>${escapeHtml(`Prochaine place : ${next}.`)}</small>` : ''}<span>Pour faire travailler ce bâtiment, déplace un ouvrier depuis un autre bâtiment.</span></div>`;
+  };
+  // « à l'arrêt » seulement si c'est vrai : production (à 50 %) ou chantier en cours. Sinon, pas d'alarme.
+  const idleTitle = need.build ? 'Ce chantier est à l\'arrêt : choisis un ouvrier' : need.production ? `Ce bâtiment tourne à ${WORKER_RULES.idlePct} % : choisis un ouvrier` : '';
   const head = c ? workerNow(state, c, def, ui)
-    : !PHONE && !list.length // v10.33.0 (D.6) : aucun compagnon libre : on le dit, avec deux boutons (PC)
-      ? `${departedBanner(state, def)}<div class="bs-idle-box bs-idle-none" role="status"><b>Ce bâtiment est à l'arrêt : il lui faut un ouvrier</b><span>Tous tes compagnons sont dans l'équipe. Retire-en un de l'équipe, ou invoque un nouveau compagnon.</span><div class="bs-idle-btns"><button type="button" class="btn" data-action="open-tab" data-value="companions">Mon équipe</button><button type="button" class="btn" data-action="open-tab" data-value="summon">Invoquer</button></div></div>`
-      : `${departedBanner(state, def)}<div class="bs-idle-box" role="status"><b>Ce bâtiment est à l'arrêt : choisis un ouvrier</b><span>Touche un portrait ci-dessous pour le poser ici ↓</span>${(state.ui.hints ?? []).includes('bastion-worker') ? '' : '<small class="bs-idle-tip">Pose un compagnon : sans ouvrier, rien n\'avance.</small>'}</div>`;
-  const grid = full && !list.some((x) => workerBuilding(state, x.id))
-    ? `<p class="muted">Places prises (${workerSlots(state)})</p>`
-    : all.length ? `<div class="bs-wgrid">${shown.map(([x, why]) => workerCard(state, x, def.id, x.id === bestId, why)).join('')}${all.length > shown.length ? `<button class="bs-wmore" data-action="bastion-more" data-value="${def.id}">+${all.length - shown.length}</button>` : ''}</div>`
-      : (!PHONE && !c ? '' : '<p class="muted">Aucun compagnon libre</p>'); // v10.33.0 (D.6) : sur PC le cadre orange le dit déjà
-  return `<div class="bs-block bs-wblock"><div class="bs-block-title">Ouvrier${trade ? ` <img class="px bs-tradeico" src="${tradeArt(trade)}" alt="" title="Métier conseillé : ${escapeHtml(TRADES[trade].label)} (+${WORKER_RULES.tradeBonusPct} %)">` : ''}</div>${head}${grid}${autoReplaceRow(state)}</div>`;
+    : full ? `${departedBanner(state, def)}${slotsText()}`
+      : !PHONE && !list.length // v10.33.0 (D.6) : aucun compagnon libre : on le dit, avec deux boutons (PC)
+        ? `${departedBanner(state, def)}<div class="bs-idle-box bs-idle-none${need.any ? '' : ' calm'}" role="status"><b>${need.any ? 'Il faut un ouvrier ici' : 'Pas d\'ouvrier ici : son effet marche quand même'}</b><span>Tous tes compagnons sont dans l'équipe. Retire-en un de l'équipe, ou invoque un nouveau compagnon.</span><div class="bs-idle-btns"><button type="button" class="btn" data-action="open-tab" data-value="companions">Mon équipe</button><button type="button" class="btn" data-action="open-tab" data-value="summon">Invoquer</button></div></div>`
+        : need.any
+          ? `${departedBanner(state, def)}<div class="bs-idle-box" role="status"><b>${idleTitle}</b><span>Touche un portrait ci-dessous pour le poser ici ↓</span>${(state.ui.hints ?? []).includes('bastion-worker') || !need.build ? '' : '<small class="bs-idle-tip">Pose un compagnon : sans ouvrier, le chantier n\'avance pas.</small>'}</div>`
+          : `${departedBanner(state, def)}<div class="bs-idle-box calm" role="status"><b>Pas d'ouvrier ici : son effet marche quand même</b><span>Pose un ouvrier pour lancer une amélioration ↓</span></div>`;
+  const grid = all.length ? `<div class="bs-wgrid">${shown.map((x) => workerCard(state, x, def.id, x.c.id === bestId)).join('')}${all.length > shown.length ? `<button class="bs-wmore" data-action="bastion-more" data-value="${def.id}">+${all.length - shown.length}</button>` : ''}</div>`
+    : (!PHONE && !c ? '' : '<p class="muted">Aucun compagnon libre</p>'); // v10.33.0 (D.6) : sur PC le cadre orange le dit déjà
+  return `<div class="bs-block bs-wblock"><div class="bs-block-title bs-wtitle">Ouvrier${tradeLine}</div>${roleLine}${head}${askBox(ui, state, def)}${grid}${autoReplaceRow(state)}</div>`;
 }
 
 function upgradeBlock(state, def, now) {
@@ -903,34 +972,80 @@ function ageSheet(ui, state) {
 
 // v10.32 (F) : portraits de « Compagnons libres » : les libres en couleur, puis ceux déjà pris, grisés (45 %) avec leur étiquette
 // (nom du bâtiment, « Équipe » ou « Expédition »).
-function freeTiles(state, size) {
-  const one = (c, tag) => {
+// v10.39 : trois groupes séparés et titrés : « Libres (n) », « Au travail (n) », « Équipe / expédition (n) » (avant, la
+// grille « Compagnons libres (11) » mêlait les trois). `only` : 'free' pour ne montrer que les libres (sous la carte).
+function freeTiles(state, size, cols = 7, only = null) {
+  const one = (c, tag, cls = '') => {
     const t = mTile({ name: c.name, rarity: c.rarity }, { size, pips: false, src: companionStill(c).match(/src="([^"]+)"/)?.[1], label: c.name.split(/\s+/)[0] });
-    return tag ? t.replace('<span class="m-tilewrap">', '<span class="m-tilewrap bs-ghost">').replace(/<\/span>$/, `<small class="bs-gtag">${escapeHtml(tag)}</small></span>`) : t;
+    return tag ? t.replace('<span class="m-tilewrap">', `<span class="m-tilewrap bs-ghost${cls}">`).replace(/<\/span>$/, `<small class="bs-gtag">${escapeHtml(tag)}</small></span>`) : t;
   };
   const work = availableWorkers(state);
-  return [...work.filter((c) => !workerBuilding(state, c.id)).map((c) => one(c, '')),
-    ...work.filter((c) => workerBuilding(state, c.id)).map((c) => one(c, shortBuilding(buildingDef(workerBuilding(state, c.id)).name))),
-    ...busyWorkers(state).map((x) => one(x.c, x.why === 'expedition' ? 'Expédition' : 'Équipe'))];
+  const free = work.filter((c) => !workerBuilding(state, c.id));
+  const placed = work.filter((c) => workerBuilding(state, c.id));
+  const busy = busyWorkers(state);
+  const group = (cls, title, tiles, empty) => `<div class="bs-wgroup ${cls}"><div class="d-bs-sub mt-sub">${escapeHtml(title)}</div>${tiles.length ? mGrid(tiles, cols) : `<small class="muted">${empty}</small>`}</div>`;
+  const freeHtml = group('g-free', `Libres (${free.length})`, free.map((c) => one(c, '')), 'Aucun compagnon libre');
+  if (only === 'free') return freeHtml;
+  return freeHtml + group('g-work', `Au travail (${placed.length})`, placed.map((c) => one(c, shortBuilding(workerBuilding(state, c.id)), ' g-at')), 'Personne au travail')
+    + group('g-lock', `Équipe / expédition (${busy.length})`, busy.map((x) => one(x.c, x.why === 'expedition' ? 'Expédition' : 'Équipe', ' g-lock')), 'Personne');
 }
 
-// Onglet « Ouvriers » : les bâtiments avec leur ouvrier, puis les compagnons libres et « Poser au mieux ».
-function workersView(state) {
+// v10.39 (E) : en tête de l'onglet Ouvriers : métier → bâtiments (le +20 %), avec les compagnons possédés de chaque métier.
+// Repliable (ouvert sur PC, replié sur téléphone au départ).
+export function tradeRows(state) {
+  return Object.entries(TRADES).map(([id, t]) => {
+    const builds = buildingsOfTrade(id).map((d) => ({ id: d.id, name: shortBuilding(d.id), open: buildingAccess(state, d.id).available }));
+    const owned = availableWorkers(state).concat(busyWorkers(state).map((x) => x.c)).filter((c) => tradeOf(c.id) === id).map((c) => c.name.split(/\s+/)[0]);
+    return { id, label: t.label, builds, owned };
+  });
+}
+function tradeTable(ui, state) {
+  const open = ui.view.bastionTrades ?? !PHONE;
+  const rows = tradeRows(state).map((r) => `<div class="bs-trow"><span class="bs-tjob"><img class="px" src="${tradeArt(r.id)}" alt=""><b>${escapeHtml(r.label)}</b></span>
+      <span class="bs-tbuild">${r.builds.map((b) => `<span class="${b.open ? '' : 'off'}">${escapeHtml(b.name)}</span>`).join(', ')}</span>
+      <span class="bs-tpeople">${r.owned.length ? escapeHtml(r.owned.join(', ')) : '<i>aucun compagnon</i>'}</span></div>`).join('');
+  return `<div class="m-card bs-trades-card"><button type="button" class="bs-trades-h" data-action="bastion-trades" aria-expanded="${open}"><b>${escapeHtml(`Quel métier pour quel bâtiment (+${WORKER_RULES.tradeBonusPct} %)`)}</b><i aria-hidden="true">${open ? '▲' : '▼'}</i></button>
+    ${open ? `<div class="bs-ttable" role="table" aria-label="Métiers et bâtiments">${rows}</div>` : ''}</div>`;
+}
+
+// v10.39 (F) : « Poser au mieux » (remplit les places libres) et « Réorganiser au mieux » (avant / après, puis confirmation).
+function workerButtons(ui, state, gold) {
+  const free = availableWorkers(state).some((c) => !workerBuilding(state, c.id));
+  const fill = canPlaceWorker(state) && free && BUILDINGS.some((d) => !d.existing && buildingAccess(state, d.id).available && !workerOf(state, d.id));
+  const btn = (label, o) => (gold ? mBtnGold(label, o) : mBtn(label, o));
+  return `<div class="bs-wbtns">${fill ? btn('Poser au mieux', { action: 'bastion-autoplace', icon: 'icon_upgrade' }) : ''}${mBtn('Réorganiser au mieux', { action: 'bastion-reorg', icon: 'icon_upgrade' })}</div>${reorgCard(ui, state)}`;
+}
+function reorgCard(ui, state) {
+  if (!ui.view.bastionReorg) return '';
+  const plan = bestWorkerPlan(state);
+  if (!plan.changes.length) return '';
+  const who = (id, pct) => (id ? `${companionById(id)?.name.split(/\s+/)[0] ?? ''} +${pct} %` : 'personne');
+  const rows = plan.changes.map((ch) => `<li><b>${escapeHtml(shortBuilding(ch.building))}</b> : <span class="was">${escapeHtml(who(ch.from, ch.fromPct))}</span> → <span class="${ch.to ? 'good' : 'bad'}">${escapeHtml(who(ch.to, ch.toPct))}</span></li>`).join('');
+  return `<div class="m-card bs-ask bs-reorg" role="alertdialog" aria-labelledby="bs-reorg-t"><b id="bs-reorg-t">Réorganiser au mieux ?</b>
+    <span>D'abord la Forge, la Bibliothèque, la Mine, le Camp, la Ménagerie et les chantiers en cours, chacun avec le meilleur bonus. L'équipe ne bouge pas.</span>
+    <ul class="bs-reorg-list">${rows}</ul><div class="bs-ask-btns"><button type="button" class="btn btn-gold small" data-action="bastion-reorg-ok">Réorganiser</button><button type="button" class="btn small" data-action="bastion-reorg-cancel">Annuler</button></div></div>`;
+}
+
+// Ligne d'un bâtiment sans ouvrier dans l'onglet Ouvriers : « + Ouvrier » s'il reste une place, sinon ce qu'il perd (calme).
+function noWorkerCell(state, d, cls) {
+  if (canPlaceWorker(state)) return `<span class="${cls} need"><i aria-hidden="true">⛏</i><b>+ Ouvrier</b></span>`;
+  const n = workerNeed(state, d.id);
+  return `<span class="${cls} calm${n.any ? ' warn' : ''}"><b>Sans ouvrier</b><small>${escapeHtml(n.any ? workerLossText(state, d.id) : 'son effet marche')}</small></span>`;
+}
+
+// Onglet « Ouvriers » : métiers, boutons, les trois groupes de compagnons, puis les bâtiments avec leur ouvrier.
+function workersView(ui, state) {
   const rows = BUILDINGS.filter((d) => !d.existing && buildingAccess(state, d.id).available).map((d) => {
     const w = workerOf(state, d.id);
     const c = w ? companionById(w) : null;
     const lv = buildingLevel(state, d.id);
     const who = c ? `<span class="mt-bw">${mTile({ name: c.name, rarity: c.rarity }, { size: 48, pips: false, src: companionStill(c).match(/src="([^"]+)"/)?.[1] })}<span class="mt-bwt"><b>${escapeHtml(c.name.split(/\s+/)[0])}</b><small class="good">+${workerBonus(state, c.id, d.id).totalPct} %</small></span></span>`
-      : '<span class="mt-bw need"><i aria-hidden="true">⛏</i><b>+ Ouvrier</b></span>';
-    return `<button type="button" class="m-card mt-brow${c ? '' : ' idle'}" data-action="bastion-wopen" data-value="${d.id}" aria-label="${escapeHtml(d.name)}">
+      : noWorkerCell(state, d, 'mt-bw');
+    return `<button type="button" class="m-card mt-brow${c ? '' : canPlaceWorker(state) ? ' idle' : ' calm'}" data-action="bastion-wopen" data-value="${d.id}" aria-label="${escapeHtml(d.name)}">
         <img class="px mt-bimg" src="${buildingArt(state, d, lv)}" alt=""><span class="mt-btxt"><b>${escapeHtml(d.name)}</b><small>Niv. ${lv < 1 ? 0 : lv}</small></span>${who}</button>`;
   }).join('');
-  const free = availableWorkers(state).filter((c) => !workerBuilding(state, c.id));
-  const need = BUILDINGS.find((d) => !d.existing && buildingAccess(state, d.id).available && !workerOf(state, d.id));
-  const slotsLeft = need && workersPlaced(state) < workerSlots(state);
-  const tiles = freeTiles(state, 56);
-  const idle = `<div class="m-card mt-free"><div class="mt-sub">Compagnons libres (${free.length})</div>${tiles.length ? mGrid(tiles, 5) : '<small class="muted">Aucun compagnon libre</small>'}</div>`;
-  return `${slotsLeft && free.length ? mBtnGold('Poser au mieux', { action: 'bastion-autoplace', icon: 'icon_upgrade' }) : ''}${idle}${rows}`;
+  const idle = `<div class="m-card mt-free">${freeTiles(state, 56, 5)}</div>`;
+  return `${tradeTable(ui, state)}${workerButtons(ui, state, true)}${idle}${rows}`;
 }
 
 function renderBastionPhone(ui, state, now) {
@@ -943,14 +1058,14 @@ function renderBastionPhone(ui, state, now) {
       <span class="m-chip" data-gloss="gold">${coin()}<b class="num">${formatNumber(Math.floor(state.gold))}</b></span>
       <span class="m-chip" data-gloss="shards">${shard()}<b class="num">${formatNumber(state.materials.shards)}</b></span>
       <span class="m-chip" title="Niveau du Bastion : somme des niveaux">${img(`file:${ART('scene_tower')}`)}<b class="num">${bastionLevel(state)}</b></span>
-      <span class="m-chip bs-workers${canFill ? ' warn' : ''}" title="Ouvriers posés / places">👷 <b class="num">${workersPlaced(state)}/${workerSlots(state)}</b></span>
+      <span class="m-chip bs-workers${canFill ? ' warn' : slotsFull(state) ? ' full' : ''}" title="${escapeHtml(workersChipTitle(state, canFill))}">👷 <b class="num">${workersPlaced(state)}/${workerSlots(state)}</b>${!canFill && slotsFull(state) ? '<i class="bs-okmark" aria-hidden="true">✓</i>' : ''}</span>
       ${ready ? `<span class="m-chip good">${img(slotIconName('weapon'))}<b class="num">${ready}</b></span>` : ''}</div>`;
   const modes = mModes([
     { id: 'map', label: 'Carte', icon: `file:${ART('scene_tower')}`, action: 'bastion-view', value: 'map' },
     { id: 'research', label: 'Recherches', icon: `file:${ART('research_node_book')}`, action: 'bastion-view', value: 'research' },
     { id: 'workers', label: 'Ouvriers', icon: `file:${tradeArt('smith')}`, action: 'bastion-view', value: 'workers', badge: Boolean(canFill) },
   ], view);
-  const content = view === 'research' ? researchTree(ui, state, now) : view === 'workers' ? workersView(state) : villageMap(ui, state, now);
+  const content = view === 'research' ? researchTree(ui, state, now) : view === 'workers' ? workersView(ui, state) : villageMap(ui, state, now);
   // une seule fenêtre à la fois
   let sheet = '';
   if (v.bastionAgeNew) sheet = ageSheet(ui, state);
@@ -966,24 +1081,32 @@ function renderBastionPhone(ui, state, now) {
 // ---------------------------------------------------------------- v10.13 : Bastion sur PC (Carte, Ouvriers) dans le cadre du kit
 // Cadre + cartouche, modes Carte · Recherches · Ouvriers, ressources, puis 2 colonnes : la carte (ou la liste des ouvriers) et la fiche du
 // bâtiment choisi (toujours là). Le mode Recherches garde son propre écran (desk-research.css).
+// v10.39 (D) : « 7/7 » n'est pas une erreur : toutes les places sont prises (une coche verte, pas d'orange).
+function workersChipTitle(state, canFill) {
+  if (canFill) return 'Ouvriers posés / places : il en manque un';
+  if (slotsFull(state)) { const next = nextWorkerSlot(state); return `Toutes tes places d'ouvrier sont prises${next ? ` (prochaine place : ${next})` : ''}`; }
+  return 'Ouvriers posés / places';
+}
 function deskResources(state, canFill) {
   const ready = ordersReady(state).length;
   return `<div class="m-chips d-bs-res" role="group" aria-label="Tes ressources">
       <span class="m-chip" data-gloss="gold">${coin()}<b class="num">${formatNumber(Math.floor(state.gold))}</b></span>
       <span class="m-chip" data-gloss="shards">${shard()}<b class="num">${formatNumber(state.materials.shards)}</b></span>
       <span class="m-chip" title="Niveau du Bastion : somme des niveaux">${img(`file:${ART('scene_tower')}`)}<b class="num">${bastionLevel(state)}</b></span>
-      <button type="button" class="m-chip bs-workers${canFill ? ' warn' : ''}" data-action="bastion-view" data-value="workers" title="Ouvriers posés / places${canFill ? ' : il en manque un' : ''}">👷 Ouvriers <b class="num">${workersPlaced(state)}/${workerSlots(state)}</b></button>
+      <button type="button" class="m-chip bs-workers${canFill ? ' warn' : slotsFull(state) ? ' full' : ''}" data-action="bastion-view" data-value="workers" title="${escapeHtml(workersChipTitle(state, canFill))}">👷 Ouvriers <b class="num">${workersPlaced(state)}/${workerSlots(state)}</b>${!canFill && slotsFull(state) ? '<i class="bs-okmark" aria-hidden="true">✓</i>' : ''}</button>
       ${ready ? `<span class="m-chip good">${img(slotIconName('weapon'))}<b class="num">${ready}</b></span>` : ''}</div>`;
 }
 
-// Compagnons libres (ni dans l'équipe, ni en expédition, ni au travail) : leurs portraits, et « Poser au mieux » (doré seulement quand c'est l'action du mode).
-function deskFree(state, gold) {
-  const free = availableWorkers(state).filter((c) => !workerBuilding(state, c.id));
-  const need = BUILDINGS.find((d) => !d.existing && buildingAccess(state, d.id).available && !workerOf(state, d.id));
-  const slotsLeft = need && workersPlaced(state) < workerSlots(state);
-  const tiles = freeTiles(state, 56);
-  const auto = slotsLeft && free.length ? (gold ? mBtnGold('Poser au mieux', { action: 'bastion-autoplace', icon: 'icon_upgrade' }) : mBtn('Poser au mieux', { action: 'bastion-autoplace', icon: 'icon_upgrade' })) : '';
-  return `<div class="m-card d-bs-free"><div class="d-bs-sub">Compagnons libres (${free.length})${slotsLeft && free.length ? ' : pose-les dans tes bâtiments' : ''}</div>${tiles.length ? mGrid(tiles, 7) : '<small class="muted">Aucun compagnon libre</small>'}${auto}</div>`;
+// Compagnons libres (ni dans l'équipe, ni en expédition, ni au travail) : leurs portraits. v10.39 : sous la carte, les libres
+// seulement ; dans l'onglet Ouvriers, les trois groupes, le tableau des métiers et les deux boutons.
+function deskFree(ui, state, gold, view = 'map') {
+  if (view !== 'workers') {
+    const free = availableWorkers(state).filter((c) => !workerBuilding(state, c.id));
+    const fill = canPlaceWorker(state) && free.length && BUILDINGS.some((d) => !d.existing && buildingAccess(state, d.id).available && !workerOf(state, d.id));
+    const auto = fill ? (gold ? mBtnGold('Poser au mieux', { action: 'bastion-autoplace', icon: 'icon_upgrade' }) : mBtn('Poser au mieux', { action: 'bastion-autoplace', icon: 'icon_upgrade' })) : '';
+    return `<div class="m-card d-bs-free">${freeTiles(state, 56, 7, 'free')}${auto}</div>`;
+  }
+  return `${tradeTable(ui, state)}<div class="m-card bs-wpanel">${workerButtons(ui, state, gold)}${freeTiles(state, 56)}</div>`;
 }
 
 // Onglet Ouvriers : un bâtiment par ligne (image, niveau, son ouvrier et son bonus, ou « + Ouvrier » s'il en manque un).
@@ -993,8 +1116,8 @@ function deskWorkerRows(ui, state) {
     const c = w ? companionById(w) : null;
     const lv = buildingLevel(state, d.id);
     const who = c ? `<span class="d-bw">${mTile({ name: c.name, rarity: c.rarity }, { size: 48, pips: false, src: companionStill(c).match(/src="([^"]+)"/)?.[1] })}<span class="d-bwt"><b>${escapeHtml(c.name.split(/\s+/)[0])}</b><small class="good">+${workerBonus(state, c.id, d.id).totalPct} %</small></span></span>`
-      : '<span class="d-bw need"><i aria-hidden="true">⛏</i><b>+ Ouvrier</b></span>';
-    return `<button type="button" class="m-card d-brow${c ? '' : ' idle'}${ui.view.bastionSel === d.id ? ' sel' : ''}" data-action="bastion-wopen" data-value="${d.id}" aria-label="${escapeHtml(d.name)}" aria-pressed="${ui.view.bastionSel === d.id}">
+      : noWorkerCell(state, d, 'd-bw');
+    return `<button type="button" class="m-card d-brow${c ? '' : canPlaceWorker(state) ? ' idle' : ' calm'}${ui.view.bastionSel === d.id ? ' sel' : ''}" data-action="bastion-wopen" data-value="${d.id}" aria-label="${escapeHtml(d.name)}" aria-pressed="${ui.view.bastionSel === d.id}">
         <img class="px d-bimg" src="${buildingArt(state, d, lv)}" alt=""><span class="d-btxt"><b>${escapeHtml(d.name)}</b><small>Niv. ${lv < 1 ? 0 : lv}</small></span>${who}</button>`;
   }).join('');
 }
@@ -1010,8 +1133,8 @@ function renderBastionDesk(ui, state, now, view) {
   const modes = deskModes(view, canFill);
   const side = buildingSheet(ui, state, now);
   const left = view === 'workers'
-    ? `${deskFree(state, false)}<div class="d-bs-rows">${deskWorkerRows(ui, state)}</div>`
-    : `${villageMap(ui, state, now, false)}${deskFree(state, false)}`;
+    ? `${deskFree(ui, state, false, 'workers')}<div class="d-bs-rows">${deskWorkerRows(ui, state)}</div>`
+    : `${villageMap(ui, state, now, false)}${deskFree(ui, state, false)}`;
   // v10.18 (partie 5.3) : la notification sort du cadre (.m-frame est un conteneur CSS : une position fixe y restait collée en
   // haut du cadre, par-dessus l'âge et la carte) ; elle s'affiche en toast en bas de la fenêtre (src/ui/pc1018.css).
   return `<div class="m-frame d-bs d-bs-${view}" data-view="${view}">${mTitle('tab_expeditions', 'Bastion', true)}${modes}${deskResources(state, canFill)}
@@ -1093,19 +1216,50 @@ export function bastionAction(ui, action, value) {
   const a = ui.actions;
   const redraw = () => ui.invalidate();
   switch (action) {
-    case 'bastion-open': v.bastionView = 'map'; v.bastionSel = value === 'workers' ? 'forge' : value; v.bastionMore = null; redraw(); break;
-    case 'bastion-close': if (v.bastionView === 'research') v.bastionRes = null; else v.bastionSel = null; redraw(); break;
-    case 'bastion-view': v.bastionView = value; if (value === 'research') v.bastionRes = null; redraw(); break;
+    case 'bastion-open': v.bastionView = 'map'; v.bastionSel = value === 'workers' ? 'forge' : value; v.bastionMore = null; v.bastionAsk = null; redraw(); break;
+    case 'bastion-close': if (v.bastionView === 'research') v.bastionRes = null; else v.bastionSel = null; v.bastionAsk = null; redraw(); break;
+    case 'bastion-view': v.bastionView = value; v.bastionAsk = null; v.bastionReorg = false; if (value === 'research') v.bastionRes = null; redraw(); break;
     case 'bastion-pick': v.bastionSel = value; redraw(); break;
     case 'bastion-more': v.bastionMore = value; redraw(); break;
     case 'bastion-xphelp': v.bastionXpHelp = !v.bastionXpHelp; redraw(); break; // v10.32 (F)
     case 'bastion-tip': a.bastion('tip', value); break;
     case 'bastion-kick-ok': v.bastionKick = null; redraw(); break;
     case 'bastion-age-ok': v.bastionAgeNew = null; redraw(); break; // v10.12 : « Continuer » de la fiche « Nouvel âge »
-    case 'bastion-wopen': v.bastionSel = value; v.bastionMore = null; redraw(); break; // v10.12 : un bâtiment depuis l'onglet Ouvriers (on y reste)
+    case 'bastion-wopen': v.bastionSel = value; v.bastionMore = null; v.bastionAsk = null; redraw(); break; // v10.12 : un bâtiment depuis l'onglet Ouvriers (on y reste)
     case 'bastion-autoplace': a.bastion('autoplace'); break; // v10.11 (3)
     case 'bastion-goto-workers': document.querySelector('.bs-wblock')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); break;
-    case 'bastion-worker': { const [building, companion] = value.split('|'); a.bastion('worker', building, companion || null); break; }
+    case 'bastion-worker': { const [building, companion] = value.split('|'); v.bastionAsk = null; a.bastion('worker', building, companion || null); break; }
+    // v10.39 : déplacer un ouvrier qui travaille ailleurs (confirmation si son bâtiment tourne ou a un chantier)
+    case 'bastion-move': {
+      const [building, companion, from] = value.split('|');
+      if (from && workerNeed(ui.state, from).any) { v.bastionAsk = { kind: 'move', building, companion, from }; redraw(); } else { v.bastionAsk = null; a.bastion('worker', building, companion); }
+      break;
+    }
+    case 'bastion-move-ok': { const [building, companion] = value.split('|'); v.bastionAsk = null; a.bastion('worker', building, companion); break; }
+    // v10.39 : places pleines, un compagnon libre touché : « Remplacer qui ? »
+    case 'bastion-swap-ask': { const [building, companion] = value.split('|'); v.bastionAsk = { kind: 'swap', building, companion }; redraw(); break; }
+    case 'bastion-swap-ok': {
+      const [building, companion, from] = value.split('|');
+      v.bastionAsk = null;
+      removeWorker(ui.state, from); // la place se libère, puis l'action du jeu pose le nouvel ouvrier (message, son, sauvegarde)
+      a.bastion('worker', building, companion);
+      break;
+    }
+    case 'bastion-ask-cancel': v.bastionAsk = null; redraw(); break;
+    // v10.39 : « Réorganiser au mieux » : avant / après, puis confirmation
+    case 'bastion-reorg': {
+      if (!bestWorkerPlan(ui.state).changes.length) { v.bastionReorg = false; ui.toast('Tes ouvriers sont déjà au mieux.', '#9fe6ff'); } else v.bastionReorg = true;
+      redraw(); break;
+    }
+    case 'bastion-reorg-ok': {
+      const n = applyWorkerPlan(ui.state, bestWorkerPlan(ui.state));
+      v.bastionReorg = false;
+      a.bastion('seen'); // sauvegarde et redessin (le Bastion est déjà ouvert : rien d'autre ne change)
+      ui.toast(n ? `Ouvriers réorganisés : ${n} bâtiment${n > 1 ? 's' : ''} changé${n > 1 ? 's' : ''}` : 'Tes ouvriers sont déjà au mieux.', '#7fe0a0');
+      break;
+    }
+    case 'bastion-reorg-cancel': v.bastionReorg = false; redraw(); break;
+    case 'bastion-trades': v.bastionTrades = !(v.bastionTrades ?? !isPhoneUi(ui)); redraw(); break;
     case 'bastion-replace': a.bastion('replace', value); break; // v10.19 (1) : « Remplacer (…) » du bandeau de départ
     case 'bastion-autoreplace': a.bastion('autoreplace'); break; // v10.19 (1) : option du Bastion
     case 'bastion-build': a.bastion('build', value); break;
@@ -1169,13 +1323,13 @@ function workerHand(body) {
   const st = body.closest('#app')?.__ui?.state;
   if (!st?.ui || (st.ui.hints ?? []).includes('bastion-hand')) return;
   if (body.querySelector('.bs-kick, .bs-age-new') || document.querySelector('.bs-hand, #panel > .m-sheet')) return;
-  const target = body.querySelector('.bs-wcard:not(.here):not(.busy)') && body.querySelector('.bs-idle-box') ? body.querySelector('.bs-wcard:not(.here):not(.busy)') : null; // v10.31 (O) : plus de main posée sur la carte (elle cachait les noms) : le « + » rouge qui pulse suffit
+  const target = body.querySelector('.bs-wcard.st-free') && body.querySelector('.bs-idle-box:not(.calm)') ? body.querySelector('.bs-wcard.st-free') : null; // v10.39 : seulement un portrait vraiment posable // v10.31 (O) : plus de main posée sur la carte (elle cachait les noms) : le « + » rouge qui pulse suffit
   if (!target) return;
   const r = target.getBoundingClientRect();
   if (!r.width) return;
   const hand = document.createElement('div');
   hand.className = 'bs-hand';
-  hand.innerHTML = '<span class="bs-hand-finger" aria-hidden="true">👆</span><span class="bs-hand-bubble">Pose un compagnon : sans ouvrier, rien n\'avance.</span>';
+  hand.innerHTML = '<span class="bs-hand-finger" aria-hidden="true">👆</span><span class="bs-hand-bubble">Touche un portrait pour poser ce compagnon ici.</span>';
   hand.style.left = `${Math.round(r.left + r.width / 2)}px`; hand.style.top = `${Math.round(r.bottom)}px`;
   document.body.appendChild(hand);
   const done = () => { hand.remove(); if (!(st.ui.hints ?? []).includes('bastion-hand') && target.matches('.bs-wcard')) (st.ui.hints ??= []).push('bastion-hand'); };
@@ -1229,6 +1383,10 @@ export default {
     if (!body.__bsFit) { body.__bsFit = true; window.addEventListener('resize', () => { if (ui.tab === 'camp') fitMap(body); }); }
     if (ui.view.bastionView === 'research') body.querySelector('.bs-node.active, .bs-node.sel')?.scrollIntoView({ block: 'nearest' });
     showWholeMap(ui, body);
+    // v10.39 : une confirmation qui vient de s'ouvrir (déplacer, « Remplacer qui ? », réorganiser) est montrée entière
+    const ask = ui.view.bastionAsk ? `${ui.view.bastionAsk.kind}${ui.view.bastionAsk.building}${ui.view.bastionAsk.companion}` : ui.view.bastionReorg ? 'reorg' : '';
+    if (ask && body.__bsAsk !== ask) setTimeout(() => document.querySelector('#panel .bs-ask')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
+    body.__bsAsk = ask;
   },
   tick,
 };

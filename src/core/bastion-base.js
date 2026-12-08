@@ -359,6 +359,121 @@ export function dismissDeparted(state, buildingId) {
   if (b?.departed) delete b.departed[buildingId];
 }
 
+// ---------------------------------------------------------------- v10.39 : qui va dans quel bâtiment (lecture des règles)
+// Rien ici ne change une règle : ces fonctions disent au joueur ce que les règles ci-dessus font déjà.
+// Bâtiments que l'ouvrier fait tourner : sans lui, production (commandes, recherches, éclats, grimoires, essences) à
+// 50 % (WORKER_RULES.idlePct). Pour les autres, l'effet marche sans ouvrier : il ne sert qu'à faire avancer un chantier.
+export const WORKER_DRIVEN = ['forge', 'library', 'mine', 'training', 'menagerie'];
+export const workerDriven = (id) => WORKER_DRIVEN.includes(id);
+// Nom court d'un bâtiment : une seule source (data/bastion.js, champ `short`) pour la carte, les portraits et les listes.
+export const shortBuildingName = (id) => { const d = buildingDef(id); return d?.short ?? d?.name ?? ''; };
+// Bâtiments d'un métier (le +20 %), dans l'ordre d'arrivée.
+export const buildingsOfTrade = (trade) => BUILDINGS.filter((d) => d.trade === trade);
+export const slotsFull = (state) => workersPlaced(state) >= workerSlots(state);
+// Ce qu'un bâtiment perd sans ouvrier : { production, build, any }.
+export function workerNeed(state, id) {
+  const production = workerDriven(id);
+  const build = Boolean(bastionOf(state)?.buildings?.[id]?.build);
+  return { production, build, any: production || build };
+}
+// Ce que perd un bâtiment si son ouvrier part, en clair.
+export function workerLossText(state, id) {
+  const n = workerNeed(state, id);
+  if (n.production && n.build) return 'production à 50 % et chantier arrêté';
+  if (n.production) return 'production à 50 %';
+  if (n.build) return 'chantier arrêté';
+  return 'rien ne s\'arrête : son effet continue';
+}
+// Prochaine place d'ouvrier : « Bastion niveau 8 », « Âge V »… ou null (aucune).
+export function nextWorkerSlot(state) {
+  const lv = bastionLevel(state);
+  const at = WORKER_RULES.slotsAt.find((x) => x > lv);
+  if (at !== undefined) return `Bastion niveau ${at}`;
+  const nx = nextAge(state);
+  return nx ? `Âge ${nx.roman}` : null;
+}
+// Bâtiments ouverts qui ont un ouvrier (hors Expéditions).
+const openBuildings = (state) => BUILDINGS.filter((d) => !d.existing && buildingAccess(state, d.id).available).map((d) => d.id);
+// État d'un compagnon pour la fiche d'un bâtiment :
+//  'here' (y travaille), 'free' (libre, posable), 'noroom' (libre, mais toutes les places sont prises),
+//  'away' (travaille ailleurs : posable, il change de poste), 'team' / 'expedition' (non posable).
+export function workerStatus(state, companionId, buildingId) {
+  if (inTeam(state, companionId)) return 'team';
+  if (away(state, companionId)) return 'expedition';
+  const at = workerBuilding(state, companionId);
+  if (at === buildingId) return 'here';
+  if (at) return 'away';
+  return !workerOf(state, buildingId) && slotsFull(state) ? 'noroom' : 'free';
+}
+// Portraits de la fiche d'un bâtiment, dans l'ordre : celui qui y travaille, les libres (par bonus ici), ceux qui
+// travaillent ailleurs (par bonus ici), puis l'équipe et l'expédition. Places pleines : les « ailleurs » (seuls posables)
+// passent avant les libres « Pas de place ». [{ c, status, at, bonus }]
+export function workerChoices(state, buildingId) {
+  const full = !workerOf(state, buildingId) && slotsFull(state);
+  const rank = { here: 0, free: 1, noroom: full ? 3 : 1, away: 2, team: 4, expedition: 4 };
+  return UNITS.filter((c) => c.kind === 'ally' && state.companions?.owned?.[c.id] && !state.companions.owned[c.id].trial)
+    .map((c) => ({ c, status: workerStatus(state, c.id, buildingId), at: workerBuilding(state, c.id), bonus: workerBonus(state, c.id, buildingId) }))
+    .sort((x, y) => rank[x.status] - rank[y.status] || y.bonus.totalPct - x.bonus.totalPct || x.c.name.localeCompare(y.c.name));
+}
+// « Remplacer qui ? » : les ouvriers posés dans les autres bâtiments, d'abord ceux dont le départ ne coûte rien
+// (effet qui marche sans ouvrier, pas de chantier), puis chantier arrêté, puis production à 50 %. [{ building, companionId, loss, bonus }]
+export function swapCandidates(state, buildingId) {
+  const cost = (n) => (n.production ? 2 : 0) + (n.build ? 1 : 0);
+  return openBuildings(state).filter((id) => id !== buildingId && workerOf(state, id))
+    .map((id) => ({ building: id, companionId: workerOf(state, id), need: workerNeed(state, id), loss: workerLossText(state, id), bonus: workerBonus(state, workerOf(state, id), id).totalPct }))
+    .sort((x, y) => cost(x.need) - cost(y.need) || x.bonus - y.bonus);
+}
+// « Réorganiser au mieux » : le meilleur placement des compagnons qui peuvent travailler (jamais l'équipe ni l'expédition).
+// D'abord les bâtiments que l'ouvrier fait tourner et ceux qui ont un chantier en cours, chacun avec le meilleur bonus,
+// puis les autres tant qu'il reste des places. À bonus égal, l'ouvrier en place reste. Ne change rien : renvoie
+// { before, after, changes: [{ building, from, to, fromPct, toPct }] } (voir applyWorkerPlan).
+export function bestWorkerPlan(state) {
+  const open = openBuildings(state);
+  const before = Object.fromEntries(open.map((id) => [id, workerOf(state, id)]));
+  const after = Object.fromEntries(open.map((id) => [id, null]));
+  const pool = new Set(availableWorkers(state).map((c) => c.id));
+  const slots = workerSlots(state);
+  let used = 0;
+  const fill = (ids) => {
+    const left = new Set(ids);
+    while (used < slots && left.size && pool.size) {
+      let best = null;
+      for (const id of left) {
+        for (const cid of pool) {
+          const v = workerBonus(state, cid, id).totalPct + (before[id] === cid ? 0.5 : 0);
+          if (!best || v > best.v) best = { id, cid, v };
+        }
+      }
+      after[best.id] = best.cid; left.delete(best.id); pool.delete(best.cid); used += 1;
+    }
+  };
+  const first = open.filter((id) => workerNeed(state, id).any);
+  fill(first);
+  fill(open.filter((id) => !first.includes(id)));
+  const pct = (cid, id) => (cid ? workerBonus(state, cid, id).totalPct : null);
+  const changes = open.filter((id) => before[id] !== after[id])
+    .map((id) => ({ building: id, from: before[id], to: after[id], fromPct: pct(before[id], id), toPct: pct(after[id], id) }));
+  return { before, after, changes };
+}
+// Applique un plan de bestWorkerPlan (après confirmation du joueur). Renvoie le nombre de bâtiments changés.
+export function applyWorkerPlan(state, plan, now = Date.now()) {
+  const b = bastionOf(state);
+  if (!b || !plan?.after) return 0;
+  advance(state, now);
+  const ids = Object.keys(plan.after).filter((id) => b.buildings[id] && buildingAccess(state, id).available && !buildingDef(id)?.existing);
+  const next = ids.map((id) => [id, plan.after[id] && canWork(state, plan.after[id]) ? plan.after[id] : null]);
+  const kept = new Set();
+  let n = 0;
+  for (const [id] of next) b.buildings[id].worker = null;
+  for (const [id, cid] of next) {
+    if (!cid || kept.has(cid) || kept.size >= workerSlots(state)) continue;
+    b.buildings[id].worker = cid; kept.add(cid);
+    if (b.departed) delete b.departed[id];
+  }
+  for (const id of ids) if ((plan.before?.[id] ?? null) !== b.buildings[id].worker) n += 1;
+  return n;
+}
+
 // Texte de l'avertissement (toast) quand un ouvrier quitte son poste.
 export function workerNoticeText(notice) {
   const c = unit(notice.companionId);
