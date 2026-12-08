@@ -173,10 +173,10 @@ index 00000000..c60192f8
 +- `isUpgrade`, `equipBest`, `heroGains` et `compareWithEquipped` comptent maintenant les renforts hérités.
 diff --git a/_prompt-v10.39/BILAN.md b/_prompt-v10.39/BILAN.md
 new file mode 100644
-index 00000000..3f279e40
+index 00000000..a2e754e9
 --- /dev/null
 +++ b/_prompt-v10.39/BILAN.md
-@@ -0,0 +1,131 @@
+@@ -0,0 +1,141 @@
 +# Bilan v10.39.0
 +
 +**Livraison :**
@@ -305,9 +305,19 @@ index 00000000..3f279e40
 +- **Pastille Défis :** elle compte les défis jamais tentés, comme le résumé du jour.
 +- **Résumé du jour sur téléphone :** une seule ligne qui glisse sur le côté, au lieu de 2 rangées de boutons.
 +
++- **Mythiques, Astraux et Ascendants :** ils se renforcent jusqu'à +10, comme les Légendaires. Les raretés ajoutées en v10.8 n'avaient pas d'entrée dans la Forge : l'objet le plus rare ne se renforçait pas et ne pouvait rien hériter.
++  - Simulations, étapes au jour 60 : 155, 155 et 149 (phase 0 : 155, 156 et 155), donc dans les ±10 %.
++  - Renaissances : 3, 2 et 2.
++
++- **Tour des Épreuves** (l'autre mode de la petite fête) : elle se joue aussi dans la scène de l'Expédition.
++  - Décor de la région du mois, gardien de l'étage, règle de l'étage affichée.
++  - Les chiffres ne changent pas : `towerPreview` donne la même issue que `towerFight`.
++  - Captures : `captures/tour-petite-fete/`.
++- **Fin de combat de la Brèche, de la Faille et de la Tour :** « X vaincu en … » est maintenant traduit en anglais et en coréen.
++- **Tests finaux :** `npm test` complet, 1627 tests et 1 échec (`v1034-listes`, sensible à la charge). Ce test passe quand on le relance seul, avec `v1031-traductions` : 8 sur 8.
++
 +## Reste (non corrigé)
-+- **Mythiques :** `maxUpgrades` vaut 0. Ils ne se renforcent pas, donc ils n'ont aucun renfort à hériter. Ce n'est pas un bug.
-+- **Tour des Épreuves** (l'autre mode de la petite fête) : non touchée.
++- Rien, en dehors des 3 points « À décider » ci-dessus (Renaissances, améliorations par session, Expédition), laissés tels quels à ta demande.
 diff --git a/_prompt-v10.39/BRIEF-AGENTS.md b/_prompt-v10.39/BRIEF-AGENTS.md
 new file mode 100644
 index 00000000..be683571
@@ -38673,10 +38683,10 @@ z{v25JuM|Fn#BXnJL9W#a2w-bRK`W%^gFMG}LOeg!5WhC*L>zUqoU`RQiw~CC3y%2!
 ysBBmF213kRHt(&kUBF&6-gQEH7}OqE4xfGcdz7<m-~-SgfH1vqrt*|$!v6u{m;zM*
 
 diff --git a/docs/RELEASE_NOTES.md b/docs/RELEASE_NOTES.md
-index 4c302c1f..eba126a3 100644
+index 4c302c1f..8b4d7f29 100644
 --- a/docs/RELEASE_NOTES.md
 +++ b/docs/RELEASE_NOTES.md
-@@ -1,6 +1,18 @@
+@@ -1,6 +1,19 @@
  <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
  
 -## Ascendrya v10.38.0 — Nouveaux cadres de menus, fenêtres qui ne sautent plus
@@ -38687,7 +38697,8 @@ index 4c302c1f..eba126a3 100644
 +- **Bastion** : on voit où travaille chaque ouvrier, ce que perd un bâtiment quand on le déplace, le métier conseillé, « Remplacer qui ? » quand les places sont pleines et « Réorganiser au mieux ». Les bâtiments s'arrêtent au niveau 10 (avant, le chantier 10 → 11 coûtait sans rien donner) ; l'Âge V s'ouvre à Bastion niveau 100.
 +- **Grand événement** : tuile Brèche et onglet Défis, mêmes pastilles sur la page et le hub, résumé du jour, 5 meilleurs essais du World Boss du mois, Brèche aux monstres de la région, or qui suit ta progression, courbe de l'Expédition revue (environ 20 étapes le 1er jour). « Préparer l'équipe » compose l'équipe du défi.
 +- **Compagnons** : Bram, Hivria, Ysolde et Nouki redessinés au style des autres ; Ysolde et Nouki ont aussi leurs propres sprites de combat ; éveils recadrés avec leur liseré, plus jamais de case vide au niveau 20 (aussi sur l'écran Équipement du téléphone).
-+- **Faille de la petite fête** : elle se joue dans la scène de l'Expédition, contre les monstres de la région du mois.
++- **Petite fête** : la Faille et la Tour des Épreuves se jouent dans la scène de l'Expédition, avec le décor et les monstres de la région du mois.
++- **Mythiques, Astraux et Ascendants** : ils se renforcent maintenant à la Forge jusqu'à +10, comme les Légendaires.
 +- **Confort** : fenêtres Reliques et Récompenses plus larges sur PC, noms entiers sur les cartes d'invocation, flèche en bas du récapitulatif de course.
 +
 +<details>
@@ -38696,7 +38707,7 @@ index 4c302c1f..eba126a3 100644
  
  - **Nouveaux cadres** : boutons en relief, contours épais, titres détourés sur une plaque dorée, onglets du haut bleus (l'onglet choisi en jaune), ✕ rouge sur le coin du panneau, barre du bas avec l'onglet choisi qui ressort. Sur PC et téléphone.
  - **Écran Équipement (téléphone)** : panneau crème, cases d'objets aux couleurs de leur rareté, écart de puissance sous chaque objet du sac, bouton principal vert.
-@@ -8,6 +20,8 @@
+@@ -8,6 +21,8 @@
  - **La fiche ne saute plus** : elle ne remonte plus toute seule quand on descend dedans, et ne clignote plus ni ne se décale après « Améliorer ».
  - **Coûts et onglets du haut** : « 12 M/18,4 K » n'est plus coupé ; les onglets du haut restent lisibles sur un téléphone étroit.
  
@@ -39129,6 +39140,32 @@ index 69b6b301..42470b05 100644
 -  return { wave: w, given: grantReward(state, give) };
 +  return { wave: w, given: grantReward(state, festScaleGive(state, give)) }; // v10.39 : or à l'échelle du joueur
  }
+diff --git a/src/core/event-tower.js b/src/core/event-tower.js
+index 30584eb9..eb6927cc 100644
+--- a/src/core/event-tower.js
++++ b/src/core/event-tower.js
+@@ -139,6 +139,21 @@ export function towerFight(state, power, now = liveNow()) {
+   if (n >= T.floors) out.end = endClimb(rec, t);
+   return out;
+ }
++// v10.39 : aperçu du combat de l'étage en cours, SANS rien changer : mêmes calculs que towerFight (même issue).
++// { floor, floors, level, seconds, need, have, win, rule, boss } ou null (pas d'ascension en cours).
++export function towerPreview(state, power, now = liveNow()) {
++  const f = secondary(now, 'tower');
++  if (!f || !modeReady('tower') || !(power?.dps >= 0)) return null;
++  const t = towerRec(festEnsure(state, f), now);
++  if (!t.run) return null;
++  const n = t.run.floor;
++  const rule = towerFloorRule(f.id, n);
++  const level = towerFloorLevel(state, n);
++  const seconds = towerSeconds(rule);
++  const need = power.hpOf(level) * rule.hp;
++  const have = power.dps * seconds * rule.dmg;
++  return { floor: n, floors: T.floors, level, seconds, need, have, win: have >= need, rule, boss: towerFloorBoss(n) };
++}
+ export function towerQuit(state, now = liveNow()) {
+   const f = secondary(now, 'tower');
+   if (!f) return null;
 diff --git a/src/core/fest.js b/src/core/fest.js
 index bfb4ca64..498dc6d9 100644
 --- a/src/core/fest.js
@@ -40153,6 +40190,19 @@ index 3aac2471..267dbdb7 100644
    return state;
  }
  
+diff --git a/src/data/balance.js b/src/data/balance.js
+index d5f57453..b0d2a25b 100644
+--- a/src/data/balance.js
++++ b/src/data/balance.js
+@@ -350,7 +350,7 @@ export const BALANCE = {
+     targetReroll: { epic: { gear: 100, accessory: 140 }, legendary: { gear: 60, accessory: 80 } },
+     targetRerollExcluded: ['dropChance'], // additif (core/combat.js) : changerait toute l'échelle du butin
+     // Amélioration d'un objet : chaque niveau augmente une de ses statistiques (au hasard) de 12 %.
+-    maxUpgrades: { common: 5, rare: 5, epic: 10, legendary: 10 },
++    maxUpgrades: { common: 5, rare: 5, epic: 10, legendary: 10, mythic: 10, astral: 10, ascendant: 10 }, // v10.39 : les raretés de la v10.8 (Mythique et au-delà) se renforcent comme les Légendaires (avant : 0, l'objet le plus rare ne se renforçait pas)
+     upgradeBoostPct: 12,
+     upgradeGoldKills: 6, // coût en or = 6 × (niveau + 1) × l'or d'un ennemi au niveau de l'objet
+     upgradeShards: 2, // éclats = 2 × (niveau + 1)
 diff --git a/src/data/bastion.js b/src/data/bastion.js
 index f2a3522a..a9ce933e 100644
 --- a/src/data/bastion.js
@@ -40346,10 +40396,10 @@ index 3e4b5573..ee019d21 100644
 +}
 +detectPendingArt();
 diff --git a/src/i18n/en-1014.js b/src/i18n/en-1014.js
-index f898acb4..13a2d01c 100644
+index f898acb4..6576fa09 100644
 --- a/src/i18n/en-1014.js
 +++ b/src/i18n/en-1014.js
-@@ -132,7 +132,58 @@ export const EXACT_1014 = {
+@@ -132,7 +132,60 @@ export const EXACT_1014 = {
    'Légendaire garanti dans 100 invocations': 'Legendary guaranteed within 100 summons',
  };
  
@@ -40402,13 +40452,15 @@ index f898acb4..13a2d01c 100644
 +  [/^(\d+) missions? à récupérer$/, (m) => `${m[1]} mission${plural(m[1])} to claim`],
 +  [/^Brèche · palier (\d+)\/(\d+)$/, (m) => `Breach · floor ${m[1]}/${m[2]}`],
 +  [/^Faille · palier (\d+)\/(\d+)$/, (m) => `Rift · floor ${m[1]}/${m[2]}`], // v10.39 : Faille de la petite fête dans la scène de l'Expédition
++  [/^Tour · étage (\d+)\/(\d+)$/, (m) => `Tower · floor ${m[1]}/${m[2]}`], // v10.39
++  [/^Gardien de l'étage (\d+)$/, (m) => `Floor ${m[1]} guardian`],
 +  [/^Gardien du palier (\d+)$/, (m) => `Floor ${m[1]} guardian`],
 +  [/^Vaincre le gardien en (\d+) s · défaite : −1 cœur \((\d+) restants?\)$/, (m) => `Defeat the guardian in ${m[1]} s · defeat: −1 heart (${m[2]} left)`],
 +  [/^−1 cœur : encore (\d+) cœurs?\.$/, (m) => `−1 heart: ${m[1]} left.`],
    // ---- temps
    [/^(\d+) j (\d+) h$/, (m) => `${m[1]}d ${m[2]}h`],
    [/^(\d+) h (\d{2})$/, (m) => `${m[1]}h ${m[2]}m`],
-@@ -180,7 +231,9 @@ export const patterns1014 = (lookup = () => null) => { LK = lookup; return [
+@@ -180,7 +233,9 @@ export const patterns1014 = (lookup = () => null) => { LK = lookup; return [
    [/^(\d+) entrées? sur (\d+)$/, (m) => `${m[1]} of ${m[2]} entries`],
    [/^(\d+) cœurs?$/, (m) => `${m[1]} heart${plural(m[1])}`],
    [/^Palier (\d+)\/(\d+)$/, (m) => `Floor ${m[1]}/${m[2]}`],
@@ -40445,13 +40497,18 @@ index 8c9ff0ce..67cdd6d4 100644
      P("#/# boss découverts · pouvoirs actifs #/#", "$1/$2 bosses discovered · active powers $3/$4"),
      P("#/# paliers · bonus permanent +# % dégâts et +# % or", "$1/$2 tiers · permanent bonus +$3% damage and +$4% gold"),
 diff --git a/src/i18n/en-971.js b/src/i18n/en-971.js
-index b5ecb26d..5b2fbded 100644
+index b5ecb26d..25f92b4f 100644
 --- a/src/i18n/en-971.js
 +++ b/src/i18n/en-971.js
-@@ -1,6 +1,95 @@
+@@ -1,6 +1,100 @@
  // v9.7.1 : anglais du cadrage, du sac de butin et des menus allégés. Branché à la fin de ./en.js.
  let LK = () => null;
  export const EXACT_971 = {
++  "vaincu en": "defeated in",
++  "moins d'une seconde": "less than a second",
++  "Gardien trop solide : l'ascension s'arrête.": "Guardian too strong: the climb ends.",
++  "PV restants du gardien :": "Guardian HP left:",
++  "Défaite : l'ascension s'arrête.": "Defeat: the climb ends.",
 +  "son effet marche quand même. Toutes tes places sont prises.": "its effect still works. All your slots are taken.",
 +  "bon métier, +20 %": "good trade, +20%",
 +  "(bon métier, +20 %)": "(good trade, +20%)",
@@ -40545,10 +40602,10 @@ index b5ecb26d..5b2fbded 100644
    ": les cartes devant encaissent, celles derrière frappent. Touche une case pour la changer.": ": front cards take the hits, back cards strike. Tap a slot to change it.",
    "Aucun compagnon en route : envoie-en un !": "No companion on the road: send one!",
 diff --git a/src/i18n/ko-1014.js b/src/i18n/ko-1014.js
-index be95b551..2d12f0b9 100644
+index be95b551..1843ba03 100644
 --- a/src/i18n/ko-1014.js
 +++ b/src/i18n/ko-1014.js
-@@ -127,7 +127,58 @@ export const EXACT_1014 = {
+@@ -127,7 +127,60 @@ export const EXACT_1014 = {
    'Légendaire garanti dans 100 invocations': '100회 소환 안에 전설 확정',
  };
  
@@ -40601,13 +40658,15 @@ index be95b551..2d12f0b9 100644
 +  [/^(\d+) missions? à récupérer$/, (m) => `받을 미션 ${m[1]}개`],
 +  [/^Brèche · palier (\d+)\/(\d+)$/, (m) => `틈새 · ${m[1]}/${m[2]}층`],
 +  [/^Faille · palier (\d+)\/(\d+)$/, (m) => `균열 · ${m[1]}/${m[2]}층`], // v10.39
++  [/^Tour · étage (\d+)\/(\d+)$/, (m) => `탑 · ${m[1]}/${m[2]}층`], // v10.39
++  [/^Gardien de l'étage (\d+)$/, (m) => `${m[1]}층 수호자`],
 +  [/^Gardien du palier (\d+)$/, (m) => `${m[1]}층 수호자`],
 +  [/^Vaincre le gardien en (\d+) s · défaite : −1 cœur \((\d+) restants?\)$/, (m) => `${m[1]}초 안에 수호자 격파 · 패배: 하트 −1 (${m[2]}개 남음)`],
 +  [/^−1 cœur : encore (\d+) cœurs?\.$/, (m) => `하트 −1: ${m[1]}개 남았어요.`],
    // ---- 시간
    [/^(\d+) j (\d+) h$/, (m) => `${m[1]}일 ${m[2]}시간`],
    [/^(\d+) h (\d{2})$/, (m) => `${m[1]}시간 ${m[2]}분`],
-@@ -175,7 +226,9 @@ export const patterns1014 = (lookup = () => null) => { LK = lookup; return [
+@@ -175,7 +228,9 @@ export const patterns1014 = (lookup = () => null) => { LK = lookup; return [
    [/^(\d+) entrées? sur (\d+)$/, (m) => `입장권 ${m[2]}개 중 ${m[1]}개`],
    [/^(\d+) cœurs?$/, (m) => `하트 ${m[1]}개`],
    [/^Palier (\d+)\/(\d+)$/, (m) => `${m[1]}/${m[2]}층`],
@@ -40644,13 +40703,18 @@ index 1eddeb9d..7257669f 100644
      P("#/# boss découverts · pouvoirs actifs #/#", "보스 $1/$2 발견 · 활성 능력 $3/$4"),
      P("#/# paliers · bonus permanent +# % dégâts et +# % or", "단계 $1/$2 · 영구 보너스 피해 +$3%, 골드 +$4%"),
 diff --git a/src/i18n/ko-971.js b/src/i18n/ko-971.js
-index da0d45ca..f17422ec 100644
+index da0d45ca..c0c8f3d9 100644
 --- a/src/i18n/ko-971.js
 +++ b/src/i18n/ko-971.js
-@@ -1,6 +1,96 @@
+@@ -1,6 +1,101 @@
  // v9.7.1 : 한국어 — 화면 구도, 전리품 가방, 간소화된 메뉴. ./ko.js 끝에 연결.
  let LK = () => null;
  export const EXACT_971 = {
++  "vaincu en": "처치 시간",
++  "moins d'une seconde": "1초 미만",
++  "Gardien trop solide : l'ascension s'arrête.": "수호자가 너무 강해요: 등반이 끝나요.",
++  "PV restants du gardien :": "남은 수호자 체력:",
++  "Défaite : l'ascension s'arrête.": "패배: 등반이 끝나요.",
 +  "son effet marche quand même. Toutes tes places sont prises.": "효과는 그대로 작동해요. 자리가 모두 찼어요.",
 +  "bon métier, +20 %": "잘 맞는 직업, +20%",
 +  "(bon métier, +20 %)": "(잘 맞는 직업, +20%)",
@@ -41222,25 +41286,27 @@ index c77d32b7..249573f1 100644
  }
  
 diff --git a/src/ui/fest-battle.js b/src/ui/fest-battle.js
-index 0b547de2..91393ce2 100644
+index 0b547de2..73b30c33 100644
 --- a/src/ui/fest-battle.js
 +++ b/src/ui/fest-battle.js
-@@ -10,7 +10,7 @@ import { FEST_RULES } from '../data/fest.js';
+@@ -10,8 +10,9 @@ import { FEST_RULES } from '../data/fest.js';
  import { EXPEDITION } from '../data/event-relics.js';
  import { ZONES } from '../data/zones.js';
  import { grandBoss } from '../data/grand-bosses.js';
 -import { currentFest, festFightPreview, festRecord } from '../core/fest.js';
-+import { currentFest, festFightPreview, festRecord, riftHostOf, riftPreview } from '../core/fest.js'; // v10.39 : riftPreview (la Brèche montrée comme l'Expédition)
++import { currentFest, festFightPreview, festRecord, riftHostOf, riftPreview, riftZoneOf } from '../core/fest.js'; // v10.39 : riftPreview (la Brèche montrée comme l'Expédition)
  import { challengePreview, challengeStatus } from '../core/event-challenges.js';
++import { towerPreview } from '../core/event-tower.js'; // v10.39 : Tour des Épreuves
  import { expeditionStatus } from '../core/event-expedition.js';
  import { bossesForStage, enemyStats } from '../core/combat.js';
-@@ -34,12 +34,29 @@ export const festBattleOpen = () => Boolean(open);
+ import { computeHeroStats } from '../core/stats.js';
+@@ -34,12 +35,40 @@ export const festBattleOpen = () => Boolean(open);
  // Combat à montrer : { kind: 'stage', n } ou { kind: 'challenge', id }. Renvoie la fiche, ou { error }.
  export function festBattleSpec(state, spec, now = undefined) {
    const f = currentFest(now);
 -  if (!f || f.kind !== 'grand') return { error: 'closed' };
 +  // v10.39 : la Faille de la petite fête (secondaire en mode Brèche) se joue aussi dans cette scène (décor et monstres du mois)
-+  if (!f || (f.kind !== 'grand' && !(f.kind === 'light' && spec.kind === 'rift'))) return { error: 'closed' };
++  if (!f || (f.kind !== 'grand' && !(f.kind === 'light' && (spec.kind === 'rift' || spec.kind === 'tower')))) return { error: 'closed' };
    if (f.phase !== 'play') return { error: 'pause' };
 +  const host = riftHostOf(f); // grand événement du même mois pour la petite fête (région, dessins)
    const per = FEST_RULES.map.stagesPerRegion;
@@ -41263,32 +41329,47 @@ index 0b547de2..91393ce2 100644
 +      wave: p.foes.length - 1, waveTypes: p.foes.filter((x) => x !== main).map((x) => x.id), hearts,
 +      zone: zi >= 0 ? zi : zone, level: p.level, seconds: p.seconds, need: p.need, have: p.have, win: p.win, stars: false, f, host };
 +  }
++  // v10.39 : TOUR DES ÉPREUVES de la petite fête dans la même scène : décor de la région du mois, gardien de l'étage et sa règle.
++  // Issue : celle de towerFight (towerPreview fait les mêmes calculs).
++  if (spec.kind === 'tower') {
++    const p = towerPreview(state, power, now);
++    if (!p) return { error: 'state' };
++    const ri = Math.min(2, Math.floor(((p.floor - 1) * 3) / Math.max(1, p.floors)));
++    const zi = ZONES.findIndex((z) => z.id === riftZoneOf(f)?.id);
++    return { kind: 'tower', floor: p.floor, title: `Tour · étage ${p.floor}/${p.floors}`, sub: host.regions?.[ri] ?? '', region: host.regions?.[ri] ?? '', art: host.art?.regions?.[ri] ?? null, ground: REGION_GROUND[ri],
++      guardian: { type: p.boss.id, boss: true, name: p.boss.name, rank: `Gardien de l'étage ${p.floor}` }, rule: p.rule,
++      zone: zi >= 0 ? zi : zone, level: p.level, seconds: p.seconds, need: p.need, have: p.have, win: p.win, stars: false, f, host };
++  }
    if (spec.kind === 'challenge') {
      const st = challengeStatus(state, now);
      const c = st?.list.find((x) => x.id === spec.id);
-@@ -78,7 +95,7 @@ function hudHtml(s) {
+@@ -78,7 +107,7 @@ function hudHtml(s) {
        <div class="fb-end hidden" role="dialog" aria-modal="true" aria-label="Bilan du combat"></div></div>
      <footer class="fb-foot">
        <span class="fb-track" aria-hidden="true"><i class="fb-track-fill"></i>${cuts}</span>
 -      <span class="fb-rule">${s.stars ? `3 étoiles si le gardien tombe en moins de ${Math.round(s.seconds * EXPEDITION.starCuts[0])} s, 2 en moins de ${Math.round(s.seconds * EXPEDITION.starCuts[1])} s` : `Vaincre le gardien en ${Math.round(s.seconds)} s`}</span>
-+      <span class="fb-rule">${s.stars ? `3 étoiles si le gardien tombe en moins de ${Math.round(s.seconds * EXPEDITION.starCuts[0])} s, 2 en moins de ${Math.round(s.seconds * EXPEDITION.starCuts[1])} s` : s.kind === 'rift' ? `Vaincre le gardien en ${Math.round(s.seconds)} s · défaite : −1 cœur (${s.hearts} ${s.hearts > 1 ? 'restants' : 'restant'})` : `Vaincre le gardien en ${Math.round(s.seconds)} s`}</span>
++      <span class="fb-rule">${s.stars ? `3 étoiles si le gardien tombe en moins de ${Math.round(s.seconds * EXPEDITION.starCuts[0])} s, 2 en moins de ${Math.round(s.seconds * EXPEDITION.starCuts[1])} s` : s.kind === 'rift' ? `Vaincre le gardien en ${Math.round(s.seconds)} s · défaite : −1 cœur (${s.hearts} ${s.hearts > 1 ? 'restants' : 'restant'})` : s.kind === 'tower' ? `<b>${escapeHtml(s.rule.name)}</b> <span>${escapeHtml(s.rule.text)}</span> <span>Défaite : l'ascension s'arrête.</span>` : `Vaincre le gardien en ${Math.round(s.seconds)} s`}</span>
        <button type="button" class="m-btn fb-skip">Passer <small>(Échap)</small></button>
      </footer></div>`;
  }
-@@ -89,6 +106,7 @@ function endHtml(s, sim, r) {
+@@ -88,7 +117,9 @@ function endHtml(s, sim, r) {
+   const won = Boolean(r?.won);
    const lines = [];
    if (r?.error) lines.push(`<p class="fb-end-msg">${escapeHtml(r.problem ?? (r.error === 'pause' ? 'Échange en cours : les combats sont fermés.' : 'Combat impossible pour le moment.'))}</p>`);
-   else if (won) lines.push(`<p class="fb-end-msg">${escapeHtml(s.guardian.name)} vaincu ${(sim.realKill ?? sim.fought) < 1 ? 'en <b>moins d\'une seconde</b>' : `en <b class="num">${fmtS(sim.realKill ?? sim.fought)}</b>`}</p>`);
+-  else if (won) lines.push(`<p class="fb-end-msg">${escapeHtml(s.guardian.name)} vaincu ${(sim.realKill ?? sim.fought) < 1 ? 'en <b>moins d\'une seconde</b>' : `en <b class="num">${fmtS(sim.realKill ?? sim.fought)}</b>`}</p>`);
++  else if (won) lines.push(`<p class="fb-end-msg"><b>${escapeHtml(s.guardian.name)}</b> <span>vaincu en</span> ${(sim.realKill ?? sim.fought) < 1 ? '<b>moins d\'une seconde</b>' : `<b class="num">${fmtS(sim.realKill ?? sim.fought)}</b>`}</p>`); // v10.39 : nom, phrase et durée en morceaux séparés (traduisibles)
++  else if (s.kind === 'tower') lines.push(`<p class="fb-end-msg">Gardien trop solide : l'ascension s'arrête.</p><small class="fb-end-sub">PV restants du gardien : <b class="num">${Math.round(sim.frac * 100)} %</b></small>`); // v10.39
 +  else if (s.kind === 'rift') lines.push(`<p class="fb-end-msg">Il restait <b class="num">${Math.round(sim.frac * 100)} %</b> des PV du gardien. ${r?.end ? 'Plus de cœur : la course s\'arrête.' : `−1 cœur : encore <b class="num">${Math.max(0, r?.hearts ?? 0)}</b> ${(r?.hearts ?? 0) > 1 ? 'cœurs' : 'cœur'}.`}</p>`); // v10.39
    else lines.push(`<p class="fb-end-msg">Il restait <b class="num">${Math.round(sim.frac * 100)} %</b> des PV du gardien. Renforce ton équipe et reviens.</p>`);
    let stars = '';
    if (s.stars && won && !r.error) {
-@@ -97,13 +115,15 @@ function endHtml(s, sim, r) {
+@@ -97,13 +128,16 @@ function endHtml(s, sim, r) {
      stars = `${starRow(got, 'big')}<small class="fb-end-sub">${r.stars?.gained ? `+${r.stars.gained} étoile${r.stars.gained > 1 ? 's' : ''}` : best >= 3 ? 'Étape maîtrisée : 3 étoiles' : `Meilleur score : ${best}/3 étoiles`}</small>`;
    }
    const gifts = [];
 +  if (won && s.kind === 'rift' && r.coins) gifts.push(`<span class="fb-gift">${festCoin(f)}<b class="num">+${formatNumber(r.coins)}</b><small>${escapeHtml(f.currency)}</small></span>`); // v10.39 : Brèche
 +  if (won && s.kind === 'rift' && r.given && Object.keys(r.given).length) gifts.push(`<span class="fb-gift">${festGive(r.given)}</span><small class="fb-end-sub">Première fois au palier ${r.floor}</small>`);
++  if (won && s.kind === 'tower' && r.coins) gifts.push(`<span class="fb-gift">${festCoin(f)}<b class="num">+${formatNumber(r.coins)}</b><small>${escapeHtml(f.currency)}</small></span>`); // v10.39 : Tour
    if (won && r.reward?.coins) gifts.push(`<span class="fb-gift">${festCoin(f)}<b class="num">+${formatNumber(r.reward.coins)}</b><small>${escapeHtml(f.currency)}</small></span>`);
    if (won && r.reward?.given && Object.keys(r.reward.given).length) gifts.push(`<span class="fb-gift">${festGive(r.reward.given)}</span>`);
    if (won && r.relic) gifts.push(`<span class="fb-gift">${img('icon_chest')}<small>Relique : ${escapeHtml(r.relic.name ?? '')}</small></span>`);
@@ -41296,11 +41377,11 @@ index 0b547de2..91393ce2 100644
    if (won && (r.replay || r.again)) gifts.push(`<small class="fb-end-sub">${r.again ? 'Défi déjà réussi : récompense déjà reçue' : 'Étape déjà franchie : pas de monnaie, seulement les étoiles'}</small>`);
    const title = r?.error ? 'Combat annulé' : won ? 'Victoire !' : 'Défaite';
 -  const btns = won || r?.error ? '<button type="button" class="m-btn-gold fb-close">Continuer</button>'
-+  const btns = won || r?.error || s.kind === 'rift' ? '<button type="button" class="m-btn-gold fb-close">Continuer</button>'
++  const btns = won || r?.error || s.kind === 'rift' || s.kind === 'tower' ? '<button type="button" class="m-btn-gold fb-close">Continuer</button>'
      : '<button type="button" class="m-btn fb-up">Améliorer le héros ›</button><button type="button" class="m-btn-gold fb-close">Retour</button>';
    return `<div class="fb-end-card ${won ? 'win' : 'lose'}"><b class="fb-end-title">${title}</b>${stars}${lines.join('')}${gifts.length ? `<div class="fb-gifts">${gifts.join('')}</div>` : ''}<div class="fb-end-btns">${btns}</div></div>`;
  }
-@@ -117,7 +137,8 @@ export function openFestBattle(ui, spec, hooks = {}) {
+@@ -117,7 +151,8 @@ export function openFestBattle(ui, spec, hooks = {}) {
    const root = ui.root ?? document.getElementById('app');
    const calm = reduceMotion();
    const phone = Boolean(root?.classList?.contains('m-phone'));
@@ -41310,7 +41391,7 @@ index 0b547de2..91393ce2 100644
    preloadFestBattle([s.art]);
    const el = document.createElement('div');
    el.className = `fb-overlay fb-kind-${s.kind}${calm ? ' fb-calm' : ''}`;
-@@ -127,7 +148,8 @@ export function openFestBattle(ui, spec, hooks = {}) {
+@@ -127,7 +162,8 @@ export function openFestBattle(ui, spec, hooks = {}) {
    root.querySelector('.fest-hub')?.classList.add('fh-recede');
    const q = (sel) => el.querySelector(sel);
    const canvas = q('.fb-canvas');
@@ -41320,12 +41401,12 @@ index 0b547de2..91393ce2 100644
    const scene = new FestBattleScene(canvas, sim, { calm, art: s.art, ground: s.ground, phone, world });
    const ctx = { el, sim, scene, s, raf: 0, acc: 0, last: 0, ended: false, result: null, lag: 1 };
    open = ctx;
-@@ -160,7 +182,7 @@ export function openFestBattle(ui, spec, hooks = {}) {
+@@ -160,7 +196,7 @@ export function openFestBattle(ui, spec, hooks = {}) {
      cancelAnimationFrame(ctx.raf);
      ctx.raf = 0;
      // La récompense : une seule fois, par l'action habituelle (mêmes règles que le calcul instantané d'avant).
 -    const r = s.kind === 'challenge' ? ui.actions.festChallenge(s.id) : ui.actions.festFight(s.n);
-+    const r = s.kind === 'rift' ? ui.actions.riftFight(true) /* v10.39 */ : s.kind === 'challenge' ? ui.actions.festChallenge(s.id) : ui.actions.festFight(s.n);
++    const r = s.kind === 'tower' ? ui.actions.eventTowerFight() /* v10.39 */ : s.kind === 'rift' ? ui.actions.riftFight(true) /* v10.39 */ : s.kind === 'challenge' ? ui.actions.festChallenge(s.id) : ui.actions.festFight(s.n);
      ctx.result = r;
      q('.fb-skip').classList.add('hidden');
      hud(0);
@@ -42502,7 +42583,7 @@ index 07d88910..9b5f3f9c 100644
  @media (min-width: 900px) {
    #panel-body { font-size: 15px; }
 diff --git a/src/ui/ui.js b/src/ui/ui.js
-index 43311d8c..76ddab65 100644
+index 43311d8c..7907994f 100644
 --- a/src/ui/ui.js
 +++ b/src/ui/ui.js
 @@ -7,7 +7,7 @@ import { survivalEnd } from './event-survival.js'; // v10.23 lot C-3
@@ -42533,7 +42614,18 @@ index 43311d8c..76ddab65 100644
  import { playSurvivalRun } from './survival-arena.js'; // v10.31 M : Survie sur une vraie carte // v10.24.4 : combats visibles (Brèche, Survie)
  import { survivalStatus } from '../core/event-survival.js'; // v10.24.4
  import { rewardsHtml as eventRewardsHtml } from './event-page.js';
-@@ -1384,7 +1387,17 @@ export class UI {
+@@ -1351,6 +1354,10 @@ export class UI {
+         if (op === 'claim') { const r = a.eventTowerClaim(Number(arg)); if (r) this.chestReveal(r.given, `Tour des Épreuves · étage ${r.at}`); break; }
+         if (op === 'start') { a.eventTowerStart(); break; }
+         if (op === 'quit') { const r = a.eventTowerQuit(); if (r) towerEnd(this, r); break; }
++        if (op === 'fight' && this.festHub && !festBattleOpen()) { // v10.39 : l'étage se joue dans la scène de l'Expédition ; la fin d'ascension ouvre toujours « Ascension terminée »
++          const ob = openFestBattle(this, { kind: 'tower' }, { done: (r0) => { if (r0?.end) towerEnd(this, r0.end); this.invalidate(); renderFestHub(this); } });
++          if (!ob?.error) { renderFestHub(this); break; }
++        }
+         if (op === 'fight') { const r = a.eventTowerFight(); if (r?.error === 'pause') this.toast('Échange en cours : la Tour est fermée.'); if (r?.end) towerEnd(this, r.end); }
+         break;
+       }
+@@ -1384,7 +1391,17 @@ export class UI {
        case 'fest-hub-close': closeFestHub(this); this.invalidate(); break;
        case 'rift-start': if (el.closest('#modal')) this.closeModal(); a.riftStart(); break;
        case 'rift-fight': { // v10.14.1 : fin de course → fenêtre « Brèche terminée » (palier, record, « Encore une fois »)
@@ -42552,7 +42644,7 @@ index 43311d8c..76ddab65 100644
          const r = a.riftFight(true);
          if (!r || r.error) break;
          const after = () => {
-@@ -1427,7 +1440,7 @@ export class UI {
+@@ -1427,7 +1444,7 @@ export class UI {
        case 'fest-go':
          if (el.closest('#modal')) this.closeModal();
          if (String(value).startsWith('hub:')) { festHubTab(this, String(value).slice(4)); break; } // v10.23 lot C-5 : « Aller » vers une partie de l'événement
@@ -42561,7 +42653,7 @@ index 43311d8c..76ddab65 100644
        case 'fest-fold': foldMissions(value); renderFestHub(this); break;
        // v10.23 lot C-5 : onglets des missions et « Tout récupérer » de l'onglet
        case 'fest-missions-tab': festMissionsTab(value); renderFestHub(this); break;
-@@ -1436,7 +1449,7 @@ export class UI {
+@@ -1436,7 +1453,7 @@ export class UI {
        case 'fest-run': festHubAction(this, 'fest-run', value); break; // v10.28.0 B2 : course continue de l'Expédition
        case 'fest-fight': festHubAction(this, 'fest-fight', value); break; // v10.27.0 (B1) : vrai combat à l'écran (fest-battle.js)
        case 'fest-chain': { const r = a.festChain(Number(value)); if (r && this.festHub) this.festHub.lost = { n: Number(value) + (r.won ?? 0), at: Date.now() }; this.invalidate(); break; } // la chaîne s'arrête sur le gardien trop solide
@@ -42570,7 +42662,7 @@ index 43311d8c..76ddab65 100644
        case 'fest-boss':
          openWorldBoss(this.state, { start: () => a.festBossStart(), finish: (setup, r) => { const res = a.festBossFinish(setup, r); if (res && this.festHub) this.festHub.bossReport = res; return res; }, left: () => a.festBossLeft(), closed: () => this.invalidate() });
          break;
-@@ -1816,6 +1829,7 @@ export class UI {
+@@ -1816,6 +1833,7 @@ export class UI {
      if (action === 'cinematics') this.actions.setCinematics(el.checked);
      if (action === 'screen-shake') this.actions.setShake(el.checked); // v9.3.9
      if (action === 'simple-mode') this.actions.setSimple(el.checked); // v9.7.1 (lot 5)
@@ -42578,7 +42670,7 @@ index 43311d8c..76ddab65 100644
      if (action === 'combat-assist') this.actions.setCombatAssist(el.value); // v9.7.1 (lot 2)
      if (action === 'auto-equip') this.actions.setAutoEquip(el.checked); // v10.9 (7 ter)
      if (action === 'skill-names') this.actions.setSkillNames(el.checked); // v9.7.1 (lot A)
-@@ -2079,6 +2093,7 @@ export class UI {
+@@ -2079,6 +2097,7 @@ export class UI {
          this.banner(`Vaincu… retour à l'étape ${stageLabel(event.to)}`, 'lose');
          // v9.9 (K4) : défaite contre un boss d'étape → Conseil du mentor (au plus une fois toutes les 3 minutes).
          if (event.boss && performance.now() - (this.mentorAt ?? -1e9) > 180000) { this.mentorAt = performance.now(); setTimeout(() => this.mentorScreen('Défaite', `Record : étape ${stageLabel(state.maxStage)}`), 1500); }
@@ -42586,7 +42678,7 @@ index 43311d8c..76ddab65 100644
          this.news(state?.autoAdvance === false ? 'Le héros reste sur l\'étape : améliore-le puis appuie sur « Avancer ».'
            : event.boss ? 'Normal : le héros s\'entraîne à l\'étape d\'avant et retentera le boss quand il sera 15 % plus fort. Pour aller plus vite : améliore tes dégâts.'
              : 'Le héros refait l\'étape précédente puis retente automatiquement.', null, 2);
-@@ -3490,7 +3505,8 @@ export class UI {
+@@ -3490,7 +3509,8 @@ export class UI {
            ${step(HELP_ART[this.tab] ? `<img class="px" src="assets/ui/art98/${HELP_ART[this.tab]}.png" alt="">` : img(SUB_ICONS[this.tab] ?? 'icon_star'), 'C\'est quoi ?', h.short)}
            ${step(img('icon_bolt'), 'Comment ?', device || sentences[0] || '')}
            ${step(img('icon_chest'), 'Ça rapporte', sentences[device ? 0 : 1] || '')}</div>
@@ -42596,7 +42688,7 @@ index 43311d8c..76ddab65 100644
      // v9.3.9 (2.5) : même écran → mise à jour sur place (la fiche ouverte ne se referme plus, rien ne saute).
      // v9.8 (J3) : bannière illustrée en tête des écrans de lieu (chargée à la demande).
      const BANNER = { tower: 'tower', expeditions: 'expedition_map', summon: 'summon_circle', event: 'event_market', tree: 'talent_tree' };
-@@ -3686,7 +3702,8 @@ export class UI {
+@@ -3686,7 +3706,8 @@ export class UI {
        return;
      }
      // Rapport de retour : les objets Épiques et Légendaires sont mis en avant.
@@ -42606,7 +42698,7 @@ index 43311d8c..76ddab65 100644
      const items = summary.items.filter((i) => !rare.includes(i)).map((i) => itemFrame(i, { tag: 'div' })).join('');
      const rareItems = rare.map((i) => itemFrame(i, { tag: 'div' })).join('');
      const mats = summary.materials ?? {};
-@@ -3709,6 +3726,7 @@ export class UI {
+@@ -3709,6 +3730,7 @@ export class UI {
      const free = st && (st.expeditions?.slots ?? []).filter(Boolean).length === 0 && Object.keys(st.companions?.owned ?? {}).length >= 5;
      this.openModal(`<div class="rw-banner"><div class="rw-camp">${team.map((c) => img(c.sprite)).join('')}<span class="camp-flame">🔥</span><span class="rw-zz">z z</span></div>
          <div class="rw-title"><small>${summary.hours ? 'Chasse rapide' : 'Récit du Camp'}</small><b>${summary.hours ? `${summary.hours} h` : formatDuration(summary.elapsedSeconds)}</b></div>
@@ -42614,7 +42706,7 @@ index 43311d8c..76ddab65 100644
          ${team[0] && !summary.hours ? `<p class="rw-story">${escapeHtml(team[0].name)} : « Pendant ton absence, on a tenu l'étape ${stageLabel(summary.stage)}. »</p>` : ''}
          <details class="rw-info"><summary aria-label="Détails">i</summary>
            <p>Ennemis vaincus : ~${formatNumber(summary.kills)} · Objets : ${summary.items.length - summary.autoRecycledCount}${recycled ? ` (+${recycled} convertis en or)` : ''}</p>
-@@ -3720,15 +3738,80 @@ export class UI {
+@@ -3720,15 +3742,80 @@ export class UI {
          </details></div>
          <div class="rw-lines"><div><span>Étape</span><b>${stageLabel(summary.stage)}</b></div>
            <div><span>Or</span><b>+${formatNumber(summary.totalGold)}</b>${this.canDoubleOffline(summary) ? `<i>→</i><b class="good">+${formatNumber(summary.totalGold * 2)}</b>` : ''}</div></div>
@@ -49933,6 +50025,89 @@ index 00000000..e7660639
 +  const r = spawnSync('python3', ['-c', PY, JSON.stringify(dims)], { encoding: 'utf8' });
 +  if (r.error || /No module named/.test(r.stderr)) return t.skip('python3 + Pillow absents');
 +  assert.equal(r.status, 0, r.stdout + r.stderr);
++});
+diff --git a/tests/v1039-tour-scene.test.js b/tests/v1039-tour-scene.test.js
+new file mode 100644
+index 00000000..eed36692
+--- /dev/null
++++ b/tests/v1039-tour-scene.test.js
+@@ -0,0 +1,77 @@
++// v10.39 : la Tour des Épreuves de la petite fête (secondaire en mode Tour) se joue dans la scène de l'Expédition,
++// décor de la région du mois, gardien de l'étage et sa règle ; l'issue reste celle de towerFight (aucun chiffre changé).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { startTower, towerFight, towerPreview, towerStatus } from '../src/core/event-tower.js';
++import { festBattleSpec } from '../src/ui/fest-battle.js';
++import { resetLive } from '../src/core/live.js';
++import { createNewState } from '../src/core/state.js';
++import { translate as en } from '../src/i18n/en.js';
++import { translate as ko } from '../src/i18n/ko.js';
++
++const at = (y, m, d, h = 12) => new Date(y, m - 1, d, h).getTime();
++const fresh = (t) => { resetLive(); const s = createNewState(t); s.companions.owned = {}; return s; };
++const mk = (dps, hp = 1000) => ({ dps, hpOf: () => hp });
++
++test('aperçu de la Tour = issue réelle de towerFight (victoire, défaite, toutes les règles)', () => {
++  const t = at(2027, 2, 16);
++  for (const [dps, hp] of [[1e9, 1000], [0, 1000], [100, 1000], [34, 1000], [200, 1000]]) {
++    for (let floor = 1; floor <= 6; floor++) {
++      const s = fresh(t);
++      assert.ok(startTower(s, t));
++      for (let i = 1; i < floor; i++) towerFight(s, mk(1e12, 1), t);
++      const p = towerPreview(s, mk(dps, hp), t);
++      assert.ok(p, 'aperçu disponible');
++      assert.equal(p.floor, floor);
++      assert.equal(towerStatus(s, t).seconds, p.seconds);
++      const r = towerFight(s, mk(dps, hp), t);
++      assert.equal(p.win, r.won, `aperçu = issue réelle (dps ${dps}, étage ${floor})`);
++      assert.equal(p.need, r.hp);
++      assert.equal(p.have, r.dealt);
++    }
++  }
++});
++
++test('l\'aperçu ne change rien ; null sans ascension', () => {
++  const t = at(2027, 2, 16);
++  const s = fresh(t);
++  assert.equal(towerPreview(s, mk(1), t), null);
++  startTower(s, t);
++  const before = JSON.stringify(s.economy);
++  towerPreview(s, mk(1), t);
++  assert.equal(JSON.stringify(s.economy), before);
++});
++
++test('scène de la Tour : décor de la région du mois, gardien de l\'étage et règle', () => {
++  const t = at(2027, 2, 16);
++  const s = fresh(t);
++  assert.equal(festBattleSpec(s, { kind: 'tower' }, t).error, 'state', 'pas d\'ascension : rien à montrer');
++  assert.ok(startTower(s, t));
++  const spec = festBattleSpec(s, { kind: 'tower' }, t);
++  assert.equal(spec.error, undefined);
++  assert.equal(spec.kind, 'tower');
++  assert.equal(spec.title, 'Tour · étage 1/20');
++  assert.equal(spec.guardian.rank, 'Gardien de l\'étage 1');
++  assert.equal(spec.guardian.name, towerStatus(s, t).boss.name);
++  assert.ok(spec.rule.name && spec.rule.text);
++  assert.match(spec.art, /2027-02\/region1\.png/);
++  assert.equal(spec.f.kind, 'light');
++  assert.equal(spec.seconds, towerStatus(s, t).seconds);
++});
++
++test('hors du secondaire : fermé', () => {
++  const s = fresh(at(2027, 2, 5));
++  assert.ok(festBattleSpec(s, { kind: 'tower' }, at(2027, 2, 5)).error, 'grand événement : pas de Tour');
++});
++
++test('traductions et branchement de l\'action fest-tower', () => {
++  assert.equal(en('Tour · étage 3/20'), 'Tower · floor 3/20');
++  assert.equal(ko('Tour · étage 3/20'), '탑 · 3/20층');
++  assert.equal(en('Gardien de l\'étage 4'), 'Floor 4 guardian');
++  assert.equal(ko('Gardien de l\'étage 4'), '4층 수호자');
++  assert.equal(en('Défaite : l\'ascension s\'arrête.'), 'Defeat: the climb ends.');
++  assert.equal(en('Gardien trop solide : l\'ascension s\'arrête.'), 'Guardian too strong: the climb ends.');
++  const ui = readFileSync(new URL('../src/ui/ui.js', import.meta.url), 'utf8');
++  assert.match(ui, /openFestBattle\(this, \{ kind: 'tower' \}/);
 +});
 diff --git a/tests/v1039-ysolde-nouki.test.js b/tests/v1039-ysolde-nouki.test.js
 new file mode 100644
