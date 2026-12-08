@@ -66,7 +66,7 @@ test('v10.39 : marges, pixels semi-transparents et bande vide en haut', { skip: 
       assert.ok(s.top <= 0.15, `${k} : bande vide en haut (${(s.top * 100).toFixed(1)} %)`);
     } else {
       // Bram et Hivria (illustrations lissées, refaites par l'agent 2) : à retirer de cette liste une fois redessinées
-      if (!['ally_bram.webp', 'ally_hivria.webp'].includes(k)) assert.ok(s.semi < 0.06, `${k} : ${(s.semi * 100).toFixed(1)} % de pixels semi-transparents`);
+      assert.ok(s.semi < 0.06, `${k} : ${(s.semi * 100).toFixed(1)} % de pixels semi-transparents`); // v10.39 : Bram et Hivria redessinés (agent 2), plus d'exception
     }
   }
 });

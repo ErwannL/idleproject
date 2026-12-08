@@ -178,7 +178,7 @@ export function forecastHtml(f, state = null, balance = BALANCE) {
 // Une illustration réaliste (assets/hd/real, importée par tools/art/import_real.py) remplace la version pixel HD.
 function hdArtId(unit) {
   if (!unit?.id) return null;
-  if (unit.festival) return null; // v10.22 : Ysolde, Nouki, Pompon n'ont pas (encore) d'illustration : leur sprite
+  if (unit.festival && unit.kind !== 'ally') return null; // v10.22 : Pompon n'a pas (encore) d'illustration : son sprite (v10.39 : Ysolde et Nouki ont la leur)
   if (unit.skin) return unit.skin;
   if (unit.kind === 'ally') return `ally_${unit.id}`;
   if (unit.palette || unit.title || unit.role) return `hero_${unit.id}`;

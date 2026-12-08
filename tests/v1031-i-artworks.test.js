@@ -19,7 +19,9 @@ for (const id of ['bram', 'hivria']) {
     // v10.34.0 : portrait et vignette recadrés sur le personnage (avant : même toile que l'archange, avec un tiers vide en
     // haut ; sur la carte du téléphone, cadrée en haut, on ne voyait que la couronne ou un Bram minuscule en bas).
     assert.ok(w >= 500 && h >= 500 && h / w < 1.2, 'portrait recadré, sans bande vide en haut');
-    assert.deepEqual(webpSize(`assets/hd/px/awake/ally_${id}.webp`), webpSize('assets/hd/px/awake/ally_archangel.webp'), 'éveil même format');
+    // v10.39 : éveil fait par awaken() : un peu plus grand que l'illustration (aura et marge), de moins de 20 %.
+    const [ew, eh] = webpSize(`assets/hd/px/awake/ally_${id}.webp`);
+    assert.ok(ew >= w && eh >= h && ew <= w * 1.2 && eh <= h * 1.2, `éveil ${ew}×${eh} pour une illustration ${w}×${h}`);
     assert.ok(Math.abs(w / h - tw / th) < 0.03, 'vignette de même proportion');
     assert.ok(tw >= 100 && tw <= w / 2.5, 'vignette réduite');
     const [aw, ah] = webpSize(`assets/hd/px/awake/ally_${id}.webp`);

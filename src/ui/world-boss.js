@@ -51,7 +51,7 @@ function hudHtml(WORLD_BOSS, month = false) { // v9.7.1 (lot 7) : fiche du grand
 // Forme attendue : [{ rank, d (dégâts), day (jour), record? }] ; la ligne du nouveau record est marquée.
 export function topRunsHtml(runs) {
   if (!Array.isArray(runs) || !runs.length) return '';
-  const rows = runs.slice(0, 5).map((r, i) => `<li${r.record ? ' class="wb-top-new"' : ''}><span class="num">${r.rank ?? i + 1}</span><b class="num">${formatNumber(r.d)}</b><small>${escapeHtml(String(r.day ?? ''))}</small>${r.record ? '<i>Record</i>' : ''}</li>`).join('');
+  const rows = runs.slice(0, 5).map((r, i) => `<li${r.isNew ? ' class="wb-top-new"' : ''}><span class="num">${r.rank ?? i + 1}</span><b class="num">${formatNumber(r.d)}</b><small>${r.eventDay ? `Jour ${r.eventDay}` : escapeHtml(String(r.day ?? ''))}</small>${r.record ? '<i>Record</i>' : ''}</li>`).join('');
   return `<div class="wb-top"><span>Meilleurs essais du mois</span><ol>${rows}</ol></div>`;
 }
 

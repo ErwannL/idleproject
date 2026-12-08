@@ -54,7 +54,7 @@ test('10.12 (équipe) : les trois panneaux rendent un cadre + cartouche du kit s
 
 test('10.12 (carte du Bastion) : noms courts sur téléphone, pas de + / −, étiquettes bornées', () => {
   const js = src('src/ui/panels/camp.js'), css = src('src/ui/mobile-team.css');
-  assert.match(js, /SHORT_NAME = \{ forge: 'Forge'/);
+  assert.match(src('src/data/bastion.js'), /id: 'forge', short: 'Forge'/); // v10.39 : noms courts dans data/bastion.js
   assert.match(js, /bs-lvl need bs-pill/);
   assert.match(css, /#app\.m-phone \.mt-bs \.bs-zoom \{ display: none/);
   assert.match(css, /\.bs-plot \.bs-tag \{[^}]*font-size: 11px !important/);

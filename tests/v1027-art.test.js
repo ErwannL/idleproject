@@ -18,9 +18,12 @@ function size(path) {
 }
 
 test('v10.27 art : tailles des images', () => {
-  // v10.31 I : nouveaux éveils peints au format des autres héros (663×909, comme ally_archangel).
-  assert.deepEqual(size(AW + 'ally_bram.webp'), size(AW + 'ally_archangel.webp'));
-  assert.deepEqual(size(AW + 'ally_hivria.webp'), size(AW + 'ally_archangel.webp'));
+  // v10.39 : éveils de Bram et Hivria refaits par awaken() (comme les 20 d'origine) : un peu plus grands que
+  // l'illustration normale (aura et marge), de moins de 20 %.
+  for (const c of ['bram', 'hivria']) {
+    const [aw, ah] = size(AW + `ally_${c}.webp`), [nw, nh] = size(`assets/hd/px/ally_${c}.webp`);
+    assert.ok(aw >= nw && ah >= nh && aw <= nw * 1.2 && ah <= nh * 1.2, `${c} : éveil ${aw}×${ah}, illustration ${nw}×${nh}`);
+  }
   assert.deepEqual(size(GG + 'key.png'), [1100, 300]);
   assert.deepEqual(size(GG + 'banner.png'), [960, 240]);
   assert.deepEqual(size(GG + 'tile_boss.png'), [320, 160]);
@@ -30,8 +33,8 @@ test('v10.27 art : tailles des images', () => {
 const PY = `
 import sys
 from PIL import Image
-GOLD = (255, 226, 120)
-def gold(p): return p[3] and p[0] >= p[1] > p[2] and p[2] < 0.62 * p[0] and p[0] > 90
+# v10.39 : liseré de l'élément Eau (awaken() de tools/art/pl10_fiches.py), bleu (70, 180, 255).
+def gold(p): return p[3] and abs(p[0] - 70) < 30 and abs(p[1] - 180) < 30 and p[2] > 220
 for c in ('bram', 'hivria'):
     im = Image.open('${AW}ally_%s.webp' % c).convert('RGBA'); w, h = im.size; px = im.load()
     # premier pixel visible depuis chaque bord, sur la ligne / colonne du milieu du personnage = le liseré doré
@@ -52,7 +55,7 @@ if diff(k, t) < 25 or diff(bn, t) < 25: print('FAIL bannière trop proche de la 
 print('ok')
 `;
 
-test('v10.27 art : liseré doré des éveils, bannière différente de la tuile World Boss', (t) => {
+test('v10.27 art : liseré (Eau) des éveils, bannière différente de la tuile World Boss', (t) => {
   const r = spawnSync('python3', ['-I', '-c', PY], { encoding: 'utf8' });
   if (r.error || /No module named 'PIL'/.test(r.stderr)) { t.skip('Python + Pillow absents'); return; }
   assert.equal(r.status, 0, r.stdout + r.stderr);

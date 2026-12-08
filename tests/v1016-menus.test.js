@@ -97,9 +97,11 @@ test('B3 : libellés complets — jamais de point d\'abréviation (Amélioration
   for (const t of ['upgrades', 'skills', 'inventory', 'companions', 'expeditions', 'encyclopedia', 'summon']) assert.equal(SUB_SHORT[t], undefined, `${t} : forme courte abrégée`);
   const labels = [...MENUS.map((m) => m.label), ...Object.values(SUB_LABELS), ...Object.values(SUB_SHORT)];
   for (const l of labels) assert.doesNotMatch(l, ABBR, l);
-  const camp = readFileSync(new URL('../src/ui/panels/camp.js', import.meta.url), 'utf8');
-  const short = camp.match(/const SHORT_NAME = \{([\s\S]*?)\};/)[1];
-  for (const [, name] of short.matchAll(/'([^']+)'/g)) assert.doesNotMatch(name, ABBR, name);
+  // v10.39 : les noms courts du Bastion viennent d'un seul endroit, le champ `short` de src/data/bastion.js.
+  const data = readFileSync(new URL('../src/data/bastion.js', import.meta.url), 'utf8');
+  const shorts = [...data.matchAll(/short: '([^']+)'/g)].map((m) => m[1]);
+  assert.ok(shorts.length >= 11, `noms courts : ${shorts.length}`);
+  for (const name of shorts) assert.doesNotMatch(name, ABBR, name);
 });
 
 test('B7 : Panthéon — les boss vaincus avant le Panthéon sont comptés (migration depuis records)', () => {

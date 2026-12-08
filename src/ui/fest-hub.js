@@ -11,13 +11,14 @@ import { UNITS } from '../data/banners.js'; // v10.22 : avec Ysolde et Nouki
 import { ZONES } from '../data/zones.js';
 import { grandBoss } from '../data/grand-bosses.js';
 import {
-  currentFest, featuredInTeam, festBossStatus, festMissionList, festMissions, festPath, festReady, festRecord, festShop, festStageLevel, festFightPreview, festGuardianPreview, festSummonSteps, festTotalStages,
+  currentFest, festToday, featuredInTeam, festBossStatus, festMissionList, festMissions, festPath, festReady, festRecord, festShop, festStageLevel, festFightPreview, festGuardianPreview, festSummonSteps, festTotalStages,
   riftCoins, riftDamageMult, riftFloorLevel, riftSeconds, riftStatus,
 } from '../core/fest.js';
 import { liveNow } from '../core/live.js';
 import { bossesForStage, enemyStats, stageLabel } from '../core/combat.js';
 import { computeHeroStats } from '../core/stats.js';
 import { WORLD_BOSS } from '../core/world-boss.js';
+import { topRunsHtml } from './world-boss.js';
 import { escapeHtml, formatNumber, img } from './common.js';
 import { festCoin, festGive, festLeft, festSteps, unitArt, unitName } from './panels/event.js';
 import { missionsTab, pathTab, riftTab, shopTab } from './fest-tabs.js'; // v10.14.1
@@ -196,8 +197,13 @@ export function daySummaryHtml(sum) {
   const items = sum.items.map((i) => `<button type="button" class="fh-day-it" data-action="fest-hub-tab" data-value="${escapeHtml(i.tab)}">${escapeHtml(i.text)}</button>`).join('');
   return `<div class="fh-day" role="status"><small>Aujourd'hui :</small>${items}</div>`;
 }
-// Source du résumé : à brancher sur la fonction de core/fest.js quand elle existera (le chef transmet son nom).
-const daySummaryOf = (state, f, now) => null; // eslint-disable-line no-unused-vars
+// Source du résumé : festToday (core/fest.js) → { items: [{ id, tab, n, of, label }], done, text }.
+const daySummaryOf = (state, f, now) => {
+  try {
+    const t = festToday(state, now);
+    return t ? { done: t.done, items: t.items.map((i) => ({ text: i.label, tab: i.tab })) } : null;
+  } catch { return null; }
+};
 
 function hubHtml(state, f, tab, hub = {}) {
   const now = liveNow();
@@ -608,6 +614,7 @@ function bossTab(state, f, hub = {}) {
         ${e14 ? monthTiers : `<div class="fh-tiers">${tiers}</div>`}
         <button type="button" class="m-btn-gold fh-attack" data-action="fest-boss" ${st.left ? '' : 'disabled'}>${img('icon_boss')}<span>${st.left ? 'Attaquer' : 'Reviens demain'}</span></button>
         ${report}
+        ${e14 ? topRunsHtml(e14.top) : ''}
         <small class="fh-help">Combat de ${WORLD_BOSS.seconds} s · +${FEST_RULES.boss.coinsBase} ${escapeHtml(f.currency)} par tentative, +${FEST_RULES.boss.coinsPerTier} par palier${e14 ? ' · chaque essai retire ses dégâts de la barre du mois' : ''}.</small>`
     : lock}
     </div></div>`;
