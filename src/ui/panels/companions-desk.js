@@ -19,6 +19,7 @@ import { computeHeroStats } from '../../core/stats.js';
 import { leveledSkill, skillLevels } from '../../core/progression.js';
 import { expeditionDone, expeditionType, isAway } from '../../core/expeditions.js';
 import { escapeHtml, fold, formatNumber, hdArt, icon, img, rarityLabel } from '../common.js';
+import { awakeArtUrl } from '../../data/hd-px.js'; // v10.39
 import { animCanvas } from '../animator.js';
 import { showcaseSlot } from '../showcase.js';
 import { companionPortrait, companionStill } from './expeditions.js';
@@ -109,7 +110,8 @@ function sheet(ui, state, sel, ctx) {
   const copies = f.copies;
   const dupMax = COMPANION_RULES.maxCopies - 1;
   const awake = owned && isAwakened(state, sel.id);
-  const art = awake ? `<img class="dc-art-img px-hd awake-art" src="assets/hd/px/awake/ally_${sel.id}.webp" alt="">` : (hdArt(sel, 'dc-art-img') || companionPortrait(sel, true));
+  const awakeUrl = awake ? awakeArtUrl(sel.id) : null; // v10.39 : repli sur l'illustration normale si l'éveil n'existe pas
+  const art = awakeUrl ? `<img class="dc-art-img px-hd awake-art" src="${awakeUrl}" alt="">` : (hdArt(sel, 'dc-art-img') || companionPortrait(sel, true));
   const pic = ui.view.unitShow === sel.id ? showcaseSlot('unit', sel.id)
     : `<span class="dc-art-in${owned ? '' : ' silhouette'}">${art}</span><button type="button" class="dc-play" data-action="unit-show" data-value="${sel.id}" aria-label="Voir l'animation">▶ Voir en action</button>`;
   // 3 compétences illustrées : passif, active, ultime (toucher = la bulle en dessous : effet, niveau suivant, Améliorer).
