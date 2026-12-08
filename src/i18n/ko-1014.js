@@ -176,6 +176,8 @@ export const patterns1014 = (lookup = () => null) => { LK = lookup; return [
   [/^(\d+) missions? à récupérer$/, (m) => `받을 미션 ${m[1]}개`],
   [/^Brèche · palier (\d+)\/(\d+)$/, (m) => `틈새 · ${m[1]}/${m[2]}층`],
   [/^Faille · palier (\d+)\/(\d+)$/, (m) => `균열 · ${m[1]}/${m[2]}층`], // v10.39
+  [/^Tour · étage (\d+)\/(\d+)$/, (m) => `탑 · ${m[1]}/${m[2]}층`], // v10.39
+  [/^Gardien de l'étage (\d+)$/, (m) => `${m[1]}층 수호자`],
   [/^Gardien du palier (\d+)$/, (m) => `${m[1]}층 수호자`],
   [/^Vaincre le gardien en (\d+) s · défaite : −1 cœur \((\d+) restants?\)$/, (m) => `${m[1]}초 안에 수호자 격파 · 패배: 하트 −1 (${m[2]}개 남음)`],
   [/^−1 cœur : encore (\d+) cœurs?\.$/, (m) => `하트 −1: ${m[1]}개 남았어요.`],

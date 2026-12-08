@@ -1354,6 +1354,10 @@ export class UI {
         if (op === 'claim') { const r = a.eventTowerClaim(Number(arg)); if (r) this.chestReveal(r.given, `Tour des Épreuves · étage ${r.at}`); break; }
         if (op === 'start') { a.eventTowerStart(); break; }
         if (op === 'quit') { const r = a.eventTowerQuit(); if (r) towerEnd(this, r); break; }
+        if (op === 'fight' && this.festHub && !festBattleOpen()) { // v10.39 : l'étage se joue dans la scène de l'Expédition ; la fin d'ascension ouvre toujours « Ascension terminée »
+          const ob = openFestBattle(this, { kind: 'tower' }, { done: (r0) => { if (r0?.end) towerEnd(this, r0.end); this.invalidate(); renderFestHub(this); } });
+          if (!ob?.error) { renderFestHub(this); break; }
+        }
         if (op === 'fight') { const r = a.eventTowerFight(); if (r?.error === 'pause') this.toast('Échange en cours : la Tour est fermée.'); if (r?.end) towerEnd(this, r.end); }
         break;
       }

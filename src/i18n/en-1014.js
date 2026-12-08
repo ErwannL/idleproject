@@ -181,6 +181,8 @@ export const patterns1014 = (lookup = () => null) => { LK = lookup; return [
   [/^(\d+) missions? à récupérer$/, (m) => `${m[1]} mission${plural(m[1])} to claim`],
   [/^Brèche · palier (\d+)\/(\d+)$/, (m) => `Breach · floor ${m[1]}/${m[2]}`],
   [/^Faille · palier (\d+)\/(\d+)$/, (m) => `Rift · floor ${m[1]}/${m[2]}`], // v10.39 : Faille de la petite fête dans la scène de l'Expédition
+  [/^Tour · étage (\d+)\/(\d+)$/, (m) => `Tower · floor ${m[1]}/${m[2]}`], // v10.39
+  [/^Gardien de l'étage (\d+)$/, (m) => `Floor ${m[1]} guardian`],
   [/^Gardien du palier (\d+)$/, (m) => `Floor ${m[1]} guardian`],
   [/^Vaincre le gardien en (\d+) s · défaite : −1 cœur \((\d+) restants?\)$/, (m) => `Defeat the guardian in ${m[1]} s · defeat: −1 heart (${m[2]} left)`],
   [/^−1 cœur : encore (\d+) cœurs?\.$/, (m) => `−1 heart: ${m[1]} left.`],
