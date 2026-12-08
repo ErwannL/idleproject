@@ -17,7 +17,7 @@ import { duplicates } from './companions.js';
 import { skillLevels } from './progression.js';
 
 const KEYS = [...FREE_HERO_STEPS, ...FREE_HERO_EXTRA_KEYS].map(String); // v10.24 lot 4bis : + 'quest' (quête d'histoire 7)
-const FESTIVAL_IDS = new Set(FESTIVAL_UNITS.filter((u) => u.kind === 'ally').map((u) => u.id)); // Ysolde, Nouki : sprites recolorés aussi
+const FESTIVAL_IDS = new Set(FESTIVAL_UNITS.filter((u) => u.kind === 'ally').map((u) => u.id)); // Ysolde, Nouki (v10.39 : portraits et sprites dessinés)
 
 // Fiche de la révélation soignée d'un Légendaire (ui/summon-fx.js, bloc v10.23 lot C-4) : nom, titre, rôle, élément, et si
 // son portrait reste à dessiner (`portraitTodo` : l'écran l'écrit, le sprite affiché est provisoire). null si inconnu.

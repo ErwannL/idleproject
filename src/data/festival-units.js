@@ -12,7 +12,7 @@
 export const FESTIVAL_UNITS = [
   {
     id: 'aurora_blade', name: 'Ysolde', title: 'Lame des Aurores', rarity: 'legendary', sprite: 'ally_aurora_blade', kind: 'ally', fx: '#8cffd2',
-    bannerOnly: true, festival: 'aurores',
+    bannerOnly: true, festival: 'aurores', portrait: 'assets/hd/px/ally_aurora_blade.webp', // v10.39 : dessin PixelLab
     passive: { damagePct: 16, critChance: 4 },
     // Danse boréale : 3 coups à 140 % des dégâts du héros, toutes les 6 s (core/combat.js : `hits`).
     skill: { name: 'Danse boréale', type: 'hit', every: 6, value: 1.4, hits: 3, text: 'Frappe 3 fois à 140 % des dégâts du héros' },
@@ -21,7 +21,7 @@ export const FESTIVAL_UNITS = [
   },
   {
     id: 'snow_hunter', name: 'Nouki', title: 'Chasseuse des neiges', rarity: 'epic', sprite: 'ally_snow_hunter', kind: 'ally', fx: '#9fdcff',
-    bannerOnly: true, festival: 'aurores',
+    bannerOnly: true, festival: 'aurores', portrait: 'assets/hd/px/ally_snow_hunter.webp', // v10.39 : dessin PixelLab
     // Passif +10 % dégâts, +8 % or ; familier inclus Pompon (renard des neiges) : +5 % de butin (chance d'objet).
     passive: { damagePct: 10, goldPct: 8, dropChance: 5 },
     pet: { name: 'Pompon', text: 'Renard des neiges : +5 % de butin' },
