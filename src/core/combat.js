@@ -21,6 +21,7 @@ import { ITEM_BASES } from '../data/items.js';
 import { cheatLoot } from './cheats.js';
 import { recordBossVictory } from './powers.js';
 import { activeSkills, skillCooldown, skillValue } from './skills.js';
+import { REBIRTH } from '../data/rebirth.js'; // v10.40 : palier de la Renaissance
 import { computeHeroStats, rebirthMultiplier, statsWithItem } from './stats.js';
 import { applyEnvironment, environmentFor } from './environment.js'; // v9.2.1
 import { earlyBoost } from './boost.js';
@@ -460,12 +461,20 @@ export function resumeAdvance(state, world, balance = BALANCE) {
   if (state.stage < state.maxStage) changeStage(state, world, state.stage + 1, balance);
 }
 
+// v10.40 : palier de la Renaissance. Il change quand le record a gagné `plateauStages` étapes depuis son début (d'un coup ou
+// petit à petit) ; un record d'une seule étape (Chasse intelligente) ne remet plus le compteur « bloqué » à zéro.
+export function notePlateau(state, stage) {
+  const p = state.plateau;
+  if (!p || !(p.stage <= stage) || stage >= p.stage + REBIRTH.plateauStages) state.plateau = { stage, at: state.playSeconds ?? 0 };
+}
+
 function clearStage(state, world, balance) {
   trackContracts(state, 'stages', 1);
   const next = state.stage + 1;
   if (next > state.maxStage) {
     state.maxStage = next;
     state.recordAt = state.playSeconds ?? 0; // v9.3.8 : temps de jeu du dernier record (le guide repère un ralentissement)
+    notePlateau(state, next); // v10.40 : palier de la Renaissance (5 étapes de plus remettent le compteur à zéro)
     if (next > (state.records.bestStage ?? 0)) state.records.bestStage = next; // v9.1.0 : jamais remis à zéro
     // Nouvelle étape (et nouveau monde) : quelques gemmes.
     const newWorld = stageInZone(next, balance) === 1;

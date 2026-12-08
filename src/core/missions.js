@@ -72,7 +72,11 @@ export function refreshMissions(state, now = Date.now()) {
 // au mur, un joueur bat 20 à 80 monstres et 0 ou 1 boss en 20 min. Seule « Se connecter » restait faisable (1 sur 5),
 // le coffre du jour (160 gemmes) n'était plus jamais gagné. Les objectifs montent doucement ; la récompense, elle, suit
 // toujours le palier (×1,5, ×2). Les invocations ne montent plus (elles coûtent des gemmes, pas du temps).
-const SCALE = { kills: [1, 1, 2], bosses: [1, 1, 5 / 3], recycle: [1, 1, 1.5], summons: [1, 1, 1], dungeons: [1, 1.5, 2], upgrades: [1, 2, 3], rareLoot: [1, 2, 3] };
+// v10.40 (compte test, horloge corrigée) : dès l'étape 120, la semaine restait à 4 missions sur 7 et son coffre (250 gemmes,
+// 2 clés) n'était plus jamais gagné. « Améliorer ou fusionner 20 fois » : 0 à 10 par semaine (l'équipement porté est déjà +10
+// et l'héritage des renforts v10.39 évite de renforcer à nouveau) ; « Trouver 60 objets Rares » : 54 à 60. Paliers ramenés à
+// 10 → 10 → 15 et 30 → 45 → 60 ; l'héritage compte maintenant comme une amélioration.
+const SCALE = { kills: [1, 1, 2], bosses: [1, 1, 5 / 3], recycle: [1, 1, 1.5], summons: [1, 1, 1], dungeons: [1, 1.5, 2], upgrades: [1, 1, 1.5], rareLoot: [1, 1.5, 2] };
 export function missionTier(state) {
   const st = state?.records?.bestStage ?? state?.maxStage ?? 1;
   return st >= 350 ? 2 : st >= 120 ? 1 : 0;
@@ -80,7 +84,11 @@ export function missionTier(state) {
 const frNum = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 // v10.0 (6) : le palier est figé pour la période (posé au début de la journée ou de la semaine) : une mission faite
 // reste « faite », le palier suivant n'apparaît que le lendemain.
+// v10.40 : une mission déjà mise au palier n'est plus remise au palier. L'écran des missions (openMissions →
+// missionStatus) multipliait deux fois : au palier 1, « Terminer 6 donjons » affichait 6/6 sans jamais être « Fait »
+// (il en fallait 9) et la mission ne se récupérait que par la liste des récompenses.
 export function scaledMission(state, m, periodId = null) {
+  if (m?.scaled) return m;
   const run = periodId ? state?.missions?.[periodId] : null;
   const t = Number.isInteger(run?.tier) ? run.tier : missionTier(state);
   const k = SCALE[m.type]?.[t] ?? 1;
@@ -88,7 +96,7 @@ export function scaledMission(state, m, periodId = null) {
   const target = Math.round(m.target * k);
   const rk = [1, 1.5, 2][t];
   const reward = Object.fromEntries(Object.entries(m.reward ?? {}).map(([r, v]) => [r, Math.round(v * rk)]));
-  return { ...m, target, reward, label: m.label.replace(/\d[\d\s ]*/, `${frNum(target)} `).replace(/\s+$/, '').replace(/ {2,}/g, ' ') };
+  return { ...m, scaled: true, target, reward, label: m.label.replace(/\d[\d\s ]*/, `${frNum(target)} `).replace(/\s+$/, '').replace(/ {2,}/g, ' ') };
 }
 
 export function trackMissions(state, type, amount = 1) {

@@ -252,10 +252,16 @@ export function rebirthAdviceOpen(state) {
   if ((state.records?.rebirths ?? 0) > 0) return true;
   return Math.max(state.maxStage ?? 0, state.records?.bestStage ?? 0) >= REBIRTH_ADVICE.minStage || (state.playSeconds ?? 0) >= REBIRTH_ADVICE.minPlaySeconds;
 }
+// v10.40 : début du palier en cours (temps de jeu), posé par notePlateau (combat.js) ; repli sur le dernier record.
+export function plateauSince(state) {
+  const p = state.plateau;
+  const valid = p && Number.isFinite(p.at) && p.stage <= (state.maxStage ?? 0);
+  return valid ? p.at : (state.recordAt ?? state.playSeconds ?? 0);
+}
 export function rebirthWorth(state) {
   const r = rebirthReward(state);
   if (r <= 0) return false;
-  const stuck = (state.playSeconds ?? 0) - (state.recordAt ?? state.playSeconds ?? 0) >= (state.records?.rebirths ? REBIRTH.stuckSecondsNext : REBIRTH.stuckSeconds); // v10.8.1 : 8 h la première fois, 4 h ensuite
+  const stuck = (state.playSeconds ?? 0) - plateauSince(state) >= (state.records?.rebirths ? REBIRTH.stuckSecondsNext : REBIRTH.stuckSeconds); // v10.8.1 : 8 h la première fois, 4 h ensuite
   return rebirthMult(state) >= REBIRTH.worthMult && (stuck || r >= Math.max(60, 0.5 * ((state.fragments ?? 0) + fragmentsSpent(state))));
 }
 
@@ -268,6 +274,7 @@ export function performRebirth(state, keepPower = state.equippedPowers?.[0]) {
   const d = new Date(); const season = `${d.getFullYear()}-T${Math.floor(d.getMonth() / 3) + 1}`;
   if (state.tearSeason !== season) { state.tearSeason = season; state.materials.tears = (state.materials.tears ?? 0) + 1; }
   state.rebirthAt = state.playSeconds ?? 0; // v10.8 : temps de jeu de la dernière Renaissance (estimation du retour)
+  state.plateau = null; // v10.40 : nouveau palier à la prochaine étape gagnée
   state.rebirthPower = rebirthPower(state) + rebirthGain(state);
   // Un seul pouvoir ancestral conservé (celui choisi, sinon le premier actif).
   const kept = state.powers?.[keepPower] ? keepPower : Object.keys(state.powers ?? {})[0];

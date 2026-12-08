@@ -274,7 +274,7 @@ export function collectItem(state, item, balance = BALANCE) {
 // Après 30 min de jeu actif (state.playSeconds) sans amélioration ramassée (butin de combat ou du retour hors ligne
 // meilleur que l'objet porté, héritage des renforts compris), le prochain boss ou élite vaincu donne un objet qui en est
 // une (combat.js, 120 essais au plus). Compteur dans la sauvegarde : state.lootGuarantee = { lastUpgradeAt } (temps de jeu).
-export const UPGRADE_GUARANTEE = { seconds: 1800, tries: 120 };
+export const UPGRADE_GUARANTEE = { seconds: 1200, tries: 120 }; // v10.40 : 30 → 20 min (0,9 → ≥ 1 amélioration par session de 20 min, compte test)
 export function noteUpgradeFound(state) {
   state.lootGuarantee = { lastUpgradeAt: state.playSeconds ?? 0 };
 }

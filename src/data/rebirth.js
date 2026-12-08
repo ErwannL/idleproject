@@ -11,6 +11,10 @@ export const REBIRTH = {
   fullPowerStage: 200,
   worthMult: 1.25, // v10.8 (6) : une Renaissance « rentable » multiplie la puissance d'au moins ×1,25
   stuckSeconds: 28800,
+  // v10.40 : « bloqué » = moins de `plateauStages` étapes de record gagnées pendant ce temps (plus seulement « aucun record »).
+  // Avec la Chasse intelligente (v10.39), le héros passe les murs étape par étape : le compteur « sans record » repartait
+  // sans cesse à zéro et la Renaissance rentable n'arrivait plus que 2 fois en 60 jours au lieu de 4 (compte test).
+  plateauStages: 5,
   stuckSecondsNext: 14400, // v10.8.1 : les suivantes après 4 h de blocage (≈ une par semaine) // … et le joueur n'a plus battu son record depuis 8 h de jeu (gains hors ligne compris)
 };
 

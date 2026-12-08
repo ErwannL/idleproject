@@ -10,6 +10,7 @@
 // résumé « Butin (v10.39) » à la fin (améliorations par session des jours 2 à 14, monstres par minute au mur, retours hors
 // ligne, garanties tenues, départs et essais de la Chasse intelligente). GEAR=1 : équipement porté et part des objets neufs
 // meilleurs ; FARMTEST=1 : rendement par étape sous le record ; HUNTLOG=10-11 : journal de la chasse des jours 10 à 11.
+import { simClock } from './sim-clock.mjs'; // v10.40 : la date du jeu suit la partie simulée (doit rester le premier import)
 import { writeFileSync } from 'node:fs';
 import { createNewState } from '../src/core/state.js';
 import { changeStage, createCombat, cycleForStage, step, zoneIndexForStage } from '../src/core/combat.js';
@@ -17,7 +18,7 @@ import { guideDay, nextAction, companionToPlace } from '../src/core/guide.js';
 import { mentorTips } from '../src/core/mentor.js';
 import { claimables } from '../src/core/claimables.js';
 import { claimAchievement } from '../src/core/achievements.js';
-import { claimLogin, claimMission, claimMissionBonus, claimTrackTier, refreshMissions, missionStatus, openMissions, trackPct } from '../src/core/missions.js';
+import { claimLogin, claimMission, claimMissionBonus, claimTrackTier, refreshMissions, missionStatus, openMissions, trackPct, trackMissions } from '../src/core/missions.js';
 import { MISSION_PERIODS } from '../src/data/missions.js';
 import { buyUpgradeBulk } from '../src/core/economy.js';
 import { summon } from '../src/core/gacha.js';
@@ -41,7 +42,7 @@ import { bastionOf, bastionLevel } from '../src/core/bastion.js';
 // v10.39 : GUARANTEE_MIN=20 → garantie d'amélioration après 20 min (au lieu de 30) ; SMART_HUNT=0 → Chasse intelligente coupée.
 if (process.env.GUARANTEE_MIN) { const { UPGRADE_GUARANTEE } = await import('../src/core/inventory.js'); UPGRADE_GUARANTEE.seconds = Number(process.env.GUARANTEE_MIN) * 60; }
 // Réglages à l'essai sans toucher balance.js : EARLY_START=0.5 EARLY_UNTIL=60 node tools/sim-compte.mjs …
-if (process.env.EARLY_START) BALANCE.enemyScaling.campaign.early = { until: Number(process.env.EARLY_UNTIL ?? 60), start: Number(process.env.EARLY_START) };
+if (process.env.EARLY_START) BALANCE.enemyScaling.campaign.early = { until: Number(process.env.EARLY_UNTIL ?? 80), start: Number(process.env.EARLY_START), pow: Number(process.env.EARLY_POW ?? 1) };
 if (process.env.GATES) { const { WORLD_GATES } = await import('../src/core/seals.js'); for (const k of Object.keys(WORLD_GATES)) delete WORLD_GATES[k]; Object.assign(WORLD_GATES, JSON.parse(process.env.GATES)); }
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -53,6 +54,7 @@ const SEED = Number(opt('--seed', 1));
 const JSON_OUT = opt('--json', null);
 const QUIET = args.includes('--quiet');
 const T0 = Date.UTC(2026, 11, 7, 8); // un lundi, 8 h
+simClock.set(T0);
 const MIDNIGHT = Date.UTC(2026, 11, 7, 0);
 const dt = BALANCE.simulation.tickSeconds;
 
@@ -134,6 +136,7 @@ function doRebirth(why) {
 function play(seconds, from) {
   const every = Math.round(5 / dt);
   for (let i = 0, n = Math.round(seconds / dt); i < n; i++) {
+    simClock.set(from + i * dt * 1000);
     step(state, world, dt, rng);
     for (const e of world.events) { if (e.type === 'drop') { L.drops.push({ t: playSec, r: e.item.rarity, up: L.upAt(e.item), rec: e.autoRecycled, bag: e.bagged }); } else if (e.type === 'worldEvent') L.wev.push({ t: playSec, k: e.eventType }); else if (e.type === 'highRarity') L.high.push({ t: playSec, r: e.rarity }); else if (e.type === 'guaranteedUpgrade') L.guar.push(playSec); else if (e.type.startsWith('smartHunt')) L.hunt.push({ t: playSec, d: dayNow, k: e.type, stage: e.stage ?? e.record, kills: e.kills, st: state.stage, max: state.maxStage }); else if (process.env.HUNTLOG && (e.type === 'heroDeath' || e.type === 'unlock')) L.hunt.push({ t: playSec, d: dayNow, k: e.type, stage: e.from ?? e.stage }); }
     if (process.env.SIM_EVENTS) for (const e of world.events) evCount[e.type] = (evCount[e.type] ?? 0) + 1;
@@ -166,7 +169,7 @@ function chores(now) {
   }
   if (isUnlocked(state, 'forge')) {
     reinforce(simLike);
-    for (const slot of Object.keys(SLOTS)) for (const r of ['common', 'rare', 'epic', 'legendary']) for (let k = 0; k < 3; k++) { const n = state.inventory.filter((i) => i.slot === slot && i.rarity === r && !i.locked).length; if (n < 3 || !fuseItems(state, slot, r, rng)) break; }
+    for (const slot of Object.keys(SLOTS)) for (const r of ['common', 'rare', 'epic', 'legendary']) for (let k = 0; k < 3; k++) { const n = state.inventory.filter((i) => i.slot === slot && i.rarity === r && !i.locked).length; if (n < 3 || !fuseItems(state, slot, r, rng)) break; trackMissions(state, 'upgrades', 1); } // v10.40 : comme « Fusionner tout » dans le jeu
     equipBest(state);
   }
   try { expeditions(simLike, now); } catch { /* expéditions fermées */ }
@@ -178,7 +181,7 @@ const early = [];
 const firstWorld = {};
 for (let m = 0; m < HOURS * 60; m += 1) {
   play(60, T0 + m * 60000);
-  if ((m + 1) % 10 === 0) chores(T0 + (m + 1) * 60000);
+  if ((m + 1) % 10 === 0) { simClock.set(T0 + (m + 1) * 60000); chores(T0 + (m + 1) * 60000); }
   const s = snap(`${m + 1} min`);
   if (!firstWorld[s.world]) firstWorld[s.world] = m + 1;
   if ((m + 1) % 10 === 0) early.push(s);
@@ -207,6 +210,7 @@ for (let d = startDay; d < startDay + DAYS; d++) {
   for (const h of hours) {
     const now = MIDNIGHT + (d * 24 + h) * 3600000;
     if (now <= last) continue;
+    simClock.set(now);
     refreshMissions(state, now); // comme le jeu (v10.37) : les missions passent au jour du retour avant les gains hors ligne
     const off = computeOfflineRewards(state, last, now, rng);
     const offR = applyOfflineRewards(state, off);
@@ -225,7 +229,7 @@ for (let d = startDay; d < startDay + DAYS; d++) {
     L.sessions.push({ d: d + 1, h, t0: playSec - SESSION * 60, t1: playSec, t0s, kills: state.records.kills - kills0, gold: (state.records.goldEarned ?? 0) - gold0, stage: state.stage, record: state.maxStage, hunt: state.smartHunt?.phase ?? null });
     if (process.env.SIM_EVENTS) console.log('  events', d + 1, h, state.stage, JSON.stringify(evCount), 'enemies', world.enemies.map((e) => `${e.boss ? 'B' : 'e'}${Math.round(e.hp)}`).join(','), 'heroDead', world.hero?.dead, world.hero?.hp);
     last = now + SESSION * 60000;
-    const mis = (pid) => { const p = MISSION_PERIODS.find((x) => x.id === pid); const open = openMissions(state, p); return { done: open.filter((m) => missionStatus(state, pid, m).done).length, of: open.length, missing: open.filter((m) => !missionStatus(state, pid, m).done).map((m) => m.label) }; };
+    const mis = (pid) => { const p = MISSION_PERIODS.find((x) => x.id === pid); const open = openMissions(state, p); return { done: open.filter((m) => missionStatus(state, pid, m).done).length, of: open.length, missing: open.filter((m) => !missionStatus(state, pid, m).done).map((m) => m.label), progress: Object.fromEntries(open.map((m) => [m.id, `${missionStatus(state, pid, m).progress}/${m.target}`])) }; };
     const act = Object.fromEntries(Object.entries(k0).map(([k, v]) => [k, ({ kills: state.records.kills, bosses: state.records.bossesDefeated, recycled: state.records.recycled ?? 0, summons: state.records.summons ?? 0, items: state.records.itemsFound ?? 0 })[k] - v]));
     sess.push({ h, act, gainedStages: best() - st0, rebirth: rebirths.length - rb, sceau: proposals.sceauMinutes.size - sc, mentor: proposals.mentorMinutes.size - me, daily: mis('daily'), weekly: mis('weekly') });
   }

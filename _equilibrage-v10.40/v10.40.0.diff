@@ -1,0 +1,544 @@
+diff --git a/docs/RELEASE_NOTES.md b/docs/RELEASE_NOTES.md
+index 8b4d7f29..d55141bb 100644
+--- a/docs/RELEASE_NOTES.md
++++ b/docs/RELEASE_NOTES.md
+@@ -1,6 +1,15 @@
+ <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
+ 
+-## Ascendrya v10.39.0 — Envie de revenir, Bastion plus clair, grand événement revu
++## Ascendrya v10.40.0 — Équilibrage : missions et boucle de jeu
++
++- **Missions de la semaine** faisables après l'étape 120 (améliorations 10 → 10 → 15, objets Rares 30 → 45 → 60 ; un héritage de renforts compte comme une amélioration).
++- **Écran des missions corrigé** : « Terminer 6 donjons » à 6/6 affiche bien « Fait » et se récupère (l'objectif n'est plus multiplié deux fois).
++- **Une amélioration d'objet garantie toutes les 20 min** de jeu actif (avant 30 min).
++- **Renaissance proposée au bon moment avec la Chasse intelligente** : « bloqué » veut dire moins de 5 étapes de record gagnées en 4 h (8 h la première fois).
++
++<details>
++<summary>Ascendrya v10.39.0 — Envie de revenir, Bastion plus clair, grand événement revu</summary>
++
+ 
+ - **Retour au jeu** : un coffre du Camp s'ouvre et révèle les objets un par un, avec ▲ « +X % puissance » ou la jauge de fusion (« 3/5 → Mythique »), les objets fondus en or et « Tout équiper ». Jusqu'à 8 objets après une longue absence.
+ - **Chasse intelligente** : bloqué sur une étape, le héros recule là où il gagne le plus, puis retente le record (bandeau sur la scène, « Retenter maintenant », réglage dans ⚙ › Interface). Une amélioration est garantie après 30 min de jeu actif, et les renforts passent au nouvel objet équipé pour la moitié des éclats.
+@@ -11,6 +20,8 @@
+ - **Mythiques, Astraux et Ascendants** : ils se renforcent maintenant à la Forge jusqu'à +10, comme les Légendaires.
+ - **Confort** : fenêtres Reliques et Récompenses plus larges sur PC, noms entiers sur les cartes d'invocation, flèche en bas du récapitulatif de course.
+ 
++</details>
++
+ <details>
+ <summary>Ascendrya v10.38.0 — Nouveaux cadres de menus, fenêtres qui ne sautent plus</summary>
+ 
+diff --git a/package-lock.json b/package-lock.json
+index acac5efa..74b38592 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+   "name": "idle-rpg",
+-  "version": "10.39.0",
++  "version": "10.40.0",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "idle-rpg",
+-      "version": "10.39.0",
++      "version": "10.40.0",
+       "dependencies": {
+         "@capacitor/local-notifications": "^7.0.7"
+       },
+diff --git a/package.json b/package.json
+index 223118a0..570b988e 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "idle-rpg",
+   "productName": "Ascendrya",
+-  "version": "10.39.0",
++  "version": "10.40.0",
+   "private": true,
+   "description": "RPG idle 2D en pixel art pour PC (fenêtre compacte).",
+   "author": "ErwannL",
+diff --git a/src/core/claimables.js b/src/core/claimables.js
+index f588a4d4..7d213f89 100644
+--- a/src/core/claimables.js
++++ b/src/core/claimables.js
+@@ -1,7 +1,7 @@
+ // À récupérer (v9.1.0) : une seule liste de tout ce qui est réclamable maintenant. Elle sert au bouton « Prochaine
+ // action », aux pastilles rouges, à l'écran Objectifs > À récupérer et à la touche G — rien n'apparaît deux fois.
+ // Seulement des récompenses : ni messages non lus, ni marchands (un achat reste une décision).
+-import { missionOpen } from './missions.js';
++import { openMissions } from './missions.js'; // v10.40 (missions au palier)
+ import { BALANCE } from '../data/balance.js';
+ import { MISSION_PERIODS } from '../data/missions.js';
+ import { BOSSES } from '../data/enemies.js';
+@@ -26,7 +26,7 @@ export function claimables(state, now = Date.now(), balance = BALANCE) {
+     const tn = trackNext(state); // v9.1.3 : piste du mois
+     if (tn?.ready) push({ key: 'track', kind: 'track', period: 'track', label: `Piste du mois : ${tn.pct} %`, reward: tn.reward, tab: 'contracts' });
+     for (const p of MISSION_PERIODS) {
+-      for (const m of p.missions.filter((x) => missionOpen(state, x))) { // v9.3.5
++      for (const m of openMissions(state, p)) { // v9.3.5 ; v10.40 : libellé et récompense au palier (« Vaincre 600 monstres », pas 300)
+         const st = missionStatus(state, p.id, m);
+         if (st.done && !st.claimed) push({ key: `mission:${p.id}:${m.id}`, kind: 'mission', period: p.id, id: m.id, label: `${p.label} : ${m.label}`, reward: m.reward, tab: 'contracts' });
+       }
+diff --git a/src/core/combat.js b/src/core/combat.js
+index d17ad4b7..93a16a55 100644
+--- a/src/core/combat.js
++++ b/src/core/combat.js
+@@ -21,6 +21,7 @@ import { ITEM_BASES } from '../data/items.js';
+ import { cheatLoot } from './cheats.js';
+ import { recordBossVictory } from './powers.js';
+ import { activeSkills, skillCooldown, skillValue } from './skills.js';
++import { REBIRTH } from '../data/rebirth.js'; // v10.40 : palier de la Renaissance
+ import { computeHeroStats, rebirthMultiplier, statsWithItem } from './stats.js';
+ import { applyEnvironment, environmentFor } from './environment.js'; // v9.2.1
+ import { earlyBoost } from './boost.js';
+@@ -460,12 +461,20 @@ export function resumeAdvance(state, world, balance = BALANCE) {
+   if (state.stage < state.maxStage) changeStage(state, world, state.stage + 1, balance);
+ }
+ 
++// v10.40 : palier de la Renaissance. Il change quand le record a gagné `plateauStages` étapes depuis son début (d'un coup ou
++// petit à petit) ; un record d'une seule étape (Chasse intelligente) ne remet plus le compteur « bloqué » à zéro.
++export function notePlateau(state, stage) {
++  const p = state.plateau;
++  if (!p || !(p.stage <= stage) || stage >= p.stage + REBIRTH.plateauStages) state.plateau = { stage, at: state.playSeconds ?? 0 };
++}
++
+ function clearStage(state, world, balance) {
+   trackContracts(state, 'stages', 1);
+   const next = state.stage + 1;
+   if (next > state.maxStage) {
+     state.maxStage = next;
+     state.recordAt = state.playSeconds ?? 0; // v9.3.8 : temps de jeu du dernier record (le guide repère un ralentissement)
++    notePlateau(state, next); // v10.40 : palier de la Renaissance (5 étapes de plus remettent le compteur à zéro)
+     if (next > (state.records.bestStage ?? 0)) state.records.bestStage = next; // v9.1.0 : jamais remis à zéro
+     // Nouvelle étape (et nouveau monde) : quelques gemmes.
+     const newWorld = stageInZone(next, balance) === 1;
+diff --git a/src/core/forge.js b/src/core/forge.js
+index 3126f5e7..94c41d65 100644
+--- a/src/core/forge.js
++++ b/src/core/forge.js
+@@ -635,6 +635,7 @@ export function applyInheritance(state, item, balance = BALANCE) {
+   if (!moved) return null;
+   const shards = moved === plan.levels ? plan.shards : Math.ceil(INHERIT.shardShare * shardsOfLevels((plan.from.upgrades ?? 0), (plan.from.upgrades ?? 0) + moved, balance));
+   state.materials.shards -= shards;
++  trackMissions(state, 'upgrades', 1); // v10.40 : un héritage est une amélioration d'objet (mission « Améliorer ou fusionner »)
+   return { levels: moved, shards, from: plan.from.id };
+ }
+ 
+diff --git a/src/core/inventory.js b/src/core/inventory.js
+index 249830f8..98c658f8 100644
+--- a/src/core/inventory.js
++++ b/src/core/inventory.js
+@@ -274,7 +274,7 @@ export function collectItem(state, item, balance = BALANCE) {
+ // Après 30 min de jeu actif (state.playSeconds) sans amélioration ramassée (butin de combat ou du retour hors ligne
+ // meilleur que l'objet porté, héritage des renforts compris), le prochain boss ou élite vaincu donne un objet qui en est
+ // une (combat.js, 120 essais au plus). Compteur dans la sauvegarde : state.lootGuarantee = { lastUpgradeAt } (temps de jeu).
+-export const UPGRADE_GUARANTEE = { seconds: 1800, tries: 120 };
++export const UPGRADE_GUARANTEE = { seconds: 1200, tries: 120 }; // v10.40 : 30 → 20 min (0,9 → ≥ 1 amélioration par session de 20 min, compte test)
+ export function noteUpgradeFound(state) {
+   state.lootGuarantee = { lastUpgradeAt: state.playSeconds ?? 0 };
+ }
+diff --git a/src/core/missions.js b/src/core/missions.js
+index 2c1a0c79..eeab1b4f 100644
+--- a/src/core/missions.js
++++ b/src/core/missions.js
+@@ -72,7 +72,11 @@ export function refreshMissions(state, now = Date.now()) {
+ // au mur, un joueur bat 20 à 80 monstres et 0 ou 1 boss en 20 min. Seule « Se connecter » restait faisable (1 sur 5),
+ // le coffre du jour (160 gemmes) n'était plus jamais gagné. Les objectifs montent doucement ; la récompense, elle, suit
+ // toujours le palier (×1,5, ×2). Les invocations ne montent plus (elles coûtent des gemmes, pas du temps).
+-const SCALE = { kills: [1, 1, 2], bosses: [1, 1, 5 / 3], recycle: [1, 1, 1.5], summons: [1, 1, 1], dungeons: [1, 1.5, 2], upgrades: [1, 2, 3], rareLoot: [1, 2, 3] };
++// v10.40 (compte test, horloge corrigée) : dès l'étape 120, la semaine restait à 4 missions sur 7 et son coffre (250 gemmes,
++// 2 clés) n'était plus jamais gagné. « Améliorer ou fusionner 20 fois » : 0 à 10 par semaine (l'équipement porté est déjà +10
++// et l'héritage des renforts v10.39 évite de renforcer à nouveau) ; « Trouver 60 objets Rares » : 54 à 60. Paliers ramenés à
++// 10 → 10 → 15 et 30 → 45 → 60 ; l'héritage compte maintenant comme une amélioration.
++const SCALE = { kills: [1, 1, 2], bosses: [1, 1, 5 / 3], recycle: [1, 1, 1.5], summons: [1, 1, 1], dungeons: [1, 1.5, 2], upgrades: [1, 1, 1.5], rareLoot: [1, 1.5, 2] };
+ export function missionTier(state) {
+   const st = state?.records?.bestStage ?? state?.maxStage ?? 1;
+   return st >= 350 ? 2 : st >= 120 ? 1 : 0;
+@@ -80,7 +84,11 @@ export function missionTier(state) {
+ const frNum = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+ // v10.0 (6) : le palier est figé pour la période (posé au début de la journée ou de la semaine) : une mission faite
+ // reste « faite », le palier suivant n'apparaît que le lendemain.
++// v10.40 : une mission déjà mise au palier n'est plus remise au palier. L'écran des missions (openMissions →
++// missionStatus) multipliait deux fois : au palier 1, « Terminer 6 donjons » affichait 6/6 sans jamais être « Fait »
++// (il en fallait 9) et la mission ne se récupérait que par la liste des récompenses.
+ export function scaledMission(state, m, periodId = null) {
++  if (m?.scaled) return m;
+   const run = periodId ? state?.missions?.[periodId] : null;
+   const t = Number.isInteger(run?.tier) ? run.tier : missionTier(state);
+   const k = SCALE[m.type]?.[t] ?? 1;
+@@ -88,7 +96,7 @@ export function scaledMission(state, m, periodId = null) {
+   const target = Math.round(m.target * k);
+   const rk = [1, 1.5, 2][t];
+   const reward = Object.fromEntries(Object.entries(m.reward ?? {}).map(([r, v]) => [r, Math.round(v * rk)]));
+-  return { ...m, target, reward, label: m.label.replace(/\d[\d\s ]*/, `${frNum(target)} `).replace(/\s+$/, '').replace(/ {2,}/g, ' ') };
++  return { ...m, scaled: true, target, reward, label: m.label.replace(/\d[\d\s ]*/, `${frNum(target)} `).replace(/\s+$/, '').replace(/ {2,}/g, ' ') };
+ }
+ 
+ export function trackMissions(state, type, amount = 1) {
+diff --git a/src/core/rebirth.js b/src/core/rebirth.js
+index 88a1a75b..cc99508b 100644
+--- a/src/core/rebirth.js
++++ b/src/core/rebirth.js
+@@ -252,10 +252,16 @@ export function rebirthAdviceOpen(state) {
+   if ((state.records?.rebirths ?? 0) > 0) return true;
+   return Math.max(state.maxStage ?? 0, state.records?.bestStage ?? 0) >= REBIRTH_ADVICE.minStage || (state.playSeconds ?? 0) >= REBIRTH_ADVICE.minPlaySeconds;
+ }
++// v10.40 : début du palier en cours (temps de jeu), posé par notePlateau (combat.js) ; repli sur le dernier record.
++export function plateauSince(state) {
++  const p = state.plateau;
++  const valid = p && Number.isFinite(p.at) && p.stage <= (state.maxStage ?? 0);
++  return valid ? p.at : (state.recordAt ?? state.playSeconds ?? 0);
++}
+ export function rebirthWorth(state) {
+   const r = rebirthReward(state);
+   if (r <= 0) return false;
+-  const stuck = (state.playSeconds ?? 0) - (state.recordAt ?? state.playSeconds ?? 0) >= (state.records?.rebirths ? REBIRTH.stuckSecondsNext : REBIRTH.stuckSeconds); // v10.8.1 : 8 h la première fois, 4 h ensuite
++  const stuck = (state.playSeconds ?? 0) - plateauSince(state) >= (state.records?.rebirths ? REBIRTH.stuckSecondsNext : REBIRTH.stuckSeconds); // v10.8.1 : 8 h la première fois, 4 h ensuite
+   return rebirthMult(state) >= REBIRTH.worthMult && (stuck || r >= Math.max(60, 0.5 * ((state.fragments ?? 0) + fragmentsSpent(state))));
+ }
+ 
+@@ -268,6 +274,7 @@ export function performRebirth(state, keepPower = state.equippedPowers?.[0]) {
+   const d = new Date(); const season = `${d.getFullYear()}-T${Math.floor(d.getMonth() / 3) + 1}`;
+   if (state.tearSeason !== season) { state.tearSeason = season; state.materials.tears = (state.materials.tears ?? 0) + 1; }
+   state.rebirthAt = state.playSeconds ?? 0; // v10.8 : temps de jeu de la dernière Renaissance (estimation du retour)
++  state.plateau = null; // v10.40 : nouveau palier à la prochaine étape gagnée
+   state.rebirthPower = rebirthPower(state) + rebirthGain(state);
+   // Un seul pouvoir ancestral conservé (celui choisi, sinon le premier actif).
+   const kept = state.powers?.[keepPower] ? keepPower : Object.keys(state.powers ?? {})[0];
+diff --git a/src/core/state.js b/src/core/state.js
+index 267dbdb7..51fba0e0 100644
+--- a/src/core/state.js
++++ b/src/core/state.js
+@@ -402,6 +402,7 @@ function cleanActivities(state, raw) {
+   if (typeof raw.heroName === 'string') state.heroName = raw.heroName.replace(/[<>]/g, '').slice(0, 16);
+   if (Number.isFinite(raw.catchUpUntil)) state.catchUpUntil = raw.catchUpUntil; // v9.6.5 (10.10)
+   if (Number.isFinite(raw.recordAt) && raw.recordAt >= 0) state.recordAt = Math.min(raw.recordAt, state.playSeconds); // v9.3.8
++  if (raw.plateau && Number.isFinite(raw.plateau.stage) && Number.isFinite(raw.plateau.at) && raw.plateau.at >= 0) state.plateau = { stage: Math.max(1, Math.floor(raw.plateau.stage)), at: Math.min(raw.plateau.at, state.playSeconds) }; // v10.40
+   state.times = sanitizeTimes(raw.times);
+   // v9.1.7 : partie d'avant les statistiques de temps — les mondes déjà atteints le sont à une date inconnue (-1),
+   // pour ne pas compter le temps total d'aujourd'hui comme temps pour les atteindre.
+diff --git a/src/data/rebirth.js b/src/data/rebirth.js
+index a0e943bc..816d9e3e 100644
+--- a/src/data/rebirth.js
++++ b/src/data/rebirth.js
+@@ -11,6 +11,10 @@ export const REBIRTH = {
+   fullPowerStage: 200,
+   worthMult: 1.25, // v10.8 (6) : une Renaissance « rentable » multiplie la puissance d'au moins ×1,25
+   stuckSeconds: 28800,
++  // v10.40 : « bloqué » = moins de `plateauStages` étapes de record gagnées pendant ce temps (plus seulement « aucun record »).
++  // Avec la Chasse intelligente (v10.39), le héros passe les murs étape par étape : le compteur « sans record » repartait
++  // sans cesse à zéro et la Renaissance rentable n'arrivait plus que 2 fois en 60 jours au lieu de 4 (compte test).
++  plateauStages: 5,
+   stuckSecondsNext: 14400, // v10.8.1 : les suivantes après 4 h de blocage (≈ une par semaine) // … et le joueur n'a plus battu son record depuis 8 h de jeu (gains hors ligne compris)
+ };
+ 
+diff --git a/src/version.js b/src/version.js
+index e307a19f..2945e5c0 100644
+--- a/src/version.js
++++ b/src/version.js
+@@ -1,3 +1,3 @@
+ // Version du jeu (identique à package.json, vérifiée par tests/v78.test.js).
+-export const GAME_VERSION = '10.39.0';
++export const GAME_VERSION = '10.40.0';
+ export const REPO = 'ErwannL/idleproject';
+diff --git a/tests/v1040-equilibrage.test.js b/tests/v1040-equilibrage.test.js
+new file mode 100644
+index 00000000..084ba92b
+--- /dev/null
++++ b/tests/v1040-equilibrage.test.js
+@@ -0,0 +1,109 @@
++// v10.40 (équilibrage, plaisir de jeu) : palier de la Renaissance avec la Chasse intelligente, garantie d'amélioration à
++// 20 min, paliers des missions de la semaine, héritage compté comme amélioration, horloge des comptes test.
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import { createNewState, sanitizeState } from '../src/core/state.js';
++import { notePlateau } from '../src/core/combat.js';
++import { plateauSince, rebirthWorth } from '../src/core/rebirth.js';
++import { REBIRTH } from '../src/data/rebirth.js';
++import { UPGRADE_GUARANTEE } from '../src/core/inventory.js';
++import { MISSION_PERIODS } from '../src/data/missions.js';
++import { refreshMissions, scaledMission } from '../src/core/missions.js';
++import { makeItem } from '../src/core/loot.js';
++import { applyInheritance, upgradeItem } from '../src/core/forge.js';
++
++const T0 = Date.UTC(2026, 11, 7, 8);
++const weekly = MISSION_PERIODS.find((p) => p.id === 'weekly');
++const mission = (id) => weekly.missions.find((m) => m.id === id);
++
++test('Renaissance : un record d\'une seule étape ne remet plus le compteur « bloqué » à zéro', () => {
++  const s = createNewState(T0, 1);
++  s.maxStage = 120; s.playSeconds = 1000;
++  notePlateau(s, 120);
++  assert.deepEqual(s.plateau, { stage: 120, at: 1000 });
++  for (let k = 1; k < REBIRTH.plateauStages; k++) { s.playSeconds += 3600; s.maxStage = 120 + k; notePlateau(s, 120 + k); }
++  assert.equal(s.plateau.at, 1000, '4 étapes gagnées une à une : même palier');
++  assert.equal(plateauSince(s), 1000);
++  s.playSeconds += 60; s.maxStage = 120 + REBIRTH.plateauStages; notePlateau(s, s.maxStage);
++  assert.equal(s.plateau.stage, 125, '5 étapes : nouveau palier');
++  assert.equal(s.plateau.at, s.playSeconds);
++});
++
++test('Renaissance : palier invalide (au-dessus du record, après une Renaissance) → repli sur le dernier record', () => {
++  const s = createNewState(T0, 2);
++  s.maxStage = 40; s.recordAt = 500; s.playSeconds = 900;
++  s.plateau = { stage: 150, at: 10 };
++  assert.equal(plateauSince(s), 500);
++  notePlateau(s, 41);
++  assert.equal(s.plateau.stage, 41);
++});
++
++test('Renaissance : « bloqué » mesuré depuis le début du palier', () => {
++  const s = createNewState(T0, 3);
++  s.records.rebirths = 1;
++  s.maxStage = 160; s.records.bestStage = 160;
++  s.playSeconds = 100_000;
++  s.plateau = { stage: 157, at: s.playSeconds - REBIRTH.stuckSecondsNext - 1 };
++  s.recordAt = s.playSeconds - 60; // record d'une étape il y a une minute (chasse)
++  const stuckNow = rebirthWorth(s);
++  s.plateau = { stage: 160, at: s.playSeconds - 60 };
++  const fresh = rebirthWorth(s);
++  // Le gain peut ne pas atteindre ×1,25 selon la partie : on vérifie seulement que le palier rend « bloqué » plus tôt.
++  assert.ok(stuckNow || !fresh);
++});
++
++test('Sauvegarde : le palier est gardé, et jamais au-delà du temps de jeu', () => {
++  const s = createNewState(T0, 4);
++  s.playSeconds = 5000; s.plateau = { stage: 80, at: 4000 };
++  const back = sanitizeState(JSON.parse(JSON.stringify(s)));
++  assert.deepEqual(back.plateau, { stage: 80, at: 4000 });
++  const bad = sanitizeState({ ...JSON.parse(JSON.stringify(s)), plateau: { stage: 80, at: 9e9 } });
++  assert.equal(bad.plateau.at, bad.playSeconds);
++  const none = sanitizeState({ ...JSON.parse(JSON.stringify(s)), plateau: 'x' });
++  assert.equal(none.plateau ?? null, null);
++});
++
++test('Garantie d\'amélioration : 20 min de jeu actif', () => {
++  assert.equal(UPGRADE_GUARANTEE.seconds, 1200);
++});
++
++test('Missions de la semaine : paliers 10 → 10 → 15 améliorations, 30 → 45 → 60 objets Rares', () => {
++  const s = createNewState(T0, 5);
++  refreshMissions(s, T0);
++  const at = (stage, id) => { s.records.bestStage = stage; s.maxStage = stage; s.missions.weekly.tier = undefined; return scaledMission(s, mission(id)); };
++  assert.equal(at(50, 'upgrades').target, 10);
++  assert.equal(at(130, 'upgrades').target, 10);
++  assert.equal(at(400, 'upgrades').target, 15);
++  assert.equal(at(50, 'rareLoot').target, 30);
++  assert.equal(at(130, 'rareLoot').target, 45);
++  assert.equal(at(400, 'rareLoot').target, 60);
++  // La récompense suit toujours le palier.
++  assert.equal(at(130, 'rareLoot').reward.gems, Math.round(mission('rareLoot').reward.gems * 1.5));
++});
++
++test('Héritage des renforts : compte pour « Améliorer ou fusionner »', () => {
++  const t = createNewState(T0, 11);
++  refreshMissions(t, T0);
++  t.gold = 1e30; t.materials.shards = 10_000;
++  const a = makeItem(t, 'iron_helm', 'epic', 10); t.equipment.helmet = a;
++  for (let i = 0; i < 10; i++) upgradeItem(t, a.id);
++  t.missions.weekly.progress.upgrades = 0; // les 10 renforts ci-dessus ont déjà rempli la mission
++  const before = 0;
++  const b = makeItem(t, 'iron_helm', 'epic', 12);
++  t.inventory.push(b);
++  assert.ok(applyInheritance(t, b));
++  assert.equal(t.missions.weekly.progress.upgrades, before + 1);
++});
++
++test('Comptes test : Date.now() et new Date() suivent la partie simulée', async () => {
++  const RealDate = Date;
++  try {
++    const { simClock } = await import('../tools/sim-clock.mjs');
++    simClock.set(T0 + 5 * 86_400_000);
++    assert.equal(Date.now(), T0 + 5 * 86_400_000);
++    assert.equal(new Date().getTime(), T0 + 5 * 86_400_000);
++    assert.equal(new Date(T0).getTime(), T0);
++  } finally {
++    globalThis.Date = RealDate;
++  }
++});
+diff --git a/tools/sim-butin.mjs b/tools/sim-butin.mjs
+index e3c27564..c42496d0 100644
+--- a/tools/sim-butin.mjs
++++ b/tools/sim-butin.mjs
+@@ -10,6 +10,7 @@
+ // résumé « Butin (v10.39) » à la fin (améliorations par session des jours 2 à 14, monstres par minute au mur, retours hors
+ // ligne, garanties tenues, départs et essais de la Chasse intelligente). GEAR=1 : équipement porté et part des objets neufs
+ // meilleurs ; FARMTEST=1 : rendement par étape sous le record ; HUNTLOG=10-11 : journal de la chasse des jours 10 à 11.
++import { simClock } from './sim-clock.mjs'; // v10.40 : la date du jeu suit la partie simulée (doit rester le premier import)
+ import { writeFileSync } from 'node:fs';
+ import { createNewState } from '../src/core/state.js';
+ import { changeStage, createCombat, cycleForStage, step, zoneIndexForStage } from '../src/core/combat.js';
+@@ -17,7 +18,7 @@ import { guideDay, nextAction, companionToPlace } from '../src/core/guide.js';
+ import { mentorTips } from '../src/core/mentor.js';
+ import { claimables } from '../src/core/claimables.js';
+ import { claimAchievement } from '../src/core/achievements.js';
+-import { claimLogin, claimMission, claimMissionBonus, claimTrackTier, refreshMissions, missionStatus, openMissions, trackPct } from '../src/core/missions.js';
++import { claimLogin, claimMission, claimMissionBonus, claimTrackTier, refreshMissions, missionStatus, openMissions, trackPct, trackMissions } from '../src/core/missions.js';
+ import { MISSION_PERIODS } from '../src/data/missions.js';
+ import { buyUpgradeBulk } from '../src/core/economy.js';
+ import { summon } from '../src/core/gacha.js';
+@@ -41,7 +42,7 @@ import { bastionOf, bastionLevel } from '../src/core/bastion.js';
+ // v10.39 : GUARANTEE_MIN=20 → garantie d'amélioration après 20 min (au lieu de 30) ; SMART_HUNT=0 → Chasse intelligente coupée.
+ if (process.env.GUARANTEE_MIN) { const { UPGRADE_GUARANTEE } = await import('../src/core/inventory.js'); UPGRADE_GUARANTEE.seconds = Number(process.env.GUARANTEE_MIN) * 60; }
+ // Réglages à l'essai sans toucher balance.js : EARLY_START=0.5 EARLY_UNTIL=60 node tools/sim-compte.mjs …
+-if (process.env.EARLY_START) BALANCE.enemyScaling.campaign.early = { until: Number(process.env.EARLY_UNTIL ?? 60), start: Number(process.env.EARLY_START) };
++if (process.env.EARLY_START) BALANCE.enemyScaling.campaign.early = { until: Number(process.env.EARLY_UNTIL ?? 80), start: Number(process.env.EARLY_START), pow: Number(process.env.EARLY_POW ?? 1) };
+ if (process.env.GATES) { const { WORLD_GATES } = await import('../src/core/seals.js'); for (const k of Object.keys(WORLD_GATES)) delete WORLD_GATES[k]; Object.assign(WORLD_GATES, JSON.parse(process.env.GATES)); }
+ const args = process.argv.slice(2);
+ const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
+@@ -53,6 +54,7 @@ const SEED = Number(opt('--seed', 1));
+ const JSON_OUT = opt('--json', null);
+ const QUIET = args.includes('--quiet');
+ const T0 = Date.UTC(2026, 11, 7, 8); // un lundi, 8 h
++simClock.set(T0);
+ const MIDNIGHT = Date.UTC(2026, 11, 7, 0);
+ const dt = BALANCE.simulation.tickSeconds;
+ 
+@@ -134,6 +136,7 @@ function doRebirth(why) {
+ function play(seconds, from) {
+   const every = Math.round(5 / dt);
+   for (let i = 0, n = Math.round(seconds / dt); i < n; i++) {
++    simClock.set(from + i * dt * 1000);
+     step(state, world, dt, rng);
+     for (const e of world.events) { if (e.type === 'drop') { L.drops.push({ t: playSec, r: e.item.rarity, up: L.upAt(e.item), rec: e.autoRecycled, bag: e.bagged }); } else if (e.type === 'worldEvent') L.wev.push({ t: playSec, k: e.eventType }); else if (e.type === 'highRarity') L.high.push({ t: playSec, r: e.rarity }); else if (e.type === 'guaranteedUpgrade') L.guar.push(playSec); else if (e.type.startsWith('smartHunt')) L.hunt.push({ t: playSec, d: dayNow, k: e.type, stage: e.stage ?? e.record, kills: e.kills, st: state.stage, max: state.maxStage }); else if (process.env.HUNTLOG && (e.type === 'heroDeath' || e.type === 'unlock')) L.hunt.push({ t: playSec, d: dayNow, k: e.type, stage: e.from ?? e.stage }); }
+     if (process.env.SIM_EVENTS) for (const e of world.events) evCount[e.type] = (evCount[e.type] ?? 0) + 1;
+@@ -166,7 +169,7 @@ function chores(now) {
+   }
+   if (isUnlocked(state, 'forge')) {
+     reinforce(simLike);
+-    for (const slot of Object.keys(SLOTS)) for (const r of ['common', 'rare', 'epic', 'legendary']) for (let k = 0; k < 3; k++) { const n = state.inventory.filter((i) => i.slot === slot && i.rarity === r && !i.locked).length; if (n < 3 || !fuseItems(state, slot, r, rng)) break; }
++    for (const slot of Object.keys(SLOTS)) for (const r of ['common', 'rare', 'epic', 'legendary']) for (let k = 0; k < 3; k++) { const n = state.inventory.filter((i) => i.slot === slot && i.rarity === r && !i.locked).length; if (n < 3 || !fuseItems(state, slot, r, rng)) break; trackMissions(state, 'upgrades', 1); } // v10.40 : comme « Fusionner tout » dans le jeu
+     equipBest(state);
+   }
+   try { expeditions(simLike, now); } catch { /* expéditions fermées */ }
+@@ -178,7 +181,7 @@ const early = [];
+ const firstWorld = {};
+ for (let m = 0; m < HOURS * 60; m += 1) {
+   play(60, T0 + m * 60000);
+-  if ((m + 1) % 10 === 0) chores(T0 + (m + 1) * 60000);
++  if ((m + 1) % 10 === 0) { simClock.set(T0 + (m + 1) * 60000); chores(T0 + (m + 1) * 60000); }
+   const s = snap(`${m + 1} min`);
+   if (!firstWorld[s.world]) firstWorld[s.world] = m + 1;
+   if ((m + 1) % 10 === 0) early.push(s);
+@@ -207,6 +210,7 @@ for (let d = startDay; d < startDay + DAYS; d++) {
+   for (const h of hours) {
+     const now = MIDNIGHT + (d * 24 + h) * 3600000;
+     if (now <= last) continue;
++    simClock.set(now);
+     refreshMissions(state, now); // comme le jeu (v10.37) : les missions passent au jour du retour avant les gains hors ligne
+     const off = computeOfflineRewards(state, last, now, rng);
+     const offR = applyOfflineRewards(state, off);
+@@ -225,7 +229,7 @@ for (let d = startDay; d < startDay + DAYS; d++) {
+     L.sessions.push({ d: d + 1, h, t0: playSec - SESSION * 60, t1: playSec, t0s, kills: state.records.kills - kills0, gold: (state.records.goldEarned ?? 0) - gold0, stage: state.stage, record: state.maxStage, hunt: state.smartHunt?.phase ?? null });
+     if (process.env.SIM_EVENTS) console.log('  events', d + 1, h, state.stage, JSON.stringify(evCount), 'enemies', world.enemies.map((e) => `${e.boss ? 'B' : 'e'}${Math.round(e.hp)}`).join(','), 'heroDead', world.hero?.dead, world.hero?.hp);
+     last = now + SESSION * 60000;
+-    const mis = (pid) => { const p = MISSION_PERIODS.find((x) => x.id === pid); const open = openMissions(state, p); return { done: open.filter((m) => missionStatus(state, pid, m).done).length, of: open.length, missing: open.filter((m) => !missionStatus(state, pid, m).done).map((m) => m.label) }; };
++    const mis = (pid) => { const p = MISSION_PERIODS.find((x) => x.id === pid); const open = openMissions(state, p); return { done: open.filter((m) => missionStatus(state, pid, m).done).length, of: open.length, missing: open.filter((m) => !missionStatus(state, pid, m).done).map((m) => m.label), progress: Object.fromEntries(open.map((m) => [m.id, `${missionStatus(state, pid, m).progress}/${m.target}`])) }; };
+     const act = Object.fromEntries(Object.entries(k0).map(([k, v]) => [k, ({ kills: state.records.kills, bosses: state.records.bossesDefeated, recycled: state.records.recycled ?? 0, summons: state.records.summons ?? 0, items: state.records.itemsFound ?? 0 })[k] - v]));
+     sess.push({ h, act, gainedStages: best() - st0, rebirth: rebirths.length - rb, sceau: proposals.sceauMinutes.size - sc, mentor: proposals.mentorMinutes.size - me, daily: mis('daily'), weekly: mis('weekly') });
+   }
+diff --git a/tools/sim-clock.mjs b/tools/sim-clock.mjs
+new file mode 100644
+index 00000000..c1edde44
+--- /dev/null
++++ b/tools/sim-clock.mjs
+@@ -0,0 +1,15 @@
++// v10.40 : horloge des comptes test. Le jeu lit Date.now() à beaucoup d'endroits (jour du Carnet, Tour, Arène, contenus
++// du Sceau, bannière, week-end…). Sans cette horloge, la partie simulée vivait le 7 décembre (T0) pendant que ces
++// fonctions lisaient la vraie date : le résultat changeait selon le jour où l'on lançait l'outil (graine 1 : monde 4 en
++// 2 h 48 le 7 décembre, jamais atteint en 4 h le 8). Ici, Date.now() et new Date() suivent l'heure de la partie simulée.
++const RealDate = Date;
++let current = RealDate.now();
++class SimDate extends RealDate {
++  constructor(...a) { if (a.length === 0) super(current); else super(...a); }
++  static now() { return current; }
++}
++globalThis.Date = SimDate;
++export const simClock = {
++  set(ms) { if (Number.isFinite(ms)) current = ms; },
++  get now() { return current; },
++};
+diff --git a/tools/sim-compte.mjs b/tools/sim-compte.mjs
+index 00f2ffc4..cb976789 100644
+--- a/tools/sim-compte.mjs
++++ b/tools/sim-compte.mjs
+@@ -6,6 +6,7 @@
+ // du jour et de la semaine finies à chaque connexion, avancée de la piste du mois.
+ // Le joueur renaît quand le Sceau le lui dit (c'est ce que fait un débutant).
+ // Usage : node tools/sim-compte.mjs [--hours 4] [--days 30] [--per 2] [--session 20] [--seed 1] [--json f] [--quiet]
++import { simClock } from './sim-clock.mjs'; // v10.40 : la date du jeu suit la partie simulée (doit rester le premier import)
+ import { writeFileSync } from 'node:fs';
+ import { createNewState } from '../src/core/state.js';
+ import { changeStage, createCombat, cycleForStage, step, zoneIndexForStage } from '../src/core/combat.js';
+@@ -13,7 +14,7 @@ import { guideDay, nextAction, companionToPlace } from '../src/core/guide.js';
+ import { mentorTips } from '../src/core/mentor.js';
+ import { claimables } from '../src/core/claimables.js';
+ import { claimAchievement } from '../src/core/achievements.js';
+-import { claimLogin, claimMission, claimMissionBonus, claimTrackTier, refreshMissions, missionStatus, openMissions, trackPct } from '../src/core/missions.js';
++import { claimLogin, claimMission, claimMissionBonus, claimTrackTier, refreshMissions, missionStatus, openMissions, trackPct, trackMissions } from '../src/core/missions.js';
+ import { MISSION_PERIODS } from '../src/data/missions.js';
+ import { buyUpgradeBulk } from '../src/core/economy.js';
+ import { summon } from '../src/core/gacha.js';
+@@ -34,7 +35,7 @@ import { reinforce, expeditions, bastion } from './sim-lib.mjs';
+ import { bastionOf, bastionLevel } from '../src/core/bastion.js';
+ 
+ // Réglages à l'essai sans toucher balance.js : EARLY_START=0.5 EARLY_UNTIL=60 node tools/sim-compte.mjs …
+-if (process.env.EARLY_START) BALANCE.enemyScaling.campaign.early = { until: Number(process.env.EARLY_UNTIL ?? 60), start: Number(process.env.EARLY_START) };
++if (process.env.EARLY_START) BALANCE.enemyScaling.campaign.early = { until: Number(process.env.EARLY_UNTIL ?? 80), start: Number(process.env.EARLY_START), pow: Number(process.env.EARLY_POW ?? 1) };
+ if (process.env.GATES) { const { WORLD_GATES } = await import('../src/core/seals.js'); for (const k of Object.keys(WORLD_GATES)) delete WORLD_GATES[k]; Object.assign(WORLD_GATES, JSON.parse(process.env.GATES)); }
+ const args = process.argv.slice(2);
+ const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
+@@ -46,6 +47,7 @@ const SEED = Number(opt('--seed', 1));
+ const JSON_OUT = opt('--json', null);
+ const QUIET = args.includes('--quiet');
+ const T0 = Date.UTC(2026, 11, 7, 8); // un lundi, 8 h
++simClock.set(T0);
+ const MIDNIGHT = Date.UTC(2026, 11, 7, 0);
+ const dt = BALANCE.simulation.tickSeconds;
+ 
+@@ -123,6 +125,7 @@ function doRebirth(why) {
+ function play(seconds, from) {
+   const every = Math.round(5 / dt);
+   for (let i = 0, n = Math.round(seconds / dt); i < n; i++) {
++    simClock.set(from + i * dt * 1000);
+     step(state, world, dt, rng);
+     if (process.env.SIM_EVENTS) for (const e of world.events) evCount[e.type] = (evCount[e.type] ?? 0) + 1;
+     world.events.length = 0;
+@@ -154,7 +157,7 @@ function chores(now) {
+   }
+   if (isUnlocked(state, 'forge')) {
+     reinforce(simLike);
+-    for (const slot of Object.keys(SLOTS)) for (const r of ['common', 'rare', 'epic', 'legendary']) for (let k = 0; k < 3; k++) { const n = state.inventory.filter((i) => i.slot === slot && i.rarity === r && !i.locked).length; if (n < 3 || !fuseItems(state, slot, r, rng)) break; }
++    for (const slot of Object.keys(SLOTS)) for (const r of ['common', 'rare', 'epic', 'legendary']) for (let k = 0; k < 3; k++) { const n = state.inventory.filter((i) => i.slot === slot && i.rarity === r && !i.locked).length; if (n < 3 || !fuseItems(state, slot, r, rng)) break; trackMissions(state, 'upgrades', 1); } // v10.40 : comme « Fusionner tout » dans le jeu
+     equipBest(state);
+   }
+   try { expeditions(simLike, now); } catch { /* expéditions fermées */ }
+@@ -166,7 +169,7 @@ const early = [];
+ const firstWorld = {};
+ for (let m = 0; m < HOURS * 60; m += 1) {
+   play(60, T0 + m * 60000);
+-  if ((m + 1) % 10 === 0) chores(T0 + (m + 1) * 60000);
++  if ((m + 1) % 10 === 0) { simClock.set(T0 + (m + 1) * 60000); chores(T0 + (m + 1) * 60000); }
+   const s = snap(`${m + 1} min`);
+   if (!firstWorld[s.world]) firstWorld[s.world] = m + 1;
+   if ((m + 1) % 10 === 0) early.push(s);
+@@ -195,6 +198,7 @@ for (let d = startDay; d < startDay + DAYS; d++) {
+   for (const h of hours) {
+     const now = MIDNIGHT + (d * 24 + h) * 3600000;
+     if (now <= last) continue;
++    simClock.set(now);
+     refreshMissions(state, now); // comme le jeu (v10.37) : les missions passent au jour du retour avant les gains hors ligne
+     const off = computeOfflineRewards(state, last, now, rng);
+     applyOfflineRewards(state, off);
+@@ -208,7 +212,7 @@ for (let d = startDay; d < startDay + DAYS; d++) {
+     play(SESSION * 60, now);
+     if (process.env.SIM_EVENTS) console.log('  events', d + 1, h, state.stage, JSON.stringify(evCount), 'enemies', world.enemies.map((e) => `${e.boss ? 'B' : 'e'}${Math.round(e.hp)}`).join(','), 'heroDead', world.hero?.dead, world.hero?.hp);
+     last = now + SESSION * 60000;
+-    const mis = (pid) => { const p = MISSION_PERIODS.find((x) => x.id === pid); const open = openMissions(state, p); return { done: open.filter((m) => missionStatus(state, pid, m).done).length, of: open.length, missing: open.filter((m) => !missionStatus(state, pid, m).done).map((m) => m.label) }; };
++    const mis = (pid) => { const p = MISSION_PERIODS.find((x) => x.id === pid); const open = openMissions(state, p); return { done: open.filter((m) => missionStatus(state, pid, m).done).length, of: open.length, missing: open.filter((m) => !missionStatus(state, pid, m).done).map((m) => m.label), progress: Object.fromEntries(open.map((m) => [m.id, `${missionStatus(state, pid, m).progress}/${m.target}`])) }; };
+     const act = Object.fromEntries(Object.entries(k0).map(([k, v]) => [k, ({ kills: state.records.kills, bosses: state.records.bossesDefeated, recycled: state.records.recycled ?? 0, summons: state.records.summons ?? 0, items: state.records.itemsFound ?? 0 })[k] - v]));
+     sess.push({ h, act, gainedStages: best() - st0, rebirth: rebirths.length - rb, sceau: proposals.sceauMinutes.size - sc, mentor: proposals.mentorMinutes.size - me, daily: mis('daily'), weekly: mis('weekly') });
+   }

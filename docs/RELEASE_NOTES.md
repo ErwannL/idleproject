@@ -1,6 +1,15 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.39.0 — Envie de revenir, Bastion plus clair, grand événement revu
+## Ascendrya v10.40.0 — Équilibrage : missions et boucle de jeu
+
+- **Missions de la semaine** faisables après l'étape 120 (améliorations 10 → 10 → 15, objets Rares 30 → 45 → 60 ; un héritage de renforts compte comme une amélioration).
+- **Écran des missions corrigé** : « Terminer 6 donjons » à 6/6 affiche bien « Fait » et se récupère (l'objectif n'est plus multiplié deux fois).
+- **Une amélioration d'objet garantie toutes les 20 min** de jeu actif (avant 30 min).
+- **Renaissance proposée au bon moment avec la Chasse intelligente** : « bloqué » veut dire moins de 5 étapes de record gagnées en 4 h (8 h la première fois).
+
+<details>
+<summary>Ascendrya v10.39.0 — Envie de revenir, Bastion plus clair, grand événement revu</summary>
+
 
 - **Retour au jeu** : un coffre du Camp s'ouvre et révèle les objets un par un, avec ▲ « +X % puissance » ou la jauge de fusion (« 3/5 → Mythique »), les objets fondus en or et « Tout équiper ». Jusqu'à 8 objets après une longue absence.
 - **Chasse intelligente** : bloqué sur une étape, le héros recule là où il gagne le plus, puis retente le record (bandeau sur la scène, « Retenter maintenant », réglage dans ⚙ › Interface). Une amélioration est garantie après 30 min de jeu actif, et les renforts passent au nouvel objet équipé pour la moitié des éclats.
@@ -10,6 +19,8 @@
 - **Petite fête** : la Faille et la Tour des Épreuves se jouent dans la scène de l'Expédition, avec le décor et les monstres de la région du mois.
 - **Mythiques, Astraux et Ascendants** : ils se renforcent maintenant à la Forge jusqu'à +10, comme les Légendaires.
 - **Confort** : fenêtres Reliques et Récompenses plus larges sur PC, noms entiers sur les cartes d'invocation, flèche en bas du récapitulatif de course.
+
+</details>
 
 <details>
 <summary>Ascendrya v10.38.0 — Nouveaux cadres de menus, fenêtres qui ne sautent plus</summary>

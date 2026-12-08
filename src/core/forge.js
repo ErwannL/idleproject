@@ -635,6 +635,7 @@ export function applyInheritance(state, item, balance = BALANCE) {
   if (!moved) return null;
   const shards = moved === plan.levels ? plan.shards : Math.ceil(INHERIT.shardShare * shardsOfLevels((plan.from.upgrades ?? 0), (plan.from.upgrades ?? 0) + moved, balance));
   state.materials.shards -= shards;
+  trackMissions(state, 'upgrades', 1); // v10.40 : un héritage est une amélioration d'objet (mission « Améliorer ou fusionner »)
   return { levels: moved, shards, from: plan.from.id };
 }
 
