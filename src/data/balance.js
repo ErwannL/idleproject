@@ -350,7 +350,7 @@ export const BALANCE = {
     targetReroll: { epic: { gear: 100, accessory: 140 }, legendary: { gear: 60, accessory: 80 } },
     targetRerollExcluded: ['dropChance'], // additif (core/combat.js) : changerait toute l'échelle du butin
     // Amélioration d'un objet : chaque niveau augmente une de ses statistiques (au hasard) de 12 %.
-    maxUpgrades: { common: 5, rare: 5, epic: 10, legendary: 10 },
+    maxUpgrades: { common: 5, rare: 5, epic: 10, legendary: 10, mythic: 10, astral: 10, ascendant: 10 }, // v10.39 : les raretés de la v10.8 (Mythique et au-delà) se renforcent comme les Légendaires (avant : 0, l'objet le plus rare ne se renforçait pas)
     upgradeBoostPct: 12,
     upgradeGoldKills: 6, // coût en or = 6 × (niveau + 1) × l'or d'un ennemi au niveau de l'objet
     upgradeShards: 2, // éclats = 2 × (niveau + 1)

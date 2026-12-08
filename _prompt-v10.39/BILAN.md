@@ -126,6 +126,9 @@ Mesures de l'agent 8 (jours 2 à 14) :
 - **Pastille Défis :** elle compte les défis jamais tentés, comme le résumé du jour.
 - **Résumé du jour sur téléphone :** une seule ligne qui glisse sur le côté, au lieu de 2 rangées de boutons.
 
+- **Mythiques, Astraux et Ascendants :** ils se renforcent jusqu'à +10, comme les Légendaires. Les raretés ajoutées en v10.8 n'avaient pas d'entrée dans la Forge : l'objet le plus rare ne se renforçait pas et ne pouvait rien hériter.
+  - Simulations, étapes au jour 60 : 155, 155 et 149 (phase 0 : 155, 156 et 155), donc dans les ±10 %.
+  - Renaissances : 3, 2 et 2.
+
 ## Reste (non corrigé)
-- **Mythiques :** `maxUpgrades` vaut 0. Ils ne se renforcent pas, donc ils n'ont aucun renfort à hériter. Ce n'est pas un bug.
 - **Tour des Épreuves** (l'autre mode de la petite fête) : non touchée.
