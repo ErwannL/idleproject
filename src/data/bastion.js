@@ -165,7 +165,7 @@ export const AGES = [
   { id: 2, roman: 'II', name: 'La Citadelle', stage: 101, maxLevel: 20, minutes: [480, 960], color: '#ffd25e' },
   { id: 3, roman: 'III', name: 'La Cité haute', stage: 161, maxLevel: 30, minutes: [960, 1440], color: '#ff7ab0' },
   { id: 4, roman: 'IV', name: 'La Couronne', stage: 211, maxLevel: 40, minutes: [1440, 2160], color: '#6fd6ff' },
-  { id: 5, roman: 'V', name: 'La Merveille', stage: 211, bastionLevel: 240, maxLevel: 50, minutes: [2160, 2880], color: '#c8a6ff', season: true },
+  { id: 5, roman: 'V', name: 'La Merveille', stage: 211, bastionLevel: 100, /* v10.39 : bâtiments plafonnés au niveau 10 → les 10 premiers au maximum (240 était hors d'atteinte) */ maxLevel: 50, minutes: [2160, 2880], color: '#c8a6ff', season: true },
 ];
 // Au-delà du niveau 10 : coût ×1,2 en or et ×1,08 en éclats par niveau (réglé par tools/sim-rythme.mjs) (le prix suit l'or du joueur, comme avant).
 export const AGE_STEPS = { goldKills: 5_000, goldGrowth: 1.08, shards: 8000, shardsGrowth: 1.1 }; // v10.8.1 : surtout des éclats (l'or bloquait vers le niveau 35, les éclats s'entassaient)

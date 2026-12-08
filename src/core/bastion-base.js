@@ -103,13 +103,15 @@ export function bastionAge(state) {
 // Plafond des niveaux d'après l'étape record seule (réparation d'une sauvegarde, avant de connaître le Bastion).
 export function ageCapForStage(state) {
   const best = bestStage(state);
-  return [...AGES].reverse().find((a) => best >= a.stage)?.maxLevel ?? AGES[0].maxLevel;
+  return Math.min(BASTION_MAX_LEVEL, [...AGES].reverse().find((a) => best >= a.stage)?.maxLevel ?? AGES[0].maxLevel); // v10.39 : niveau 10 au plus
 }
 export const ageDef = (id) => AGES.find((a) => a.id === id) ?? AGES[0];
 export const nextAge = (state) => AGES.find((a) => a.id === bastionAge(state) + 1) ?? null;
 // Niveau maximal des bâtiments à l'âge atteint.
+// v10.39 : plafonné à BASTION_MAX_LEVEL (10). Avant, les Âges laissaient lancer le chantier 10 → 11, mais advance() le
+// ramenait à 10 en fin de chantier : l'or et les éclats étaient perdus. Au niveau 10, plus d'amélioration possible.
 export function maxBuildingLevel(state) {
-  return ageDef(bastionAge(state) || 1).maxLevel;
+  return Math.min(BASTION_MAX_LEVEL, ageDef(bastionAge(state) || 1).maxLevel);
 }
 // Multiplicateur du Bastion (dégâts ou vie) : ×(1 + 2 %) par niveau de bâtiment au-delà du 10e, et les recherches
 // multiplicatives des paliers II à V. Il ne joue qu'à partir de l'Âge II.

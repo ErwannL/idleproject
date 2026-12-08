@@ -83,7 +83,7 @@ test('10.8 (4) : 5 Âges, niveaux jusqu\'à 50, 6 bâtiments avec leurs 3 dessin
   s.maxStage = 120; s.records.bestStage = 120;
   B.bastionTick(s, Date.now());
   assert.equal(B.bastionAge(s), 2);
-  assert.equal(B.maxBuildingLevel(s), 20);
+  assert.equal(B.maxBuildingLevel(s), 10); // v10.39 : niveau 10 au plus, quel que soit l'Âge
   assert.ok(B.buildingAccess(s, 'enchant').available || /Construis/.test(B.buildingAccess(s, 'enchant').reason));
   assert.match(B.buildingAccess(s, 'observatory').reason, /Âge III/);
   s.bastion.buildings.forge.level = 15;

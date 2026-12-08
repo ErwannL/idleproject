@@ -306,7 +306,7 @@ function ageRibbon(ui, state) {
   const fresh = age > seen;
   if (fresh) state.ui.ageSeen = age;
   if (PHONE && fresh) ui.view.bastionAgeNew = age;
-  return `<div class="bs-age${fresh && DESK ? ' fresh' : ''}" style="--age:${a.color}"><b>Âge ${a.roman} · ${escapeHtml(a.name)}</b><span>niveaux jusqu'à ${a.maxLevel}${mult > 1.001 ? ` · ×${dec(mult)} dégâts et vie` : ''}</span>
+  return `<div class="bs-age${fresh && DESK ? ' fresh' : ''}" style="--age:${a.color}"><b>Âge ${a.roman} · ${escapeHtml(a.name)}</b><span>niveaux jusqu'à ${Math.min(a.maxLevel, BASTION_MAX_LEVEL)}${mult > 1.001 ? ` · ×${dec(mult)} dégâts et vie` : ''}</span>
       ${nx ? `<small>Âge ${nx.roman} · ${escapeHtml(nx.name)} : étape ${nx.stage}${nx.bastionLevel ? `, Bastion niveau ${nx.bastionLevel}` : ''}</small>` : '<small>Âge maximal</small>'}</div>
     ${fresh && !PHONE && !DESK ? `<div class="bs-age-new" role="status" style="--age:${a.color}"><small>Nouvel âge</small><b>${escapeHtml(a.name)}</b></div>` : ''}`;
 }
@@ -964,7 +964,7 @@ function ageSheet(ui, state) {
   const a = ageDef(age), nx = nextAge(state);
   const mult = bastionMult(state, 'damage');
   return mSheet('Nouvel âge', `<div class="m-card mt-announce" style="--age:${a.color}"><small class="mt-ann-kicker">Âge ${a.roman}</small><b class="mt-ann-age">${escapeHtml(a.name)}</b>
-      <span>Niveaux jusqu'à ${a.maxLevel}${mult > 1.001 ? ` · ×${dec(mult)} dégâts et vie` : ''}</span>
+      <span>Niveaux jusqu'à ${Math.min(a.maxLevel, BASTION_MAX_LEVEL)}${mult > 1.001 ? ` · ×${dec(mult)} dégâts et vie` : ''}</span>
       <small>${nx ? `Âge ${nx.roman} · ${escapeHtml(nx.name)} : étape ${nx.stage}${nx.bastionLevel ? `, Bastion niveau ${nx.bastionLevel}` : ''}` : 'Âge maximal'}</small></div>
       <div class="mt-ann-art" aria-hidden="true" style="background-image:url(assets/ui/art108/bastion_map_age${Math.max(1, Math.min(5, age))}.png)"></div>${mBtnGold('Continuer', { action: 'bastion-age-ok' })}`,
     { id: 'bs-announce', icon: 'tab_expeditions', back: 'bastion-age-ok', close: 'bastion-age-ok' });
