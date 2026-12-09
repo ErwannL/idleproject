@@ -189,15 +189,24 @@ test('8 — Fiche Héros (téléphone) : les onglets Fiche, Classe, Records pass
   });
 });
 
-test('9 — Objectifs PC : Missions, Journalières (Semaine, Mois, Hauts faits dans Missions) en sections pliables sous « Aujourd\'hui »', { timeout: 180000 }, async () => {
+test('9 — Objectifs PC et téléphone : Missions, Journalières, Semaine, Mois et Hauts faits, 5 sections pliables sous « Aujourd\'hui »', { timeout: 180000 }, async () => {
   const src = read('src/ui/panels/daybook.js');
   assert.match(src, /return objectivesFold\(ui, state, day, parts, claim, focus, !pageNarrow\(ui\)\);/);
-  await inGame([['endgame', 1366, 768], ['endgame', 1920, 1080]], async (page, size) => {
+  await inGame([['endgame', 1366, 768], ['endgame', 1920, 1080], ['endgame', 390, 844]], async (page, size) => {
     await open(page, 'daybook');
-    const r = await page.evaluate(() => ({ secs: [...document.querySelectorAll('#panel-body .obj-fold')].map((s) => s.dataset.obj), open: [...document.querySelectorAll('#panel-body .obj-fold details[open], #panel-body .obj-fold .open, #panel-body .obj-fold [aria-expanded="true"]')].map((e) => e.closest('.obj-fold').dataset.obj) }));
-    for (const id of ['now', 'today', 'missions', 'daily']) assert.ok(r.secs.includes(id), `${size} : section ${id}`);
-    assert.ok(r.secs.indexOf('missions') > r.secs.indexOf('today'), `${size} : sous « Aujourd'hui »`);
-    assert.ok(r.open.includes('today'), `${size} : « Aujourd'hui » ouvert sur PC`);
+    const r = await page.evaluate(() => ({ titles: [...document.querySelectorAll('#panel-body .obj-fold')].map((s) => (s.querySelector('summary, [data-action="toggle-section"]')?.textContent ?? '').replace(/\d+$/, '').replace(/^[▸▾►▼\s]+/, '').trim()),
+      bodies: [...document.querySelectorAll('#panel-body .obj-fold')].map((s) => s.textContent.trim().length), secs: [...document.querySelectorAll('#panel-body .obj-fold')].map((s) => s.dataset.obj), open: [...document.querySelectorAll('#panel-body .obj-fold details[open], #panel-body .obj-fold .open, #panel-body .obj-fold [aria-expanded="true"]')].map((e) => e.closest('.obj-fold').dataset.obj) }));
+    const five = ['missions', 'daily', 'weekly', 'month', 'feats'];
+    for (const id of ['now', 'today', ...five]) assert.ok(r.secs.includes(id), `${size} : section ${id}`);
+    const at = (id) => r.secs.indexOf(id);
+    five.forEach((id, k) => assert.ok(at(id) > at('today') && (k === 0 || at(id) > at(five[k - 1])), `${size} : ${id} sous « Aujourd'hui », dans l'ordre`));
+    for (const [id, t] of [['missions', 'Missions'], ['daily', 'Journalières'], ['weekly', 'Semaine'], ['month', 'Mois'], ['feats', 'Hauts faits']]) assert.ok(r.titles[at(id)].startsWith(t), `${size} : titre « ${t} » (lu : ${r.titles[at(id)]})`);
+    if (size.startsWith('1')) assert.ok(r.open.includes('today'), `${size} : « Aujourd'hui » ouvert sur PC`);
+    // chaque section a son contenu : ouverte, elle montre plus que son titre
+    for (const id of five) {
+      const n = await page.evaluate((id) => { const s = document.querySelector(`#panel-body .obj-fold[data-obj="${id}"]`); if (!s.querySelector('details[open], .open, [aria-expanded="true"]')) s.querySelector('summary, [data-action="toggle-section"]')?.click(); return new Promise((r) => setTimeout(() => { const t = document.querySelector(`#panel-body .obj-fold[data-obj="${id}"]`); const h = t.querySelector('summary, [data-action="toggle-section"]'); r(t.textContent.trim().length - (h?.textContent.trim().length ?? 0)); }, 1000)); }, id);
+      assert.ok(n > 20, `${size} : la section ${id} a du contenu (${n})`);
+    }
   });
 });
 

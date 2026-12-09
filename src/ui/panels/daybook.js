@@ -132,10 +132,10 @@ export function objectivesHtml(ui, state, day) {
   return objectivesFold(ui, state, day, parts, claim, focus, !pageNarrow(ui));
 }
 
-// v10.20 (6.2) : Objectifs sur téléphone (v10.41 : et sur PC) : six sections repliables (Maintenant, Aujourd'hui, Carnet, Missions, Journalières,
-// Ça dort). Seule la première est ouverte au départ ; chaque titre porte une pastille : le nombre de récompenses prêtes.
+// v10.20 (6.2) : Objectifs sur téléphone (v10.41 : et sur PC) : sections repliables (Maintenant, Aujourd'hui, Carnet, Missions, Journalières,
+// Semaine, Mois, Hauts faits, Ça dort). Seule la première est ouverte au départ ; chaque titre porte une pastille : le nombre de récompenses prêtes.
 // L'état ouvert / fermé est gardé dans ui.view (action « toggle-section », common.js fold).
-const OBJ_FOLDS = ['now', 'today', 'book', 'missions', 'daily', 'sleep'];
+const OBJ_FOLDS = ['now', 'today', 'book', 'missions', 'daily', 'weekly', 'month', 'feats', 'sleep']; // v10.41 (9) : Semaine, Mois et Hauts faits en sections à part
 function objectivesFold(ui, state, day, parts, claim, focus, desk = false) {
   if (focus) { // arrivée par « Missions » (ui.js) : la section visée s'ouvre
     const id = `obj-${focus === 'later' ? 'missions' : focus === 'today' ? 'daily' : focus}`;
@@ -149,8 +149,11 @@ function objectivesFold(ui, state, day, parts, claim, focus, desk = false) {
     ${sec('now', 'Maintenant', q?.ready ? 1 : 0, nowCard(ui, state))}
     ${sec('today', 'Aujourd\'hui', p.chestReady, `${p.head}${p.bastion}${p.tasks}`)}
     ${sec('book', 'Carnet', p.fwReady, p.fw)}
-    ${sec('missions', 'Missions', parts.laterN ?? 0, parts.later)}
+    ${sec('missions', 'Missions', parts.ready?.chronicles ?? 0, `<div class="mp-list">${parts.split?.chronicles ?? ''}</div>`)}
     ${sec('daily', 'Journalières', parts.todayN ?? 0, `<div class="mp-list">${parts.today}</div>`)}
+    ${sec('weekly', 'Semaine', parts.ready?.weekly ?? 0, `<div class="mp-list">${parts.split?.weekly ?? ''}</div>`)}
+    ${sec('month', 'Mois', parts.ready?.week ?? 0, `<div class="mp-list">${parts.split?.week ?? ''}</div>`)}
+    ${sec('feats', 'Hauts faits', parts.ready?.achievements ?? 0, `<div class="mp-list">${parts.split?.achievements ?? ''}</div>`)}
     ${sec('sleep', 'Ça dort', 0, p.dormant)}</div>`);
 }
 export { OBJ_FOLDS };

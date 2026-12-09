@@ -306,7 +306,9 @@ export function objectivesParts(ui, state) {
   const body = tab === 'achievements' ? mAchievements(state) : tab === 'weekly' ? mPeriod(state, period('weekly')) : tab === 'week' ? mTrack(state) : mChronicle(state);
   const laterN = Object.values(ready).reduce((a, b) => a + b, 0); // v10.20 (6.2) : pastilles des sections repliables
   const todayN = mine.filter((c) => !c.blocked && !['weekly', 'track', 'achievement'].includes(c.period ?? c.kind)).length;
-  return { today: mToday(ui, state, period, nOf), later: `${modes}<div class="mp-list">${body}</div>`, claimN: mine.filter((c) => !c.blocked).length, laterN, todayN };
+  // v10.41 (9) : chaque partie aussi seule, pour les sections pliables d'Objectifs (Missions = Chroniques, Semaine, Mois, Hauts faits).
+  const split = { chronicles: mChronicle(state), weekly: mPeriod(state, period('weekly')), week: mTrack(state), achievements: mAchievements(state) };
+  return { today: mToday(ui, state, period, nOf), later: `${modes}<div class="mp-list">${body}</div>`, claimN: mine.filter((c) => !c.blocked).length, laterN, todayN, split, ready };
 }
 
 // v9.1.0 : trois parties — Aujourd'hui (journalières, connexion, prime, contrats), Piste du mois (v9.1.3 : hebdomadaires et

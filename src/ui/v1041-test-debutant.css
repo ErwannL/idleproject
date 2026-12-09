@@ -75,3 +75,14 @@
 /* (14) Téléphone : la pastille « Niv. des familiers » est plus longue que « Niv. d'équipe » ; centrée, elle passait sur « Ton équipe ».
    Elle passe sous le titre, à droite (comme à 360 px) : plus rien ne la touche. */
 #app.m-phone .mt-team .mt-tlv-pill.pet { top: 34px; left: auto; right: 8px; transform: none; }
+
+/* Téléphone : Expéditions (#panel-body défile) et Compagnons / Familiers (le cadre défile) coupaient les cartes net au bord bas.
+   Même fondu que v1034-listes.css : bas 56 px tant qu'il reste de la suite, haut dès qu'on a défilé, rien en bas de la liste. */
+:is(#app.m-phone #panel #panel-body:has(> .mt-exp), #app.m-phone #panel .mt-frame.mt-comp) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
+  padding-bottom: 32px !important;
+  animation-name: v1034-ft, v1034-fb !important; animation-duration: auto !important; animation-timing-function: linear !important;
+  animation-fill-mode: both !important; animation-timeline: scroll(self), scroll(self) !important;
+  animation-range: 0 min(48px, 50%), max(calc(100% - 48px), 50%) 100% !important;
+}
