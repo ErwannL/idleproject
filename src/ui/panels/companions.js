@@ -175,7 +175,7 @@ function phoneBanner(ui, state, kind = 'ally') {
   // v10.28.0 D : pastille « Niv. d'équipe 20/20 » dans l'en-tête ; « ? » = l'explication (au lieu du bandeau de 2 lignes).
   const tl = teamLevelInfo(state, kind);
   const tlOpen = ui.view.mTlv === '1';
-  const pill = `<button type="button" class="mt-tlv-pill${tl.maxed ? ' max' : ''}" data-action="m-set" data-key="mTlv" data-value="${tlOpen ? '' : '1'}" aria-expanded="${tlOpen}" title="${escapeHtml(tl.tip)}">${kind === 'pet' ? 'Niv. des familiers' : 'Niv. d\'équipe'} ${tl.level}/${tl.max}<i aria-hidden="true">?</i></button>`;
+  const pill = `<button type="button" class="mt-tlv-pill${tl.maxed ? ' max' : ''}${kind === 'pet' ? ' pet' : ''}" data-action="m-set" data-key="mTlv" data-value="${tlOpen ? '' : '1'}" aria-expanded="${tlOpen}" title="${escapeHtml(tl.tip)}">${kind === 'pet' ? 'Niv. des familiers' : 'Niv. d\'équipe'} ${tl.level}/${tl.max}<i aria-hidden="true">?</i></button>`;
   return `<section class="mt-team" style="${style}" aria-label="Ton équipe"><span class="mt-team-lbl">Ton équipe</span>${pill}<span class="mt-team-pw" title="Puissance de combat du héros et de son équipe">⚔ <b>${escapeHtml(formatNumber(power))}</b></span><div class="mt-units">${units.join('')}</div></section>`;
 }
 

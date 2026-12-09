@@ -71,3 +71,7 @@
 #app#app#app.m-phone #panel-body .m-modes > .m-mode[data-action="enc-sec"] img { width: 20px !important; height: 20px !important; }
 #app#app#app#app:not(.m-phone) #panel-body > .gold-dock.desk-foot > div:not(.dock-why) { flex: 1 1 100% !important; display: flex; gap: 12px; margin: 0 !important; width: auto !important; max-width: none !important; }
 #app#app#app#app:not(.m-phone) #panel-body > .gold-dock.desk-foot > div:not(.dock-why) > * { flex: 1 1 0; min-width: 0; margin: 0 !important; }
+
+/* (14) Téléphone : la pastille « Niv. des familiers » est plus longue que « Niv. d'équipe » ; centrée, elle passait sur « Ton équipe ».
+   Elle passe sous le titre, à droite (comme à 360 px) : plus rien ne la touche. */
+#app.m-phone .mt-team .mt-tlv-pill.pet { top: 34px; left: auto; right: 8px; transform: none; }

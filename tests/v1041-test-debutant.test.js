@@ -266,4 +266,7 @@ test('14 — Compagnons › Familiers : « Niv. des familiers », plus « Niv. d
   assert.match(P.render(ui(true, { compTab: 'ally' }), fin()), /Niv\. d'équipe \d+\/\d+/, 'les compagnons gardent « Niv. d\'équipe »');
   assert.equal(tr(en, 'Niv. des familiers 3/20'), 'Pets lv. 3/20');
   assert.equal(tr(ko, 'Niv. des familiers 3/20'), '펫 레벨 3/20');
+  // téléphone : la pastille, plus longue, passe sous le titre « Ton équipe » (elle le touchait)
+  assert.match(read('src/ui/panels/companions.js'), /kind === 'pet' \? ' pet' : ''/);
+  assert.match(read('src/ui/v1041-test-debutant.css'), /#app\.m-phone \.mt-team \.mt-tlv-pill\.pet { top: 34px; left: auto; right: 8px; transform: none; }/);
 });
