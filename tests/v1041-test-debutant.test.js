@@ -135,7 +135,7 @@ test('4 — PC 1366×768 : le bouton doré reste sous le contenu (Boss, Collecti
 });
 
 test('5 — Une seule bulle à la fois ; la petite consigne PC se cache quand le Sceau dit la même chose, sinon 2 lignes', { timeout: 180000 }, async () => {
-  assert.match(read('src/ui/tutorial.js'), /\.road-bubble, \.res-bubble'\)\) return null;/, '« Nouveau : Héros » attend « Nouveau : Gemmes »');
+  assert.match(read('src/ui/tutorial.js'), /querySelector\('\.res-bubble'\)\) return null;/, '« Nouveau : Héros » attend « Nouveau : Gemmes »');
   assert.match(read('src/ui/learn.js'), /#tuto-layer \.tuto-bubble'\)\) return;/, '« Nouveau : Gemmes » attend la bulle du tutoriel');
   assert.match(read('src/ui/loot-bag.js'), /if \(view && otherSceneBubble\(\)\) view = null;/, '« Le héros s\'entraîne… » attend son tour');
   const pre = (lvl) => `(() => { const st = __idle.state; st.stage = st.maxStage = 6; st.records.bestStage = 6; st.records.bossesDefeated = 1; st.level = ${lvl}; ${lvl < 5 ? 'st.skills = {};' : ''} st.unlocks = { done: ['equipment', 'upgrades'], base: { ...st.records } }; st.playSeconds = 900; __idle.ui.closePanel?.(); })()`;

@@ -16,9 +16,10 @@ test('10.20 (6) : telephone1020.css est chargé et toutes ses règles visent le 
 
 test('10.20 (6.2) : Objectifs en six sections repliables avec pastille, seulement quand la page est étroite', () => {
   const src = read('src/ui/panels/daybook.js');
-  assert.match(src, /if \(pageNarrow\(ui\)\) return objectivesFold/);
+  // v10.41 (9) : changé exprès — le PC a aussi les sections repliables (« Aujourd'hui » ouvert), plus seulement la page étroite.
+  assert.match(src, /return objectivesFold\(ui, state, day, parts, claim, focus, !pageNarrow\(ui\)\)/);
   for (const t of ['Maintenant', "Aujourd\\\\'hui", 'Carnet', 'Missions', 'Journalières', 'Ça dort']) assert.ok(src.includes(`'${t.replace(/\\\\/g, '\\')}'`), t);
-  assert.match(src, /open: id === 'now'/);
+  assert.match(src, /open: id === 'now' \|\| \(desk && id === 'today'\)/);
   assert.match(src, /obj-pill/);
 });
 

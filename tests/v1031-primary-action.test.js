@@ -9,7 +9,7 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 test('chaque écran sans action propre a un verbe et une destination', () => {
   for (const t of ['tree', 'inventory', 'camp', 'campaign', 'summon', 'shop', 'encyclopedia', 'looks', 'boss', 'stats', 'options']) {
     const r = primaryRule(t);
-    assert.ok(r && /^[A-ZÉ][a-zéèê]+ /.test(r[0]), `verbe pour ${t}`);
+    assert.ok(r && /^[A-ZÉ][a-zéèê]+( |$)/.test(r[0]), `verbe pour ${t}`); // v10.41 (7) : Paramètres → « Sauvegarder » (un seul mot, voulu)
     assert.ok(r[1]);
   }
   assert.equal(primaryRule('forge', { forgeSeg: 'craft' })[0], 'Gagner des éclats');

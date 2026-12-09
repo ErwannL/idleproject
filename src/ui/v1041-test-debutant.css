@@ -17,8 +17,11 @@
 
 /* (4) PC : le pied doré est rangé sous le cadre (gold-dock.js, .desk-foot), hors du défilement : le contenu défile au-dessus de lui,
    le bouton ne passe plus jamais par-dessus une fiche, une grille ou une carte. */
+#app#app#app#app:not(.m-phone) #panel-body:has(> .gold-dock.desk-foot) { display: flex !important; flex-direction: column !important; }
 #app#app#app#app:not(.m-phone) #panel-body:has(> .gold-dock.desk-foot) > :is(.m-frame, .mp-frame) { flex: 1 1 0 !important; min-height: 0 !important; height: auto !important; max-height: none !important; }
-#app#app#app#app:not(.m-phone) #panel-body > .gold-dock.desk-foot { position: static !important; flex: 0 0 auto !important; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; order: 99;
+#app#app#app#app:not(.m-phone) #panel-body:has(> .gold-dock.desk-foot) > :is(.m-frame, .mp-frame):not(.ar-frame) { overflow-y: auto !important; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 40px !important;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
+#app#app#app#app:not(.m-phone) #panel-body > .gold-dock.desk-foot { position: static !important; flex: 0 0 auto !important; align-self: stretch !important; width: auto !important; max-width: none !important; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; order: 99;
   margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; min-height: 0; }
 #app#app#app#app:not(.m-phone) #panel-body > .gold-dock.desk-foot::before, #app#app#app#app:not(.m-phone) #panel-body > .gold-dock.desk-foot::after { content: none !important; }
 #app#app#app#app:not(.m-phone) #panel-body > .gold-dock.desk-foot > :is(.btn, .m-btn, button) { flex: 1 1 0; min-width: 0; min-height: 48px; margin: 0 !important; }
