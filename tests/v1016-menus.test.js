@@ -132,9 +132,10 @@ test('B1 : une seule carte d\'objectif à la fois sur la scène', () => {
   assert.equal(oneObjective({ path: true, carnet: true }), 'path');
   assert.equal(oneObjective({ carnet: true }), 'carnet');
   assert.equal(oneObjective({}), null);
-  // L'écran Objectifs : Maintenant, Aujourd'hui, Plus tard, dans cet ordre.
+  // L'écran Objectifs : Maintenant, Aujourd'hui, puis le reste, dans cet ordre.
+  // v10.41 (9) : PC et téléphone ont les mêmes sections pliables (« Plus tard » est devenu Missions, Journalières…).
   const src = readFileSync(new URL('../src/ui/panels/daybook.js', import.meta.url), 'utf8');
-  const i = ['data-obj="now"', 'data-obj="today"', 'data-obj="later"'].map((k) => src.indexOf(k));
+  const i = ["sec('now'", "sec('today'", "sec('missions'"].map((k) => src.indexOf(k));
   assert.ok(i.every((x) => x > 0) && i[0] < i[1] && i[1] < i[2]);
 });
 

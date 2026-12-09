@@ -2238,3 +2238,7 @@ PATTERNS.unshift(...patterns1033A34());
 import { EXACT_1034, patterns1034 } from './en-1034.js';
 for (const [k, v] of Object.entries(EXACT_1034)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
 PATTERNS.unshift(...patterns1034());
+// v10.41 (test d'un débutant) : Talents (le Cœur d'abord), Abonnements, Familiers, Collections, Expéditions (./en-1041.js).
+import { EXACT_1041, patterns1041 } from './en-1041.js';
+for (const [k, v] of Object.entries(EXACT_1041)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+{ const p = patterns1041(lookup); PATTERNS.unshift(...p.slice(0, 2)); PATTERNS.push(...p.slice(2)); } // « Collections : … » en dernier (après « Collections : palier … »)

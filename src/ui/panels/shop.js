@@ -25,10 +25,12 @@ export function walletIcon(key, small = true) {
 
 const euros = (cents) => `${(cents / 100).toFixed(2).replace('.', ',')} €`;
 const NAMES = { gems: 'gemmes', shards: 'éclats', keys: 'clés', fragments: 'fragments anciens' };
-function contentLine(give) {
+// v10.41 (13) : dans les Abonnements, on dit pour quelle bannière est chaque ticket (« 15 tickets de bannière limitée », « 15 tickets permanents »).
+const SUB_NAMES = { ticketLimited: 'tickets de bannière limitée', ticketPermanent: 'tickets permanents' };
+function contentLine(give, cat = '') {
   return Object.entries(give).map(([k, v]) => {
     const ico = k === 'gems' ? gem() : WALLET[k] ? walletIcon(k) : img(k === 'shards' ? 'icon_shard' : k === 'keys' ? 'icon_key' : 'icon_fragment');
-    return `<span class="shop-give">${ico}<b class="num">${formatNumber(v)}</b> <span>${escapeHtml(WALLET[k]?.short.toLowerCase() ?? NAMES[k] ?? k)}</span></span>`;
+    return `<span class="shop-give">${ico}<b class="num">${formatNumber(v)}</b> <span>${escapeHtml((cat === 'subs' ? SUB_NAMES[k] : null) ?? WALLET[k]?.short.toLowerCase() ?? NAMES[k] ?? k)}</span></span>`;
   }).join('');
 }
 
@@ -67,7 +69,7 @@ function offerCard(ui, state, offer) {
     ${offer.cat === 'skins' ? skinArt(offer) : OFFER_ART.has(offer.id) ? `<img class="px shop-art106" src="assets/ui/art106/shop_${offer.id}.png" alt="">` : offer.cat === 'gems' ? '<img class="px shop-art106" src="assets/ui/art106/shop_gems.png" alt="">' : shopIcon(offer.icon, false, 'shop-big')}
     <div class="shop-name">${escapeHtml(offer.name)}</div>
     ${tierName ? `<div class="muted shop-tier">${escapeHtml(tierName)}</div>` : ''}
-    ${Object.keys(give).length ? `<div class="shop-content">${contentLine(give)}</div>` : ''}
+    ${Object.keys(give).length ? `<div class="shop-content">${contentLine(give, offer.cat)}</div>` : ''}
     ${(give.ticketLimited ?? give.ticketPet ?? 0) > 0 && (offer.cat === 'heroTickets' || offer.cat === 'petTickets') ? `<small class="muted shop-summons">= ${give.ticketLimited ?? give.ticketPet} invocations</small>` : ''}
     ${offer.daily ? `<div class="shop-content muted"><span>Puis chaque jour :</span> ${contentLine(offer.daily)}</div>` : ''}
     ${offer.days ? `<div class="muted"><span>Durée :</span> <b class="num">${offer.days}</b> <span>jours</span></div>` : ''}
@@ -134,7 +136,7 @@ function mOfferCard(ui, state, offer) {
     : `<button type="button" class="m-btn m-price" disabled aria-label="${escapeHtml(`${euros(offer.price)} — Bientôt disponible`)}"><b class="num">${euros(offer.price)}</b></button>`;
   return `<div class="m-card m-offer${st.owned ? ' owned' : ''}"><div class="m-offer-art">${art}</div>
     <div class="m-offer-name">${escapeHtml(offer.name)}</div>${tierName ? `<div class="m-offer-tier">${escapeHtml(tierName)}</div>` : ''}
-    ${Object.keys(give).length ? `<div class="m-offer-give">${contentLine(give)}</div>` : ''}
+    ${Object.keys(give).length ? `<div class="m-offer-give">${contentLine(give, offer.cat)}</div>` : ''}
     ${cosm.length && offer.cat === 'packs' ? `<div class="m-offer-give">${cosm.map((n) => `<span class="shop-give">${escapeHtml(n)}</span>`).join('')}</div>` : ''}
     ${offer.daily ? `<div class="m-offer-give daily">${contentLine(offer.daily)}<span>/ jour</span></div>` : ''}
     ${swatch}${badges ? `<div class="m-badges">${badges}</div>` : ''}${st.limitLeft != null && !offer.days ? `<div class="m-offer-tier">Limite ${st.limitLeft}/${offer.limit}</div>` : ''}

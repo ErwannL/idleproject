@@ -635,7 +635,7 @@ function researchDesk(ui, state, now) {
   const res = `<span class="rs-res"><span class="rs-pill" data-gloss="gold">${coin()}<b class="num">${formatNumber(Math.floor(state.gold))}</b></span><span class="rs-pill" data-gloss="shards">${shard()}<b class="num">${formatNumber(state.materials.shards)}</b></span></span>`;
   const firstIdle = BUILDINGS.find((d) => !d.existing && buildingAccess(state, d.id).available && !workerOf(state, d.id));
   const canFill = Boolean(firstIdle && workersPlaced(state) < workerSlots(state) && availableWorkers(state).some((c) => !workerBuilding(state, c.id)));
-  return `<div class="m-frame m-hero rs-frame">${mTitle('tab_expeditions', 'Bastion', true)}${deskModes('research', canFill)}
+  return `<div class="m-frame m-hero rs-frame">${mTitle('tab_bastion', 'Bastion', true)}${deskModes('research', canFill)}
     <div class="rs-top">${res}</div>
     <div class="d-cols2 rs-cols"><div class="rs-main"><div class="rs-branches" role="tablist">${branches}</div><div class="rs-tiers" role="tablist">${tiers}</div>${rsBook(ui, state, now, list, page, age, def.id)}</div>${rsDetail(state, now, def)}</div></div>`;
 }
@@ -940,14 +940,14 @@ function renderCamp(state) {
   const best = Math.max(state.maxStage ?? 1, state.records?.bestStage ?? 1);
   const c = campCards(state);
   if (PHONE) {
-    return `<div class="m-frame mt-frame mt-camp">${mTitle('tab_expeditions', 'Bastion', true)}
+    return `<div class="m-frame mt-frame mt-camp">${mTitle('tab_bastion', 'Bastion', true)}
       <div class="m-card bs-soon"><img class="px" src="${ART('bastion_forge_lv1')}" alt=""><span><b>Le Bastion ouvre à l'étape ${BASTION_UNLOCK_STAGE}</b>
         ${mBar(Math.min(1, best / BASTION_UNLOCK_STAGE))}<small class="muted">Étape ${Math.min(best, BASTION_UNLOCK_STAGE)} / ${BASTION_UNLOCK_STAGE}</small></span></div>
       ${c.fire}${c.trophies}${c.links}</div>`;
   }
   // v10.13 : PC dans le cadre du kit (cartouche dedans) : le feu de camp en grand, l'annonce du Bastion et les trophées à côté.
   const pct = Math.min(1, best / BASTION_UNLOCK_STAGE);
-  return `<div class="m-frame d-bs d-bs-camp">${mTitle('tab_expeditions', 'Bastion', true)}<div class="d-cols2 d-bs-cols">
+  return `<div class="m-frame d-bs d-bs-camp">${mTitle('tab_bastion', 'Bastion', true)}<div class="d-cols2 d-bs-cols">
       <div class="d-stack">${c.fire}</div>
       <div class="d-stack"><div class="m-card bs-soon"><img class="px" src="${ART('bastion_forge_lv1')}" alt=""><span><b>Le Bastion ouvre à l'étape ${BASTION_UNLOCK_STAGE}</b>
         <small>Tes compagnons libres y travailleront : une forge, des recherches, des chantiers qui avancent même jeu fermé.</small>
@@ -967,7 +967,7 @@ function ageSheet(ui, state) {
       <span>Niveaux jusqu'à ${Math.min(a.maxLevel, BASTION_MAX_LEVEL)}${mult > 1.001 ? ` · ×${dec(mult)} dégâts et vie` : ''}</span>
       <small>${nx ? `Âge ${nx.roman} · ${escapeHtml(nx.name)} : étape ${nx.stage}${nx.bastionLevel ? `, Bastion niveau ${nx.bastionLevel}` : ''}` : 'Âge maximal'}</small></div>
       <div class="mt-ann-art" aria-hidden="true" style="background-image:url(assets/ui/art108/bastion_map_age${Math.max(1, Math.min(5, age))}.png)"></div>${mBtnGold('Continuer', { action: 'bastion-age-ok' })}`,
-    { id: 'bs-announce', icon: 'tab_expeditions', back: 'bastion-age-ok', close: 'bastion-age-ok' });
+    { id: 'bs-announce', icon: 'tab_bastion', back: 'bastion-age-ok', close: 'bastion-age-ok' });
 }
 
 // v10.32 (F) : portraits de « Compagnons libres » : les libres en couleur, puis ceux déjà pris, grisés (45 %) avec leur étiquette
@@ -1072,9 +1072,9 @@ function renderBastionPhone(ui, state, now) {
   else if (view === 'research' ? v.bastionRes : v.bastionSel) {
     const body = view === 'research' ? researchSheet(ui, state, now) : buildingSheet(ui, state, now);
     const name = view === 'research' ? 'Recherche' : buildingDef(v.bastionSel)?.name; // v10.12 : le nom complet est dans la fiche (cartouche trop étroit)
-    if (body) sheet = mSheet(name ?? 'Bastion', body, { id: 'bs-sheet', icon: 'tab_expeditions', back: 'bastion-close', close: 'bastion-close' });
+    if (body) sheet = mSheet(name ?? 'Bastion', body, { id: 'bs-sheet', icon: 'tab_bastion', back: 'bastion-close', close: 'bastion-close' });
   }
-  return `<div class="m-frame mt-frame mt-bastion">${mTitle('tab_expeditions', 'Bastion', true)}${chips}${modes}
+  return `<div class="m-frame mt-frame mt-bastion">${mTitle('tab_bastion', 'Bastion', true)}${chips}${modes}
       <div class="bs-pg mt-bs" data-view="${view}"><div class="bs-main">${content}</div></div></div>${sheet}${kickRibbon(ui)}`; // v10.17 (E) : notification qui se ferme seule
 }
 
@@ -1137,7 +1137,7 @@ function renderBastionDesk(ui, state, now, view) {
     : `${villageMap(ui, state, now, false)}${deskFree(ui, state, false)}`;
   // v10.18 (partie 5.3) : la notification sort du cadre (.m-frame est un conteneur CSS : une position fixe y restait collée en
   // haut du cadre, par-dessus l'âge et la carte) ; elle s'affiche en toast en bas de la fenêtre (src/ui/pc1018.css).
-  return `<div class="m-frame d-bs d-bs-${view}" data-view="${view}">${mTitle('tab_expeditions', 'Bastion', true)}${modes}${deskResources(state, canFill)}
+  return `<div class="m-frame d-bs d-bs-${view}" data-view="${view}">${mTitle('tab_bastion', 'Bastion', true)}${modes}${deskResources(state, canFill)}
       <div class="d-cols2 d-bs-cols"><div class="d-stack d-bs-left">${left}</div><aside class="bs-side is-open d-bs-side" id="bs-detail" data-sel="${escapeHtml(v.bastionSel ?? '')}">${side}</aside></div></div>${kickRibbon(ui)}`;
 }
 
@@ -1372,7 +1372,7 @@ function idlers(state) {
 export default {
   id: 'camp',
   title: 'Bastion',
-  icon: 'tab_expeditions',
+  icon: 'tab_bastion',
   render(ui, state) {
     PHONE = isPhoneUi(ui);
     DESK = false;

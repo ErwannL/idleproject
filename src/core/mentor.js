@@ -17,12 +17,16 @@ import { canSummonNow } from './menu-gates.js'; // v10.19 (6.2)
 const BEATS = { red: 'green', green: 'blue', blue: 'red', light: 'dark', dark: 'light' };
 const beaterOf = (el) => Object.keys(BEATS).find((k) => BEATS[k] === el) ?? null;
 
+// v10.41 (11) : aucun conseil de compagnon ni d'Invocation avant la fin de la mini-quête « Premier compagnon » (le Sceau disait
+// « Un compagnon de Feu ferait +50 % de dégâts » vers le niveau 9 et ouvrait l'Invocation alors que le joueur n'en avait aucun).
+export const companionQuestDone = (state) => !state?.unlocks || Boolean(state.unlocks.legacy) || (state.unlocks.done ?? []).includes('companion');
+
 export function mentorTips(state, { element = null, wall = false } = {}, balance = BALANCE) {
   const out = [];
   const foe = element ?? zoneElement(currentEncounter(state).zoneIndex);
   const strong = beaterOf(foe);
   const team = state.companions?.equipped ?? [];
-  if (strong && !team.some((id) => unitElement(id) === strong)) {
+  if (strong && companionQuestDone(state) && !team.some((id) => unitElement(id) === strong)) {
     const owned = Object.keys(state.companions?.owned ?? {}).filter((id) => unitElement(id) === strong && COMPANIONS.find((c) => c.id === id)?.kind === 'ally');
     // v10.19 (6.2) : « Un compagnon de Feu ferait… » seulement si le joueur peut invoquer maintenant (menu ouvert, de quoi payer).
     if (owned.length || canSummonNow(state, balance)) out.push({ id: 'element', icon: 'tab_companions', title: `Ennemi de ${ELEMENTS[foe]?.name ?? foe}`,
@@ -40,7 +44,7 @@ export function mentorTips(state, { element = null, wall = false } = {}, balance
       tab: 'upgrades', point: `[data-action="buy"][data-key="${up.key}"]` });
   }
   const place = companionToPlace(state, balance);
-  if (place) out.push({ id: 'place', icon: 'tab_companions', title: 'Place libre dans l\'équipe', text: `Place ${place.name}`, tab: 'companions', point: `[data-action="companion-sel"][data-value="${place.id}"]` });
+  if (place && companionQuestDone(state)) out.push({ id: 'place', icon: 'tab_companions', title: 'Place libre dans l\'équipe', text: `Place ${place.name}`, tab: 'companions', point: `[data-action="companion-sel"][data-value="${place.id}"]` });
   if (suggestedTalent(state)) out.push({ id: 'talent', icon: 'tab_talents', title: 'Talent à apprendre', text: 'Tes fragments achètent un talent', tab: 'tree', point: '[data-action="talent-best"]' });
   if (canRebirth(state) && rebirthAdviceOpen(state) && !rebirthBlocked(state) && rebirthReward(state) > 0 && rebirthWorth(state)) { // v10.20 (7.3) ; v10.37 : seulement si elle est rentable
     out.unshift({ id: 'rebirth', icon: 'icon_star', title: 'Le mur est atteint', text: `Renaître : +${Math.round((PRESTIGE.rebirthMultiplier ** rebirthGain(state) - 1) * 100)} % de dégâts pour toujours`,

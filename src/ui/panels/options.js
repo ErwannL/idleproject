@@ -211,6 +211,7 @@ function generalTab(ui, state) {
           ${availableLangs().map((l) => `<button class="btn chip-btn${getLang() === l.code ? ' active' : ''}" data-action="lang" data-value="${l.code}">${l.flag} ${l.label}</button>`).join('')}
         </div>
       </div>
+      <label class="toggle card"><input type="checkbox" data-action="smart-hunt" ${state.ui.smartHunt !== false ? 'checked' : ''}> <b>Chasse intelligente</b> <span class="muted">bloqué sur une étape, le héros recule là où il gagne le plus, puis retente le record</span></label>
       <div class="card">
         <div class="section-title">Sauvegarde</div>
         <div class="row-between"><span>Dernière sauvegarde : il y a ${formatDuration(ago)}</span>
@@ -277,7 +278,6 @@ function interfaceTab(ui, state) {
           <span class="theme-swatches">${themeSwatches(t.id).map((c) => `<i style="background:${c}"></i>`).join('')}</span>
           <b>${escapeHtml(t.name)}</b><span class="muted">${escapeHtml(t.text)}</span>${mine ? '' : `<span class="muted">${img('icon_lock')} Boutique › Thèmes · Aperçu</span>`}</button>`; }).join('')}</div>`, { extra: escapeHtml(theme?.name ?? '') })}
       <label class="toggle card"><input type="checkbox" data-action="simple-mode" ${state.ui.simple === true ? 'checked' : ''}> <b>Mode simple</b> <span class="muted">cache les détails et les systèmes avancés tant que tu n'en as pas besoin</span></label>
-      <label class="toggle card"><input type="checkbox" data-action="smart-hunt" ${state.ui.smartHunt !== false ? 'checked' : ''}> <b>Chasse intelligente</b> <span class="muted">bloqué sur une étape, le héros recule là où il gagne le plus, puis retente le record</span></label>
       <div class="card row-between"><span><b>Aide au combat</b> <span class="muted">${{ full: 'tout se joue seul', mixed: 'tes actions comptent plus, le reste part seul', manual: 'rien ne part sans toi' }[state.ui.combatAssist ?? 'mixed']}</span></span>
         ${selectOr(ui, 'combat-assist', [['full', 'Complet'], ['mixed', 'Mixte'], ['manual', 'Manuel']], state.ui.combatAssist ?? 'mixed')}</div>
       <div class="card row-between"><b>Taille des personnages</b>
@@ -366,7 +366,10 @@ function generalPhone(ui, state) {
   const imp = ui.view.importOpen ? `<div class="m-card"><textarea id="import-text" class="mp-in" rows="3" placeholder="Code ou fichier…" aria-label="Sauvegarde à importer"></textarea>
       <label class="m-btn mp-file">Choisir un fichier…<input id="import-file" type="file" accept=".json,application/json" aria-label="Fichier de sauvegarde" style="position:absolute;width:1px;height:1px;opacity:0" onchange="this.parentNode.firstChild.textContent=(this.files[0]?.name??'Choisir un fichier…')"></label>
       ${mpBtns([mBtn('Importer', { action: 'import-save', cls: 'ready' }), mBtn('Annuler', { action: 'import-open' })])}</div>` : '';
+  // v10.41 (7) : « Chasse intelligente » est un réglage de jeu : il passe d'Interface à Général.
+  const hunt = mpSwitch('Chasse intelligente', 'smart-hunt', state.ui.smartHunt !== false, { sub: 'Bloqué, le héros recule puis retente le record' });
   return `${mpField('Langue · Language', langs)}
+    ${hunt}
     ${mpSec('Sauvegarde')}
     <div class="m-card">${mStat('icon_timer', 'Dernière', `il y a ${formatDuration(ago)}`)}${mBtnGold('Sauvegarder', { action: 'save' })}
       ${mpBtns([mBtn('Exporter', { action: 'export-save', value: 'file' }), mBtn('Copier code', { action: 'export-save', value: 'code' }), mBtn('Importer', { action: 'import-open' })])}
@@ -389,7 +392,6 @@ function interfacePhone(ui, state, phone = true) {
   const sw = (label, action, on, key, sub) => mpSwitch(label, action, on, { attrs: key ? `data-key="${key}"` : '', sub });
   return `${mpFold(ui, 'opt-theme', 'Thème', themes, escapeHtml(theme?.name ?? ''))}
     ${sw('Mode simple', 'simple-mode', state.ui.simple === true, '', 'Cache les systèmes avancés')}
-    ${sw('Chasse intelligente', 'smart-hunt', state.ui.smartHunt !== false, '', 'Bloqué, le héros recule puis retente le record')}
     ${mpField('Aide au combat', mpChips('combat-assist', [['full', 'Complet'], ['mixed', 'Mixte'], ['manual', 'Manuel']], assist), { full: 'Tout se joue seul', mixed: 'Tes actions comptent plus', manual: 'Rien sans toi' }[assist])}
     ${mpField('Taille des personnages', mpChips('char-size', [['auto', 'Auto'], ['small', 'Petit'], ['medium', 'Moyen'], ['large', 'Grand']], state.ui.charSize ?? 'auto'))}
     ${mpField('Grands nombres', mpChips('num-format', NUM_CHOICES, pref('numFormat') ?? 'auto'), NUM_HINT[pref('numFormat')] ?? NUM_HINT.auto)}

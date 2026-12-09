@@ -101,6 +101,36 @@ export function branchNext(state, region) {
   }
   return best;
 }
+// v10.41 (3) : tant que le Cœur du chevalier n'est pas appris, chaque branche montre son vrai premier talent (grisé) et une
+// ligne commune au-dessus des cartes dit qu'il faut d'abord le Cœur (avant : les 3 cartes disaient toutes « Cœur du chevalier »).
+export const coreFirst = (state) => (state.talents?.core ?? 0) < 1;
+export function branchFirst(state, region) {
+  let best = null;
+  for (const t of TALENTS) {
+    if (t.region !== region || !t.links?.includes('core') || t.gate) continue;
+    const lv = state.talents?.[t.id] ?? 0;
+    if (lv >= t.max) continue;
+    const cost = talentCost(t, lv);
+    if (!best || cost < best.cost) best = { t, cost, lv };
+  }
+  return best;
+}
+// Ce que montre la carte d'une branche : son premier talent (verrouillé) tant que le Cœur manque, sinon le prochain.
+function branchShown(state, region) {
+  if (coreFirst(state)) { const f = branchFirst(state, region); if (f) return { ...f, locked: true }; }
+  return branchNext(state, region);
+}
+const CORE_WHY = 'D\'abord le Cœur du chevalier';
+export function coreFirstLine(state, phone) {
+  if (!coreFirst(state)) return '';
+  const core = TALENTS.find((t) => t.id === 'core');
+  const cost = talentCost(core, 0);
+  const afford = state.fragments >= cost;
+  const btn = (afford ? mBtnGold : mBtn)('Apprendre', { action: 'talent-branch', value: 'core', attrs: `data-cost="${cost}" data-currency="fragments"`, disabled: !afford });
+  return `<div class="tb-core-first${phone ? ' m-card' : ''}" role="note" data-nodock><span class="tb-cf-ico">${img(nodeIcon(core))}</span><div class="tb-cf-t"><b>D'abord : Cœur du chevalier (commun aux 3 branches)</b><span class="good">${effectText(talentLevelEffects(core, 1))}</span></div>
+    <div class="tb-cf-buy"><span class="${phone ? 'm-bcost' : 'd-fcost'} ${afford ? 'ok' : 'ko'}">${fragment()}<b>${formatNumber(cost)}</b></span>${btn}</div>${afford ? '' : `<small class="cost-missing">${missingGo(cost - state.fragments)}</small>`}</div>`;
+}
+
 function branchBonus(state, region) {
   const sum = {};
   for (const t of TALENTS) {
@@ -148,19 +178,19 @@ const nodeAttrs = (v) => `data-key="mTreeSheet" data-value="${v}"`;
 function phoneBranch(state, b, rec) {
   const meta = SIMPLE_BRANCHES[b.id];
   const { tier } = branchTier(state, b.id);
-  const next = branchNext(state, b.id);
+  const next = branchShown(state, b.id);
   const color = DESK_COLOR[b.id] ?? b.color;
   const big = next && (next.t.kind === 'notable' || next.t.kind === 'keystone');
   const steps = Array.from({ length: TIERS }, (_, i) => `<i class="${i < tier ? 'f' : ''}${(i + 1) % 5 === 0 ? ' big' : ''}"></i>`).join('');
-  const afford = next && state.fragments >= next.cost;
+  const afford = next && !next.locked && state.fragments >= next.cost;
   const nextBox = next
-    ? `<p class="m-bnext">${big ? '<em>Gros palier</em> ' : ''}<b>${escapeHtml(next.t.name)}</b> <span class="good">${effectText(talentLevelEffects(next.t, next.lv + 1))}</span></p>`
+    ? `<p class="m-bnext${next.locked ? ' locked' : ''}">${next.locked ? '<em>Premier talent</em> ' : big ? '<em>Gros palier</em> ' : ''}<b>${escapeHtml(next.t.name)}</b> <span class="good">${effectText(talentLevelEffects(next.t, next.lv + 1))}</span></p>`
     : '<p class="m-bnext done"><b class="good">Branche terminée ✓</b></p>';
   const attrs = next ? `data-cost="${next.cost}" data-currency="fragments"` : '';
   const foot = next
-    ? `<div class="m-bfoot"><span class="m-bcost ${afford ? 'ok' : 'ko'}" title="${afford ? '' : escapeHtml(missing(next.cost - state.fragments))}">${fragment()}<b>${formatNumber(next.cost)}</b></span>${(rec ? mBtnGold : mBtn)('Apprendre', { action: 'talent-branch', value: b.id, attrs, disabled: !afford })}</div>${afford ? '' : `<small class="cost-missing m-bmiss">${missingGo(next.cost - state.fragments)}</small>`}`
+    ? `<div class="m-bfoot"><span class="m-bcost ${afford ? 'ok' : 'ko'}" title="${afford ? '' : escapeHtml(missing(next.cost - state.fragments))}">${fragment()}<b>${formatNumber(next.cost)}</b></span>${(rec ? mBtnGold : mBtn)('Apprendre', { action: 'talent-branch', value: b.id, attrs: `${attrs}${next.locked ? ` data-why="${CORE_WHY}"` : ''}`, disabled: !afford })}</div>${afford ? '' : next.locked ? `<small class="cost-missing m-bmiss">${CORE_WHY}</small>` : `<small class="cost-missing m-bmiss">${missingGo(next.cost - state.fragments)}</small>`}`
     : '';
-  return `<div class="m-bcard${rec ? ' rec' : ''}" style="--c:${color};--branch:${color}">
+  return `<div class="m-bcard${rec ? ' rec' : ''}${next?.locked ? ' locked' : ''}" style="--c:${color};--branch:${color}">
     <button type="button" class="m-bart" data-action="m-set" ${nodeAttrs(b.id)} aria-label="${escapeHtml(`${meta.name} : détails`)}"><img class="px" src="${regionImg(b.id).replace('file:', '')}" alt="" width="56" height="56"></button>
     <div class="m-bbody"><div class="m-bhead"><b>${escapeHtml(meta.name)}</b><span>Palier ${tier}/${TIERS}</span></div>
       <div class="m-btrack" role="img" aria-label="Palier ${tier} sur ${TIERS}">${steps}</div>${nextBox}${foot}</div></div>`;
@@ -302,8 +332,8 @@ function phoneTree(ui, state, seg, items) {
     const main = DESK_MAIN.map((id) => branches.find((b) => b.id === id)).filter(Boolean);
     const others = branches.filter((b) => !DESK_MAIN.includes(b.id));
     const open = ui.view.open?.has('tree-others');
-    const best = sg ? (rec ? mBtn : mBtnGold)('Apprendre le meilleur', { action: 'talent-best', icon: 'icon_star' }) : mBtn('Apprendre le meilleur', { icon: 'icon_star', disabled: true });
-    content = `<div class="m-blist">${main.map((b) => phoneBranch(state, b, b.id === rec)).join('')}</div>
+    const best = sg ? (rec || coreFirst(state) ? mBtn : mBtnGold)('Apprendre le meilleur', { action: 'talent-best', icon: 'icon_star' }) : mBtn('Apprendre le meilleur', { icon: 'icon_star', disabled: true });
+    content = `${coreFirstLine(state, true)}<div class="m-blist">${main.map((b) => phoneBranch(state, b, b.id === rec)).join('')}</div>
       <div class="m-tsec">Ce que tes talents donnent</div><div class="m-gaint">${talentGains(state, [0, 1, 3])}</div>
       ${others.length ? `${mBtn(`Autres branches (${others.length}) ${open ? '▴' : '▾'}`, { action: 'toggle-section', value: 'tree-others', attrs: `data-expanded="${Boolean(open)}" aria-expanded="${Boolean(open)}"` })}
         ${open ? `<div class="m-blist">${others.map((b) => phoneBranch(state, b, false)).join('')}</div>` : ''}` : ''}
@@ -353,6 +383,7 @@ function branchTier(state, id) {
 
 // Branche conseillée : parmi les 3 grandes, celle où l'on peut apprendre tout de suite, en continuant d'abord la plus avancée.
 export function recommendedBranch(state) {
+  if (coreFirst(state)) return null; // v10.41 (3) : le Cœur d'abord (ligne commune au-dessus des cartes)
   let best = null;
   for (const id of DESK_MAIN) {
     const next = branchNext(state, id);
@@ -366,20 +397,20 @@ export function recommendedBranch(state) {
 function deskBranch(state, b, rec) {
   const meta = SIMPLE_BRANCHES[b.id];
   const { tier } = branchTier(state, b.id);
-  const next = branchNext(state, b.id);
+  const next = branchShown(state, b.id);
   const color = DESK_COLOR[b.id] ?? b.color;
   const big = next && (next.t.kind === 'notable' || next.t.kind === 'keystone');
   const steps = Array.from({ length: TIERS }, (_, i) => `<i class="${i < tier ? 'f' : ''}${(i + 1) % 5 === 0 ? ' big' : ''}"></i>`).join('');
-  const afford = next && state.fragments >= next.cost;
+  const afford = next && !next.locked && state.fragments >= next.cost;
   const nextBox = next
-    ? `<div class="d-next"><span class="d-next-ico">${img(nodeIcon(next.t))}</span><div class="d-next-t"><small>${big ? 'Gros palier' : 'Prochain talent'}</small><b>${escapeHtml(next.t.name)}</b><span class="good">${effectText(talentLevelEffects(next.t, next.lv + 1))}</span></div></div>`
+    ? `<div class="d-next${next.locked ? ' locked' : ''}"><span class="d-next-ico">${img(nodeIcon(next.t))}</span><div class="d-next-t"><small>${next.locked ? 'Premier talent' : big ? 'Gros palier' : 'Prochain talent'}</small><b>${escapeHtml(next.t.name)}</b><span class="good">${effectText(talentLevelEffects(next.t, next.lv + 1))}</span></div></div>`
     : '<div class="d-next done"><b class="good">Branche terminée ✓</b></div>';
   const attrs = next ? `data-cost="${next.cost}" data-currency="fragments"` : '';
   const foot = next
-    ? `<div class="d-foot"><span class="d-fcost ${afford ? 'ok' : 'ko'}" title="Coût : ${formatNumber(next.cost)} fragment${next.cost > 1 ? 's' : ''}">${fragment()}<b>${formatNumber(next.cost)}</b></span>${(rec ? mBtnGold : mBtn)('Apprendre', { action: 'talent-branch', value: b.id, attrs, disabled: !afford, icon: `file:assets/ui/art106/talent_region_${b.id}.png` })}</div>
-      <small class="cost-missing d-miss">${afford ? '' : missingGo(next.cost - state.fragments)}</small>`
+    ? `<div class="d-foot"><span class="d-fcost ${afford ? 'ok' : 'ko'}" title="Coût : ${formatNumber(next.cost)} fragment${next.cost > 1 ? 's' : ''}">${fragment()}<b>${formatNumber(next.cost)}</b></span>${(rec ? mBtnGold : mBtn)('Apprendre', { action: 'talent-branch', value: b.id, attrs: `${attrs}${next.locked ? ` data-why="${CORE_WHY}"` : ''}`, disabled: !afford, icon: `file:assets/ui/art106/talent_region_${b.id}.png` })}</div>
+      <small class="cost-missing d-miss">${afford ? '' : next.locked ? CORE_WHY : missingGo(next.cost - state.fragments)}</small>`
     : '';
-  return `<div class="tb-row d-bc${rec ? ' rec' : ''}${big ? ' tb-big' : ''}" style="--c:${color};--branch:${color}">
+  return `<div class="tb-row d-bc${rec ? ' rec' : ''}${next?.locked ? ' locked' : ''}${big ? ' tb-big' : ''}" style="--c:${color};--branch:${color}">
     <div class="d-art"><span class="d-art-t">${escapeHtml(meta.name)}</span><span class="d-art-p">Palier ${tier}/${TIERS}</span><img class="px" src="assets/ui/art106/talent_region_${b.id}.png" alt="${escapeHtml(meta.name)}"></div>
     <div class="d-bc-body"><div class="d-track" role="img" aria-label="Palier ${tier} sur ${TIERS}">${steps}</div>${nextBox}${foot}</div></div>`;
 }
@@ -412,8 +443,8 @@ function deskSimple(state) {
   const costs = TALENTS.filter((t) => (state.talents[t.id] ?? 0) < t.max && talentUnlocked(state, t)).map((t) => talentCost(t, state.talents[t.id] ?? 0));
   const miss = sg || !costs.length ? 0 : Math.max(0, Math.min(...costs) - state.fragments);
   const bestLabel = sg ? `Apprendre le meilleur (${formatNumber(sg.cost)} fragment${sg.cost > 1 ? 's' : ''})` : 'Apprendre le meilleur';
-  const best = sg ? (rec ? mBtn : mBtnGold)(bestLabel, { action: 'talent-best', icon: 'icon_star' }) : mBtn(bestLabel, { icon: 'icon_star', disabled: true });
-  return `${rankBar}<div class="d-br">${main.map((b) => deskBranch(state, b, b.id === rec)).join('')}</div>
+  const best = sg ? (rec || coreFirst(state) ? mBtn : mBtnGold)(bestLabel, { action: 'talent-best', icon: 'icon_star' }) : mBtn(bestLabel, { icon: 'icon_star', disabled: true });
+  return `${rankBar}${coreFirstLine(state, false)}<div class="d-br">${main.map((b) => deskBranch(state, b, b.id === rec)).join('')}</div>
     <div class="d-gains m-card"><div class="d-sec">Ce que tes talents te donnent déjà</div><div class="d-gain-grid">${talentGains(state)}</div></div>
     <details class="tb-others d-others"><summary>Autres branches (${others.length})</summary><div class="d-br d-br-others">${others.map((b) => deskBranch(state, b, false)).join('')}</div></details>
     <div class="d-pair"><div>${adv}</div><div>${best}${miss ? `<small class="d-miss">${missingGo(miss)}</small>` : ''}</div></div>`;

@@ -1,11 +1,29 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.40.0 — Équilibrage : missions et boucle de jeu
+## Ascendrya v10.41.0 — Corrections du test d'un débutant
+
+- **Bastion** : une icône à lui (une petite forteresse), plus celle des Expéditions.
+- **Bouton Héros** : les pastilles « 2 objets » et « ✦ 7 » se rangent en haut à droite de l'icône, jamais dessus.
+- **Talents** : tant que le Cœur du chevalier n'est pas appris, une ligne « D'abord : Cœur du chevalier (commun aux 3 branches) » ; chaque branche montre son vrai premier talent, grisé. « Or et butin » ne passe plus sous son image.
+- **Boutons dorés sur PC** : ils restent sous le contenu (Boss, Collections, Expéditions, Statistiques, Talents…), le contenu défile au-dessus. Sur téléphone, la case Panthéon des Collections n'est plus à moitié cachée.
+- **Une bulle à la fois** : « Nouveau : Gemmes », « Nouveau : Héros » et « Le héros s'entraîne… » attendent leur tour. Sur PC, la petite consigne en haut à gauche passe sur 2 lignes, ou se cache quand le gros bouton doré dit la même chose.
+- **Bastion sur PC** : « Ton Bastion se met au travail » s'affiche dans le cadre.
+- **Paramètres** : « Sauvegarder » dans les 3 sous-onglets ; « Chasse intelligente » passe dans Général.
+- **Fiche Héros (téléphone)** : les onglets Fiche, Classe et Records passent sous le « ? » et le ✕.
+- **Objectifs sur PC** : Missions et Journalières en sections pliables sous « Aujourd'hui », comme sur téléphone.
+- **Un seul nom** : « Collections » partout (plus « Encyclopédie »).
+- **Conseils** : aucun conseil de compagnon ni d'Invocation avant la fin de la mini-quête « Premier compagnon ».
+- **Petits textes** : Expéditions dit la raison une seule fois ; Abonnements : « 15 tickets de bannière limitée » et « 15 tickets permanents » (30 pour le Pass premium) ; Familiers : « Niv. des familiers ».
+
+<details>
+<summary>Ascendrya v10.40.0 — Équilibrage : missions et boucle de jeu</summary>
 
 - **Missions de la semaine** faisables après l'étape 120 (améliorations 10 → 10 → 15, objets Rares 30 → 45 → 60 ; un héritage de renforts compte comme une amélioration).
 - **Écran des missions corrigé** : « Terminer 6 donjons » à 6/6 affiche bien « Fait » et se récupère (l'objectif n'est plus multiplié deux fois).
 - **Une amélioration d'objet garantie toutes les 20 min** de jeu actif (avant 30 min).
 - **Renaissance proposée au bon moment avec la Chasse intelligente** : « bloqué » veut dire moins de 5 étapes de record gagnées en 4 h (8 h la première fois).
+
+</details>
 
 <details>
 <summary>Ascendrya v10.39.0 — Envie de revenir, Bastion plus clair, grand événement revu</summary>

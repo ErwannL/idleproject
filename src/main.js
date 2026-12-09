@@ -405,7 +405,7 @@ const actions = {
   },
   claimEncyclopedia() {
     const given = claimEncyclopedia(state);
-    done(Boolean(given), given ? `Encyclopédie : ${rewardText(given)}` : null, '#f2d083');
+    done(Boolean(given), given ? `Collections : ${rewardText(given)}` : null, '#f2d083');
   },
   claimCollection(id) {
     const given = claimSection(state, id); // v9.1.3 : palier de section de l'encyclopédie (ancien Codex)

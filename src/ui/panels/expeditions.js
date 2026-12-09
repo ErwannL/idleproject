@@ -119,7 +119,7 @@ function renderPhone(ui, state, now, ready, again, dur, map) {
     <div class="m-chips mt-center" role="tablist" aria-label="Durée">${EXPEDITION_TYPES.map((t) => mChip(`${t.hours} h`, { action: 'exp-dur', value: t.id, on: t.id === dur })).join('')}${mChip('Par place', { action: 'exp-per-slot', on: Boolean(ui.view.expPerSlot) })}</div>
     <div class="mt-exp-list">${slots}</div>
     ${pair}
-    ${mBtnGold('Tout envoyer', { action: 'send-all-expeditions', value: dur, icon: 'icon_expedition', disabled: !free })}</div>${phoneSheet(ui, state, dur)}`;
+    ${mBtnGold('Tout envoyer', { action: 'send-all-expeditions', value: dur, icon: 'icon_expedition', disabled: !free, attrs: free ? '' : `data-why="${state.expeditions.slots.some((r) => !r) ? 'Aucun compagnon libre à envoyer' : 'Toutes les places sont en route'}"` })}</div>${phoneSheet(ui, state, dur)}`; // v10.41 (12) : la vraie raison, écrite une fois
 }
 
 export default {

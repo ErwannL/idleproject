@@ -286,7 +286,7 @@ function milestones(state, progress) {
   const label = next ? (next.ready
     ? `<button class="btn btn-gold small" data-action="enc-claim" aria-label="Récupérer : ${rewardText(next.reward, formatNumber)}">Récupérer ${rewardIcons(next.reward)}</button>`
     : `<span class="muted">Palier ${next.pct} % : ${rewardIcons(next.reward)}</span>`) : '<span class="good">Tous les paliers récupérés ✔</span>';
-  return `<div class="row-between"><div class="section-title">Encyclopédie complétée à ${pct(progress.pct)}</div>${label}</div>
+  return `<div class="row-between"><div class="section-title">Collections complétées à ${pct(progress.pct)}</div>${label}</div>
     <div class="m-track enc-track"><div class="m-fill" style="width:${Math.min(100, progress.pct)}%"></div>${steps}</div>`;
 }
 
@@ -540,7 +540,7 @@ function encPhone(ui, state, phone = true) {
   const ticks = ENCYCLOPEDIA_MILESTONES.map((m, i) => `<span class="${i < claimed ? 'got' : progress.pct >= m.pct ? 'ready' : ''}" style="left:${m.pct}%" title="${m.pct} % : ${esc(rewardText(m.reward, formatNumber))}"></span>`).join('');
   const label = next ? (next.ready ? 'Palier prêt !' : `À ${next.pct} % : ${rewardIcons(next.reward)}`) : 'Tous les paliers ✔';
   const head = `<div class="m-card mp-head"><div class="mp-main"><div class="mp-head-line"><b class="num">${pct(progress.pct)}</b><small>${label}</small></div>
-      <div class="mp-track"><i style="--pct:${Math.min(100, progress.pct)}%"></i>${ticks}</div><small>Encyclopédie complétée</small></div>
+      <div class="mp-track"><i style="--pct:${Math.min(100, progress.pct)}%"></i>${ticks}</div><small>Collections complétées</small></div>
       ${next?.ready ? mBtnGold('Récupérer', { action: 'enc-claim', cls: 'auto', attrs: `aria-label="Récupérer : ${esc(rewardText(next.reward, formatNumber))}"` }) : ''}</div>`;
   let ms = '';
   const def = ENCYCLOPEDIA_SECTIONS.find((x) => x.id === sec);
@@ -558,7 +558,7 @@ function encPhone(ui, state, phone = true) {
   else body = { monsters: () => mMonsters(state), bosses: () => mBosses(state), mutations: () => mMutations(state), items: () => mItems(state, v.encSlot ?? 'all'), companions: () => mCompanions(state) }[sec]();
   const env = mBtn('Environnements des mondes', { action: 'mp-open', value: 'enc:env', icon: 'icon_map' });
   const sheetKey = typeof v.mSheet === 'string' && v.mSheet.startsWith('enc:') ? v.mSheet.slice(4) : '';
-  return `${mpFrame('icon_book', 'Encyclopédie', `${head}${modes}${ms}${count}${body}<div class="mp-gap"></div>${env}`, true, Boolean(sheetKey))}${sheetKey ? mEncSheet(ui, state, sheetKey) : ''}`;
+  return `${mpFrame('icon_book', 'Collections', /* v10.41 (10) : un seul nom, celui de l'onglet */ `${head}${modes}${ms}${count}${body}<div class="mp-gap"></div>${env}`, true, Boolean(sheetKey))}${sheetKey ? mEncSheet(ui, state, sheetKey) : ''}`;
 }
 
 // v9.1.0 : deux systèmes sur un écran, dans cet ordre — en-tête (pourcentage et paliers de l'encyclopédie, pour ses

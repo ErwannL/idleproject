@@ -9,10 +9,10 @@ import { companionById } from '../../core/companions.js';
 import { companionStill } from './expeditions.js';
 import { bastionDaybookLine } from '../../core/bastion.js'; // v10.3 (10.6)
 import { mBar, mBtn, mBtnGold, mChip } from '../mobile-kit.js'; // v10.12
-import { esc, mpFrame, mpRow, mpSec } from './profile-m.js';
+import { esc, mpFrame, mpRow } from './profile-m.js';
 import { objectivesParts } from './contracts.js'; // v10.16 (B1)
 import { heroPathQuest } from '../hud-quests.js'; // v10.16 (B1)
-import { pageNarrow } from '../page.js'; // v10.20 (6.2) : Objectifs repliables sur téléphone seulement
+import { pageNarrow } from '../page.js'; // v10.20 (6.2) ; v10.41 (9) : sections pliables partout, « Aujourd'hui » ouvert sur PC
 const isMPhone = () => true; // v10.13 : le PC emploie le même kit que le téléphone (desk-activities.css)
 
 // v9.8 (H5) : carnet des 7 premiers jours, en tête du Carnet du jour ; le gros lot (Épique au choix) visible dès le jour 1.
@@ -127,18 +127,16 @@ export function objectivesHtml(ui, state, day) {
     ui.view.objFocus = null;
     setTimeout(() => document.querySelector(`#panel-body [data-obj="${focus}"]`)?.scrollIntoView({ block: 'start' }), 80);
   }
-  if (pageNarrow(ui)) return objectivesFold(ui, state, day, parts, claim, focus);
-  return mpFrame('icon_trophy', 'Objectifs', `${claim}
-    <section class="obj-sec" data-obj="now">${mpSec('Maintenant')}${nowCard(ui, state)}</section>
-    <section class="obj-sec" data-obj="today">${mpSec('Aujourd\'hui')}${phoneView(ui, state, day, !parts.claimN)}<div class="mp-list">${parts.today}</div></section>
-    <section class="obj-sec" data-obj="later">${mpSec('Plus tard')}${parts.later}</section>`);
+  // v10.41 (9) : le PC aussi en sections pliables (Missions, Journalières, Semaine, Mois et Hauts faits n'étaient visibles que
+  // derrière « Détail ») ; sur PC, « Aujourd'hui » est ouvert au départ en plus de « Maintenant ».
+  return objectivesFold(ui, state, day, parts, claim, focus, !pageNarrow(ui));
 }
 
-// v10.20 (6.2) : Objectifs sur téléphone : six sections repliables (Maintenant, Aujourd'hui, Carnet, Missions, Journalières,
+// v10.20 (6.2) : Objectifs sur téléphone (v10.41 : et sur PC) : six sections repliables (Maintenant, Aujourd'hui, Carnet, Missions, Journalières,
 // Ça dort). Seule la première est ouverte au départ ; chaque titre porte une pastille : le nombre de récompenses prêtes.
 // L'état ouvert / fermé est gardé dans ui.view (action « toggle-section », common.js fold).
 const OBJ_FOLDS = ['now', 'today', 'book', 'missions', 'daily', 'sleep'];
-function objectivesFold(ui, state, day, parts, claim, focus) {
+function objectivesFold(ui, state, day, parts, claim, focus, desk = false) {
   if (focus) { // arrivée par « Missions » (ui.js) : la section visée s'ouvre
     const id = `obj-${focus === 'later' ? 'missions' : focus === 'today' ? 'daily' : focus}`;
     (ui.view.open ??= new Set()).add(id); ui.view.closed?.delete(id);
@@ -146,7 +144,7 @@ function objectivesFold(ui, state, day, parts, claim, focus) {
   const p = phoneParts(ui, state, day, !parts.claimN);
   const q = heroPathQuest(state);
   const pill = (n) => (n ? `<i class="mp-pill obj-pill" aria-label="${n} à récupérer">${n}</i>` : '');
-  const sec = (id, title, n, body) => (body ? `<section class="obj-sec obj-fold" data-obj="${id}">${fold(ui, `obj-${id}`, esc(title), body, { open: id === 'now', cls: 'm-card mp-fold', extra: pill(n) })}</section>` : '');
+  const sec = (id, title, n, body) => (body ? `<section class="obj-sec obj-fold" data-obj="${id}">${fold(ui, `obj-${id}`, esc(title), body, { open: id === 'now' || (desk && id === 'today'), cls: 'm-card mp-fold', extra: pill(n) })}</section>` : '');
   return mpFrame('icon_trophy', 'Objectifs', `${claim}<div class="obj-folds">
     ${sec('now', 'Maintenant', q?.ready ? 1 : 0, nowCard(ui, state))}
     ${sec('today', 'Aujourd\'hui', p.chestReady, `${p.head}${p.bastion}${p.tasks}`)}

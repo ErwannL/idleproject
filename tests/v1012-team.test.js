@@ -39,7 +39,7 @@ test('10.12 (équipe) : les trois panneaux rendent un cadre + cartouche du kit s
   assert.ok(src('src/ui/ui.js').includes("case 'gear-team'"), "l'action gear-team existe toujours (Équipement)");
   const camp = src('src/ui/panels/camp.js');
   assert.match(camp, /m-frame mt-frame mt-bastion/);
-  assert.match(camp, /mTitle\('tab_expeditions', 'Bastion', true\)/);
+  assert.match(camp, /mTitle\('tab_bastion', 'Bastion', true\)/); // v10.41 (1) : le Bastion a sa propre icône
   for (const a of ['bastion-view', 'bastion-autoplace', 'bastion-kick-ok', 'bastion-age-ok', 'bastion-worker', 'bastion-build', 'bastion-research']) assert.ok(camp.includes(a), a);
   assert.match(camp, /Continuer/);
   const exp = src('src/ui/panels/expeditions.js');

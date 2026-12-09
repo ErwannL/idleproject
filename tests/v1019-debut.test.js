@@ -112,6 +112,9 @@ test('6.2 — « Un compagnon de Feu ferait +50 % » seulement si l\'on peut inv
   s.maxStage = 6; s.records.bestStage = 6;
   assert.equal(G.canSummonNow(s), false, 'menu Invocation pas encore ouvert');
   s.maxStage = 7; s.records.bestStage = 7;
+  // v10.41 (11) : aucun conseil de compagnon ni d'Invocation avant la fin de la mini-quête « Premier compagnon ».
+  assert.equal(elem(), undefined, 'mini-quête « Premier compagnon » pas finie : pas de conseil');
+  s.unlocks.done = [...s.unlocks.done, 'companion'];
   const tip = elem();
   assert.match(tip.text, /ferait \+50 %/);
   const memo = {};

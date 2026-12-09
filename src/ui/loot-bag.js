@@ -173,6 +173,8 @@ export class LootBag {
     try { view = shown && state ? smartHuntView(state) : null; } catch { view = null; }
     const host = document.getElementById('stage-area');
     let el = this.hunt;
+    // v10.41 (5) : une seule bulle à la fois sur la scène : le bandeau attend qu'une bulle « Nouveau : … » (ressource, menu du tutoriel) soit partie.
+    if (view && otherSceneBubble()) view = null;
     if (!view) { if (el && !el.classList.contains('hidden')) { el.classList.add('hidden'); this.huntKey = ''; } return; }
     if (!el) {
       el = this.hunt = document.createElement('div');
@@ -277,4 +279,11 @@ export class LootBag {
       <div class="lb-actions lb-actions106"><button class="btn btn-gold lb-keep" data-lb="keep-best">Garder le meilleur, recycler le reste</button>
         <button class="btn lb-apply" data-lb="apply">Valider mes choix</button></div>`;
   }
+}
+
+// v10.41 (5) : une bulle de la scène déjà montrée (« Nouveau : Gemmes », bulle du tutoriel, carte d'apprentissage) ?
+function otherSceneBubble() {
+  if (typeof document === 'undefined') return false;
+  const shown = (e) => Boolean(e) && !e.hidden && !e.closest('[hidden]') && e.getClientRects().length > 0;
+  return [...document.querySelectorAll('.res-bubble, #tuto-layer .tuto-bubble, .howto-card, .learn-card')].some(shown);
 }

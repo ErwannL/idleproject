@@ -205,7 +205,7 @@ import { ELEMENTS, zoneElement } from '../core/elements.js'; // v9.3.1 : types
 import { syncPage } from './page.js'; // v10.4 (partie 1) : pages plein écran
 import { newsShown, otherCardOpen } from './news-line.js'; // v10.33 (B.3, B.1)
 import { withPrimary } from './primary-action.js'; // v10.31 (J) : un bouton doré d'action principale par écran
-import { dockGold, fillDock, footDock } from './gold-dock.js'; // v10.17.1 (6) : bouton doré principal en bas du cadre
+import { dockGold, fillDock, footDock, dedupeWhy } from './gold-dock.js'; // v10.17.1 (6) : bouton doré principal en bas du cadre
 
 export { MENUS };
 
@@ -214,7 +214,7 @@ const PANELS = Object.fromEntries([campPanel, upgrades, inventory, forgePanel, h
 const SUB_ICONS = { // v9.4.0 : une icône par onglet (PixelLab), plus aucune partagée
   upgrades: 'tab_upgrades', skills: 'tab_skills', tree: 'tab_talents', hero: 'icon_hero', inventory: 'tab_equipment', looks: 'tab_looks',
   companions: 'tab_companions', expeditions: 'tab_expeditions', summon: 'tab_summon', shop: 'top_shop', event: 'tab_event', campaign: 'tab_map', dungeons: 'tab_dungeons', tower: 'tab_challenges', arena: 'tab_arena', forge: 'tab_forge',
-  camp: 'tab_expeditions', boss: 'tab_boss', encyclopedia: 'tab_collections', contracts: 'tab_missions', daybook: 'icon_trophy', inbox: 'icon_mail', ranking: 'tab_ranking', guild: 'tab_guild', stats: 'tab_stats',
+  camp: 'tab_bastion', boss: 'tab_boss', encyclopedia: 'tab_collections', contracts: 'tab_missions', daybook: 'icon_trophy', inbox: 'icon_mail', ranking: 'tab_ranking', guild: 'tab_guild', stats: 'tab_stats',
 };
 // v9.1.0 : présentation courte en haut de l'onglet, à sa première ouverture (plus de bulle « Nouveau »).
 const UNLOCK_INFO = { // v9.3.4 (h) : une ligne courte par onglet
@@ -816,7 +816,7 @@ export class UI {
   // v9.9 (K6) : tiroir ☰ — tout ce qui n'est pas dans les 5 onglets du bas.
   openDrawer() {
     const E = [['daybook', 'icon_trophy', 'Objectifs'], ['encyclopedia', 'tab_collections', 'Collections'],
-      ['forge', 'tab_forge', 'Forge'], ['boss', 'tab_boss', 'Pouvoirs des boss'], ['camp', 'tab_expeditions', 'Bastion'], ['looks', 'top_profile', 'Apparences'],
+      ['forge', 'tab_forge', 'Forge'], ['boss', 'tab_boss', 'Pouvoirs des boss'], ['camp', 'tab_bastion', 'Bastion'], ['looks', 'top_profile', 'Apparences'],
       ['ranking', 'tab_ranking', 'Classement'], ['guild', 'tab_guild', 'Guilde'], ['stats', 'tab_stats', 'Statistiques']];
     const row = ([tab, ic, label]) => {
       const open = this.tabVisible[tab] !== false;
@@ -2674,6 +2674,8 @@ export class UI {
       const n = nextMilestone(state);
       if (n) m = { text: `Prochain : ${n.label} à l'étape ${stageLabel(n.stage)}`, ratio: n.ratio };
     }
+    // v10.41 (5) : la petite consigne se cache quand le gros bouton doré (le Sceau) dit déjà la même chose.
+    if (m?.quest) { const seal = this.$('next-action'); const said = seal && !seal.classList.contains('hidden') ? (this.$('next-action-text')?.textContent ?? '') : ''; const step = m.text.split(' : ').slice(1).join(' : '); if (step && said.includes(step)) m = null; }
     el.classList.toggle('hidden', !m);
     if (!m) return;
     // v9.8 (G6) : mini-quête en parchemin, avec l'icône du système qu'elle ouvre.
@@ -2686,7 +2688,8 @@ export class UI {
     this.$('next-unlock-fill').style.width = `${Math.round(m.ratio * 100)}%`;
     // v10.12 : sur téléphone, la consigne se pose juste sous la carte de l'étape (elle passait dessus quand la rangée
     // Roue / Coffre poussait la carte vers le bas).
-    if (this.phone && typeof document !== 'undefined') {
+    // v10.41 (5) : PC aussi : sous la carte de l'étape et le Chemin du héros (la carte cachait la consigne à 1366×768).
+    if (typeof document !== 'undefined') {
       const sa = this.$('stage-area')?.getBoundingClientRect();
       const below = ['zone-card', 'hq-left'].map((id) => document.getElementById(id)?.getBoundingClientRect()).filter((b) => b?.height);
       if (sa && below.length) el.style.setProperty('top', `${Math.round(Math.max(...below.map((b) => b.bottom)) - sa.top + 6)}px`, 'important'); // v10.11.4 : sous la carte de l'étape et le Chemin du héros
@@ -3501,12 +3504,12 @@ export class UI {
     const device = h && (this.phone ? h.touch : h.mouse);
     // v9.8 (J1) : « ? » ouvre une page illustrée de 3 cases (ce que c'est, comment ça marche, ce que ça rapporte) ; le
     // texte complet reste derrière « En savoir plus ».
-    const HELP_ART = { tower: 'tower', expeditions: 'expedition_map', summon: 'summon_circle', event: 'event_market', tree: 'talent_tree', guild: 'guild_hall', forge: 'forge_hall', dungeons: 'door_crypt', arena: 'arena', camp: 'expedition_map' };
+    const HELP_ART = { tower: 'tower', expeditions: 'expedition_map', summon: 'summon_circle', event: 'event_market', tree: 'talent_tree', guild: 'guild_hall', forge: 'forge_hall', dungeons: 'door_crypt', arena: 'arena', camp: 'tab_bastion' }; // v10.41 (1) : le Bastion a sa propre icône (plus la carte des Expéditions);
     const sentences = (h?.more ?? '').split(/(?<=[.!])\s+/).filter(Boolean);
     const step = (pic, title, text) => text ? `<div class="hp-step">${pic}<b>${title}</b><span>${text}</span></div>` : '';
     const help = this.view.helpOpen === this.tab && h
       ? `<div class="card panel-help-card"><div class="hp-steps">
-          ${step(HELP_ART[this.tab] ? `<img class="px" src="assets/ui/art98/${HELP_ART[this.tab]}.png" alt="">` : img(SUB_ICONS[this.tab] ?? 'icon_star'), 'C\'est quoi ?', h.short)}
+          ${step(HELP_ART[this.tab] && !HELP_ART[this.tab].startsWith('tab_') ? `<img class="px" src="assets/ui/art98/${HELP_ART[this.tab]}.png" alt="">` : img(HELP_ART[this.tab] ?? SUB_ICONS[this.tab] ?? 'icon_star'), 'C\'est quoi ?', h.short)}
           ${step(img('icon_bolt'), 'Comment ?', device || sentences[0] || '')}
           ${step(img('icon_chest'), 'Ça rapporte', sentences[device ? 0 : 1] || '')}</div>
           ${this.tab === 'camp' ? `<div class="hp-trades"><b>Quel métier pour quel bâtiment (+20 %)</b>${tradeRows(state).map((r) => `<div><b>${escapeHtml(r.label)}</b> : ${escapeHtml(r.builds.map((b) => b.name).join(', '))}</div>`).join('')}</div>` : ''}
@@ -3536,6 +3539,7 @@ export class UI {
     }
     if (this.root?.classList.contains('m-phone')) { try { footDock(this.$('panel'), body); } catch { /* jamais bloquant */ } } // v10.29 : téléphone, pied doré hors du défilement
     try { fillDock(body); } catch { /* jamais bloquant */ } // v10.17.1 (6) : le pied doré en bas de la fenêtre
+    try { body.querySelectorAll('.gold-dock').forEach(dedupeWhy); } catch { /* jamais bloquant */ } // v10.41 (12) : une raison écrite une seule fois
     body.scrollTop = this.pendingScroll ?? scroll;
     this.pendingScroll = null;
     // v10.12 (lot Boutique) : une rangée .m-tabs qui défile garde l'onglet choisi visible (centré une fois par changement d'onglet).

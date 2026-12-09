@@ -185,12 +185,13 @@ function* actionCandidates(state, ctx = {}, balance = BALANCE) {
     // v9.3.8 (3a) : un clic dépense les points (Attaques seulement) ; plus jamais bloqué sur un Boost payé en or.
     yield { id: 'skills', text: points > 1 ? `${points} points de compétence à dépenser` : '1 point de compétence à dépenser', action: 'distribute-skills' };
   }
-  if (open('summon') && (state.records?.bossesDefeated ?? 0) >= 1 && !Object.keys(state.companions.owned).length && state.gems >= balance.summon.gemCost) { // après le premier mini-boss
+  const firstCompanion = !state.unlocks || state.unlocks.legacy || (state.unlocks.done ?? []).includes('companion'); // v10.41 (11) : pas d'Invocation conseillée avant la mini-quête « Premier compagnon »
+  if (firstCompanion && open('summon') && (state.records?.bossesDefeated ?? 0) >= 1 && !Object.keys(state.companions.owned).length && state.gems >= balance.summon.gemCost) { // après le premier mini-boss
     yield { id: 'summon', text: 'Première invocation : un compagnon', tab: 'summon' };
   }
   // v9.3.5 : gemmes en réserve et place libre dans l'équipe → invoquer (aussi après la première fois).
   const freeOf = (k) => state.companions.equipped.filter((id) => teamKind(companionById(id)) === k).length < teamSlotsOf(state, balance)[k];
-  if (open('summon') && Object.keys(state.companions.owned).length && (freeOf('ally') || freeOf('pet')) && state.gems >= balance.summon.gemCost + 150) { // v9.7.1 : réserve de 150 gemmes
+  if (firstCompanion && open('summon') && Object.keys(state.companions.owned).length && (freeOf('ally') || freeOf('pet')) && state.gems >= balance.summon.gemCost + 150) { // v9.7.1 : réserve de 150 gemmes
     yield { id: 'summon', text: freeOf('ally') ? 'Invoquer un compagnon (place libre)' : 'Invoquer un familier (place libre)', tab: 'summon' };
   }
   // v10.8 (1, 6) : Sceau de monde — la Renaissance guidée (ou le Bastion).
@@ -416,7 +417,7 @@ export const PANEL_HELP = {
   },
   encyclopedia: {
     short: 'Tout ce que tu découvres s\'inscrit ici ; le pourcentage débloque des paliers de récompenses.',
-    more: 'Deux systèmes : l\'encyclopédie (pourcentage global et paliers de chaque section) et le Musée (un objet ancestral par vitrine, bonus permanent, sans effet sur le pourcentage).',
+    more: 'Deux systèmes : les Collections (pourcentage global et paliers de chaque section) et le Musée (un objet ancestral par vitrine, bonus permanent, sans effet sur le pourcentage).',
   },
   contracts: {
     short: 'Missions du jour, piste du mois, contrats, prime du jour et hauts faits (bonus permanents). Tout récupérer : touche G.',

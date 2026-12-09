@@ -19,7 +19,7 @@ const GO = {
   looks: ['Voir la boutique', 'shop', { shopCat: 'skins' }, ''],
   boss: ['Combattre un boss', 'arena', null, ''],
   stats: ['Voir le classement', 'ranking', null, ''],
-  options: ['Voir mes récompenses', 'daybook', null, ''],
+  options: ['Sauvegarder', 'options', null, '', 'save'], // v10.41 (7) : le même bouton doré dans les 3 sous-onglets (plus « Voir mes récompenses »)
 };
 const NOTE = '.why-off, .why-auto, .cost-missing, .m-note.bad, .fg-now';
 const KEEP = '.m-sheet, .unit-pop, [role="dialog"], .upg-buy, .m-uprow, .upg-card';

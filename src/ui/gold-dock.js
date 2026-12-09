@@ -27,7 +27,9 @@ export function dockGold(html, phone = true) {
   dock.className = 'gold-dock';
   dock.appendChild(group);
   if (gold.dataset.whyLine) { const line = document.createElement('p'); line.className = 'dock-why'; line.setAttribute('role', 'note'); line.textContent = gold.dataset.whyLine; dock.prepend(line); } // v10.31 (J)
-  frame.appendChild(dock);
+  // v10.41 (4) : PC, le pied doré ne passe plus par-dessus le contenu : quand le cadre est à la racine du panneau (c'est lui qui
+  // défile), le pied se range juste sous le cadre, hors du défilement ; le contenu défile au-dessus de lui (comme #panel-foot du téléphone).
+  if (!phone && frame.parentNode === tpl.content) { dock.classList.add('desk-foot'); frame.after(dock); } else frame.appendChild(dock);
   return tpl.innerHTML;
 }
 
@@ -61,5 +63,15 @@ export function footDock(panel, body) {
     line.className = 'dock-why'; line.setAttribute('role', 'note'); line.textContent = why;
     dock.prepend(line);
   }
+  dedupeWhy(dock);
   foot.hidden = !dock;
+}
+
+// v10.41 (12) : une raison écrite une seule fois. La ligne au-dessus du bouton doré (.dock-why) et l'explication ajoutée sous le
+// bouton grisé (why-off.js) disaient la même chose (« Pas disponible pour l'instant » 2 fois dans Expéditions) : la seconde part.
+export function dedupeWhy(dock) {
+  if (!dock?.querySelector) return;
+  const said = new Set([...dock.querySelectorAll('.dock-why')].map((x) => (x.textContent ?? '').trim()));
+  if (!said.size) return;
+  for (const n of dock.querySelectorAll('.why-off, .why-auto')) if (said.has((n.textContent ?? '').trim())) n.remove();
 }
