@@ -33,6 +33,7 @@ test('v10.27 art : tailles des images', () => {
 const PY = `
 import sys
 from PIL import Image
+# v10.41 : éveils nettoyés, marge mini 15 px comme v1039-compagnons-art (avant 30).
 # v10.39 : liseré de l'élément Eau (awaken() de tools/art/pl10_fiches.py), bleu (70, 180, 255).
 def gold(p): return p[3] and abs(p[0] - 70) < 30 and abs(p[1] - 180) < 30 and p[2] > 220
 for c in ('bram', 'hivria'):
@@ -47,7 +48,7 @@ for c in ('bram', 'hivria'):
     edge = [px[x, y] for y in range(h) for x in range(w) if px[x, y][3] and (x in (bb[0], bb[2] - 1) or y in (bb[1], bb[3] - 1))]
     gr = sum(bool(gold(p)) for p in edge) / max(1, len(edge))
     gp = sum(1 for p in im.getdata() if gold(p))
-    if hits < 1 or gr < 0.4 or gp < 5000 or bb[0] < 30 or bb[2] > w - 30: print('FAIL', c, hits, gr, gp, bb); sys.exit(1)
+    if hits < 1 or gr < 0.4 or gp < 5000 or bb[0] < 15 or bb[2] > w - 15: print('FAIL', c, hits, gr, gp, bb); sys.exit(1)
 def small(p): return Image.open('${GG}' + p).convert('RGB').resize((64, 32), Image.BOX)
 def diff(a, b): return sum(abs(x - y) for p, q in zip(a.getdata(), b.getdata()) for x, y in zip(p, q)) / (64 * 32 * 3)
 t = small('tile_boss.png'); k = small('key.png'); bn = small('banner.png')

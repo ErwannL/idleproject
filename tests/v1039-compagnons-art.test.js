@@ -71,6 +71,7 @@ test('v10.39 : marges, pixels semi-transparents et bande vide en haut', { skip: 
   }
 });
 
+// v10.41 : éveils nettoyés (liseré net et opaque, plus de damier semi-transparent) : on compte le contour opaque collé au vide
 test('v10.39 : les 6 éveils des mois suivants ont un liseré qui suit la silhouette', { skip: !stats && 'Python + Pillow absents' }, () => {
   const PYL = `
 import numpy as np, json
@@ -78,7 +79,10 @@ from PIL import Image
 r = {}
 for c in ('kael', 'seraphine', 'moussette', 'lysandre', 'orin', 'nyx'):
     a = np.array(Image.open('assets/hd/px/awake/ally_%s.webp' % c).convert('RGBA'))[:, :, 3]
-    r[c] = dict(full=int((a == 200).sum()), fringe=int((a == 110).sum()), size=list(a.shape))
+    o = a == 255
+    t = np.pad(a == 0, 1, constant_values=True)
+    near = t[:-2, 1:-1] | t[2:, 1:-1] | t[1:-1, :-2] | t[1:-1, 2:]
+    r[c] = dict(full=int(o.sum()), fringe=int((o & near).sum()), size=list(a.shape))
 print(json.dumps(r))`;
   const o = JSON.parse(spawnSync('python3', ['-I', '-c', PYL], { encoding: 'utf8' }).stdout);
   for (const [c, s] of Object.entries(o)) {
@@ -95,7 +99,10 @@ from PIL import Image
 r = {}
 for f in sorted(glob.glob('assets/hd/px/awake/ally_*.webp')):
     a = np.array(Image.open(f).convert('RGBA'))[:, :, 3]
-    r[os.path.basename(f)] = [int((a == 200).sum()), int((a == 110).sum())]
+    o = a == 255
+    t = np.pad(a == 0, 1, constant_values=True)
+    near = t[:-2, 1:-1] | t[2:, 1:-1] | t[1:-1, :-2] | t[1:-1, 2:]
+    r[os.path.basename(f)] = [int(o.sum()), int((o & near).sum())]
 print(json.dumps(r))`;
   const o = JSON.parse(spawnSync('python3', ['-I', '-c', PYA], { encoding: 'utf8' }).stdout);
   assert.ok(Object.keys(o).length >= 30);

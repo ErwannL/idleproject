@@ -74,7 +74,9 @@ test('v10.40 : feuille chargée juste avant v10381-menus.css ; tel1029-lisible.c
   const links = [...readFileSync('index.html', 'utf8').matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
   const i = links.indexOf('src/ui/v1040-icones.css');
   assert.ok(i >= 0);
-  assert.equal(links[i + 1], 'src/ui/v10381-menus.css');
+  // v10.41 : la feuille v1041-test-debutant.css se glisse entre les deux (plus récente, donc après)
+  const next = links[i + 1] === 'src/ui/v1041-test-debutant.css' ? links[i + 2] : links[i + 1];
+  assert.equal(next, 'src/ui/v10381-menus.css');
   assert.equal(links.at(-1), 'src/ui/tel1029-lisible.css');
 });
 
