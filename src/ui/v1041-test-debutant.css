@@ -20,9 +20,11 @@
 #app#app#app#app:not(.m-phone) #panel-body:has(> .gold-dock.desk-foot):has(> :is(.ar-frame, .d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame):not(.d-bs, .mt-bs, .cb-frame:not(.ar-frame), .rs-frame)) { display: flex !important; flex-direction: column !important; }
 #app#app#app#app:not(.m-phone) #panel-body:has(> .gold-dock.desk-foot) > :is(.m-frame, .mp-frame) { flex: 1 1 0 !important; min-height: 0 !important; height: auto !important; max-height: none !important; }
 #app#app#app#app:not(.m-phone) #panel-body:has(> .gold-dock.desk-foot) > :is(.d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame):not(.ar-frame, .d-bs, .mt-bs, .cb-frame, .rs-frame) {
-  overflow-y: auto !important; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 32px !important;
+  overflow-y: auto !important; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 40px !important;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
   mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
+  -webkit-mask-origin: border-box; mask-origin: border-box; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0; mask-position: 0 0;
+  -webkit-mask-size: 100% calc(100% - 8px); mask-size: 100% calc(100% - 8px); /* les 8 derniers px (et la bordure) : contenu invisible, jamais une ligne lisible qui touche le bord */
   animation-name: v1034-ft, v1034-fb !important; animation-duration: auto !important; animation-timing-function: linear !important;
   animation-fill-mode: both !important; animation-timeline: scroll(self), scroll(self) !important;
   animation-range: 0 min(48px, 50%), max(calc(100% - 48px), 50%) 100% !important; }
@@ -81,7 +83,9 @@
 :is(#app.m-phone #panel #panel-body:has(> .mt-exp), #app.m-phone #panel .mt-frame.mt-comp) {
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
   mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
-  padding-bottom: 32px !important;
+  -webkit-mask-origin: border-box; mask-origin: border-box; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0; mask-position: 0 0;
+  -webkit-mask-size: 100% calc(100% - 8px); mask-size: 100% calc(100% - 8px); /* les 8 derniers px (et la bordure) : contenu invisible, jamais une ligne lisible qui touche le bord */
+  padding-bottom: 40px !important;
   animation-name: v1034-ft, v1034-fb !important; animation-duration: auto !important; animation-timing-function: linear !important;
   animation-fill-mode: both !important; animation-timeline: scroll(self), scroll(self) !important;
   animation-range: 0 min(48px, 50%), max(calc(100% - 48px), 50%) 100% !important;
