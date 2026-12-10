@@ -77,7 +77,7 @@ function ecoSnap() {
   const heroes = own.filter(([id]) => r(id).kind === 'ally' || !r(id).kind && id.startsWith('ally'));
   const by = {}; for (const [id, v] of own) { const c = r(id); const k = (c.kind === 'ally' ? 'H' : 'P') + ':' + (c.rarity ?? '?'); by[k] = (by[k] ?? 0) + 1; }
   const maxed = { H: 0, P: 0 }, legend = { H: 0, P: 0 };
-  for (const [id, v] of own) { const c = r(id); const k = c.kind === 'ally' ? 'H' : 'P'; if ((v.stars ?? 1) >= COPIES.max) maxed[k]++; if (c.rarity === 'legendary') legend[k]++; }
+  for (const [id, v] of own) { const c = r(id); const lim = id.startsWith('limited_'); const k = c.kind === 'ally' || lim ? 'H' : 'P'; if ((v.stars ?? 1) >= COPIES.max) maxed[k]++; if (c.rarity === 'legendary' || lim) legend[k]++; } // les héros limités (limited_N) ne sont pas dans data/companions.js : ce sont des héros Légendaires
   return { maxed, legend, gemSrc: globalThis.__GEM ? groupGemSources(globalThis.__GEM) : null, gems: state.gems, tl: __wa(state,'ticketLimited'), tp: __wa(state,'ticketPermanent'), tpet: __wa(state,'ticketPet'), frag: __wa(state,'ssrFragment'), shards: state.shards, keys: state.keys, owned: by, pulls: { ...ECO.pulls }, summonTotal: state.summon?.total ?? 0 };
 }
 function spendAll() {
