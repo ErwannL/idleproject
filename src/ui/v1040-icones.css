@@ -29,8 +29,33 @@
 #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:has(> .dc-locks):not(:has(> :nth-child(15 of .dc-card))) { grid-template-rows: repeat(2, minmax(104px, calc((100% - 62px) / 2))) 46px; }
 /* Écran haut : le bandeau « Ton équipe » rend 50 px à la grille pour que les portraits restent grands. */
 @media (min-height: 801px) { #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-team { height: clamp(112px, 10.4vh, 140px); } }
-@media (max-height: 800px) { #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-team { height: 80px; } }
+@media (max-height: 800px) { #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-team { height: 68px; } }
 /* Buste : le bas du dessin s'efface au lieu d'être coupé net. Familier : entier, rien à effacer. */
 #app#app#app#app#app#app#app img.hd-card.bust { -webkit-mask-image: linear-gradient(#000 80%, transparent 100%); mask-image: linear-gradient(#000 80%, transparent 100%); }
 /* PC : « Niv. », « Équipe » et « ! » restent en coin de la case du portrait. */
 #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card > :is(.dc-lv, .dc-in, .dc-bang) { z-index: 2; }
+
+/* v10.41 : écran bas (PC 1366 x 768) : la fiche tenait 16 px de trop et rognait « Objets portés » / « Histoire » ; elle se resserre
+   (l'illustration, qui prend le reste, rétrécit d'abord). */
+@media (max-height: 800px) {
+  #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-sheet { gap: 5px; padding: 8px 10px; }
+  #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-sheet > .dc-art { flex: 1 1 120px; min-height: 40px; }
+}
+/* Grille qui défile (fenêtre étroite à 3 rangées, ou plus de 14 cartes) : fondu bas de 56 px comme v1034-listes, jamais une rangée coupée à plat. */
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:has(> :nth-child(15 of .dc-card)) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; animation-name: v1034-ft, v1034-fb; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both;
+  animation-timeline: scroll(self), scroll(self); animation-range: 0 min(48px, 50%), max(calc(100% - 48px), 50%) 100%; }
+@container mframe (max-width: 779px) { #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:has(> :nth-child(9 of .dc-card)) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; animation-name: v1034-ft, v1034-fb; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both;
+  animation-timeline: scroll(self), scroll(self); animation-range: 0 min(48px, 50%), max(calc(100% - 48px), 50%) 100%; } }
+/* Petites cartes (écran bas ou fenêtre étroite) : « Niv. » couvrait la tête du dessin ; le dessin commence sous le badge (15 px). */
+@media (max-height: 800px), (max-width: 1250px) {
+  #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card:not(.locked) > .dc-pic > img.hd-card { inset: 15px 0 0 0; height: calc(100% - 15px); }
+  #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card:not(.locked) > .dc-lv { top: 6px; line-height: 15px; }
+}
+/* Fenêtre étroite (4 colonnes, la grille défile avec fondu) : cartes plus hautes, dessins lisibles. */
+@container mframe (max-width: 779px) { #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:not(:has(> :nth-child(15 of .dc-card))) { grid-template-rows: none; grid-auto-rows: 136px; } }

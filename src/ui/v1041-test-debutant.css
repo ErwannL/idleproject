@@ -101,3 +101,7 @@
 #app#app#app.m-phone #panel #panel-body:has(> .mt-frame.mt-comp) { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 #app#app#app.m-phone #panel #panel-body:has(> .mt-frame.mt-comp) > .mt-frame.mt-comp { grid-area: 1 / 1; border-color: transparent !important; }
 #app#app#app.m-phone #panel #panel-body:has(> .mt-frame.mt-comp)::before { content: ""; grid-area: 1 / 1; z-index: 3; margin-top: 2px; box-sizing: border-box; border: 2px solid #c9a14a; border-radius: 18px; pointer-events: none; }
+
+/* Téléphone étroit : les rangées de 3 onglets ou moins (Compagnons / Bastion / Expéditions…) ont la place de garder 12 px (10 px à 347 px avant) ;
+   seules les rangées de 4 onglets et plus restent à la taille qui suit la largeur de l'écran (v1037-tel-onglets.css). */
+#app#app#app#app#app#app#app.m-phone #panel #panel-subtabs:not(:has(> .subtab:nth-of-type(4))) .subtab :is(.sub-long, .sub-short) { font-size: 12px !important; }
