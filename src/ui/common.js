@@ -193,6 +193,18 @@ export function hdArtUrl(unit, thumb = false) {
   if (HD_PX.has(id)) return thumb ? `assets/hd/px/thumb/${id}.webp` : `assets/hd/px/${id}.webp`;
   return `assets/hd/${id}.png`;
 }
+// v10.40 (détourage des icônes) : portrait carré des cartes Compagnons / Familiers (assets/hd/px/card, tools/art/make_card_icons.py) :
+// buste cadré sur le visage pour un personnage, corps entier centré pour un familier. null sans portrait (la carte garde le sprite).
+const CARD_PX = /^(ally|pet|hero)_/;
+export function hdCardUrl(unit) {
+  const id = hdArtId(unit);
+  return id && HD_PX.has(id) && !HD_REAL.has(id) && CARD_PX.test(id) ? `assets/hd/px/card/${id}.webp` : null;
+}
+export function hdCard(unit, cls = '') {
+  const u = hdCardUrl(unit);
+  const shape = u?.includes('/pet_') ? 'whole' : 'bust'; // buste : le bas du dessin s'efface (coupe voulue, pas un bord net)
+  return u ? `<img class="hd-card ${shape} ${cls}" src="${u}" alt="" loading="lazy" decoding="async" data-fallback="remove">` : '';
+}
 // v9.2.4 : vignettes (apparences, fiche compagnon) → taille réduite.
 const HD_THUMB_CLS = /\b(look-hd|pet-art)\b/;
 export function hdArt(unit, cls = '') {

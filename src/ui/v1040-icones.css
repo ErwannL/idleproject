@@ -1,0 +1,26 @@
+/* v10.40 : détourage et netteté des icônes (retour du joueur : « les illustrations dans les icônes ne rendent pas jolies, ça fait
+   mal détouré »). Feuille chargée juste avant v10381-menus.css ; sélecteurs en 7 × #app (et !important où une feuille suivante en met) pour passer devant.
+
+   1. Icône affichée à moins de 40 % de son dessin : réduite avec lissage (classe .px-down posée par src/ui/icon-sharp.js).
+      Avant : réduction « au plus proche voisin » (image-rendering: pixelated), qui saute des lignes et des colonnes de pixels :
+      contours en pointillés, bords en escalier (talents 128 → 30 px, boss 256 → 52 px, Bastion 128 → 46 px…).
+      Une icône affichée à sa taille ou plus grande reste en pixels nets. */
+#app#app#app#app#app#app#app img.px-down { image-rendering: auto !important; }
+
+/* 2. Cartes Compagnons et Familiers : portrait carré déjà cadré (assets/hd/px/card), montré en entier. */
+/* Téléphone : avant, vignette agrandie à 160 % et coupée par la case. */
+#app#app#app#app#app#app#app.m-phone .mt-ucard .mt-art:has(> img.hd-card) { display: flex !important; align-items: flex-end; justify-content: center; overflow: hidden; }
+#app#app#app#app#app#app#app.m-phone .mt-ucard .mt-art > img.hd-card { position: static !important; transform: none !important; inset: auto !important;
+  width: auto !important; height: 100% !important; max-width: 100% !important; max-height: 100% !important; aspect-ratio: 1;
+  object-fit: contain !important; object-position: 50% 100%; image-rendering: pixelated; }
+/* PC : avant, le petit sprite de combat (≈ 40 px de haut dans une carte de 115 px). Le portrait prend toute la hauteur entre
+   l'étiquette « Niv. » et les étoiles : le nom se pose sur le bas du buste, qui s'efface. */
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card > .dc-pic:has(> img.hd-card) { margin-bottom: -20px; }
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card:has(> .dc-pic > img.hd-card) > .dc-name { position: relative; z-index: 1; text-shadow: 0 0 3px #000, 0 1px 2px #000; }
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card > .dc-pic > img.hd-card { position: absolute; inset: 0; width: 100%; height: 100%;
+  max-width: none; max-height: none; object-fit: contain; object-position: 50% 100%; image-rendering: pixelated; }
+/* Buste : le bas du dessin s'efface au lieu d'être coupé net. Familier : entier, rien à effacer. */
+#app#app#app#app#app#app#app img.hd-card.bust { -webkit-mask-image: linear-gradient(#000 80%, transparent 100%); mask-image: linear-gradient(#000 80%, transparent 100%); }
+/* PC : « Niv. », « Équipe » et « ! » restent au-dessus du portrait. */
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card > .dc-pic:has(> img.hd-card) { z-index: 0; }
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card > :is(.dc-lv, .dc-in, .dc-bang) { z-index: 2; }

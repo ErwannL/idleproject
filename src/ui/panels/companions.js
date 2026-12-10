@@ -14,7 +14,7 @@ import { MULTIPLICATIVE, RARITY_SKILL, activeSynergies, allCompanionSkills, comp
 import { COMPANION_ROLES, ROLES, SYNERGIES } from '../../data/synergies.js';
 import { elementBadge, elementWheel, unitElement, zoneElement, wheelShown } from '../../core/elements.js'; // v9.3.1 : types · v9.5.1 : roue
 import { currentEncounter } from '../../core/combat.js'; // v9.5.1
-import { costButton, effectText, escapeHtml, fold, hdArt, hdArtUrl, formatDecimal, formatNumber, icon, img, rarityLabel, stars } from '../common.js';
+import { costButton, effectText, escapeHtml, fold, hdArt, hdCard, formatDecimal, formatNumber, icon, img, rarityLabel, stars } from '../common.js';
 import { animCanvas } from '../animator.js';
 import { showcaseSlot } from '../showcase.js'; // v9.2.7 : vitrine animée
 import { DUNGEONS } from '../../data/dungeons.js';
@@ -293,7 +293,9 @@ export default {
     if (phone) {
       // ---- v10.12 : téléphone (kit mobile). Mêmes actions que le PC : companion-sel, comp-tab, set-front…
       // v10.28.0 D : portrait HD du héros cadré sur le buste (assets/hd/px/thumb) ; sans portrait HD : le sprite de combat.
-      const cardArt = (c) => { const u = hdArtUrl(c, true); return u && /\/hd\/px\//.test(u) ? `<img class="mt-hd" src="${u}" alt="" loading="lazy" decoding="async" data-fallback="remove">` : companionStill(c); };
+      // v10.40 (détourage des icônes) : portrait carré déjà cadré (buste / familier entier), affiché en entier. Avant : la vignette
+      // agrandie à 160 % et coupée par la case (familiers coupés au milieu, hérisson réduit à ses piquants).
+      const cardArt = (c) => hdCard(c, 'mt-hd') || companionStill(c);
       const banner = phoneBanner(ui, state, tab === 'pet' ? 'pet' : 'ally');
       const card = (c) => {
         const ow = state.companions.owned[c.id];

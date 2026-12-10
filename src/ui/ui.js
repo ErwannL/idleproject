@@ -9,6 +9,7 @@ import { towerEnd } from './event-tower.js'; // v10.23 lot D-1 : Tour des Épreu
 import { auroraAction } from './panels/aurora-modes.js'; // v10.22 (3.5) : modes du Festival des Aurores
 import campPanel, { bastionAction, bastionBadge, bastionLiveKey, openBastion, tradeRows } from './panels/camp.js'; // v9.7.1 (lot 6) · v10.3 : le Bastion
 import { keepTabsVisible } from './keep-tabs.js'; // v10.36 (test des menus)
+import './icon-sharp.js'; // v10.40 : icônes réduites lissées (plus de contours en pointillés)
 import { HudQuests } from './hud-quests.js'; // v10.6 (partie 2)
 import { buildCombatConsole, placeBoostGroup } from './combat-console.js'; // v10.13 (lot 8) : console du bas de l'écran de combat
 import { equipFly } from './equip-fx.js'; // v10.6 (parties 4 et 6)
