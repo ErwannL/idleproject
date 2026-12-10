@@ -104,5 +104,7 @@
   #app#app#app#app.m-phone .m-summon .m-sum-feature { min-height: 84px !important; height: 84px !important; padding-block: 4px; }
   #app#app#app#app.m-phone .m-summon .m-sum-feature img, #app#app#app#app.m-phone .m-summon .m-sum-feature canvas { max-height: 80px; }
   #app#app.m-phone .m-summon .sum-fest-line { margin-top: 4px; }
-  #app#app.m-phone .m-sum-row.main { position: sticky; bottom: 0; z-index: 3; margin: 0; padding: 10px 0 6px; background: linear-gradient(180deg, rgba(10, 18, 38, 0), #0a1226 22%); }
+  #app#app.m-phone .m-sum-row.main { position: sticky; bottom: 0; z-index: 3; margin: 0; padding: 6px 0 6px; background: linear-gradient(180deg, rgba(10, 18, 38, 0), #0a1226 22%); }
+  /* Rien n'est payable : le bandeau « Gagner des gemmes » prend le bas de l'écran et les boutons (grisés) restent dans le défilement, sans rien recouvrir. */
+  #app#app.m-phone #panel:has(#panel-foot .gold-dock) .m-sum-row.main { position: static; padding: 0; background: none; margin: 0 0 8px; }
 }
