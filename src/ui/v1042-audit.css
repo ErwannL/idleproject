@@ -20,9 +20,9 @@
 #app#app#app#app#app#app#app.m-phone #eq-sheet .em-sheet-scroll > * { flex: none; margin: 0 !important; }
 
 /* Lignes « avant » après » : valeur, ▲ +12 % en vert ou ▼ −25 % en rouge */
-#app#app#app#app#app#app#app.m-phone #eq-sheet .em-ba.em-ba-pct { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; row-gap: 0; font-size: 14px; line-height: 1.35; }
-#app#app#app#app#app#app#app.m-phone #eq-sheet .em-ba.em-ba-pct .em-ba-k { flex: 1 1 72px; }
-#app#app#app#app#app#app#app.m-phone #eq-sheet .em-ba.em-ba-pct .em-d { margin-left: auto; font-style: normal; font-weight: 900; font-size: 13px; white-space: nowrap; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-ba.em-ba-pct { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; align-items: baseline; font-size: 14px; line-height: 1.35; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-ba.em-ba-pct .em-ba-v { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; font-size: 13px; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-ba.em-ba-pct .em-d { grid-column: 2; grid-row: 1; font-style: normal; font-weight: 900; font-size: 13px; white-space: nowrap; }
 #app#app#app#app#app#app#app.m-phone #eq-sheet .em-ba b.down, #app#app#app#app#app#app#app.m-phone #eq-sheet .em-ba .em-d.down { color: #c4262d !important; }
 #app#app#app#app#app#app#app.m-phone #eq-sheet .em-ba .em-d.up { color: #2f7a17 !important; }
 #app#app#app#app#app#app#app.m-phone #eq-sheet .em-panel > .em-loss, #app#app#app#app#app#app#app.m-phone #eq-sheet .em-panel .em-loss { display: none !important; }
@@ -42,8 +42,9 @@
 #app#app#app#app#app#app#app.m-phone #eq-sheet .em-acts > .em-menu .m-btn { min-height: 44px; font-size: 14px; }
 
 /* ── J-3 : fiche d'objet, PC : même contenu (avant » après en %, rouge si ça baisse) dans la fiche actuelle ── */
-#app#app#app#app#app#app#app:not(.m-phone) .em-ba.em-ba-pct { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
-#app#app#app#app#app#app#app:not(.m-phone) .em-ba.em-ba-pct .em-ba-k { flex: 1 1 90px; }
-#app#app#app#app#app#app#app:not(.m-phone) .em-ba.em-ba-pct .em-d { margin-left: auto; font-style: normal; font-weight: 900; font-size: 13px; white-space: nowrap; }
+#app#app#app#app#app#app#app:not(.m-phone) .em-ba.em-ba-pct { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; row-gap: 0; }
+#app#app#app#app#app#app#app:not(.m-phone) .em-ba.em-ba-pct .em-ba-k { grid-column: 1; grid-row: 1; }
+#app#app#app#app#app#app#app:not(.m-phone) .em-ba.em-ba-pct .em-ba-v { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; }
+#app#app#app#app#app#app#app:not(.m-phone) .em-ba.em-ba-pct .em-d { grid-column: 2; grid-row: 1; font-style: normal; font-weight: 900; font-size: 13px; white-space: nowrap; }
 #app#app#app#app#app#app#app:not(.m-phone) .em-ba b.down, #app#app#app#app#app#app#app:not(.m-phone) .em-ba .em-d.down { color: #ff6a6a; }
 #app#app#app#app#app#app#app:not(.m-phone) .em-ba .em-d.up { color: #7fe0a0; }

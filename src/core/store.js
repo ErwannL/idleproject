@@ -4,7 +4,7 @@
 // Reste à connecter : un fournisseur (Steam, Google Play Billing, Stripe…) qui implémente
 //   buy(offer) → Promise<reçu { productId, transactionId }> et verify(reçu) → Promise<boolean> (vérification serveur),
 // puis la sauvegarde des achats côté serveur (le compte), le remboursement et la restauration des achats.
-import { LIVE_OFFERS, PACKS, PRODUCTS, SKIN_TIERS, SPEND_TIERS, THEME_TIERS, skinTier } from '../data/economy.js';
+import { GEMS_PER_PULL, LIVE_OFFERS, PACKS, PRODUCTS, SKIN_TIERS, SPEND_TIERS, THEME_TIERS, skinTier } from '../data/economy.js';
 import { HEROES, STARTER_HERO } from '../data/heroes.js';
 import { THEMES } from '../ui/themes.js';
 import { grantReward } from './rewards.js';
@@ -127,7 +127,7 @@ export function spendTiers(state) {
   return SPEND_TIERS.map((t) => ({ ...t, reached: spent >= t.cents }));
 }
 
-// Rendement d'une offre en invocations par euro (simulation et écran d'aide) : gemmes / 100 + tickets héros.
-export function pullsOf(give, gemsPerPull = 100) {
+// Rendement d'une offre en invocations par euro (simulation et écran d'aide) : gemmes / GEMS_PER_PULL (150, v9.6.5 ; B-10 de l'audit v10.41 : c'était 100) + tickets héros.
+export function pullsOf(give, gemsPerPull = GEMS_PER_PULL) {
   return (give.gems ?? 0) / gemsPerPull + (give.ticketLimited ?? 0) + (give.ticketPermanent ?? 0);
 }

@@ -13,6 +13,7 @@ import { pullsOf } from '../src/core/store.js';
 import { Rng } from '../src/core/rng.js';
 import { BALANCE } from '../src/data/balance.js';
 import { COMPANIONS } from '../src/data/companions.js';
+import { gemsPerMonthFromMeasure } from './lib-sim-audit.mjs';
 
 const N = Number(process.argv[2]) || 10000;
 const jsonOut = process.argv.includes('--json') ? process.argv[process.argv.indexOf('--json') + 1] : null;
@@ -37,12 +38,19 @@ const petPool = {
 };
 const LIMITED = Array.from({ length: 13 }, (_, i) => ({ id: `limited_${i + 1}` }));
 
-// Profils : activité (probabilités par jour), gemmes par mois (sources existantes du jeu : estimation, voir SIMULATION.md),
-// panier d'achats par mois (identifiants du catalogue, limites respectées).
+// Profils : activité (probabilités par jour), gemmes par mois, panier d'achats par mois (identifiants du catalogue, limites respectées).
+// v10.42 : les gemmes par mois ne sont plus supposées : elles viennent de la mesure du vrai moteur (tools/sim-audit.mjs →
+// docs/mesures/v10.42-avant.json, gemmes gagnées / mois à la fin de la mesure). Sans ce fichier : anciennes estimations.
+const FALLBACK_GEMS = { occasional: 8000, regular: 14000, active: 20000 };
+const GEMS_JSON = process.env.SIM_GEMS_JSON || undefined; // SIM_GEMS_JSON=autre.json pour lire une autre mesure
+const MEASURED_GEMS = gemsPerMonthFromMeasure(GEMS_JSON);
+const GEMS = { ...FALLBACK_GEMS, ...(MEASURED_GEMS ?? {}) };
+const GEMS_SOURCE = MEASURED_GEMS ? `mesure (${GEMS_JSON ?? 'docs/mesures/v10.42-avant.json'})` : 'estimations fixes (mesure absente)';
+console.error(`Gemmes par mois : ${GEMS_SOURCE} — occasionnel ${GEMS.occasional}, régulier ${GEMS.regular}, très actif ${GEMS.active}`);
 const ACT = {
-  occasional: { login: 0.6, missions: 0.35, boss: 0.6, dungeon: 0.35, track: 5, grand: 0.5, small: 0.4, gems: 8000 },
-  regular: { login: 0.9, missions: 0.75, boss: 0.9, dungeon: 0.7, track: 8, grand: 0.85, small: 0.75, gems: 14000 },
-  active: { login: 1, missions: 1, boss: 1, dungeon: 1, track: 10, grand: 1, small: 1, gems: 20000 },
+  occasional: { login: 0.6, missions: 0.35, boss: 0.6, dungeon: 0.35, track: 5, grand: 0.5, small: 0.4, gems: GEMS.occasional },
+  regular: { login: 0.9, missions: 0.75, boss: 0.9, dungeon: 0.7, track: 8, grand: 0.85, small: 0.75, gems: GEMS.regular },
+  active: { login: 1, missions: 1, boss: 1, dungeon: 1, track: 10, grand: 1, small: 1, gems: GEMS.active },
 };
 const PROFILES = [
   { id: 'f2p_occasional', name: 'F2P occasionnel', act: ACT.occasional, basket: [] },
@@ -190,7 +198,7 @@ const offers = PRODUCTS.map((p) => ({ id: p.id, name: p.name, euros: p.price / 1
   .map((o) => ({ ...o, perEuro: o.pulls / o.euros, petPerEuro: o.petTickets / o.euros, firstPerEuro: o.first ? o.first / o.euros : null }));
 const curves = Object.fromEntries(Object.entries(BANNERS).map(([id, b]) => [id, ssrDistribution(b)]));
 
-const out = { n: N, days: DAYS, months: MONTHS, targets: MONTHLY_TARGETS, profiles: results, offers, curves: Object.fromEntries(Object.entries(curves).map(([k, c]) => [k, { mean: c.mean, consolidated: c.consolidated, p80: c.probs.slice(0, 79).reduce((s, x) => s + x, 0) }])), seconds: (Date.now() - t0) / 1000 };
+const out = { gemsPerMonth: { source: GEMS_SOURCE, ...GEMS }, n: N, days: DAYS, months: MONTHS, targets: MONTHLY_TARGETS, profiles: results, offers, curves: Object.fromEntries(Object.entries(curves).map(([k, c]) => [k, { mean: c.mean, consolidated: c.consolidated, p80: c.probs.slice(0, 79).reduce((s, x) => s + x, 0) }])), seconds: (Date.now() - t0) / 1000 };
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify(out, null, 1));
 const f = (x, d = 1) => x.toFixed(d);
 for (const [id, r] of Object.entries(results)) {

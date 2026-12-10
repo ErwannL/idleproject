@@ -70,7 +70,7 @@ export const rowLabel = (r) => (r.kind === 'stat' ? STAT_LABELS[r.stat] : KEEP_A
 export const rowVal = (r, v) => (r.kind === 'stat' ? formatStat(r.stat, v, true) : `${formatDecimal(v, 1)}${AFFIX_UNITS[r.type] ?? ' %'}`);
 // v10.42 (J-3) : 5e argument = variation relative en % (« ▲ +12 % », « ▼ −25 % » en rouge) ; sans lui, la ligne reste comme avant.
 export const pctOf = (a, b) => (a > 0 && Number.isFinite(a) && Number.isFinite(b) ? ((b - a) / a) * 100 : null);
-export const ba = (label, a, b, good = true, pct = null) => `<div class="em-ba${pct === null ? '' : ' em-ba-pct'}"><span class="em-ba-k">${e(label)}</span><span class="em-ba-a">${e(a)}</span><i>»</i><b class="${good ? 'up' : 'down'}">${e(b)}</b>${pct === null ? '' : `<em class="em-d ${good ? 'up' : 'down'}">${good ? '▲' : '▼'} ${e(pctText(pct))}</em>`}</div>`;
+export const ba = (label, a, b, good = true, pct = null) => `<div class="em-ba${pct === null ? '' : ' em-ba-pct'}"><span class="em-ba-k">${e(label)}</span>${pct === null ? '' : '<span class="em-ba-v">'}<span class="em-ba-a">${e(a)}</span><i>»</i><b class="${good ? 'up' : 'down'}">${e(b)}</b>${pct === null ? '' : `</span><em class="em-d ${good ? 'up' : 'down'}">${good ? '▲' : '▼'} ${e(pctText(pct))}</em>`}</div>`;
 
 // =====================================================================================================================
 // Écran
