@@ -8,7 +8,7 @@
 #app#app#app#app#app#app#app:not(.m-phone) #tabs > button > .badge-better { left: calc(50% + 17px) !important; right: auto !important; top: 2px !important; z-index: 3; }
 
 /* ── J-3 : fiche d'objet, téléphone : mi-hauteur, le combat reste visible au-dessus ── */
-#app#app#app#app#app#app#app.m-phone #panel > #eq-sheet { top: clamp(262px, 40dvh, 480px) !important; border-radius: 20px 20px 0 0 !important; }
+#app#app#app#app#app#app#app.m-phone #panel > #eq-sheet { top: clamp(200px, 33dvh, 480px) !important; border-radius: 20px 20px 0 0 !important; }
 #app#app#app#app#app#app#app.m-phone #panel:has(> #eq-sheet)::before { background: transparent !important; }
 #app#app#app#app#app#app#app.m-phone #eq-sheet > .m-title .m-title-in b { font-size: 18px !important; line-height: 28px; }
 #app#app#app#app#app#app#app.m-phone #eq-sheet:has(.em-sheet-scroll) > .m-sheet-body { padding: 2px 12px 8px !important; }
@@ -48,3 +48,6 @@
 #app#app#app#app#app#app#app:not(.m-phone) .em-ba.em-ba-pct .em-d { grid-column: 2; grid-row: 1; font-style: normal; font-weight: 900; font-size: 13px; white-space: nowrap; }
 #app#app#app#app#app#app#app:not(.m-phone) .em-ba b.down, #app#app#app#app#app#app#app:not(.m-phone) .em-ba .em-d.down { color: #ff6a6a; }
 #app#app#app#app#app#app#app:not(.m-phone) .em-ba .em-d.up { color: #7fe0a0; }
+
+/* Un seul ✕ sur la fiche d'objet : celui de la fiche ; celui de la page est caché tant que la fiche est ouverte */
+#app#app#app#app#app#app#app.m-phone #panel:has(> #eq-sheet) > header #panel-close { display: none !important; }

@@ -128,7 +128,7 @@ test('J-3 : fiche d\'objet téléphone (objet du sac et objet porté) : 3 bouton
 
 test('J-3 : le « ⋯ » se referme quand on change de mode (item-tab) ; la fiche est à mi-hauteur, le combat reste visible', () => {
   assert.match(read('src/ui/ui.js'), /case 'item-tab': this\.itemDockPending = true; local\(\(\) => \{ v\.itemTab = value; v\.itemMore = null; \}\)/);
-  assert.match(css, /#panel > #eq-sheet \{ top: clamp\(262px, 40dvh, 480px\) !important;/);
+  assert.match(css, /#panel > #eq-sheet \{ top: clamp\(200px, 33dvh, 480px\) !important;/);
   assert.match(css, /#panel:has\(> #eq-sheet\)::before \{ background: transparent !important; \}/);
 });
 

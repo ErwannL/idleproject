@@ -37,9 +37,12 @@ for (const [w, h] of [[390, 844], [360, 640], [1366, 768]]) {
       const sh = document.querySelector('#eq-sheet'); const r = sh.getBoundingClientRect();
       const btns = [...sh.querySelectorAll('button.m-btn, button.m-btn-gold')].filter((b) => b.getBoundingClientRect().width > 0 && !b.closest('.em-menu') && !b.closest('.m-title'));
       const rows = [...sh.querySelectorAll('.em-ba-pct')].map((e) => ({ down: Boolean(e.querySelector('.em-d.down')), txt: e.textContent.replace(/\s+/g, ' ').trim(), col: getComputedStyle(e.querySelector('.em-d')).color }));
-      return { top: r.top, bottom: r.bottom, vh: innerHeight, n: btns.length, rows };
+      const closeVisible = [...document.querySelectorAll('#panel-close, #eq-sheet .m-close')].filter((b) => b.getBoundingClientRect().width > 0 && getComputedStyle(b).display !== 'none').length;
+      return { top: r.top, bottom: r.bottom, vh: innerHeight, n: btns.length, rows, closeVisible, scrollH: sh.querySelector('.em-sheet-scroll').getBoundingClientRect().height };
     });
-    check(s.top >= s.vh * 0.3 && s.top <= s.vh * 0.5, `${tag} fiche à mi-hauteur : haut à ${Math.round(s.top)} px sur ${s.vh}`);
+    check(s.top >= s.vh * 0.28 && s.top <= s.vh * 0.5, `${tag} fiche à mi-hauteur : haut à ${Math.round(s.top)} px sur ${s.vh}`);
+    check(s.closeVisible === 1, `${tag} un seul ✕ visible (${s.closeVisible})`);
+    check(s.scrollH >= 4 * 40, `${tag} zone de chiffres : ${Math.round(s.scrollH)} px (au moins 4 lignes)`);
     check(s.n <= 3, `${tag} fiche : ${s.n} boutons au plus 3`);
     check(s.rows.length > 0 && s.rows.every((r) => /[▲▼]/.test(r.txt)), `${tag} lignes avant » après en % (${s.rows.length})`);
     const combat = await p.evaluate(() => { const c = document.querySelector('#game, #stage, canvas'); const q = c?.getBoundingClientRect(); const sh = document.querySelector('#eq-sheet').getBoundingClientRect(); return q ? { bottom: q.bottom, top: q.top, sheet: sh.top } : null; });
