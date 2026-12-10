@@ -3,14 +3,16 @@
 # GitHub Actions (.github/workflows/deploy-games.yml) à chaque push sur main. Installé dans
 # /usr/local/sbin/idle-rpg-update ; lancé toutes les 2 min par idle-rpg-update.timer et tout de suite par le webhook.
 # Si la branche a changé : extraction dans /srv/idle-rpg-releases/<commit>, sauvegarde de la base des joueurs,
-# bascule atomique du lien /srv/idle-rpg, redémarrage, vérification ; en cas d'échec, retour à la version précédente.
+# échange atomique des deux dossiers (mv -T --exchange, renameat2) : /srv/idle-rpg reste un vrai dossier (le serveur
+# compare son chemin à argv[1] et ne démarre pas derrière un lien), redémarrage, vérification ; en cas d'échec,
+# nouvel échange vers la version précédente.
 # La base des joueurs (DB_FILE) et les fichiers envoyés (UPLOADS_DIR) vivent dans /var/lib/idle-rpg, hors des
 # versions : une mise à jour ne les remplace jamais (contrôle ci-dessous).
 set -eu
 REPO=git@github.com:ErwannL/idleproject.git
 BRANCH=${DEPLOY_BRANCH:-deploy-games}   # /etc/idle-rpg-update.env peut la changer (essais : deploy-games-test)
 SRC=/var/lib/idle-rpg-src/repo.git
-APP=/srv/idle-rpg                        # lien vers la version en ligne
+APP=/srv/idle-rpg                        # version en ligne (vrai dossier)
 REL=/srv/idle-rpg-releases
 DB=/var/lib/idle-rpg/games.sqlite
 STATE=/var/lib/idle-rpg-src/deployed
@@ -25,13 +27,7 @@ for v in DB_FILE UPLOADS_DIR; do
   case "$p" in /var/lib/idle-rpg/*) ;; *) echo "refus : $v=$p n'est pas dans /var/lib/idle-rpg" >&2; exit 1 ;; esac
 done
 
-# Passage unique d'un dossier /srv/idle-rpg à un lien vers une version (sans arrêt : même contenu).
 mkdir -p "$REL"
-if [ -d "$APP" ] && [ ! -L "$APP" ]; then
-  first="$REL/initial-$(cat "$STATE" 2>/dev/null || echo inconnu)"
-  mv "$APP" "$first" && ln -s "$first" "$APP"
-  echo "dossier $APP converti en lien vers $first"
-fi
 
 [ -d "$SRC" ] || git init -q --bare "$SRC"
 git -C "$SRC" fetch -q --depth 1 "$REPO" "+refs/heads/$BRANCH:refs/heads/$BRANCH"
@@ -43,8 +39,8 @@ fi
 echo "nouvelle version $NEW ($BRANCH, source $(git -C "$SRC" show "$NEW:SOURCE_COMMIT" 2>/dev/null | cut -c1-8))"
 
 DIR="$REL/$NEW"
-if [ "$(readlink -f "$APP")" != "$DIR" ]; then
-  rm -rf "$DIR.tmp" && mkdir -p "$DIR.tmp"
+rm -rf "$DIR" "$DIR.tmp" && mkdir -p "$DIR.tmp"
+{
   git -C "$SRC" archive "$NEW" server site src tools/deploy | tar -x -C "$DIR.tmp"
   # (syntaxe déjà vérifiée par l'Action : node --check sur le Celeron coûtait 3 min)
   [ -f "$DIR.tmp/server/index.mjs" ] || { echo "refus : version incomplète" >&2; rm -rf "$DIR.tmp"; echo "$NEW" > "$STATE.failed"; exit 1; }
@@ -54,15 +50,16 @@ if [ "$(readlink -f "$APP")" != "$DIR" ]; then
     echo "refus : la version contient une base de données" >&2; rm -rf "$DIR.tmp"; echo "$NEW" > "$STATE.failed"; exit 1
   fi
   chown -R root:root "$DIR.tmp"
-  rm -rf "$DIR" && mv "$DIR.tmp" "$DIR"
-fi
+  mv -T "$DIR.tmp" "$DIR"
+}
 
 # Sauvegarde cohérente de la base des joueurs avant la bascule (15 dernières gardées, plus la sauvegarde nocturne).
 BK=/var/backups/idle-rpg/$(date +%Y%m%d-%H%M%S)
 mkdir -p "$BK"
 node --disable-warning=ExperimentalWarning -e "new (require('node:sqlite').DatabaseSync)(process.argv[1], { readOnly: true }).exec(\"VACUUM INTO '\" + process.argv[2] + \"'\")" "$DB" "$BK/games.sqlite"
 
-swap() { ln -sfn "$1" "$APP.new" && mv -T "$APP.new" "$APP"; systemctl restart idle-rpg; }
+# Échange atomique : après l'appel, $APP contient la version de $DIR et $DIR l'ancienne version en ligne.
+swap() { mv -T --exchange "$DIR" "$APP"; systemctl restart idle-rpg; }
 healthy() {
   for i in 1 2 3 4 5 6 7 8 9 10; do
     sleep 2
@@ -71,21 +68,24 @@ healthy() {
   return 1
 }
 
-PREV=$(readlink -f "$APP")
-swap "$DIR"
+OLD=$(cat "$STATE" 2>/dev/null || echo inconnu)
+swap
 if healthy; then
   echo "$NEW" > "$STATE"
   echo "déployé $NEW (sauvegarde $BK)"
   ls -1d /var/backups/idle-rpg/20*-* 2>/dev/null | head -n -15 | xargs -r rm -rf
-  # Garde la version en ligne et les 2 précédentes.
-  ls -1dt "$REL"/*/ | tail -n +4 | xargs -r rm -rf
+  # $DIR contient maintenant l'ancienne version : gardée sous previous-<commit> (2 dernières).
+  mv -T "$DIR" "$REL/previous-$OLD-$(date +%Y%m%d%H%M%S)"
+  ls -1dt "$REL"/previous-*/ | tail -n +3 | xargs -r rm -rf
   # Le script se met à jour lui-même depuis la version (copie puis renommage : le script en cours n'est pas réécrit).
-  if ! cmp -s "$DIR/tools/deploy/idle-rpg-update" "$0"; then
-    sh -n "$DIR/tools/deploy/idle-rpg-update" && install -m 755 "$DIR/tools/deploy/idle-rpg-update" "$0.new" && mv -f "$0.new" "$0" && echo "script de mise à jour remplacé"
+  if ! cmp -s "$APP/tools/deploy/idle-rpg-update" "$0"; then
+    sh -n "$APP/tools/deploy/idle-rpg-update" && install -m 755 "$APP/tools/deploy/idle-rpg-update" "$0.new" && mv -f "$0.new" "$0" && echo "script de mise à jour remplacé"
   fi
 else
-  echo "échec de la vérification : retour à $PREV" >&2
-  swap "$PREV"
+  echo "échec de la vérification : retour à la version précédente ($OLD)" >&2
+  swap
+  if healthy; then echo "version précédente de nouveau en ligne"; else echo "ALERTE : la version précédente ne répond pas non plus" >&2; fi
+  rm -rf "$DIR"
   echo "$NEW" > "$STATE.failed"
   exit 1
 fi
