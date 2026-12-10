@@ -55,6 +55,7 @@ if (args.includes('--profiles')) { const { runAudit } = await import('./lib-sim-
 if (args.includes('--audit-json')) { process.env.SPEND ??= '1'; process.env.GEMTRACE ??= '1'; }
 const FAST = args.includes('--fast');
 const TICK_MULT = FAST ? Math.max(1, Number(args.includes('--tick-mult') ? args[args.indexOf('--tick-mult') + 1] : 1)) : 1; // --fast --tick-mult 2 : pas de 0,1 s au lieu de 0,05 s (même code de combat)
+const LOOK_EVERY = FAST ? Math.max(5, Number(args.includes('--look-every') ? args[args.indexOf('--look-every') + 1] : 10)) : 5; // secondes de jeu entre deux « regards » du joueur (Sceau, réclamations, équipement)
 const AUDIT_JSON = args.includes('--audit-json') ? args[args.indexOf('--audit-json') + 1] : null;
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const HOURS = Number(opt('--hours', 4));
@@ -177,7 +178,7 @@ function doRebirth(why) {
 }
 
 function play(seconds, from) {
-  const every = Math.round(5 / dt);
+  const every = Math.max(1, Math.round(LOOK_EVERY / dt));
   for (let i = 0, n = Math.round(seconds / dt); i < n; i++) {
     simClock.set(from + i * dt * 1000);
     step(state, world, dt, rng);
@@ -288,7 +289,7 @@ if (globalThis.__GEM) console.log('GEMSRC', JSON.stringify(Object.entries(__GEM)
 console.log('ECO', JSON.stringify({ final: ecoSnap(), ECO, gemsByDay: days.map((d) => [d.label, d.eco.gems, d.eco.tl, d.eco.tp, d.eco.tpet, d.eco.summonTotal]) }));
 const out = { L, seed: SEED, hours: HOURS, days: DAYS, per: PER, session: SESSION, phase1, phase2: days, rebirths, log };
 if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify(out, null, 1));
-if (AUDIT_JSON) writeFileSync(AUDIT_JSON, JSON.stringify({ seed: SEED, per: PER, session: SESSION, days: DAYS, fast: FAST, tickMult: TICK_MULT, ssr: ECO.ssr, gemsSpent: ECO.gemsSpent, rebirths: rebirths.map((x) => ({ day: x.day, stage: x.stage, worth: x.worth, mult: x.mult })), snaps: days.map((d) => ({ label: d.label, stage: d.stage, world: d.world, level: d.level, power: d.power, rebirths: d.rebirths, eco: d.eco })) }));
+if (AUDIT_JSON) writeFileSync(AUDIT_JSON, JSON.stringify({ seed: SEED, per: PER, session: SESSION, days: DAYS, fast: FAST, tickMult: TICK_MULT, lookEvery: LOOK_EVERY, ssr: ECO.ssr, gemsSpent: ECO.gemsSpent, rebirths: rebirths.map((x) => ({ day: x.day, stage: x.stage, worth: x.worth, mult: x.mult })), snaps: days.map((d) => ({ label: d.label, stage: d.stage, world: d.world, level: d.level, power: d.power, rebirths: d.rebirths, eco: d.eco })) }));
 if (!QUIET && !FAST) {
   console.log('\n--- Phase 1 ---');
   for (const s of early) console.log(`${String(s.playMin).padStart(4)} min · étape ${s.stage} (monde ${s.world}) · niv ${s.level} · P ${s.power.toExponential(2)} · Ren ${s.rebirths}`);

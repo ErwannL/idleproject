@@ -148,10 +148,10 @@ export function gemsPerMonthFromMeasure(path = join(ROOT, 'docs/mesures/v10.42-a
 }
 
 // ---------- Lancement des processus ----------
-function runWorker({ pid, seed, days, hours, fast, tickMult, file }) {
+function runWorker({ pid, seed, days, hours, fast, tickMult, lookEvery, file }) {
   const prof = AUDIT_PROFILES[pid];
   const a = [join(ROOT, 'tools/sim-audit.mjs'), '--quiet', '--audit-json', file, '--per', prof.per, '--session', prof.session, '--seed', seed, '--days', days, '--hours', hours];
-  if (fast) a.push('--fast', '--tick-mult', tickMult);
+  if (fast) a.push('--fast', '--tick-mult', tickMult, '--look-every', lookEvery);
   return new Promise((res, rej) => {
     const t0 = performance.now();
     const ch = spawn(process.execPath, a.map(String), { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, SPEND: '1', GEMTRACE: '1' } });
@@ -159,10 +159,10 @@ function runWorker({ pid, seed, days, hours, fast, tickMult, file }) {
   });
 }
 
-export async function collectRuns({ profiles, seeds, days, hours = 4, fast = false, tickMult = 1, dir, concurrency = Math.max(1, Math.min(4, cpus().length)), log = console.log }) {
+export async function collectRuns({ profiles, seeds, days, hours = 4, fast = false, tickMult = 1, lookEvery = 10, dir, concurrency = Math.max(1, Math.min(4, cpus().length)), log = console.log }) {
   mkdirSync(dir, { recursive: true });
   const jobs = [];
-  for (const pid of profiles) for (const seed of seeds) jobs.push({ pid, seed, days, hours, fast, tickMult, file: join(dir, `${pid}-s${seed}-${days}j${fast ? `-fast${tickMult}` : ''}.json`) });
+  for (const pid of profiles) for (const seed of seeds) jobs.push({ pid, seed, days, hours, fast, tickMult, lookEvery, file: join(dir, `${pid}-s${seed}-${days}j${fast ? `-fast${tickMult}-${lookEvery}` : ''}.json`) });
   // Les plus lents d'abord (très actif), pour finir en même temps.
   jobs.sort((a, b) => AUDIT_PROFILES[b.pid].per * AUDIT_PROFILES[b.pid].session - AUDIT_PROFILES[a.pid].per * AUDIT_PROFILES[a.pid].session);
   const times = {};
@@ -204,14 +204,15 @@ export async function runAudit(args) {
   const hours = Number(opt('--hours', 4));
   const fast = args.includes('--fast');
   const tickMult = fast ? Number(opt('--tick-mult', 2)) : 1;
+  const lookEvery = fast ? Number(opt('--look-every', 10)) : 5;
   const out = resolve(ROOT, opt('--out', 'docs/mesures/v10.42-avant'));
   const concurrency = Number(opt('--jobs', Math.max(1, Math.min(4, cpus().length))));
   const checkpoints = CHECKPOINTS.filter((d) => d <= days + 1);
   if (!checkpoints.includes(days) && days < CHECKPOINTS.at(-1)) checkpoints.push(days);
   mkdirSync(dirname(out), { recursive: true });
-  const { runs, times } = await collectRuns({ profiles, seeds, days, hours, fast, tickMult, dir: `${out}-runs`, concurrency });
+  const { runs, times } = await collectRuns({ profiles, seeds, days, hours, fast, tickMult, lookEvery, dir: `${out}-runs`, concurrency });
   const summary = summarize(runs, checkpoints);
-  const meta = { version: 'v10.42', profiles: profiles.join(','), seeds: seeds.join(','), days, hours, fast, tickMult, secondsPerRun: Object.fromEntries(Object.entries(times).map(([k, v]) => [k, Math.round(v / 1000)])) };
+  const meta = { version: 'v10.42', profiles: profiles.join(','), seeds: seeds.join(','), days, hours, fast, tickMult, lookEvery, secondsPerRun: Object.fromEntries(Object.entries(times).map(([k, v]) => [k, Math.round(v / 1000)])) };
   writeFileSync(`${out}.json`, JSON.stringify({ meta, summary }, null, 1));
   const md = toMarkdown(summary, meta);
   writeFileSync(`${out}.md`, md + '\n');
