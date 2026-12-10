@@ -1,0 +1,57 @@
+{
+ "390x844 cpu/1 endgame": {
+  "frames": 600,
+  "fps": 59,
+  "p95ms": 17,
+  "worstMs": 33,
+  "heapMB": 127,
+  "dom": 500,
+  "layoutCount": 0,
+  "jsHeapTotalMB": 155,
+  "errors": 0
+ },
+ "390x844 cpu/4 endgame": {
+  "frames": 208,
+  "fps": 14,
+  "p95ms": 150,
+  "worstMs": 267,
+  "heapMB": 127,
+  "dom": 512,
+  "layoutCount": 0,
+  "jsHeapTotalMB": 156,
+  "errors": 0
+ },
+ "1366x768 cpu/1 endgame": {
+  "frames": 600,
+  "fps": 58,
+  "p95ms": 17,
+  "worstMs": 100,
+  "heapMB": 146,
+  "dom": 521,
+  "layoutCount": 0,
+  "jsHeapTotalMB": 155,
+  "errors": 0
+ },
+ "1920x1080 cpu/1 endgame": {
+  "frames": 600,
+  "fps": 56,
+  "p95ms": 33,
+  "worstMs": 50,
+  "heapMB": 125,
+  "dom": 520,
+  "layoutCount": 0,
+  "jsHeapTotalMB": 155,
+  "errors": 0
+ },
+ "390x844 cpu/4 fresh": {
+  "frames": 405,
+  "fps": 27,
+  "p95ms": 67,
+  "worstMs": 150,
+  "heapMB": 114,
+  "dom": 320,
+  "layoutCount": 0,
+  "jsHeapTotalMB": 148,
+  "errors": 0
+ }
+}

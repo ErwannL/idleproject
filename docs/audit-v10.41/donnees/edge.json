@@ -1,0 +1,137 @@
+[
+ {
+  "name": "Invocation refusée sans ressources (gemmes, tickets, familiers en gemmes)",
+  "ok": true,
+  "detail": {
+   "r": null,
+   "r2": null,
+   "r3": null,
+   "gems": 100,
+   "total": 0
+  }
+ },
+ {
+  "name": "Invocation ×10 : 1350 gemmes débitées, sauvegardée tout de suite, au moins 1 Épique",
+  "ok": true,
+  "detail": {
+   "n": 10,
+   "gemsLeft": 0,
+   "savedGems": 0,
+   "savedTotal": 10,
+   "total": 10,
+   "pity0": "{\"ssr\":0,\"sr\":0,\"guaranteed\":false}",
+   "pity1": "{\"ssr\":10,\"sr\":0,\"guaranteed\":false}",
+   "srOrBetter": 1
+  }
+ },
+ {
+  "name": "Récompense de connexion : la 2e récupération ne donne rien",
+  "ok": true,
+  "detail": {
+   "changedFirst": true,
+   "changedSecond": false
+  }
+ },
+ {
+  "name": "« Tout récupérer » deux fois : rien de plus la 2e fois",
+  "ok": true,
+  "detail": {
+   "changed1": true,
+   "changed2": false,
+   "a1": "{\"ticketLimited\":0,\"ticketPermanent\":4,\"ticketPet\":1,\"ssrFragment\":0,\"eventCoins\":0}|3290|1|323654423247835560000",
+   "a2": "{\"ticketLimited\":0,\"ticketPermanent\":4,\"ticketPet\":1,\"ssrFragment\":0,\"eventCoins\":0}|3290|1|323654423247835560000"
+  }
+ },
+ {
+  "name": "Sauvegarde puis rechargement : rien de perdu ni de dupliqué",
+  "ok": true,
+  "detail": {
+   "diff": [],
+   "before": {
+    "gems": 3290,
+    "inv": 3,
+    "owned": 21
+   },
+   "after": {
+    "gems": 3290,
+    "inv": 3,
+    "owned": 21
+   }
+  }
+ },
+ {
+  "name": "Hors ligne 8 h : gains affichés une fois ; un rechargement sans cliquer ne les redonne pas",
+  "ok": true,
+  "detail": {
+   "off1": {
+    "modal": "🔥z z Récit du Camp8 h 00 min Écuyer : « Pendant ton absence, on a tenu l'étape 1-1 ×3. » i Ennemis vaincus : ~13,3 K · Objets : 4 (+724 convertis en or) Hors ligne : étape 1-1 ×3, 65 % du rythme, sans boss. Retour de session (S) Étape1-1 ×3 Or+126,3 Qi→+252,7 Qi Touche le coffre pour l'ouvrir Épée ",
+    "gold": 450120747919676700000,
+    "kills": 252638
+   },
+   "off2Kills": 3
+  }
+ },
+ {
+  "name": "Horloge du système reculée de 5 h : le jeu le signale sans crash",
+  "ok": true,
+  "detail": {
+   "modal": "Horloge incohérente L'heure de l'ordinateur est antérieure à la dernière sauvegarde. Aucun gain hors ligne n'a été appliqué. Continuer"
+  }
+ },
+ {
+  "name": "Inventaire plein (100) : un Légendaire ajouté n'est pas perdu",
+  "ok": true,
+  "detail": {
+   "n0": 3,
+   "full": 100,
+   "after": 100,
+   "legendaryKept": true,
+   "rarity": "legendary"
+  }
+ },
+ {
+  "name": "Recyclage des objets inutiles avec inventaire plein",
+  "ok": true,
+  "detail": {
+   "inv": 96
+  }
+ },
+ {
+  "name": "Forge sans éclats : relance, renforcement et fabrication refusés sans perte",
+  "ok": true,
+  "detail": {
+   "shards": 0,
+   "invSame": true
+  }
+ },
+ {
+  "name": "Amélioration du chevalier sans or : refusée",
+  "ok": true,
+  "detail": {
+   "lvSame": true,
+   "gold": 0
+  }
+ },
+ {
+  "name": "Sauvegarde principale corrompue : reprise depuis la copie de secours, rien d'effacé",
+  "ok": true,
+  "detail": {
+   "source": "backup",
+   "max": 462,
+   "broken": "{\"version\": 9, broken"
+  }
+ },
+ {
+  "name": "Gemmes modifiées à la main dans la sauvegarde : acceptées par le jeu (aucune protection locale)",
+  "ok": true,
+  "detail": {
+   "gems": 100000000,
+   "tl": 5000
+  }
+ },
+ {
+  "name": "Erreurs JavaScript pendant les cas limites",
+  "ok": true,
+  "detail": []
+ }
+]

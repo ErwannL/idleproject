@@ -1,0 +1,58 @@
+J  2 étape 63 (monde 4) run 63 niv 41 P 1.14e+6 Ren 0 · Bastion 0 · quotidien 3/5 · semaine 6/7 · piste 63 % · Sceau→Renaître 0 min
+J  3 étape 76 (monde 4) run 76 niv 48 P 5.72e+6 Ren 0 · Bastion 0 · quotidien 5/5 · semaine 6/7 · piste 72 % · Sceau→Renaître 0 min
+J  4 étape 89 (monde 5) run 89 niv 51 P 1.99e+7 Ren 0 · Bastion 0 · quotidien 5/5 · semaine 6/7 · piste 75 % · Sceau→Renaître 0 min
+J  5 étape 95 (monde 5) run 95 niv 55 P 5.39e+7 Ren 0 · Bastion 0 · quotidien 4/5 · semaine 7/7 · piste 77 % · Sceau→Renaître 0 min
+J  6 étape 97 (monde 5) run 97 niv 61 P 8.57e+7 Ren 0 · Bastion 0 · quotidien 5/5 · semaine 7/7 · piste 81 % · Sceau→Renaître 0 min
+J  7 étape 104 (monde 6) run 104 niv 63 P 1.51e+8 Ren 0 · Bastion 0 · quotidien 4/5 · semaine 7/7 · piste 83 % · Sceau→Renaître 0 min
+J  8 étape 110 (monde 6) run 110 niv 64 P 4.46e+8 Ren 0 · Bastion 0 · quotidien 5/5 · semaine 3/7 · piste 86 % · Sceau→Renaître 0 min
+J  9 étape 111 (monde 6) run 111 niv 66 P 4.96e+8 Ren 0 · Bastion 0 · quotidien 5/5 · semaine 4/7 · piste 89 % · Sceau→Renaître 0 min
+J 10 étape 113 (monde 6) run 113 niv 67 P 6.72e+8 Ren 0 · Bastion 0 · quotidien 5/5 · semaine 5/7 · piste 91 % · Sceau→Renaître 0 min
+J 11 étape 114 (monde 6) run 114 niv 68 P 7.90e+8 Ren 0 · Bastion 0 · quotidien 5/5 · semaine 5/7 · piste 92 % · Sceau→Renaître 0 min
+J 12 étape 116 (monde 6) run 116 niv 69 P 1.25e+9 Ren 0 · Bastion 0 · quotidien 5/5 · semaine 6/7 · piste 94 % · Sceau→Renaître 0 min
+J 13 étape 117 (monde 6) run 117 niv 70 P 1.65e+9 Ren 0 · Bastion 0 · quotidien 5/5 · semaine 6/7 · piste 95 % · Sceau→Renaître 0 min
+J 14 étape 118 (monde 6) run 118 niv 71 P 2.50e+9 Ren 0 · Bastion 0 · quotidien 5/5 · semaine 7/7 · piste 97 % · Sceau→Renaître 0 min
+J 15 étape 119 (monde 6) run 119 niv 72 P 3.07e+9 Ren 0 · Bastion 0 · quotidien 5/5 · semaine 3/7 · piste 99 % · Sceau→Renaître 0 min
+J 16 étape 120 (monde 6) run 32 niv 19 P 4.77e+6 Ren 1 · Bastion 0 · quotidien 5/5 · semaine 4/7 · piste 100 % · Sceau→Renaître 1 min
+J 17 étape 120 (monde 6) run 65 niv 45 P 8.14e+7 Ren 1 · Bastion 0 · quotidien 5/5 · semaine 6/7 · piste 100 % · Sceau→Renaître 0 min
+J 18 étape 120 (monde 6) run 95 niv 56 P 5.05e+8 Ren 1 · Bastion 0 · quotidien 5/5 · semaine 6/7 · piste 100 % · Sceau→Renaître 0 min
+J 19 étape 120 (monde 6) run 110 niv 64 P 1.12e+9 Ren 1 · Bastion 0 · quotidien 5/5 · semaine 7/7 · piste 100 % · Sceau→Renaître 0 min
+J 20 étape 120 (monde 6) run 115 niv 69 P 1.52e+9 Ren 1 · Bastion 0 · quotidien 5/5 · semaine 7/7 · piste 100 % · Sceau→Renaître 0 min
+J 21 étape 121 (monde 7) run 121 niv 71 P 4.03e+9 Ren 1 · Bastion 0 · quotidien 5/5 · semaine 7/7 · piste 100 % · Sceau→Renaître 0 min
+GEMSRC [["grantReward core/rewards.js:27:40 < claimExpedition core/expeditions.js:145:15 < file:///home/user/erwannl/idleproject/tools/sim-lib.mjs:119:79",26268],["grantReward core/rewards.js:27:40 < claimTrackTier core/missions.js:142:22 < Object.track (file:///tmp/audit/sim/sim-audit.mjs:98:16",7400],["grantReward core/rewards.js:27:40 < summon core/gacha.js:191:35 < pull (file:///tmp/audit/sim/sim-audit.mjs:70:48",6390],["grantReward core/rewards.js:27:40 < claimMission core/missions.js:162:10 < Object.mission (file:///tmp/audit/sim/sim-audit.mjs:97:51",3900],["applyOfflineRewards core/offline.js:194:14 < file:///tmp/audit/sim/sim-audit.mjs:244:18",3674],["grantReward core/rewards.js:27:40 < claimMissionBonus core/missions.js:181:17 < Object.missionBonus (file:///tmp/audit/sim/sim-audit.mjs:97:109",3630],["grantReward core/rewards.js:27:40 < completeDungeon core/dungeon.js:104:17 < sweepDungeon core/dungeon.js:132:15",3075],["grantReward core/rewards.js:27:40 < claimLogin core/missions.js:217:24 < Object.login (file:///tmp/audit/sim/sim-audit.mjs:97:16",2730],["claimAchievement core/achievements.js:67:14 < Object.achievement (file:///tmp/audit/sim/sim-audit.mjs:98:59 < look (file:///tmp/audit/sim/sim-audit.mjs:133:56",865],["killEnemy core/combat.js:732:16 < hitEnemy core/combat.js:863:22 < step core/combat.js:1180:9",720],["grantReward core/rewards.js:27:40 < completeDungeon core/dungeon.js:104:17 < killEnemy core/combat.js:754:22",625],["clearStage core/combat.js:482:16 < killEnemy core/combat.js:778:32 < hitEnemy core/combat.js:863:22",601],["recordBossVictory core/powers.js:106:14 < killEnemy core/combat.js:736:21 < hitEnemy core/combat.js:863:22",500],["clearStage core/combat.js:482:16 < killEnemy core/combat.js:758:7 < hitEnemy core/combat.js:863:22",382],["killEnemy core/combat.js:723:16 < hitEnemy core/combat.js:863:22 < step core/combat.js:1180:9",360],["grantReward core/rewards.js:27:40 < completeDungeon core/dungeon.js:105:25 < killEnemy core/combat.js:754:22",250],["killEnemy core/combat.js:732:16 < hitEnemy core/combat.js:863:22 < castCompanion core/combat.js:934:65",216],["killEnemy core/combat.js:732:16 < hitEnemy core/combat.js:863:22 < companionBasic core/combat.js:912:16",194],["killEnemy core/combat.js:621:16 < hitEnemy core/combat.js:863:22 < step core/combat.js:1180:9",165],["killEnemy core/combat.js:627:16 < hitEnemy core/combat.js:863:22 < step core/combat.js:1180:9",140],["killEnemy core/combat.js:694:16 < hitEnemy core/combat.js:863:22 < step core/combat.js:1180:9",130],["killEnemy core/combat.js:732:16 < hitEnemy core/combat.js:863:22 < castSkill core/combat.js:896:7",88],["killEnemy core/combat.js:732:16 < hitEnemy core/combat.js:863:22 < step core/combat.js:1191:13",58],["killEnemy core/combat.js:723:16 < hitEnemy core/combat.js:863:22 < castSkill core/combat.js:896:7",40],["killEnemy core/combat.js:723:16 < hitEnemy core/combat.js:863:22 < castCompanion core/combat.js:934:65",40]]
+ECO {"final":{"gems":3460,"tl":1,"tp":2,"tpet":0,"frag":0,"keys":53,"owned":{"H:rare":8,"P:?":2,"H:epic":7,"P:common":2,"P:rare":2,"P:epic":2,"H:legendary":3,"P:legendary":1},"pulls":{"limited":484,"permanent":50,"pet":47},"summonTotal":607},"ECO":{"pulls":{"limited":484,"permanent":50,"pet":47},"ssr":[{"d":3,"pool":"limited","id":"hivria","featured":true,"isNew":false},{"d":7,"pool":"limited","id":"hivria","featured":true,"isNew":false},{"d":9,"pool":"limited","id":"shadow_lord","featured":false,"isNew":true},{"d":11,"pool":"limited","id":"aurora_blade","featured":true,"isNew":true},{"d":13,"pool":"limited","id":"ice_empress","featured":false,"isNew":true},{"d":14,"pool":"limited","id":"aurora_blade","featured":true,"isNew":false},{"d":15,"pool":"limited","id":"archangel","featured":false,"isNew":true},{"d":16,"pool":"limited","id":"aurora_blade","featured":true,"isNew":false},{"d":19,"pool":"limited","id":"ice_empress","featured":false,"isNew":false},{"d":20,"pool":"pet","id":"jade_turtle","featured":false,"isNew":true}],"gemsSpent":50320},"gemsByDay":[["J2",2575,0,0,2,40],["J3",2751,1,2,2,65],["J4",2228,2,1,1,93],["J5",2881,0,1,1,113],["J6",3865,2,1,2,138],["J7",2649,0,1,1,176],["J8",2608,2,1,1,201],["J9",2483,1,2,1,228],["J10",3610,2,1,2,266],["J11",2068,1,2,1,304],["J12",3231,2,1,1,321],["J13",3059,1,2,11,348],["J14",3419,2,1,1,385],["J15",3221,1,2,1,415],["J16",4911,2,1,2,442],["J17",3111,1,2,0,490],["J18",3487,2,1,0,516],["J19",2995,1,2,0,552],["J20",3162,2,1,0,581],["J21",3460,1,2,0,607]]}
+
+--- Phase 1 ---
+  10 min · étape 14 (monde 1) · niv 7 · P 5.12e+3 · Ren 0
+  20 min · étape 20 (monde 1) · niv 10 · P 8.18e+3 · Ren 0
+  30 min · étape 24 (monde 2) · niv 12 · P 1.52e+4 · Ren 0
+  41 min · étape 30 (monde 2) · niv 14 · P 3.76e+4 · Ren 0
+  52 min · étape 38 (monde 2) · niv 17 · P 6.64e+4 · Ren 0
+  62 min · étape 41 (monde 3) · niv 18 · P 7.78e+4 · Ren 0
+  72 min · étape 41 (monde 3) · niv 19 · P 1.20e+5 · Ren 0
+  82 min · étape 45 (monde 3) · niv 20 · P 1.36e+5 · Ren 0
+  92 min · étape 46 (monde 3) · niv 21 · P 1.68e+5 · Ren 0
+ 102 min · étape 48 (monde 3) · niv 22 · P 1.85e+5 · Ren 0
+ 112 min · étape 49 (monde 3) · niv 23 · P 2.46e+5 · Ren 0
+ 122 min · étape 59 (monde 3) · niv 24 · P 6.58e+5 · Ren 0
+Premier passage dans chaque monde (min) : {"1":1,"2":23,"3":60}
+Cadence : 0′ +24 (attente max 5′) | 30′ +16 (attente max 6′) | 60′ +6 (attente max 11′) | 90′ +11 (attente max 13′)
+Sceau « Renaître » affiché 0 min, Mentor 0 min
+0 h 00 déblocage : Équipement
+0 h 01 déblocage : Améliorations
+0 h 04 déblocage : Compétences
+0 h 04 déblocage : Premier compagnon
+0 h 33 déblocage : Forge
+0 h 39 déblocage : Invocation
+1 h 28 déblocage : Donjons
+1 h 28 déblocage : Talents
+2 h 02 déblocage : Défis
+2 h 13 déblocage : Renaissance
+4 h 25 J16 RENAISSANCE n°1 à l'étape 120 (sceau de monde, ×1.27, PAS rentable selon le jeu, +25 fragments)
+
+--- Butin (v10.39) ---
+Phase 1 : 0–30 min : 11 objets, 8 améliorations | 30–60 min : 16 objets, 9 améliorations | 60–150 min : 52 objets, 7 améliorations | 150–120 min : 0 objets, 0 améliorations
+Garanties tenues : 8 en tout, 4 pendant les sessions des jours 2 à 14 ; chasse : 28 départs, 27 essais, 21 records battus pendant un essai
+Jours 2 à 14 : 13 sessions, 101 objets en session dont 7 améliorations (0.54 par session) ; retours hors ligne : 88 objets dont 2 améliorations ; total 0.69 amélioration(s) par session
+Au mur (jours 6 à 14) : 16.6 monstres/min en moyenne (min 7.5), sessions finies en chasse : 5/9
+Retours hors ligne (j2–14) : J2 19h 8 obj/0▲ 21528 monstres · J3 19h 8 obj/0▲ 27885 monstres · J4 19h 8 obj/1▲ 19519 monstres · J5 19h 0 obj/0▲ 21068 monstres · J6 19h 8 obj/0▲ 25096 monstres · J7 19h 0 obj/0▲ 13013 monstres · J8 19h 8 obj/0▲ 22617 monstres · J9 19h 8 obj/1▲ 38109 monstres · J10 19h 8 obj/0▲ 26955 monstres · J11 19h 8 obj/0▲ 18899 monstres · J12 19h 8 obj/0▲ 18590 monstres · J13 19h 8 obj/0▲ 24167 monstres · J14 19h 8 obj/0▲ 17970 monstres
+Dernières sessions : J10 19h 176 monstres étape 107/113 farm · J11 19h 178 monstres étape 108/114 farm · J12 19h 116 monstres étape 109/116 farm · J13 19h 161 monstres étape 111/117 farm · J14 19h 260 monstres étape 108/118 farm · J15 19h 238 monstres étape 109/119 farm
