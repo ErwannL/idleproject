@@ -21,14 +21,8 @@
 #app#app#app#app:not(.m-phone) #panel-body:has(> .gold-dock.desk-foot) > :is(.m-frame, .mp-frame) { flex: 1 1 0 !important; min-height: 0 !important; height: auto !important; max-height: none !important; }
 #app#app#app#app:not(.m-phone) #panel-body:has(> .gold-dock.desk-foot) > :is(.d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame):not(.ar-frame, .d-bs, .mt-bs, .cb-frame, .rs-frame) {
   overflow-y: auto !important; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 32px !important;
-/* le fondu ne vaut que pour le contenu (zone intérieure) : la bordure du cadre reste nette (anneau = boîte de bordure moins boîte intérieure, ajouté au masque) */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent), linear-gradient(#000, #000), linear-gradient(#000, #000);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent), linear-gradient(#000, #000), linear-gradient(#000, #000);
-  -webkit-mask-clip: padding-box, border-box, padding-box; mask-clip: padding-box, border-box, padding-box;
-  -webkit-mask-origin: padding-box, border-box, padding-box; mask-origin: padding-box, border-box, padding-box;
-  -webkit-mask-size: 100% 100%, 100% 100%, 100% 100%; mask-size: 100% 100%, 100% 100%, 100% 100%;
-  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-  -webkit-mask-composite: source-over, source-out, source-over; mask-composite: add, subtract, add;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
   animation-name: v1034-ft, v1034-fb !important; animation-duration: auto !important; animation-timing-function: linear !important;
   animation-fill-mode: both !important; animation-timeline: scroll(self), scroll(self) !important;
   animation-range: 0 min(48px, 50%), max(calc(100% - 48px), 50%) 100% !important; }
@@ -85,15 +79,21 @@
 /* Téléphone : Expéditions (#panel-body défile) et Compagnons / Familiers (le cadre défile) coupaient les cartes net au bord bas.
    Même fondu que v1034-listes.css : bas 56 px tant qu'il reste de la suite, haut dès qu'on a défilé, rien en bas de la liste. */
 :is(#app.m-phone #panel #panel-body:has(> .mt-exp), #app.m-phone #panel .mt-frame.mt-comp) {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent), linear-gradient(#000, #000), linear-gradient(#000, #000);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent), linear-gradient(#000, #000), linear-gradient(#000, #000);
-  -webkit-mask-clip: padding-box, border-box, padding-box; mask-clip: padding-box, border-box, padding-box;
-  -webkit-mask-origin: padding-box, border-box, padding-box; mask-origin: padding-box, border-box, padding-box;
-  -webkit-mask-size: 100% 100%, 100% 100%, 100% 100%; mask-size: 100% 100%, 100% 100%, 100% 100%;
-  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-  -webkit-mask-composite: source-over, source-out, source-over; mask-composite: add, subtract, add;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
   padding-bottom: 32px !important;
   animation-name: v1034-ft, v1034-fb !important; animation-duration: auto !important; animation-timing-function: linear !important;
   animation-fill-mode: both !important; animation-timeline: scroll(self), scroll(self) !important;
   animation-range: 0 min(48px, 50%), max(calc(100% - 48px), 50%) 100% !important;
 }
+
+/* Le fondu (mask-image) vaut pour tout l'élément qui défile, bordure comprise : le liseré doré du cadre était estompé en bas. Le liseré est
+   donc dessiné par le panneau, dans la même cellule de grille que le cadre, par-dessus (le cadre garde 2 px de bordure transparente : même
+   boîte, même contenu) ; le fondu ne touche plus que le contenu. */
+#app#app#app#app:not(.m-phone) #panel #panel-body:has(> .gold-dock.desk-foot):has(> :is(.d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame):not(.ar-frame, .d-bs, .mt-bs, .cb-frame, .rs-frame)) { display: grid !important; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+#app#app#app#app:not(.m-phone) #panel #panel-body:has(> .gold-dock.desk-foot):has(> :is(.d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame):not(.ar-frame, .d-bs, .mt-bs, .cb-frame, .rs-frame)) > :is(.d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame):not(.ar-frame, .d-bs, .mt-bs, .cb-frame, .rs-frame) { grid-area: 1 / 1; border-color: transparent !important; }
+#app#app#app#app:not(.m-phone) #panel #panel-body:has(> .gold-dock.desk-foot):has(> :is(.d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame):not(.ar-frame, .d-bs, .mt-bs, .cb-frame, .rs-frame)) > .gold-dock.desk-foot { grid-area: 2 / 1; }
+#app#app#app#app:not(.m-phone) #panel #panel-body:has(> .gold-dock.desk-foot):has(> :is(.d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame):not(.ar-frame, .d-bs, .mt-bs, .cb-frame, .rs-frame))::before { content: ""; grid-area: 1 / 1; z-index: 3; box-sizing: border-box; border: 2px solid #c9a14a; border-radius: 18px; pointer-events: none; }
+#app#app#app.m-phone #panel #panel-body:has(> .mt-frame.mt-comp) { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+#app#app#app.m-phone #panel #panel-body:has(> .mt-frame.mt-comp) > .mt-frame.mt-comp { grid-area: 1 / 1; border-color: transparent !important; }
+#app#app#app.m-phone #panel #panel-body:has(> .mt-frame.mt-comp)::before { content: ""; grid-area: 1 / 1; z-index: 3; margin-top: 2px; box-sizing: border-box; border: 2px solid #c9a14a; border-radius: 18px; pointer-events: none; }

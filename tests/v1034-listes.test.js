@@ -12,8 +12,18 @@ const MIN_FADE = 24;
 
 const edgeCheck = (page, f) => page.evaluate(({ f, MIN_FADE }) => {
   const scs = [...document.querySelectorAll('#panel *')].filter((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 2 && e.clientHeight > 60);
-  for (const sc of scs) sc.scrollTop = (sc.scrollHeight - sc.clientHeight) * f;
-  return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => {
+  // Course de mesure : un rendu du jeu (tick, « il y a 7 s »…) ou la fin d'une entrée d'onglet peut changer la hauteur du contenu ou
+  // relancer les animations après le défilement ; la position visée est alors dépassée et le fondu (piloté par le défilement,
+  // une image de retard) ne correspond plus. On re-défile et on attend que hauteur, position et fondu soient stables sur 3 images de suite.
+  const place = () => { for (const sc of scs) sc.scrollTop = (sc.scrollHeight - sc.clientHeight) * f; };
+  const sig = () => scs.map((sc) => `${sc.scrollHeight}|${sc.clientHeight}|${Math.round(sc.scrollTop)}|${getComputedStyle(sc).maskImage}|${sc.getAnimations().filter((a) => a.pending).length}`).join(';');
+  const settle = () => new Promise((done) => {
+    let last = '', same = 0, frames = 0;
+    const step = () => { place(); const s = sig(); same = s === last ? same + 1 : 0; last = s;
+      if (same >= 3 || ++frames > 120) done(); else requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+  return settle().then(() => new Promise((r) => requestAnimationFrame(() => {
     const bad = [];
     for (const sc of scs) {
       const cs = getComputedStyle(sc); const m = String(cs.maskImage !== 'none' ? cs.maskImage : cs.webkitMaskImage);
