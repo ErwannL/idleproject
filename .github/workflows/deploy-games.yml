@@ -1,0 +1,60 @@
+# Prépare la version serveur d'Ascendrya pour le serveur « games » et la publie sur une branche de déploiement :
+# main -> deploy-games, test/deploy-games -> deploy-games-test. Contenu : server/, site/, src/, tools/deploy/
+# (ce que le serveur exécute). Le serveur la récupère (tools/deploy/idle-rpg-update) ; la base des joueurs
+# (/var/lib/idle-rpg) n'est jamais dans cette branche. Aucun secret ici : ils restent dans /etc/idle-rpg.env.
+name: Déploiement games
+
+on:
+  push:
+    branches: [main, test/deploy-games]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-games-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Assembler
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/out"
+          mkdir -p "$OUT/tools"
+          cp -a server site src "$OUT/"
+          cp -a tools/deploy "$OUT/tools/deploy"
+          find "$OUT/server" "$OUT/site" "$OUT/src" \( -name '*.mjs' -o -name '*.js' \) -print0 | xargs -0 -n1 node --check
+          printf '%s\n' "$GITHUB_SHA" > "$OUT/SOURCE_COMMIT"
+          du -sh "$OUT"
+      - name: Essai de démarrage (base vide jetable)
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/out"
+          mkdir -p "$RUNNER_TEMP/essai"
+          PORT=8799 HOST=127.0.0.1 DB_FILE="$RUNNER_TEMP/essai/games.sqlite" SITE_DIR="$OUT/site" \
+            UPLOADS_DIR="$RUNNER_TEMP/essai/uploads" WEB_DIR="$RUNNER_TEMP/essai/web" \
+            node --disable-warning=ExperimentalWarning "$OUT/server/index.mjs" > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:8799/ && break; sleep 1; done
+          for p in / /api/health /api/preregister/count; do
+            curl -fsS -o /dev/null -w "$p %{http_code}\n" "http://127.0.0.1:8799$p" || { cat "$RUNNER_TEMP/server.log"; exit 1; }
+          done
+      - name: Publier sur la branche de déploiement
+        working-directory: ${{ runner.temp }}/out
+        run: |
+          set -euo pipefail
+          BRANCH=deploy-games; [ "$GITHUB_REF_NAME" = main ] || BRANCH=deploy-games-test
+          git init -q -b "$BRANCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -f
+          git commit -q -m "Ascendrya (serveur) pour games, construit depuis ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "$BRANCH"
