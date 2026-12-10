@@ -243,7 +243,9 @@ test('10.13 (§ 2) : fiche téléphone — étiquette « Objet dépassé » + «
     assert.ok(!/sharpen|Remettre/.test(html), `onglet ${itemTab} : plus de remise au niveau`);
     if (itemTab === 'up') {
       assert.ok(textOf(html).includes(`⚠ Objet dépassé · Niv. 3, ton étape : ${levelForStage(s.maxStage)}`), textOf(html).slice(0, 400));
-      assert.ok(html.includes('data-action="find-better" data-value="weapon"'));
+      // v10.42 (J-3) : « Trouver mieux › » est dans le « ⋯ » de la rangée du bas (3 boutons au plus)
+      const open = inventoryPanel.render(phone({ selectedItemId: dagger.id, sheetOpen: 'item', itemTab, itemMore: dagger.id }), s);
+      assert.ok(open.includes('data-action="find-better" data-value="weapon"'));
       assert.match(html, /m-btn-gold[^>]*data-action="upgrade-item"|data-action="upgrade-item"[^>]*m-btn-gold/, 'Améliorer est le bouton doré');
     }
   }
