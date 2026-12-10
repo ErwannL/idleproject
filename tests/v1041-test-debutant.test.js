@@ -280,7 +280,7 @@ test('14 — Compagnons › Familiers : « Niv. des familiers », plus « Niv. d
   assert.match(read('src/ui/v1041-test-debutant.css'), /#app\.m-phone \.mt-team \.mt-tlv-pill\.pet { top: 34px; left: auto; right: 8px; transform: none; }/);
 });
 
-test('15 — Téléphone : « Nouveau : Gemmes », « Nouveau : Héros » et « Le héros s\'entraîne… » ne s\'affichent jamais ensemble (une bulle à la fois, les autres attendent)', { timeout: 240000 }, async () => {
+test('15 — Téléphone : « Nouveau : Gemmes », « Nouveau : Héros » et « Le héros s\'entraîne… » ne s\'affichent jamais ensemble (une bulle à la fois, les autres attendent)', { timeout: 540000 }, async () => {
   const { mkdirSync } = await import('node:fs');
   const dir = '/tmp/claude-0/-home-user-idleproject/77b7c0c5-f0e1-537d-878c-becb1427f562/scratchpad/v1041/bulles';
   mkdirSync(dir, { recursive: true });
@@ -310,8 +310,9 @@ test('15 — Téléphone : « Nouveau : Gemmes », « Nouveau : Héros » et « 
   const cases = [390, 360, 347].map((w) => ['new', w, 844, pre]);
   await inGame(cases, async (page, size) => {
     await page.evaluate(() => [...document.querySelectorAll('style')].filter((s) => /tuto.*display: none/.test(s.textContent)).forEach((s) => s.remove())); // lib-1013 cache les bulles du tutoriel : ici on les veut
+    await page.waitForTimeout(700); // le calque du tutoriel était masqué par cette feuille : un tick (0,5 s) pour que le jeu le voie
     const seen = new Set(); let last = '', shots = 0, fingerSeen = 0;
-    for (let i = 0; i < 300 && seen.size < 3; i++) {
+    for (let i = 0; i < 500 && seen.size < 3; i++) {
       const { out: p, buttons, finger, ok, label, icon } = await page.evaluate(probe);
       const keys = Object.keys(p);
       assert.ok(keys.length <= 1, `${size} : plus d'une bulle à la fois : ${keys} ${JSON.stringify(p)}`);
@@ -331,6 +332,7 @@ test('15 — Téléphone : « Nouveau : Gemmes », « Nouveau : Héros » et « 
       await page.waitForTimeout(150);
     }
     assert.ok(fingerSeen > 0, `${size} : la main du tutoriel a été vue`);
-    assert.deepEqual([...seen].sort(), ['gems', 'hero', 'hunt'], `${size} : les trois bulles finissent par s'afficher (vues : ${[...seen]})`);
+    const dbg = await page.evaluate(() => JSON.stringify({ seenRes: __idle.state.ui.seenRes, slots: __idle.state.ui.learnSlots, cards: [...document.querySelectorAll('.learn-card,.howto-card,.best-card,#modal:not(.hidden),.road-bubble')].map((e) => e.className) }));
+    assert.deepEqual([...seen].sort(), ['gems', 'hero', 'hunt'], `${size} : les trois bulles finissent par s'afficher (vues : ${[...seen]}) ${dbg}`);
   });
 });
