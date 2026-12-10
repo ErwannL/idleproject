@@ -14,7 +14,7 @@ import { MULTIPLICATIVE, RARITY_SKILL, activeSynergies, allCompanionSkills, comp
 import { COMPANION_ROLES, ROLES, SYNERGIES } from '../../data/synergies.js';
 import { elementBadge, elementWheel, unitElement, zoneElement, wheelShown } from '../../core/elements.js'; // v9.3.1 : types · v9.5.1 : roue
 import { currentEncounter } from '../../core/combat.js'; // v9.5.1
-import { costButton, effectText, escapeHtml, fold, hdArt, hdCard, formatDecimal, formatNumber, icon, img, rarityLabel, stars } from '../common.js';
+import { costButton, effectText, escapeHtml, fold, hdArt, hdCard, formatDecimal, formatNumber, icon, img, rarityLabel, softName, stars } from '../common.js';
 import { animCanvas } from '../animator.js';
 import { showcaseSlot } from '../showcase.js'; // v9.2.7 : vitrine animée
 import { DUNGEONS } from '../../data/dungeons.js';
@@ -308,7 +308,7 @@ export default {
         return `<button type="button" class="mt-ucard r-${c.rarity}${ow ? '' : ' unowned'}${inTeam ? ' in' : ''}" data-action="companion-sel" data-value="${c.id}" aria-label="${escapeHtml(c.name)}">
           ${ow ? `<span class="mt-lvl">Niv. ${unitLevel(state, c.id)}</span>` : ''}${todo}${st}
           <span class="mt-art">${ow ? cardArt(c) : `<img class="px" src="${icon(c.sprite, c.kind === 'ally' ? 1 : 3, { tint: { color: '#3a4a66', alpha: 1 } })}" alt=""><b class="uc-q">?</b>`}</span>
-          <span class="mt-name">${escapeHtml(c.name)}</span><span class="mt-line">${stars}${ow ? elementBadge(unitElement(c.id), false, true) : ''}</span></button>`;
+          <span class="mt-name">${softName(c.name)}</span><span class="mt-line">${stars}${ow ? elementBadge(unitElement(c.id), false, true) : ''}</span></button>`;
       };
       const nOwn = (arr) => arr.filter((c) => state.companions.owned[c.id]).length;
       const best = adv && !adv.same && adv.gain >= 0.03;

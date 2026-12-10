@@ -22,6 +22,9 @@ export function distinctTo(from, to, pct) {
   return `${to} (+${(p >= 10 ? Math.round(p) : p >= 0.1 ? Math.round(p * 10) / 10 : Math.max(0.01, Math.round(p * 100) / 100)).toString().replace('.', ',')} %)`;
 }
 export const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+// v10.41 : nom très long sur une carte étroite : coupure propre possible entre deux racines (« Pyro-mancienne »), jamais au milieu d'une syllabe.
+const SOFT_BREAKS = { Pyromancienne: 'Pyro\u00ADmancienne', Impératrice: 'Impéra\u00ADtrice', Gardienne: 'Gardien\u00ADne' };
+export const softName = (name) => String(name).split(' ').map((w) => escapeHtml(SOFT_BREAKS[w] ?? w)).join(' ');
 // v9.8 : « file:chemin » = image de fichier (icônes générées après l'atlas, ex. compétences de classe).
 export const icon = (name, scale = 2, options = {}) => (String(name).startsWith('file:') ? String(name).slice(5) : spriteUrl(name, scale, options));
 export const img = (name, cls = '', alt = '') => `<img class="px ${cls}" src="${icon(name)}" alt="${alt}">`;

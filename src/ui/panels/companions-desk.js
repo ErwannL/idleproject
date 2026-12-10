@@ -18,7 +18,7 @@ import { currentEncounter } from '../../core/combat.js';
 import { computeHeroStats } from '../../core/stats.js';
 import { leveledSkill, skillLevels } from '../../core/progression.js';
 import { expeditionDone, expeditionType, isAway } from '../../core/expeditions.js';
-import { escapeHtml, fold, formatNumber, hdArt, hdCard, icon, img, rarityLabel } from '../common.js'; // v10.40 : hdCard (portrait des cartes)
+import { escapeHtml, fold, formatNumber, hdArt, hdCard, icon, img, rarityLabel, softName } from '../common.js'; // v10.40 : hdCard (portrait des cartes)
 import { awakeArtUrl } from '../../data/hd-px.js'; // v10.39
 import { animCanvas } from '../animator.js';
 import { showcaseSlot } from '../showcase.js';
@@ -83,7 +83,7 @@ function card(state, c, sel) {
   const todo = unitTodo(state, c) ? '<i class="dc-bang" title="Une amélioration est possible">!</i>' : '';
   return `<button type="button" class="dc-card r-${c.rarity}${c.id === sel.id ? ' sel' : ''}${inTeam ? ' in' : ''}" data-action="companion-sel" data-value="${c.id}" aria-label="${e(c.name)}" aria-pressed="${c.id === sel.id}">
     <span class="dc-lv" title="Niveau d'équipe (commun à tous)">Niv. ${unitLevel(state, c.id)}</span>${inTeam ? '<span class="dc-in">Équipe</span>' : ''}${isAway(state, c.id) ? '<span class="dc-in away" title="En expédition">En route</span>' : ''}${todo}
-    <span class="dc-pic">${hdCard(c, 'dc-hd') || companionStill(c)}</span><b class="dc-name${c.name.length > 11 ? ' long' : ''}">${e(c.name)}</b>
+    <span class="dc-pic">${hdCard(c, 'dc-hd') || companionStill(c)}</span><b class="dc-name${c.name.length > 11 ? ' long' : ''}">${softName(c.name)}</b>
     <span class="dc-stars" aria-label="${copies - 1} étoile${copies - 1 > 1 ? 's' : ''} sur ${dupMax}">${'★'.repeat(copies - 1)}<i>${'★'.repeat(dupMax - (copies - 1))}</i></span></button>`;
 }
 
