@@ -112,5 +112,9 @@
   /* Permanente et Familiers : une grille de cartes dépasse l'écran ; la rangée « Invoquer » reste collée au bas de la zone, et la marge basse laisse la dernière rangée de cartes défiler entièrement au-dessus. */
   #app#app.m-phone .m-summon:has(.m-sum-body .m-grid) .m-sum-row.main { position: sticky; bottom: 0; z-index: 3; margin: 0; padding: 8px 0 6px; background: linear-gradient(180deg, rgba(10, 18, 38, 0), #0a1226 22%); }
   #app#app.m-phone #panel-body:has(.m-summon) { padding-bottom: 12px; }
+  /* Fondu au-dessus de la rangée collante (pas de coupure nette des cartes qui passent dessous). */
+  #app#app.m-phone .m-summon:has(.m-sum-body .m-grid) .m-sum-row.main::before { content: ''; position: absolute; left: 0; right: 0; top: -24px; height: 24px; background: linear-gradient(180deg, rgba(10, 18, 38, 0), #0a1226); pointer-events: none; }
+  /* Rien n'est payable : fondu de 32 px en bas de la zone qui défile, au lieu d'une coupure nette contre le bandeau. */
+  #app#app.m-phone #panel:has(#panel-foot .gold-dock) #panel-body:has(.m-summon) { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 32px), transparent); }
   #app#app.m-phone #panel:has(#panel-foot .gold-dock) .m-sum-row.main { position: static; padding: 0; background: none; margin: 4px 0 6px; }
 }
