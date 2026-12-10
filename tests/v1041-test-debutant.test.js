@@ -292,25 +292,45 @@ test('15 — Téléphone : « Nouveau : Gemmes », « Nouveau : Héros » et « 
     st.smartHunt = { phase: 'farm', stage: 2, record: 3, since: 0, retryAt: (st.playSeconds ?? 0) + 3000, power: 0, manualUntil: 0, recordKills: 0, nudge: false };
     __idle.ui.invalidate?.(); })()`;
   const probe = () => {
-    const vis = (sel) => [...document.querySelectorAll(sel)].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none' && !e.closest('.hidden'); });
+    const shown = (e) => { const b = e.getBoundingClientRect(); const cs = getComputedStyle(e); return b.width > 0 && b.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && !e.closest('.hidden, [hidden]'); };
+    const vis = (sel) => [...document.querySelectorAll(sel)].filter(shown);
     const box = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
     const out = {};
-    for (const [k, sel] of [['gems', '.res-bubble'], ['hero', '#tuto-layer .tuto-bubble'], ['hunt', '#hunt-banner']]) { const e = vis(sel)[0]; if (e) out[k] = box(e); }
-    return out;
+    const bubbleEls = {};
+    for (const [k, sel] of [['gems', '.res-bubble'], ['hero', '#tuto-layer .tuto-bubble'], ['hunt', '#hunt-banner']]) { const e = vis(sel)[0]; if (e) { out[k] = box(e); bubbleEls[k] = e; } }
+    const finger = vis('#tuto-layer .tuto-finger')[0];
+    const tab = document.querySelector('#tabs [data-menu="hero"]');
+    // boutons visibles (hors boutons des bulles elles-mêmes) : « Tout récupérer », Boosts, barre du bas…
+    const buttons = vis('button, .btn').filter((b) => !Object.values(bubbleEls).some((e) => e.contains(b)) && !b.closest('#tuto-layer')).map((b) => ({ name: (b.textContent || b.getAttribute('aria-label') || b.className).trim().slice(0, 20), ...box(b) }));
+    const ok = vis('#tuto-layer .tuto-ok')[0];
+    const label = tab && [...tab.querySelectorAll('*')].filter((e) => shown(e) && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))[0];
+    const icon = tab?.querySelector('img');
+    return { out, buttons, finger: finger ? box(finger) : null, ok: ok ? box(ok) : null, label: label ? box(label) : null, icon: icon ? box(icon) : null };
   };
-  await inGame([['new', 390, 844, pre]], async (page) => {
+  const cases = [390, 360, 347].map((w) => ['new', w, 844, pre]);
+  await inGame(cases, async (page, size) => {
     await page.evaluate(() => [...document.querySelectorAll('style')].filter((s) => /tuto.*display: none/.test(s.textContent)).forEach((s) => s.remove())); // lib-1013 cache les bulles du tutoriel : ici on les veut
-    const seen = new Set(); let last = '', shots = 0;
+    const seen = new Set(); let last = '', shots = 0, fingerSeen = 0;
     for (let i = 0; i < 300 && seen.size < 3; i++) {
-      const p = await page.evaluate(probe);
+      const { out: p, buttons, finger, ok, label, icon } = await page.evaluate(probe);
       const keys = Object.keys(p);
-      assert.ok(keys.length <= 1, `plus d'une bulle à la fois : ${keys} ${JSON.stringify(p)}`);
-      for (const k of keys) seen.add(k);
-      for (const a of keys) for (const b of keys) if (a < b) assert.ok(!cross(p[a], p[b]), `${a} et ${b} se touchent`);
+      assert.ok(keys.length <= 1, `${size} : plus d'une bulle à la fois : ${keys} ${JSON.stringify(p)}`);
+      for (const k of keys) {
+        seen.add(k);
+        for (const b of buttons) assert.ok(!cross(p[k], b), `${size} : la bulle « ${k} » touche le bouton « ${b.name} »`);
+        if (ok) assert.ok(!cross(p[k], ok) || k === 'hero', `${size} : la bulle « ${k} » touche OK`);
+        if (finger) assert.ok(!cross(p[k], finger), `${size} : la bulle « ${k} » touche la main`);
+      }
+      if (finger) {
+        fingerSeen++;
+        assert.ok(!cross(finger, label), `${size} : la main cache le libellé de l'onglet`);
+        assert.ok(!cross(finger, icon), `${size} : la main cache l'icône de l'onglet`);
+      }
       const sig = keys.join('+');
-      if (sig !== last) { last = sig; if (sig && shots < 6) await page.screenshot({ path: `${dir}/bulle-${++shots}-${sig}.png` }); }
+      if (sig !== last) { last = sig; if (sig && shots < 6) await page.screenshot({ path: `${dir}/bulle-${size}-${++shots}-${sig}.png` }); }
       await page.waitForTimeout(150);
     }
-    assert.deepEqual([...seen].sort(), ['gems', 'hero', 'hunt'], `les trois bulles finissent par s'afficher (vues : ${[...seen]})`);
+    assert.ok(fingerSeen > 0, `${size} : la main du tutoriel a été vue`);
+    assert.deepEqual([...seen].sort(), ['gems', 'hero', 'hunt'], `${size} : les trois bulles finissent par s'afficher (vues : ${[...seen]})`);
   });
 });
