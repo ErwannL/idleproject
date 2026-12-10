@@ -14,6 +14,9 @@
 - **Un seul nom** : « Collections » partout (plus « Encyclopédie »).
 - **Conseils** : aucun conseil de compagnon ni d'Invocation avant la fin de la mini-quête « Premier compagnon ».
 - **Petits textes** : Expéditions dit la raison une seule fois ; Abonnements : « 15 tickets de bannière limitée » et « 15 tickets permanents » (30 pour le Pass premium) ; Familiers : « Niv. des familiers ».
+- **Portraits des Compagnons et Familiers** : portraits carrés, entiers et centrés (plus de zoom à 160 % au téléphone) ; sur PC, le dessin dans sa case, les badges au-dessus et le nom dessous ; le Barbare sans frange grise ; petites icônes réduites avec lissage.
+- **Éveils** : les 30 illustrations d'éveil nettoyées, avec un contour net.
+- **Fondus** : la bordure dorée des cadres reste nette, seul le contenu s'estompe ; les onglets Compagnons / Bastion / Expéditions du téléphone en 12 px.
 
 <details>
 <summary>Ascendrya v10.40.0 — Équilibrage : missions et boucle de jeu</summary>
