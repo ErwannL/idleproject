@@ -84,7 +84,7 @@ test('sim-audit : une vraie partie de quelques jours tourne, en mode normal et e
     };
     const a = run([], 'normal.json');
     const b = run(['--fast', '--tick-mult', '1', '--look-every', '5'], 'fast.json');
-    const c = run(['--fast'], 'fast2.json'); // réglage par défaut du mode rapide : pas ×2, regard toutes les 10 s
+    const c = run(['--fast'], 'fast2.json'); // réglage par défaut du mode rapide : pas ×2, regard toutes les 5 s
     assert.equal(a.snaps.length, 2);
     assert.equal(a.snaps.at(-1).label, 'J2');
     const eco = a.snaps.at(-1).eco;
@@ -96,7 +96,7 @@ test('sim-audit : une vraie partie de quelques jours tourne, en mode normal et e
     assert.equal(b.snaps.at(-1).stage, a.snaps.at(-1).stage);
     assert.equal(c.fast, true);
     assert.equal(c.tickMult, 2);
-    assert.equal(c.lookEvery, 10);
+    assert.equal(c.lookEvery, 5);
     assert.ok(c.snaps.at(-1).eco.summonTotal > 0);
     const m = lib.metricsAt(a, 30);
     assert.equal(m.day, 2); // moins de jours que le jalon : dernier jour joué

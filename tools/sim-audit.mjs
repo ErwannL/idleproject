@@ -54,8 +54,8 @@ const args = process.argv.slice(2);
 if (args.includes('--profiles')) { const { runAudit } = await import('./lib-sim-audit.mjs'); await runAudit(args); process.exit(0); }
 if (args.includes('--audit-json')) { process.env.SPEND ??= '1'; process.env.GEMTRACE ??= '1'; }
 const FAST = args.includes('--fast');
-const TICK_MULT = FAST ? Math.max(1, Number(args.includes('--tick-mult') ? args[args.indexOf('--tick-mult') + 1] : 2)) : 1; // --fast : pas de 0,1 s au lieu de 0,05 s (--tick-mult 2, même code de combat) et un regard du joueur toutes les 10 s au lieu de 5 s (--look-every 10) ; --tick-mult 1 --look-every 5 redonne exactement le mode normal
-const LOOK_EVERY = FAST ? Math.max(5, Number(args.includes('--look-every') ? args[args.indexOf('--look-every') + 1] : 10)) : 5; // secondes de jeu entre deux « regards » du joueur (Sceau, réclamations, équipement)
+const TICK_MULT = FAST ? Math.max(1, Number(args.includes('--tick-mult') ? args[args.indexOf('--tick-mult') + 1] : 2)) : 1; // --fast : pas de 0,1 s au lieu de 0,05 s (--tick-mult 2, même code de combat) ; le regard du joueur reste toutes les 5 s (--look-every 5, réglable) ; --tick-mult 1 redonne exactement le mode normal
+const LOOK_EVERY = FAST ? Math.max(5, Number(args.includes('--look-every') ? args[args.indexOf('--look-every') + 1] : 5)) : 5; // secondes de jeu entre deux « regards » du joueur (Sceau, réclamations, équipement)
 const AUDIT_JSON = args.includes('--audit-json') ? args[args.indexOf('--audit-json') + 1] : null;
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const HOURS = Number(opt('--hours', 4));

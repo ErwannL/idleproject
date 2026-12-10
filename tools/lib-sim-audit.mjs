@@ -159,7 +159,7 @@ function runWorker({ pid, seed, days, hours, fast, tickMult, lookEvery, file }) 
   });
 }
 
-export async function collectRuns({ profiles, seeds, days, hours = 4, fast = false, tickMult = 1, lookEvery = 10, dir, concurrency = Math.max(1, Math.min(4, cpus().length)), log = console.log }) {
+export async function collectRuns({ profiles, seeds, days, hours = 4, fast = false, tickMult = 1, lookEvery = 5, dir, concurrency = Math.max(1, Math.min(4, cpus().length)), log = console.log }) {
   mkdirSync(dir, { recursive: true });
   const jobs = [];
   for (const pid of profiles) for (const seed of seeds) jobs.push({ pid, seed, days, hours, fast, tickMult, lookEvery, file: join(dir, `${pid}-s${seed}-${days}j${fast ? `-fast${tickMult}-${lookEvery}` : ''}.json`) });
@@ -204,7 +204,7 @@ export async function runAudit(args) {
   const hours = Number(opt('--hours', 4));
   const fast = args.includes('--fast');
   const tickMult = fast ? Number(opt('--tick-mult', 2)) : 1;
-  const lookEvery = fast ? Number(opt('--look-every', 10)) : 5;
+  const lookEvery = fast ? Number(opt('--look-every', 5)) : 5;
   const out = resolve(ROOT, opt('--out', 'docs/mesures/v10.42-avant'));
   const concurrency = Number(opt('--jobs', Math.max(1, Math.min(4, cpus().length))));
   const checkpoints = CHECKPOINTS.filter((d) => d <= days + 1);
