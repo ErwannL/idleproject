@@ -147,3 +147,26 @@ test('textes en anglais et en coréen', () => {
   assert.equal(en('Monte Dégâts de 5 niveaux : +18 %'), 'Raise Damage by 5 levels: +18 %');
   assert.equal(en("Farme l'étape 2-19 pendant 3 min"), 'Farm stage 2-19 for 3 min');
 });
+
+test('12 min de défaites sans progrès : « Boss trop fort » ≤ 1, le Sceau garde un conseil chiffré, « Retenter » revient après 3 min', () => {
+  for (const gold of [0, 1e9]) {
+    const s = walled(1, gold);
+    let tooStrong = 0; let retryShown = 0; let tipLines = 0;
+    for (let t = 0; t <= 720; t += 10) {
+      s.playSeconds = 1000 + t;
+      const a = [...actionCandidates(s)].find((x) => x.id === 'retry');
+      if (/Boss trop fort/.test(a.text)) tooStrong++;
+      if (/^(Monte Dégâts|Farme)/.test(a.text)) tipLines++;
+      if (a.action === 'retry-boss') { retryShown++; if (t % 30 === 0) { recordBossLoss(s, 20); s.bossRetry = { stage: 20, power: heroPower(s) * 1.1 }; } }
+      else if (a.tip && a.action === 'buy') { /* le joueur n'achète pas : défaite suivante après le délai */ }
+    }
+    assert.ok(tooStrong <= 1, `or ${gold} : ${tooStrong}`);
+    assert.ok(tipLines > 0 && retryShown > 0, 'conseil affiché, puis « Retenter » de retour');
+  }
+});
+
+test('la prime du jour garde son objet : un Légendaire+ ouvre la fenêtre', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /add\(\{ gems: r\.gems, item: r\.item \}\)/);
+  assert.equal(recapNeedsModal({ bestRarity: 'legendary' }), true);
+});

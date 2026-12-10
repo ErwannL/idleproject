@@ -42,38 +42,51 @@ function levelsToReach(state, key, needed, balance, max = BOSS_TIP.maxLevels) {
   return null;
 }
 
+// Calcule un conseil (sans rien écrire dans la sauvegarde).
+function computeTip(state, balance) {
+  const cur = heroPower(state, balance);
+  const need = powerNeeded(state, balance) ?? cur;
+  const key = 'damage';
+  const n = levelsToReach(state, key, need, balance);
+  const lv = state.upgrades[key] ?? 0;
+  const affordable = n !== null && bulkPlan(state, key, n, balance).cost <= (state.gold ?? 0);
+  if (n !== null && affordable) {
+    const s = { ...state, upgrades: { ...state.upgrades, [key]: lv + n } };
+    return { kind: 'upgrade', key, n, base: lv, gain: Math.max(1, Math.round((heroPower(s, balance) / cur - 1) * 100)) };
+  }
+  return { kind: 'farm', farm: Math.max(1, (state.bossRetry.stage ?? state.stage + 1) - 1) };
+}
+
 // Le conseil (créé et figé à la première demande après la 2e défaite). null : pas de conseil à donner.
 export function bossTip(state, balance = BALANCE) {
   const t = bossTipState(state);
   if (!t || t.losses < BOSS_TIP.afterLosses || !state.bossRetry) return null;
-  if (!t.kind) {
-    const cur = heroPower(state, balance);
-    const need = powerNeeded(state, balance) ?? cur;
-    const key = 'damage';
-    const n = levelsToReach(state, key, need, balance);
-    const lv = state.upgrades[key] ?? 0;
-    const affordable = n !== null && bulkPlan(state, key, n, balance).cost <= (state.gold ?? 0);
-    if (n !== null && affordable) {
-      const s = { ...state, upgrades: { ...state.upgrades, [key]: lv + n } };
-      t.kind = 'upgrade'; t.key = key; t.n = n; t.base = lv;
-      t.gain = Math.max(1, Math.round((heroPower(s, balance) / cur - 1) * 100));
-    } else {
-      t.kind = 'farm'; t.farm = Math.max(1, (state.bossRetry.stage ?? state.stage + 1) - 1);
-    }
-  }
+  if (!t.kind) Object.assign(t, computeTip(state, balance));
   return t;
 }
 
-// Chiffre le conseil dans un objet {kind, key, n, gain, farm, minutes} (le texte est fait par l'écran, en français).
+const tipLine = (tip, state, balance) => {
+  if (tip.kind === 'upgrade') {
+    const left = Math.max(1, tip.base + tip.n - (state.upgrades[tip.key] ?? 0));
+    return `Monte Dégâts de ${left} niveau${left > 1 ? 'x' : ''} : +${tip.gain} %`;
+  }
+  return `Farme l'étape ${stageLabel(tip.farm, balance)} pendant ${Math.round(BOSS_TIP.hideSeconds / 60)} min`;
+};
+
+// Texte du conseil figé (le texte ne bouge plus tant que « Retenter » est caché).
 export function bossTipText(state, balance = BALANCE) {
   const t = bossTip(state, balance);
+  return t ? tipLine(t, state, balance) : null;
+}
+
+// Texte du Sceau une fois « Retenter » revenu : toujours un conseil (recalculé), jamais « Boss trop fort » ; null avant la 2e défaite.
+export function bossTipTextNow(state, balance = BALANCE) {
+  const t = bossTip(state, balance);
   if (!t) return null;
-  const mins = Math.round(BOSS_TIP.hideSeconds / 60);
-  if (t.kind === 'upgrade') {
-    const left = Math.max(1, t.base + t.n - (state.upgrades[t.key] ?? 0));
-    return `Monte Dégâts de ${left} niveau${left > 1 ? 'x' : ''} : +${t.gain} %`;
-  }
-  return `Farme l'étape ${stageLabel(t.farm, balance)} pendant ${mins} min`;
+  if (retryHidden(state, balance)) return tipLine(t, state, balance);
+  const need = powerNeeded(state, balance);
+  if (need !== null && heroPower(state, balance) >= need) return 'Retenter le boss (prêt)';
+  return tipLine(computeTip(state, balance), state, balance);
 }
 
 // Le conseil a-t-il été suivi (niveaux achetés, puissance atteinte) ou le délai de 3 min est-il passé ?

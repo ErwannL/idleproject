@@ -3342,9 +3342,8 @@ export class UI {
     this.rewardToasts = (this.rewardToasts ?? []).filter((t) => now - t.at < TOAST_MS);
     let box = document.getElementById('reward-toasts');
     if (!box) { box = document.createElement('div'); box.id = 'reward-toasts'; box.setAttribute('aria-live', 'polite'); (this.root ?? document.body).appendChild(box); }
-    const tabs = document.getElementById('tabs');
-    const top = tabs?.getBoundingClientRect().top;
-    box.style.bottom = `${Math.round(window.innerHeight - (top > 0 ? top : window.innerHeight) + 8)}px`; // au-dessus de la barre du bas
+    const area = document.getElementById('stage-area')?.getBoundingClientRect();
+    box.style.top = `${Math.round(area && area.height > 100 ? area.top + area.height * 0.3 : 150)}px`; // dans le ciel de la scène : ne cache ni le bouton Avance auto, ni le coffre de butin, ni la barre de vague, ni la barre du bas
     box.innerHTML = this.rewardToasts.map((t) => `<div class="rw-toast"><span class="rw-toast-t">${img('icon_chest', 'ico20')} <span>${t.count} récompense${t.count > 1 ? 's' : ''}</span>${t.items ? ` <span>+${t.items} objet${t.items > 1 ? 's' : ''}</span>` : ''}</span>${rewardIcons(t.total)}${t.left ? `<small class="bad">${t.left} en attente : sac plein</small>` : ''}</div>`).join('');
   }
 

@@ -26,7 +26,7 @@ import { SEALS, needsSeal, worldGate } from './seals.js'; // v9.6.2
 import { BANNERS } from '../data/economy.js';
 import { BOSSES } from '../data/enemies.js';
 import { claimables } from './claimables.js';
-import { bossTipText, retryHidden } from './boss-tip.js'; // v10.42 (B-5)
+import { bossTipTextNow, retryHidden } from './boss-tip.js'; // v10.42 (B-5)
 import { computeHeroStats, statsWithItem } from './stats.js';
 import { bastionSeal } from './bastion-base.js'; // v10.3 (10.6)
 
@@ -239,12 +239,12 @@ export function* actionCandidates(state, ctx = {}, balance = BALANCE) {
   }
   if (blocked) {
     const pct = bossRetryPct(state, balance);
-    const tipText = bossTipText(state, balance); // v10.42 (B-5) : après 2 défaites, un seul conseil chiffré ; « Retenter » caché tant qu'il n'est pas suivi
+    const tipText = bossTipTextNow(state, balance); // v10.42 (B-5) : après 2 défaites, toujours un conseil chiffré (jamais « Boss trop fort ») ; « Retenter » caché 3 min
     if (tipText && retryHidden(state, balance)) {
       const t = state.bossTip;
       yield t.kind === 'upgrade' ? { id: 'retry', text: tipText, action: 'buy', value: t.key, amount: String(Math.max(1, t.base + t.n - (state.upgrades[t.key] ?? 0))), tip: true } : { id: 'retry', text: tipText, tab: 'campaign', tip: true };
     } else
-    yield { id: 'retry', text: blocking !== null ? `Boss : ${blocking} % de vie restante` : pct >= 100 ? 'Retenter le boss (prêt)' : `Boss trop fort : améliore-toi (${pct} %)`, action: 'retry-boss' };
+    yield { id: 'retry', text: tipText ?? (blocking !== null ? `Boss : ${blocking} % de vie restante` : pct >= 100 ? 'Retenter le boss (prêt)' : `Boss trop fort : améliore-toi (${pct} %)`), action: 'retry-boss' };
   }
   if (!state.autoAdvance && !state.farmBoss && state.smartHunt?.phase !== 'farm') yield { id: 'advance', text: 'Reprendre l\'avance', action: 'advance' }; // v10.39 : pas pendant la Chasse intelligente
   yield goalAction(state, balance);

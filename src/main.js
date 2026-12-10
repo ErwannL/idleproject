@@ -706,7 +706,7 @@ const actions = {
         case 'mastery': add(claimMastery(state, c.bossId)); break;
         case 'eventGoal': add(claimEventGoal(state, c.id)); break; // v9.8
         case 'festMission': { const r = claimFestMission(state, c.id); if (r) add(r.given); break; } // v10.14
-        case 'bounty': { const r = claimBounty(state, rng); if (r) { add({ gems: r.gems }); items += 1; } break; }
+        case 'bounty': { const r = claimBounty(state, rng); if (r) { add({ gems: r.gems, item: r.item }); items += 1; } break; } // v10.42 : l'objet de la prime compte (rareté du récap)
         default: break;
       }
     }
