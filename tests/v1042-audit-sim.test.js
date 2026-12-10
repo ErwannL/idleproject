@@ -83,19 +83,24 @@ test('sim-audit : une vraie partie de quelques jours tourne, en mode normal et e
       return JSON.parse(readFileSync(file, 'utf8'));
     };
     const a = run([], 'normal.json');
-    const b = run(['--fast'], 'fast.json');
+    const b = run(['--fast', '--tick-mult', '1', '--look-every', '5'], 'fast.json');
+    const c = run(['--fast'], 'fast2.json'); // réglage par défaut du mode rapide : pas ×2, regard toutes les 10 s
     assert.equal(a.snaps.length, 2);
-    assert.equal(a.snaps.at(-1).label, 'J3');
+    assert.equal(a.snaps.at(-1).label, 'J2');
     const eco = a.snaps.at(-1).eco;
     assert.ok(eco.summonTotal > 0, 'le joueur dépense ses invocations');
     assert.ok(Object.keys(eco.gemSrc).length >= 3, 'les sources de gemmes sont comptées');
     assert.ok(eco.maxed && eco.legend);
-    // Mode rapide au pas normal (tick-mult 1) : mêmes tirages, même moteur : résultat identique.
+    // Mode rapide réglé au pas et au regard normaux : mêmes tirages, même moteur : résultat identique.
     assert.equal(b.snaps.at(-1).eco.summonTotal, eco.summonTotal);
     assert.equal(b.snaps.at(-1).stage, a.snaps.at(-1).stage);
+    assert.equal(c.fast, true);
+    assert.equal(c.tickMult, 2);
+    assert.equal(c.lookEvery, 10);
+    assert.ok(c.snaps.at(-1).eco.summonTotal > 0);
     const m = lib.metricsAt(a, 30);
-    assert.equal(m.day, 3); // moins de jours que le jalon : dernier jour joué
-    assert.ok(m.pullsTotal > 0);
+    assert.equal(m.day, 2); // moins de jours que le jalon : dernier jour joué
+    assert.ok(m.gemsGained > 0);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
