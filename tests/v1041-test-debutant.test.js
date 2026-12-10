@@ -279,3 +279,38 @@ test('14 — Compagnons › Familiers : « Niv. des familiers », plus « Niv. d
   assert.match(read('src/ui/panels/companions.js'), /kind === 'pet' \? ' pet' : ''/);
   assert.match(read('src/ui/v1041-test-debutant.css'), /#app\.m-phone \.mt-team \.mt-tlv-pill\.pet { top: 34px; left: auto; right: 8px; transform: none; }/);
 });
+
+test('15 — Téléphone : « Nouveau : Gemmes », « Nouveau : Héros » et « Le héros s\'entraîne… » ne s\'affichent jamais ensemble (une bulle à la fois, les autres attendent)', { timeout: 240000 }, async () => {
+  const { mkdirSync } = await import('node:fs');
+  const dir = '/tmp/claude-0/-home-user-idleproject/77b7c0c5-f0e1-537d-878c-becb1427f562/scratchpad/v1041/bulles';
+  mkdirSync(dir, { recursive: true });
+  // Les trois bulles sont prêtes en même temps : Héros (menu qui vient de s'ouvrir), Gemmes (1er boss battu, écran Invocation vu), chasse en « entraînement ».
+  const pre = `(() => { const st = __idle.state;
+    st.stage = st.maxStage = 3; st.records.bestStage = 3; st.records.bossesDefeated = 1; st.gems = 60;
+    st.ui.menusOpen = ['hero']; st.ui.menusNew = ['hero']; st.ui.seenTabs = [...new Set([...(st.ui.seenTabs ?? []), 'summon'])]; st.ui.seenRes = [];
+    st.ui.learnSlots = []; __idle.ui.learnAt = -1e12; st.hints = st.hints ?? [];
+    st.smartHunt = { phase: 'farm', stage: 2, record: 3, since: 0, retryAt: (st.playSeconds ?? 0) + 3000, power: 0, manualUntil: 0, recordKills: 0, nudge: false };
+    __idle.ui.invalidate?.(); })()`;
+  const probe = () => {
+    const vis = (sel) => [...document.querySelectorAll(sel)].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none' && !e.closest('.hidden'); });
+    const box = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
+    const out = {};
+    for (const [k, sel] of [['gems', '.res-bubble'], ['hero', '#tuto-layer .tuto-bubble'], ['hunt', '#hunt-banner']]) { const e = vis(sel)[0]; if (e) out[k] = box(e); }
+    return out;
+  };
+  await inGame([['new', 390, 844, pre]], async (page) => {
+    await page.evaluate(() => [...document.querySelectorAll('style')].filter((s) => /tuto.*display: none/.test(s.textContent)).forEach((s) => s.remove())); // lib-1013 cache les bulles du tutoriel : ici on les veut
+    const seen = new Set(); let last = '', shots = 0;
+    for (let i = 0; i < 300 && seen.size < 3; i++) {
+      const p = await page.evaluate(probe);
+      const keys = Object.keys(p);
+      assert.ok(keys.length <= 1, `plus d'une bulle à la fois : ${keys} ${JSON.stringify(p)}`);
+      for (const k of keys) seen.add(k);
+      for (const a of keys) for (const b of keys) if (a < b) assert.ok(!cross(p[a], p[b]), `${a} et ${b} se touchent`);
+      const sig = keys.join('+');
+      if (sig !== last) { last = sig; if (sig && shots < 6) await page.screenshot({ path: `${dir}/bulle-${++shots}-${sig}.png` }); }
+      await page.waitForTimeout(150);
+    }
+    assert.deepEqual([...seen].sort(), ['gems', 'hero', 'hunt'], `les trois bulles finissent par s'afficher (vues : ${[...seen]})`);
+  });
+});
