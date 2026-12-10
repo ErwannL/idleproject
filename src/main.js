@@ -130,7 +130,7 @@ import { skillKillGold, upgradeCompanionSkill } from './core/companions.js'; // 
 import { equipBestAllGear, equipBestGear, equipGear, recycleGear, unequipGear, unitGear, upgradeAllGear, upgradeAllGearWhy, upgradeGear } from './core/companion-gear.js'; // v9.3.3
 import { bestOpenUpgrade, weakUpgrade, companionToLevel, companionToPlace } from './core/guide.js';
 import { bossTipText, retryHidden } from './core/boss-tip.js'; // v10.42 (B-5)
-import { recapNeedsModal } from './core/reward-toasts.js'; // v10.42 (B-7)
+import { newWorldSince, recapNeedsModal } from './core/reward-toasts.js'; // v10.42 (B-7)
 import { PROLOGUE_HINT, playPrologue } from './ui/prologue.js'; // v9.3.7
 import { recycleUseless } from './core/inventory.js'; // v9.3.4
 import { sortLootBag } from './core/inventory.js'; // v9.7.1 : sac de butin
@@ -170,6 +170,7 @@ if (BUILD.name === 'dev') {
 const store = storage();
 const loaded = loadGame(store, BALANCE, Date.now());
 let state = loaded.state;
+const recapSeen = { zone: zoneIndexForStage(state.maxStage) }; // v10.42 (B-7) : monde vu au dernier récapitulatif de récompenses
 startSession(state);
 let world = createCombat(state);
 const rng = new Rng((state.rngSeed ^ Date.now()) >>> 0);
@@ -679,6 +680,7 @@ const actions = {
     let items = 0;
     const unitsBefore = Object.keys(state.companions.owned).length + Object.keys(state.heroes.owned).length; // v10.42 (B-7) : ce qui mérite une vraie fenêtre
     let trackTier = false;
+    const newWorld = newWorldSince(recapSeen, zoneIndexForStage(state.maxStage));
     let bestRarity = null;
     const seeRarity = (r) => { if (r && (!bestRarity || RARITIES.findIndex((x) => x.id === r) > RARITIES.findIndex((x) => x.id === bestRarity))) bestRarity = r; };
     const add = (given) => { if (given) { const { item, ...rest } = given; mergeReward(total, rest); n += 1; seeRarity(item?.rarity); } };
@@ -715,7 +717,7 @@ const actions = {
     const text = [rewardText(total, formatNumber), items ? `${items} objet${items > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
     done(true, `Tout récupéré : ${text}${left ? ` (${left} en attente : sac et Réserve pleins)` : ''}`, '#7fd4ff');
     const unitsNow = Object.keys(state.companions.owned).length + Object.keys(state.heroes.owned).length;
-    ui.showClaimRecap?.(total, { count: n, items, left, modal: recapNeedsModal({ newUnits: unitsNow - unitsBefore, bestRarity, trackTier }) }); // v9.3.9 : récapitulatif en icônes ; v10.42 (B-7) : toast, fenêtre seulement pour l'exceptionnel
+    ui.showClaimRecap?.(total, { count: n, items, left, modal: recapNeedsModal({ newUnits: unitsNow - unitsBefore, bestRarity, trackTier, newWorld }) }); // v9.3.9 : récapitulatif en icônes ; v10.42 (B-7) : toast, fenêtre seulement pour l'exceptionnel
   },
   // Retour de session (v9.1.0, touche S) : récupérer tout et équiper le meilleur, puis un récapitulatif.
   // v9.1.3 : plus d'achat automatique d'améliorations ni de répartition des points : l'or et les points restent

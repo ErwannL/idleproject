@@ -27,3 +27,11 @@ const LEGENDARY = rarityIndex('legendary');
 export function recapNeedsModal(ctx = {}) {
   return Boolean(ctx.newUnits > 0 || ctx.newWorld || ctx.trackTier || (ctx.bestRarity && rarityIndex(ctx.bestRarity) >= LEGENDARY));
 }
+
+// Nouveau monde : le monde du record (maxStage) est plus loin que celui vu au dernier récapitulatif. `seen` = { zone } gardé par l'appelant
+// (en mémoire, sans sauvegarde : au lancement il part du monde en cours, donc pas de fenêtre pour un monde déjà atteint avant).
+export function newWorldSince(seen, zoneNow) {
+  const fresh = seen.zone !== null && zoneNow > seen.zone;
+  seen.zone = seen.zone === null ? zoneNow : Math.max(seen.zone, zoneNow);
+  return fresh;
+}
