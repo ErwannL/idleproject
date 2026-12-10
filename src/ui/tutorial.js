@@ -125,7 +125,7 @@ export function updateTutorial(state, root, full, panelOpen = false, translate =
   for (const id of shownMs.keys()) if (id !== pick?.step.id) bubbleExpired(id, now, false); // les autres étapes ne comptent plus
   if (pick && !pick.step.dot && bubbleExpired(pick.step.id, now, true)) { markDone(state, pick.step.id); layer?.remove(); return; } // v10.19 (6.6)
   if (!pick) { layer?.remove(); return; }
-  document.getElementById('hunt-banner')?.classList.add('hidden'); // v10.41 (5) : une seule bulle à la fois : le bandeau « Le héros s'entraîne… » s'efface, il revient après
+  document.getElementById?.('hunt-banner')?.classList.add('hidden'); // v10.41 (5) : une seule bulle à la fois : le bandeau « Le héros s'entraîne… » s'efface, il revient après
   if (!layer) {
     layer = document.createElement('div');
     layer.id = 'tuto-layer';

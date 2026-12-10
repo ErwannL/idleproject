@@ -101,7 +101,7 @@ export function maybeLearnCard(ui, st) {
   if (!host) return;
   learned(st).push(L.id);
   claimLearnSlot(ui, st);
-  document.getElementById('hunt-banner')?.classList.add('hidden'); // v10.41 (5)
+  document.getElementById?.('hunt-banner')?.classList.add('hidden'); // v10.41 (5)
   const el = document.createElement('div');
   el.className = 'learn-card';
   el.innerHTML = `<img class="px" src="${L.art}" alt=""><div class="howto-body"><small>Nouveau</small><b>${escapeHtml(L.title)}</b>
