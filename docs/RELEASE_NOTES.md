@@ -10,7 +10,7 @@
 - **Bastion sur PC** : « Ton Bastion se met au travail » s'affiche dans le cadre.
 - **Paramètres** : « Sauvegarder » dans les 3 sous-onglets ; « Chasse intelligente » passe dans Général.
 - **Fiche Héros (téléphone)** : les onglets Fiche, Classe et Records passent sous le « ? » et le ✕.
-- **Objectifs sur PC** : Missions et Journalières en sections pliables sous « Aujourd'hui », comme sur téléphone.
+- **Objectifs** : Missions, Journalières, Semaine, Mois et Hauts faits en 5 sections pliables sous « Aujourd'hui », sur PC et téléphone.
 - **Un seul nom** : « Collections » partout (plus « Encyclopédie »).
 - **Conseils** : aucun conseil de compagnon ni d'Invocation avant la fin de la mini-quête « Premier compagnon ».
 - **Petits textes** : Expéditions dit la raison une seule fois ; Abonnements : « 15 tickets de bannière limitée » et « 15 tickets permanents » (30 pour le Pass premium) ; Familiers : « Niv. des familiers ».
