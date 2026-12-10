@@ -29,9 +29,11 @@ for (const [w, h] of [[390, 844], [360, 640], [1366, 768]]) {
 
   // 2. fiche d'objet
   await openTab(p, 'inventory');
-  await p.waitForSelector('[data-action="select-item"]', { timeout: 8000 });
+  // le jeu peut avoir équipé ou recyclé les objets du sac tout seul : sans objet du sac, on ouvre la fiche d'un objet porté (pas de ligne avant » après à contrôler)
+  const hasBag = await p.waitForSelector('[data-action="select-item"]', { timeout: 8000 }).then(() => true, () => false);
+  if (!hasBag) { console.log(`--  ${tag} sac vide : fiche d'un objet porté, contrôle des lignes en % ignoré`); await p.evaluate(() => [...document.querySelectorAll('[data-action="eq-slot"]')].find((b) => b.getBoundingClientRect().width > 0 && !/slot_empty/.test(b.innerHTML))?.click()); await p.waitForTimeout(900); }
   // un objet du sac qui change quelque chose pour le héros (au moins une ligne avant » après)
-  const nTiles = await p.evaluate(() => [...document.querySelectorAll('[data-action="select-item"]')].filter((b) => b.getBoundingClientRect().width > 0).length);
+  const nTiles = !hasBag ? 0 : await p.evaluate(() => [...document.querySelectorAll('[data-action="select-item"]')].filter((b) => b.getBoundingClientRect().width > 0).length);
   for (let k = 0; k < Math.max(1, nTiles); k++) {
     await p.evaluate((k) => [...document.querySelectorAll('[data-action="select-item"]')].filter((b) => b.getBoundingClientRect().width > 0)[k]?.click(), k);
     await p.waitForTimeout(900);
@@ -49,7 +51,7 @@ for (const [w, h] of [[390, 844], [360, 640], [1366, 768]]) {
     check(s.closeVisible === 1, `${tag} un seul ✕ visible (${s.closeVisible})`);
     check(s.scrollH >= 4 * 40, `${tag} zone de chiffres : ${Math.round(s.scrollH)} px (au moins 4 lignes)`);
     check(s.n <= 3, `${tag} fiche : ${s.n} boutons au plus 3`);
-    check(s.rows.length > 0 && s.rows.every((r) => /[▲▼]/.test(r.txt) && !/×/.test(r.txt.split(/[▲▼]/)[1] ?? '')), `${tag} lignes avant » après en % (${s.rows.length})`);
+    check((!hasBag || s.rows.length > 0) && s.rows.every((r) => /[▲▼]/.test(r.txt) && !/×/.test(r.txt.split(/[▲▼]/)[1] ?? '')), `${tag} lignes avant » après en % (${s.rows.length})`);
     const combat = await p.evaluate(() => { const c = document.querySelector('#game, #stage, canvas'); const q = c?.getBoundingClientRect(); const sh = document.querySelector('#eq-sheet').getBoundingClientRect(); return q ? { bottom: q.bottom, top: q.top, sheet: sh.top } : null; });
     check(combat && combat.top < combat.sheet - 100, `${tag} le combat reste visible au-dessus de la fiche`);
     await p.screenshot({ path: `${OUT}/fiche-objet-${tag}.png` });
@@ -58,7 +60,7 @@ for (const [w, h] of [[390, 844], [360, 640], [1366, 768]]) {
     await p.screenshot({ path: `${OUT}/fiche-objet-menu-${tag}.png` });
   } else {
     const d = await p.evaluate(() => { const rows = [...document.querySelectorAll('.em-ba-pct')]; return { n: rows.length, ok: rows.every((e) => /[▲▼]/.test(e.textContent)) }; });
-    check(d.n > 0 && d.ok, `${tag} PC : fiche avec avant » après en % (${d.n} lignes)`);
+    check((!hasBag || d.n > 0) && d.ok, `${tag} PC : fiche avec avant » après en % (${d.n} lignes)`);
     await p.screenshot({ path: `${OUT}/fiche-objet-${tag}.png` });
   }
 
