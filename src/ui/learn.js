@@ -154,7 +154,7 @@ export function firstResourceBubble(ui, st) {
     seen.push(key);
     if (st.unlocks?.legacy || (st.records?.bossesDefeated ?? 0) > 30) continue; // partie avancée : déjà connu
     claimLearnSlot(ui, st);
-    document.getElementById('hunt-banner')?.classList.add('hidden'); // v10.41 (5) : une seule bulle à la fois ; le bandeau d'entraînement revient après
+    document.getElementById?.('hunt-banner')?.classList.add('hidden'); // v10.41 (5) : une seule bulle à la fois ; le bandeau d'entraînement revient après
     const r = RESOURCES[key];
     const el = document.createElement('div');
     el.className = 'res-bubble'; el.dataset.gloss = key;
