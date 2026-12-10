@@ -30,8 +30,13 @@ for (const [w, h] of [[390, 844], [360, 640], [1366, 768]]) {
   // 2. fiche d'objet
   await openTab(p, 'inventory');
   await p.waitForSelector('[data-action="select-item"]', { timeout: 8000 });
-  await p.evaluate(() => [...document.querySelectorAll('[data-action="select-item"]')].find((b) => b.getBoundingClientRect().width > 0).click());
-  await p.waitForTimeout(900);
+  // un objet du sac qui change quelque chose pour le héros (au moins une ligne avant » après)
+  const nTiles = await p.evaluate(() => [...document.querySelectorAll('[data-action="select-item"]')].filter((b) => b.getBoundingClientRect().width > 0).length);
+  for (let k = 0; k < Math.max(1, nTiles); k++) {
+    await p.evaluate((k) => [...document.querySelectorAll('[data-action="select-item"]')].filter((b) => b.getBoundingClientRect().width > 0)[k]?.click(), k);
+    await p.waitForTimeout(900);
+    if (await p.evaluate(() => document.querySelectorAll('.em-ba-pct').length > 0)) break;
+  }
   if (phone) {
     const s = await p.evaluate(() => {
       const sh = document.querySelector('#eq-sheet'); const r = sh.getBoundingClientRect();
