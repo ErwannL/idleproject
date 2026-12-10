@@ -95,3 +95,14 @@
 #app.m-phone .shop-skin-todo { flex-direction: column; gap: 3px; border: 2px dashed var(--m-card-line, #46537f); border-radius: 8px; box-sizing: border-box; padding: 4px; text-align: center; }
 #app.m-phone .shop-skin-todo span { font-size: 12px; font-weight: 800; }
 #app.m-phone .shop-skin-todo b { font-size: 13px; color: #fff; }
+
+/* v10.42 (audit v10.41, C) : téléphone à faible hauteur (360×640) : « Invoquer ×1 / ×10 » étaient coupés sous la barre du bas à l'ouverture.
+   Les boutons restent collés au bas de la zone qui défile (au-dessus de la barre), sur les trois bannières. */
+@media (max-height: 700px) {
+  #app#app.m-phone .m-summon .m-sum-head { height: 48px; margin-bottom: 4px; }
+  #app#app.m-phone .m-summon .m-sum-head .m-q { width: 40px; height: 40px; min-height: 0; }
+  #app#app#app#app.m-phone .m-summon .m-sum-feature { min-height: 84px !important; height: 84px !important; padding-block: 4px; }
+  #app#app#app#app.m-phone .m-summon .m-sum-feature img, #app#app#app#app.m-phone .m-summon .m-sum-feature canvas { max-height: 80px; }
+  #app#app.m-phone .m-summon .sum-fest-line { margin-top: 4px; }
+  #app#app.m-phone .m-sum-row.main { position: sticky; bottom: 0; z-index: 3; margin: 0; padding: 10px 0 6px; background: linear-gradient(180deg, rgba(10, 18, 38, 0), #0a1226 22%); }
+}

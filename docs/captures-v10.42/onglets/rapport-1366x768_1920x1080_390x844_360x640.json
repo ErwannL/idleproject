@@ -5,7 +5,7 @@
     "buttons": 27,
     "small": [
      "Niv. 153 184x24",
-     "323,6 Qi 92x24",
+     "323,6 Qi 88x23",
      "3,7 K 67x23"
     ],
     "smallN": 3,
@@ -28,7 +28,7 @@
   "tabs": {
    "inventory": {
     "open": true,
-    "ms": 1335,
+    "ms": 1324,
     "ui": {
      "buttons": 54,
      "small": [
@@ -58,7 +58,7 @@
    },
    "upgrades": {
     "open": true,
-    "ms": 1313,
+    "ms": 1288,
     "ui": {
      "buttons": 36,
      "small": [
@@ -82,7 +82,7 @@
    },
    "skills": {
     "open": true,
-    "ms": 1295,
+    "ms": 1296,
     "ui": {
      "buttons": 33,
      "small": [],
@@ -107,7 +107,7 @@
    },
    "tree": {
     "open": true,
-    "ms": 1316,
+    "ms": 1312,
     "ui": {
      "buttons": 29,
      "small": [
@@ -134,7 +134,7 @@
    },
    "forge": {
     "open": true,
-    "ms": 1309,
+    "ms": 1305,
     "ui": {
      "buttons": 25,
      "small": [],
@@ -155,16 +155,16 @@
    },
    "companions": {
     "open": true,
-    "ms": 1295,
+    "ms": 1287,
     "ui": {
      "buttons": 42,
      "small": [
       "Équiper la meilleure équipe (+234 %) 227x30",
       "Filtrer 82x30",
       "! 24x24",
-      "! 24x24",
+      "Mercenaire 24x24",
       "Arrière 66x20",
-      "! 24x24",
+      "Rôdeur 24x24",
       "Arrière 66x20",
       "Familier 53x17",
       "Éveil 27x16"
@@ -186,7 +186,7 @@
    },
    "camp": {
     "open": true,
-    "ms": 1319,
+    "ms": 1321,
     "ui": {
      "buttons": 40,
      "small": [
@@ -213,7 +213,7 @@
    },
    "expeditions": {
     "open": true,
-    "ms": 1286,
+    "ms": 1293,
     "ui": {
      "buttons": 23,
      "small": [],
@@ -234,7 +234,7 @@
    },
    "campaign": {
     "open": true,
-    "ms": 1322,
+    "ms": 1331,
     "ui": {
      "buttons": 55,
      "small": [],
@@ -261,7 +261,7 @@
    },
    "dungeons": {
     "open": true,
-    "ms": 1293,
+    "ms": 1303,
     "ui": {
      "buttons": 19,
      "small": [],
@@ -284,7 +284,7 @@
    },
    "arena": {
     "open": true,
-    "ms": 1323,
+    "ms": 1311,
     "ui": {
      "buttons": 31,
      "small": [],
@@ -310,7 +310,7 @@
    },
    "tower": {
     "open": true,
-    "ms": 1352,
+    "ms": 1389,
     "ui": {
      "buttons": 20,
      "small": [],
@@ -331,7 +331,7 @@
    },
    "event": {
     "open": true,
-    "ms": 1307,
+    "ms": 1301,
     "ui": {
      "buttons": 21,
      "small": [],
@@ -352,13 +352,13 @@
    },
    "summon": {
     "open": true,
-    "ms": 1294,
+    "ms": 1274,
     "ui": {
      "buttons": 31,
      "small": [
       "Niv. 153 184x24",
       "323,7 Qi 87x23",
-      "3,8 K 68x23",
+      "3,7 K 67x23",
       "⤡ 30x36"
      ],
      "smallN": 4,
@@ -380,7 +380,7 @@
    },
    "shop": {
     "open": true,
-    "ms": 1321,
+    "ms": 1297,
     "ui": {
      "buttons": 24,
      "small": [],
@@ -401,7 +401,7 @@
    },
    "daybook": {
     "open": true,
-    "ms": 1330,
+    "ms": 1347,
     "ui": {
      "buttons": 36,
      "small": [],
@@ -425,7 +425,7 @@
    },
    "contracts": {
     "open": true,
-    "ms": 1281,
+    "ms": 1276,
     "ui": {
      "buttons": 49,
      "small": [],
@@ -449,7 +449,7 @@
    },
    "encyclopedia": {
     "open": true,
-    "ms": 1320,
+    "ms": 1326,
     "ui": {
      "buttons": 76,
      "small": [
@@ -479,7 +479,7 @@
    },
    "looks": {
     "open": true,
-    "ms": 1307,
+    "ms": 1303,
     "ui": {
      "buttons": 68,
      "small": [
@@ -548,7 +548,7 @@
    },
    "boss": {
     "open": true,
-    "ms": 1312,
+    "ms": 1311,
     "ui": {
      "buttons": 36,
      "small": [],
@@ -569,7 +569,7 @@
    },
    "ranking": {
     "open": true,
-    "ms": 1314,
+    "ms": 1326,
     "ui": {
      "buttons": 17,
      "small": [],
@@ -590,7 +590,7 @@
    },
    "guild": {
     "open": true,
-    "ms": 1334,
+    "ms": 1300,
     "ui": {
      "buttons": 17,
      "small": [],
@@ -611,7 +611,7 @@
    },
    "stats": {
     "open": true,
-    "ms": 1327,
+    "ms": 1333,
     "ui": {
      "buttons": 31,
      "small": [],
@@ -632,12 +632,12 @@
    },
    "options": {
     "open": true,
-    "ms": 1317,
+    "ms": 1282,
     "ui": {
      "buttons": 43,
      "small": [
       "Niv. 153 184x24",
-      "323,8 Qi 94x25",
+      "323,7 Qi 88x23",
       "3,8 K 68x23",
       "⤡ 30x36"
      ],
@@ -653,15 +653,16 @@
      "tinyN": 0
     },
     "ov": {
-     "count": 1,
+     "count": 2,
      "list": [
-      "#next-action «›Tout récupérer (28)2,6 K gemmes et 27 autres réco»"
+      "#next-action «›Tout récupérer (29)2,7 K gemmes et 28 autres réco»",
+      ".lb-bubble «Butin épique ! Fusion 1/5»"
      ],
      "overlaps": []
     }
    }
   },
-  "mem": 137,
+  "mem": 142,
   "errors": []
  },
  "1920x1080": {
@@ -670,7 +671,7 @@
     "buttons": 27,
     "small": [
      "Niv. 153 229x30",
-     "323,6 Qi 116x29",
+     "323,6 Qi 117x30",
      "3,7 K 83x28"
     ],
     "smallN": 3,
@@ -683,10 +684,9 @@
     "tinyN": 0
    },
    "ov": {
-    "count": 2,
+    "count": 1,
     "list": [
-     "#next-action «›Tout récupérer (28)2,6 K gemmes et 27 autres réco»",
-     ".lb-bubble «Butin ! Touche le coffre pour trier»"
+     "#next-action «›Tout récupérer (29)2,7 K gemmes et 28 autres réco»"
     ],
     "overlaps": []
    }
@@ -694,7 +694,7 @@
   "tabs": {
    "inventory": {
     "open": true,
-    "ms": 1504,
+    "ms": 1350,
     "ui": {
      "buttons": 53,
      "small": [],
@@ -715,7 +715,7 @@
    },
    "upgrades": {
     "open": true,
-    "ms": 1350,
+    "ms": 1315,
     "ui": {
      "buttons": 36,
      "small": [
@@ -738,7 +738,7 @@
    },
    "skills": {
     "open": true,
-    "ms": 1437,
+    "ms": 1328,
     "ui": {
      "buttons": 33,
      "small": [],
@@ -759,7 +759,7 @@
    },
    "tree": {
     "open": true,
-    "ms": 1385,
+    "ms": 1338,
     "ui": {
      "buttons": 29,
      "small": [
@@ -782,7 +782,7 @@
    },
    "forge": {
     "open": true,
-    "ms": 1396,
+    "ms": 1362,
     "ui": {
      "buttons": 25,
      "small": [],
@@ -803,7 +803,7 @@
    },
    "companions": {
     "open": true,
-    "ms": 1311,
+    "ms": 1342,
     "ui": {
      "buttons": 43,
      "small": [
@@ -829,7 +829,7 @@
    },
    "camp": {
     "open": true,
-    "ms": 1372,
+    "ms": 1350,
     "ui": {
      "buttons": 41,
      "small": [
@@ -857,7 +857,7 @@
    },
    "expeditions": {
     "open": true,
-    "ms": 1335,
+    "ms": 1310,
     "ui": {
      "buttons": 23,
      "small": [],
@@ -878,7 +878,7 @@
    },
    "campaign": {
     "open": true,
-    "ms": 1383,
+    "ms": 1347,
     "ui": {
      "buttons": 55,
      "small": [],
@@ -905,7 +905,7 @@
    },
    "dungeons": {
     "open": true,
-    "ms": 1404,
+    "ms": 1389,
     "ui": {
      "buttons": 19,
      "small": [],
@@ -928,7 +928,7 @@
    },
    "arena": {
     "open": true,
-    "ms": 2016,
+    "ms": 1345,
     "ui": {
      "buttons": 31,
      "small": [],
@@ -954,7 +954,7 @@
    },
    "tower": {
     "open": true,
-    "ms": 1443,
+    "ms": 1381,
     "ui": {
      "buttons": 20,
      "small": [],
@@ -975,7 +975,7 @@
    },
    "event": {
     "open": true,
-    "ms": 1354,
+    "ms": 1360,
     "ui": {
      "buttons": 21,
      "small": [],
@@ -996,7 +996,7 @@
    },
    "summon": {
     "open": true,
-    "ms": 1331,
+    "ms": 1314,
     "ui": {
      "buttons": 38,
      "small": [
@@ -1023,7 +1023,7 @@
    },
    "shop": {
     "open": true,
-    "ms": 1535,
+    "ms": 1409,
     "ui": {
      "buttons": 24,
      "small": [],
@@ -1047,7 +1047,7 @@
    },
    "daybook": {
     "open": true,
-    "ms": 1442,
+    "ms": 1413,
     "ui": {
      "buttons": 36,
      "small": [],
@@ -1095,21 +1095,18 @@
    },
    "encyclopedia": {
     "open": true,
-    "ms": 1351,
+    "ms": 1416,
     "ui": {
-     "buttons": 75,
+     "buttons": 76,
      "small": [],
      "smallN": 0,
      "off": [],
      "covered": [
-      "??? ⟵ m-btn-gold auto ready «Récupérer»",
-      "??? ⟵ m-btn-gold auto ready «Récupérer»",
-      "??? ⟵ m-btn-gold auto ready «Récupérer»",
-      "??? ⟵  «Héros0 objet✦ 152▲\n      »",
-      "??? ⟵  «Héros0 objet✦ 152▲\n      »",
+      "??? ⟵  «Équipe»",
+      "??? ⟵  «Invocation»",
       "??? ⟵  «Héros0 objet✦ 152▲\n      »"
      ],
-     "coveredN": 6,
+     "coveredN": 3,
      "clipped": [],
      "clippedN": 0,
      "tinyText": [],
@@ -1123,7 +1120,7 @@
    },
    "looks": {
     "open": true,
-    "ms": 1399,
+    "ms": 1344,
     "ui": {
      "buttons": 68,
      "small": [
@@ -1203,7 +1200,7 @@
    },
    "boss": {
     "open": true,
-    "ms": 1477,
+    "ms": 1401,
     "ui": {
      "buttons": 36,
      "small": [],
@@ -1226,7 +1223,7 @@
    },
    "ranking": {
     "open": true,
-    "ms": 1413,
+    "ms": 1422,
     "ui": {
      "buttons": 17,
      "small": [],
@@ -1247,7 +1244,7 @@
    },
    "guild": {
     "open": true,
-    "ms": 1474,
+    "ms": 1361,
     "ui": {
      "buttons": 17,
      "small": [],
@@ -1268,7 +1265,7 @@
    },
    "stats": {
     "open": true,
-    "ms": 1416,
+    "ms": 1420,
     "ui": {
      "buttons": 31,
      "small": [],
@@ -1289,12 +1286,12 @@
    },
    "options": {
     "open": true,
-    "ms": 1317,
+    "ms": 1352,
     "ui": {
      "buttons": 49,
      "small": [
       "Niv. 153 229x30",
-      "323,8 Qi 110x28",
+      "323,8 Qi 109x28",
       "3,7 K 83x28"
      ],
      "smallN": 3,
@@ -1315,7 +1312,7 @@
     }
    }
   },
-  "mem": 140,
+  "mem": 139,
   "errors": []
  },
  "390x844": {
@@ -1337,7 +1334,7 @@
    "ov": {
     "count": 1,
     "list": [
-     "#next-action «›Tout récupérer (29)2,6 K gemmes et 28 autres réco»"
+     "#next-action «›Tout récupérer (29)2,7 K gemmes et 28 autres réco»"
     ],
     "overlaps": []
    }
@@ -1345,9 +1342,9 @@
   "tabs": {
    "inventory": {
     "open": true,
-    "ms": 1403,
+    "ms": 1376,
     "ui": {
-     "buttons": 39,
+     "buttons": 38,
      "small": [
       "‹ 28x56",
       "› 28x56"
@@ -1369,7 +1366,7 @@
    },
    "upgrades": {
     "open": true,
-    "ms": 1365,
+    "ms": 1358,
     "ui": {
      "buttons": 30,
      "small": [],
@@ -1393,7 +1390,7 @@
    },
    "skills": {
     "open": true,
-    "ms": 1391,
+    "ms": 1347,
     "ui": {
      "buttons": 29,
      "small": [],
@@ -1419,7 +1416,7 @@
    },
    "tree": {
     "open": true,
-    "ms": 1413,
+    "ms": 1357,
     "ui": {
      "buttons": 28,
      "small": [],
@@ -1443,7 +1440,7 @@
    },
    "forge": {
     "open": true,
-    "ms": 1403,
+    "ms": 1353,
     "ui": {
      "buttons": 19,
      "small": [],
@@ -1464,7 +1461,7 @@
    },
    "companions": {
     "open": true,
-    "ms": 1440,
+    "ms": 1424,
     "ui": {
      "buttons": 31,
      "small": [
@@ -1473,7 +1470,7 @@
      "smallN": 1,
      "off": [],
      "covered": [
-      "Niv. 20 Pyro­mancienne★★★★★🔥 ⟵ active «Équipe»",
+      "Niv. 20! Pyro­mancienne★★★★★🔥 ⟵ active «Équipe»",
       "Niv. 20 Prêtresse★★★★★☀ ⟵  «Choisir la meilleure équi»",
       "Niv. 20! Lancier★★★★★💧 ⟵  «Choisir la meilleure équi»"
      ],
@@ -1491,7 +1488,7 @@
    },
    "camp": {
     "open": true,
-    "ms": 1399,
+    "ms": 1385,
     "ui": {
      "buttons": 24,
      "small": [],
@@ -1516,7 +1513,7 @@
    },
    "expeditions": {
     "open": true,
-    "ms": 1353,
+    "ms": 1356,
     "ui": {
      "buttons": 23,
      "small": [],
@@ -1537,7 +1534,7 @@
    },
    "campaign": {
     "open": true,
-    "ms": 1367,
+    "ms": 1394,
     "ui": {
      "buttons": 55,
      "small": [],
@@ -1575,7 +1572,7 @@
    },
    "dungeons": {
     "open": true,
-    "ms": 1392,
+    "ms": 1380,
     "ui": {
      "buttons": 19,
      "small": [],
@@ -1598,7 +1595,7 @@
    },
    "arena": {
     "open": true,
-    "ms": 1530,
+    "ms": 1517,
     "ui": {
      "buttons": 31,
      "small": [],
@@ -1623,7 +1620,7 @@
    },
    "tower": {
     "open": true,
-    "ms": 1341,
+    "ms": 1354,
     "ui": {
      "buttons": 20,
      "small": [],
@@ -1644,7 +1641,7 @@
    },
    "event": {
     "open": true,
-    "ms": 1351,
+    "ms": 1367,
     "ui": {
      "buttons": 21,
      "small": [],
@@ -1667,7 +1664,7 @@
    },
    "summon": {
     "open": true,
-    "ms": 1371,
+    "ms": 1366,
     "ui": {
      "buttons": 16,
      "small": [],
@@ -1688,7 +1685,7 @@
    },
    "shop": {
     "open": true,
-    "ms": 1441,
+    "ms": 1355,
     "ui": {
      "buttons": 24,
      "small": [],
@@ -1709,7 +1706,7 @@
    },
    "daybook": {
     "open": true,
-    "ms": 1403,
+    "ms": 1396,
     "ui": {
      "buttons": 27,
      "small": [],
@@ -1733,7 +1730,7 @@
    },
    "contracts": {
     "open": true,
-    "ms": 1408,
+    "ms": 1364,
     "ui": {
      "buttons": 40,
      "small": [],
@@ -1756,7 +1753,7 @@
    },
    "encyclopedia": {
     "open": true,
-    "ms": 1552,
+    "ms": 1382,
     "ui": {
      "buttons": 75,
      "small": [
@@ -1783,7 +1780,7 @@
    },
    "looks": {
     "open": true,
-    "ms": 1430,
+    "ms": 1405,
     "ui": {
      "buttons": 31,
      "small": [],
@@ -1811,7 +1808,7 @@
    },
    "boss": {
     "open": true,
-    "ms": 1398,
+    "ms": 1380,
     "ui": {
      "buttons": 29,
      "small": [],
@@ -1839,7 +1836,7 @@
    },
    "ranking": {
     "open": true,
-    "ms": 1381,
+    "ms": 1361,
     "ui": {
      "buttons": 17,
      "small": [],
@@ -1860,7 +1857,7 @@
    },
    "guild": {
     "open": true,
-    "ms": 1371,
+    "ms": 1342,
     "ui": {
      "buttons": 17,
      "small": [],
@@ -1881,7 +1878,7 @@
    },
    "stats": {
     "open": true,
-    "ms": 1388,
+    "ms": 1366,
     "ui": {
      "buttons": 31,
      "small": [],
@@ -1902,7 +1899,7 @@
    },
    "options": {
     "open": true,
-    "ms": 1421,
+    "ms": 1362,
     "ui": {
      "buttons": 28,
      "small": [],
@@ -1924,7 +1921,7 @@
     }
    }
   },
-  "mem": 124,
+  "mem": 154,
   "errors": []
  },
  "360x640": {
@@ -1946,7 +1943,7 @@
    "ov": {
     "count": 1,
     "list": [
-     "#next-action «›Tout récupérer (28)2,6 K gemmes et 27 autres réco»"
+     "#next-action «›Tout récupérer (30)2,7 K gemmes et 29 autres réco»"
     ],
     "overlaps": []
    }
@@ -1954,7 +1951,7 @@
   "tabs": {
    "inventory": {
     "open": true,
-    "ms": 1340,
+    "ms": 1367,
     "ui": {
      "buttons": 39,
      "small": [
@@ -1980,7 +1977,7 @@
    },
    "upgrades": {
     "open": true,
-    "ms": 1355,
+    "ms": 1370,
     "ui": {
      "buttons": 30,
      "small": [],
@@ -2004,7 +2001,7 @@
    },
    "skills": {
     "open": true,
-    "ms": 1309,
+    "ms": 1350,
     "ui": {
      "buttons": 29,
      "small": [],
@@ -2031,7 +2028,7 @@
    },
    "tree": {
     "open": true,
-    "ms": 1345,
+    "ms": 1361,
     "ui": {
      "buttons": 28,
      "small": [],
@@ -2055,7 +2052,7 @@
    },
    "forge": {
     "open": true,
-    "ms": 1356,
+    "ms": 1365,
     "ui": {
      "buttons": 19,
      "small": [],
@@ -2076,7 +2073,7 @@
    },
    "companions": {
     "open": true,
-    "ms": 1363,
+    "ms": 1395,
     "ui": {
      "buttons": 31,
      "small": [
@@ -2106,7 +2103,7 @@
    },
    "camp": {
     "open": true,
-    "ms": 1352,
+    "ms": 1365,
     "ui": {
      "buttons": 24,
      "small": [],
@@ -2134,7 +2131,7 @@
    },
    "expeditions": {
     "open": true,
-    "ms": 1319,
+    "ms": 1330,
     "ui": {
      "buttons": 23,
      "small": [],
@@ -2160,7 +2157,7 @@
    },
    "campaign": {
     "open": true,
-    "ms": 1344,
+    "ms": 1327,
     "ui": {
      "buttons": 55,
      "small": [],
@@ -2191,7 +2188,7 @@
    },
    "dungeons": {
     "open": true,
-    "ms": 1306,
+    "ms": 1368,
     "ui": {
      "buttons": 19,
      "small": [],
@@ -2212,7 +2209,7 @@
    },
    "arena": {
     "open": true,
-    "ms": 1410,
+    "ms": 1481,
     "ui": {
      "buttons": 31,
      "small": [],
@@ -2237,7 +2234,7 @@
    },
    "tower": {
     "open": true,
-    "ms": 1333,
+    "ms": 1351,
     "ui": {
      "buttons": 20,
      "small": [],
@@ -2260,7 +2257,7 @@
    },
    "event": {
     "open": true,
-    "ms": 1348,
+    "ms": 1379,
     "ui": {
      "buttons": 21,
      "small": [],
@@ -2285,17 +2282,14 @@
    },
    "summon": {
     "open": true,
-    "ms": 1356,
+    "ms": 1368,
     "ui": {
      "buttons": 16,
      "small": [],
      "smallN": 0,
      "off": [],
-     "covered": [
-      "Invoquer ×11ticket ⟵  «Héros0✦ 152▲\n      Équipe»",
-      "Invoquer ×101,3 K ⟵  «Héros0✦ 152▲\n      Équipe»"
-     ],
-     "coveredN": 2,
+     "covered": [],
+     "coveredN": 0,
      "clipped": [],
      "clippedN": 0,
      "tinyText": [],
@@ -2309,7 +2303,7 @@
    },
    "shop": {
     "open": true,
-    "ms": 1360,
+    "ms": 1396,
     "ui": {
      "buttons": 24,
      "small": [],
@@ -2332,16 +2326,16 @@
    },
    "daybook": {
     "open": true,
-    "ms": 1327,
+    "ms": 1424,
     "ui": {
      "buttons": 27,
      "small": [],
      "smallN": 0,
      "off": [],
      "covered": [
-      "▸Aujourd'hui ⟵ m-btn-gold «Tout récupérer (25)»",
+      "▸Aujourd'hui ⟵ m-btn-gold «Tout récupérer (26)»",
       "▸Missions2 ⟵  «Invocation»",
-      "▸Journalières4 ⟵  «Héros0✦ 152▲\n      Équipe»"
+      "▸Journalières5 ⟵  «Héros0✦ 152▲\n      Équipe»"
      ],
      "coveredN": 3,
      "clipped": [],
@@ -2357,14 +2351,14 @@
    },
    "contracts": {
     "open": true,
-    "ms": 1310,
+    "ms": 1374,
     "ui": {
      "buttons": 40,
      "small": [],
      "smallN": 0,
      "off": [],
      "covered": [
-      "▸Aujourd'hui ⟵ m-btn-gold «Tout récupérer (25)»",
+      "▸Aujourd'hui ⟵ m-btn-gold «Tout récupérer (26)»",
       "▾Missions2 ⟵  «Invocation»"
      ],
      "coveredN": 2,
@@ -2381,18 +2375,18 @@
    },
    "encyclopedia": {
     "open": true,
-    "ms": 1332,
+    "ms": 1397,
     "ui": {
-     "buttons": 76,
+     "buttons": 75,
      "small": [
       "Collections 89x23"
      ],
      "smallN": 1,
      "off": [],
      "covered": [
-      "Équipements ⟵ m-btn m-btn-gold primary-go «Combattre pour découvrir »",
-      "Compagnons et familiers ⟵ m-btn m-btn-gold primary-go «Combattre pour découvrir »",
-      "Musée ⟵ m-btn m-btn-gold primary-go «Combattre pour découvrir »",
+      "Équipements ⟵ m-btn-gold auto ready «Récupérer»",
+      "Compagnons et familiers ⟵ m-btn-gold auto ready «Récupérer»",
+      "Musée ⟵ m-btn-gold auto ready «Récupérer»",
       "Panthéon ⟵  «Invocation»"
      ],
      "coveredN": 4,
@@ -2409,7 +2403,7 @@
    },
    "looks": {
     "open": true,
-    "ms": 1352,
+    "ms": 1381,
     "ui": {
      "buttons": 31,
      "small": [],
@@ -2434,7 +2428,7 @@
    },
    "boss": {
     "open": true,
-    "ms": 1359,
+    "ms": 1364,
     "ui": {
      "buttons": 29,
      "small": [],
@@ -2459,7 +2453,7 @@
    },
    "ranking": {
     "open": true,
-    "ms": 1367,
+    "ms": 1389,
     "ui": {
      "buttons": 17,
      "small": [],
@@ -2480,7 +2474,7 @@
    },
    "guild": {
     "open": true,
-    "ms": 1359,
+    "ms": 1356,
     "ui": {
      "buttons": 17,
      "small": [],
@@ -2501,7 +2495,7 @@
    },
    "stats": {
     "open": true,
-    "ms": 1347,
+    "ms": 1334,
     "ui": {
      "buttons": 31,
      "small": [],
@@ -2524,7 +2518,7 @@
    },
    "options": {
     "open": true,
-    "ms": 1343,
+    "ms": 1349,
     "ui": {
      "buttons": 28,
      "small": [],
@@ -2544,7 +2538,7 @@
     }
    }
   },
-  "mem": 114,
+  "mem": 116,
   "errors": []
  }
 }
