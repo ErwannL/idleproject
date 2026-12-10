@@ -12,7 +12,7 @@ for f in sorted(glob.glob(os.path.join(src_dir, '*.webp'))):
     a = np.array(Image.open(f).convert('RGBA')); al = a[..., 3] > 0
     ys, xs = np.nonzero(al); x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max(); bw, bh = x1 - x0 + 1, y1 - y0 + 1
     if id_.startswith('pet_'):
-        side = int(round(max(bw, bh) * 1.10)); cx, cy = (x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2
+        side = int(round(max(bw, bh) * 1.04)); cx, cy = (x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2
         left, top = int(round(cx - side / 2)), int(round(cy - side / 2))
     else:
         # tête : colonnes opaques du haut du dessin (30 %), centre pondéré

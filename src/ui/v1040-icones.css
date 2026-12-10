@@ -13,14 +13,24 @@
 #app#app#app#app#app#app#app.m-phone .mt-ucard .mt-art > img.hd-card { position: static !important; transform: none !important; inset: auto !important;
   width: auto !important; height: 100% !important; max-width: 100% !important; max-height: 100% !important; aspect-ratio: 1;
   object-fit: contain !important; object-position: 50% 100%; image-rendering: pixelated; }
-/* PC : avant, le petit sprite de combat (≈ 40 px de haut dans une carte de 115 px). Le portrait prend toute la hauteur entre
-   l'étiquette « Niv. » et les étoiles : le nom se pose sur le bas du buste, qui s'efface. */
-#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card > .dc-pic:has(> img.hd-card) { margin-bottom: -20px; }
-#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card:has(> .dc-pic > img.hd-card) > .dc-name { position: relative; z-index: 1; text-shadow: 0 0 3px #000, 0 1px 2px #000; }
+/* PC (v10.41) : règle v10.35 « le nom n'est jamais écrit sur le dessin ». Carte = case du portrait, puis le nom (2 lignes au plus, 12 px),
+   puis les étoiles ; « Niv. » reste en coin de la case. Avant : le portrait descendait de 20 px sous le nom, qui le recouvrait. */
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card:not(.locked) { padding: 4px 3px 5px; gap: 3px; }
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card:not(.locked) > .dc-pic { flex: 1 1 0; min-height: 40px; margin: 0; z-index: 0; border-radius: 9px; background: rgba(0, 0, 0, .24); }
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card:not(.locked) > .dc-name { flex: none; display: flex; align-items: center; justify-content: center; position: static; margin: 0;
+  min-height: 26px; width: 100%; font: 800 12px/13px system-ui, sans-serif; letter-spacing: -.2px; text-shadow: none; white-space: normal; text-wrap: balance; }
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card:not(.locked) > .dc-name.long { letter-spacing: -.3px; font-weight: 800; }
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card:not(.locked) > .dc-stars { flex: none; }
 #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card > .dc-pic > img.hd-card { position: absolute; inset: 0; width: 100%; height: 100%;
-  max-width: none; max-height: none; object-fit: contain; object-position: 50% 100%; image-rendering: pixelated; }
+  max-width: none; max-height: none; object-fit: contain; object-position: 50% 50%; image-rendering: pixelated; }
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card > .dc-pic > img.hd-card.bust { object-position: 50% 100%; }
+/* Deux rangées dans la hauteur de la grille (le pourcentage se compte hors remplissage). */
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:not(:has(> :nth-child(15 of .dc-card))) { grid-auto-rows: minmax(108px, calc((100% - 8px) / 2)); }
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:has(> .dc-locks):not(:has(> :nth-child(15 of .dc-card))) { grid-template-rows: repeat(2, minmax(104px, calc((100% - 62px) / 2))) 46px; }
+/* Écran haut : le bandeau « Ton équipe » rend 50 px à la grille pour que les portraits restent grands. */
+@media (min-height: 801px) { #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-team { height: clamp(112px, 10.4vh, 140px); } }
+@media (max-height: 800px) { #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-team { height: 80px; } }
 /* Buste : le bas du dessin s'efface au lieu d'être coupé net. Familier : entier, rien à effacer. */
 #app#app#app#app#app#app#app img.hd-card.bust { -webkit-mask-image: linear-gradient(#000 80%, transparent 100%); mask-image: linear-gradient(#000 80%, transparent 100%); }
-/* PC : « Niv. », « Équipe » et « ! » restent au-dessus du portrait. */
-#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card > .dc-pic:has(> img.hd-card) { z-index: 0; }
+/* PC : « Niv. », « Équipe » et « ! » restent en coin de la case du portrait. */
 #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card > :is(.dc-lv, .dc-in, .dc-bang) { z-index: 2; }
