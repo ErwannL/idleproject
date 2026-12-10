@@ -19,7 +19,7 @@ import { elementBadge } from '../../core/elements.js';
 import { formatStat } from '../../core/format.js';
 import { heroById } from '../../core/heroes.js';
 import { WEAK_GAIN_PCT, upgradeAllHeroWhy, canReforge, canRetype, canTargetReroll, fusableRarities, reforgeCost, retypeCost, targetRerollChoices, targetRerollCost, upgradeGainPct, upgradePreview, upgradeRanking, weakLabel } from '../../core/forge.js';
-import { GEAR_PROFILES, KEEP_AFFIX_LABELS, RECYCLE_MODES, bulkRecycleCandidates, equipAdvice, recycleRules, teamUpgradeFor } from '../../core/inventory.js';
+import { GEAR_PROFILES, KEEP_AFFIX_LABELS, RECYCLE_MODES, bulkRecycleCandidates, equipAdvice, recycleRules, sheetVerdict, teamUpgradeFor } from '../../core/inventory.js';
 import { BIND_MODES } from '../../core/loadouts.js';
 import { itemBase, recycleLevelOf, recycleMaterials, recycleValue } from '../../core/loot.js';
 import { skillLevels } from '../../core/progression.js';
@@ -502,8 +502,10 @@ export function verdict(state, ctx, item, f) {
   }
   if (f.forHero) {
     const pct = ctx.gains?.get(item.id)?.pct ?? 0;
+    const sv = sheetVerdict(state, item, pct); // v10.42 (B-6) : même verdict que le Sceau (héros : jamais « presque sans effet »)
+    if (sv === 'better') return pct > 0.05 ? `<p class="em-verdict good"><b>${e(pctText(pct))}</b> de puissance si tu l'équipes</p>` : '<p class="em-verdict good"><b>Meilleur : de meilleurs bonus</b></p>';
     return pct < -5 ? `<p class="em-verdict bad">Bien moins bon que ton objet porté (${e(pctText(pct))})</p>`
-      : `<p class="em-verdict ${pct > 0.05 ? 'good' : 'muted'}"><b>${e(pctText(pct))}</b> de puissance si tu l'équipes</p>`;
+      : `<p class="em-verdict muted"><b>${e(pctText(pct))}</b> de puissance si tu l'équipes</p>`;
   }
   const better = teamUpgradeFor(state, item);
   return `<p class="em-verdict ${better ? 'good' : 'muted'}">${better ? `Meilleur pour ${e(companionById(better)?.name ?? '')}` : `Pour : ${e(item.cls ? classLabel(item.cls) : weaponClass(item.baseId)?.name ?? '')}`}</p>`;
@@ -534,7 +536,7 @@ function itemSheet(ui, state, ctx) {
   // v10.13.1 (§ 1) : grande case 84 px (cadre de rareté, « +3 » dessus), nom, pastilles rareté et place, « Renfort +3 / 13 », cadenas ;
   // l'étiquette « Objet dépassé » et « Trouver mieux » sous l'en-tête quand le renfort n'apporte presque rien (l'action `find-better` existe déjà).
   let weak = false;
-  if (!early && !wearer && !pv.atMax && !flags.first) { const g = upgradeGainPct(pv); weak = g !== null && g < WEAK_GAIN_PCT; }
+  if (!early && !wearer && !pv.atMax && !flags.first && !flags.better) { const g = upgradeGainPct(pv); weak = g !== null && g < WEAK_GAIN_PCT; }
   flags.weak = weak; // v10.33 (D.5) : « Presque sans effet » déjà dit par l'étiquette : pas de 2e message
   const oldTag = weak ? `<div class="em-old" role="note"><b>${e(weakLabel(state, item))}</b></div>` : ''; // v10.42 : « Trouver mieux › » est dans le « ⋯ »
   const head = `<div class="em-top em-swipe">${nav}<div class="em-head">${mTile(item, { size: 96, plus: ups ? `+${ups}` : '' })}
