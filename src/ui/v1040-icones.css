@@ -59,3 +59,9 @@
 }
 /* Fenêtre étroite (4 colonnes, la grille défile avec fondu) : cartes plus hautes, dessins lisibles. */
 @container mframe (max-width: 779px) { #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:not(:has(> :nth-child(15 of .dc-card))) { grid-template-rows: none; grid-auto-rows: 136px; } }
+
+/* Fenêtre étroite (≈ 1116 px) : le bouton doré « Équiper la meilleure équipe » se réduisait sous son texte et recouvrait « Ton équipe ».
+   Il garde la largeur de son texte (12 px au moins) et passe à la ligne s'il n'y a pas la place. */
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-team-head > .dc-team-best { min-width: max-content; }
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold { white-space: nowrap; }
+@container mframe (max-width: 779px) { #app#app#app#app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head { flex-wrap: wrap; } }
