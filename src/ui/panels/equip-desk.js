@@ -17,7 +17,7 @@ import { elementBadge, unitElement } from '../../core/elements.js';
 import { formatStat } from '../../core/format.js';
 import { WEAK_GAIN_PCT, canReforge, canRetype, canTargetReroll, reforgeCost, retypeCost, targetRerollChoices, targetRerollCost, upgradeGainPct, upgradePreview, weakLabel } from '../../core/forge.js';
 import { heroById } from '../../core/heroes.js';
-import { KEEP_AFFIX_LABELS, isUpgrade } from '../../core/inventory.js';
+import { KEEP_AFFIX_LABELS, equipAdvice } from '../../core/inventory.js';
 import { xpForLevel } from '../../core/level.js';
 import { itemBase, recycleLevelOf, recycleMaterials, recycleValue } from '../../core/loot.js';
 import { setById, setCounts } from '../../core/sets.js';
@@ -201,7 +201,7 @@ function itemDetail(ui, state, ctx) {
   const worn = heroWorn || Boolean(wearer);
   const wearUnit = wearer ? companionById(wearer) : null;
   const forHero = !wearer && canEquip(state, item);
-  const flags = { heroWorn, wearUnit, forHero, better: !worn && forHero && isUpgrade(state, item) }; // v10.19 (6.1)
+  const flags = { heroWorn, wearUnit, forHero, better: !worn && forHero && equipAdvice(state, item).who === 'hero' }; // v10.19 (6.1)
   const early = Boolean(ctx.early);
   const mode = early ? 'equip' : ['up', 'reforge', 'equip'].includes(v.itemTab) ? v.itemTab : worn ? 'up' : 'equip';
   const pv = wearer ? gearUpgradePreview(state, item, skillKillGold(state)) : upgradePreview(state, item);

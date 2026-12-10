@@ -370,6 +370,14 @@ export function equipAdvice(state, item, balance = BALANCE, current = computeHer
   return unitId ? { who: 'unit', unitId, forHero } : { who: null, unitId: null, forHero };
 }
 
+// v10.42 (B-6) : verdict de la fiche (bandeau PC, drapeau « meilleur » du téléphone) tiré d'equipAdvice, jamais du seul pourcentage :
+// 'better' ssi le Sceau dirait « équipe-le » pour le héros ; sinon 'worse' / 'same' (selon `pct`), ou 'unit' / 'none' si le héros ne peut pas le porter.
+export function sheetVerdict(state, item, pct = 0, adv = equipAdvice(state, item)) {
+  if (adv.who === 'hero') return 'better';
+  if (!adv.forHero) return adv.who === 'unit' ? 'unit' : 'none';
+  return pct < -0.05 ? 'worse' : 'same';
+}
+
 // « Équiper le meilleur » (étape 3) : équipe, une pièce à la fois, l'objet du sac qui améliore le plus le
 // héros (même bilan qu'isUpgrade), jusqu'à ce qu'aucun objet du sac ne soit meilleur. Renvoie le nombre d'objets équipés.
 // v9.5.2 (2.1) : trois profils d'équipement. Attaque : dégâts d'abord ; Survie : PV effectifs d'abord ; Fortune : or et

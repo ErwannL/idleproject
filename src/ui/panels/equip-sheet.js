@@ -15,7 +15,7 @@ import { bestGearFor, canEquip as unitCanEquip, classLabel, gearScore, gearStats
 import { canAfford, skillUpgradeCost } from '../../core/progression.js';
 import { formatStat } from '../../core/format.js';
 import { WEAK_GAIN_PCT, canReforge, canTargetReroll, targetRerollChoices, targetRerollCost, upgradeGainPct, upgradePreview, weakLabel } from '../../core/forge.js';
-import { KEEP_AFFIX_LABELS, activeMajor, equipAdvice, teamUpgradeFor } from '../../core/inventory.js';
+import { KEEP_AFFIX_LABELS, activeMajor, equipAdvice, sheetVerdict, teamUpgradeFor } from '../../core/inventory.js';
 import { itemBase, rarityById, recycleLevelOf, recycleMaterials, recycleValue } from '../../core/loot.js';
 import { setById, setCounts } from '../../core/sets.js';
 import { withInherited } from '../../core/forge.js';
@@ -391,10 +391,12 @@ export function itemPopup(ui, state, { item, gains }) {
   const pct = gains?.get(item.id)?.pct ?? 0;
   const main = Object.entries(item.stats ?? {}).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
   const what = main ? `${HERO_SLOTS[hslot] ?? 'Objet'} : ${formatStat(main[0], main[1], true)} ${STAT_LABELS[main[0]].toLowerCase()}${(item.affixes ?? []).length ? `, et ${item.affixes.length} effet${item.affixes.length > 1 ? 's' : ''} en plus` : ''}.` : (base.name ?? '');
+  const sv = sheetVerdict(state, item, pct); // v10.42 (B-6) : même verdict que le Sceau
   const verdict = !forHero ? `<div class="ip-verdict muted">Pour : ${escapeHtml(item.cls ? classLabel(item.cls) : weaponClass(item.baseId)?.name ?? classLabel(itemClass(state, item)))}</div>`
-    : pct > 0.05 ? `<div class="ip-verdict good"><img class="px" src="assets/ui/art106/verdict_up.png" alt="">Meilleur : <b class="num">${pctText(pct)}</b> de puissance</div>`
-    : pct >= -0.05 ? '<div class="ip-verdict muted">Presque pareil que l\'objet porté</div>'
-    : `<div class="ip-verdict bad"><img class="px" src="assets/ui/art106/verdict_down.png" alt="">Moins bon que ${femSlot(hslot) ? 'celle' : 'celui'} que tu portes (${pctText(pct)})</div>`;
+    : sv === 'better' && pct > 0.05 ? `<div class="ip-verdict good"><img class="px" src="assets/ui/art106/verdict_up.png" alt="">Meilleur : <b class="num">${pctText(pct)}</b> de puissance</div>`
+    : sv === 'better' ? '<div class="ip-verdict good"><img class="px" src="assets/ui/art106/verdict_up.png" alt="">Meilleur : de meilleurs bonus</div>'
+    : sv === 'worse' ? `<div class="ip-verdict bad"><img class="px" src="assets/ui/art106/verdict_down.png" alt="">Moins bon que ${femSlot(hslot) ? 'celle' : 'celui'} que tu portes (${pctText(pct)})</div>`
+    : '<div class="ip-verdict muted">Presque pareil que l\'objet porté</div>';
   const rows = forHero ? compareRows(state, item) : '';
   const mats = recycleMaterials(item);
   return `<div class="eq-itempop r-${item.rarity}" role="dialog" aria-label="${escapeHtml(item.name)}" data-pop-for="${item.id}">
@@ -402,7 +404,7 @@ export function itemPopup(ui, state, { item, gains }) {
     <div class="ip-head"><span class="ip-art r-${item.rarity}"><img class="px" src="${itemPic(item, 104)}" alt=""></span>
       <span class="ip-id"><b class="r-${item.rarity} rarity-text">${escapeHtml(item.name)}${item.upgrades ? ` +${item.upgrades}` : ''}</b><small>${rarityLabel(item.rarity)} · niv. ${item.level}</small><span class="ip-what">${escapeHtml(what)}</span></span></div>
     ${verdict}${rows ? `<div class="eq-rows ip-rows"><div class="ip-rows-head"><span>porté</span><i>→</i><span>celui-ci</span></div>${rows}</div>` : ''}
-    <div class="ip-actions">${forHero ? `<button class="btn${pct > 0.05 ? ' btn-gold' : ''}" data-action="equip" data-id="${item.id}">Équiper</button>` : ''}
+    <div class="ip-actions">${forHero ? `<button class="btn${sv === 'better' ? ' btn-gold' : ''}" data-action="equip" data-id="${item.id}">Équiper</button>` : ''}
       <button class="btn" data-action="forge-go" data-value="upgrade">Renforcer</button>
       <button class="btn" data-action="recycle" data-id="${item.id}" ${item.locked ? 'disabled' : ''}>Recycler +${formatNumber(recycleValue(item, BALANCE, recycleLevelOf(state)))} ${coin()}${mats.shards ? ` +${mats.shards} ${shard()}` : ''}</button></div></div>`;
 }

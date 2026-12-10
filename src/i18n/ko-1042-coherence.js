@@ -2,3 +2,4 @@
 export const EXACT_1042_COH = {
   'Place libre : équipe-le.': '빈 자리예요. 장착해 보세요.',
 };
+EXACT_1042_COH['Meilleur : de meilleurs bonus'] = '더 좋음: 보너스가 더 좋아요';

@@ -3,7 +3,7 @@
 
 /* ── B-12 : « ✦ 152 » et la flèche verte sortent de l'icône Héros (comme les ★ des autres onglets) ──
    La flèche ▲ prend la place d'une ★ (en haut à droite de l'icône), la pastille « ✦ 152 » passe entièrement au-dessus du bouton. */
-#app#app#app#app#app#app#app.m-phone #tabs > button > .badge-better { left: calc(50% + 12px) !important; right: auto !important; top: 3px !important; z-index: 3; }
+#app#app#app#app#app#app#app.m-phone #tabs > button > .badge-better { left: calc(50% + 14px) !important; right: auto !important; top: 3px !important; z-index: 3; }
 #app#app#app#app#app#app#app.m-phone #tabs > button > .nav-pts { top: -19px !important; right: 0 !important; left: auto !important; z-index: 3; }
 #app#app#app#app#app#app#app:not(.m-phone) #tabs > button > .badge-better { left: calc(50% + 17px) !important; right: auto !important; top: 2px !important; z-index: 3; }
 

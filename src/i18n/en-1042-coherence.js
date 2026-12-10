@@ -2,3 +2,4 @@
 export const EXACT_1042_COH = {
   'Place libre : équipe-le.': 'Free slot: equip it.',
 };
+EXACT_1042_COH['Meilleur : de meilleurs bonus'] = 'Better: better bonuses';

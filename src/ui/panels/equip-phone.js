@@ -19,7 +19,7 @@ import { elementBadge } from '../../core/elements.js';
 import { formatStat } from '../../core/format.js';
 import { heroById } from '../../core/heroes.js';
 import { WEAK_GAIN_PCT, upgradeAllHeroWhy, canReforge, canRetype, canTargetReroll, fusableRarities, reforgeCost, retypeCost, targetRerollChoices, targetRerollCost, upgradeGainPct, upgradePreview, upgradeRanking, weakLabel } from '../../core/forge.js';
-import { GEAR_PROFILES, KEEP_AFFIX_LABELS, RECYCLE_MODES, bulkRecycleCandidates, equipAdvice, isUpgrade, recycleRules, teamUpgradeFor } from '../../core/inventory.js';
+import { GEAR_PROFILES, KEEP_AFFIX_LABELS, RECYCLE_MODES, bulkRecycleCandidates, equipAdvice, recycleRules, teamUpgradeFor } from '../../core/inventory.js';
 import { BIND_MODES } from '../../core/loadouts.js';
 import { itemBase, recycleLevelOf, recycleMaterials, recycleValue } from '../../core/loot.js';
 import { skillLevels } from '../../core/progression.js';
@@ -519,7 +519,7 @@ function itemSheet(ui, state, ctx) {
   const worn = heroWorn || Boolean(wearer);
   const wearUnit = wearer ? companionById(wearer) : null;
   const forHero = !wearer && canEquip(state, item);
-  const flags = { heroWorn, wearUnit, forHero, better: !worn && forHero && isUpgrade(state, item) }; // v10.19 (6.1)
+  const flags = { heroWorn, wearUnit, forHero, better: !worn && forHero && equipAdvice(state, item).who === 'hero' }; // v10.19 (6.1) ; v10.42 : même verdict que le Sceau
   // v10.29.0 (D) : téléphone, tutoriel du 1er objet (« tuto-item ») : pas de « Presque sans effet » ni « 0 % » ni « Trouver mieux » ;
   // la fiche dit seulement « Ton premier objet : équipe-le ! ».
   flags.first = Boolean(ui.root?.classList?.contains('m-phone')) && !worn && forHero && (state.records?.equips ?? 0) < 1 && (state.records?.bossesDefeated ?? 0) < 3;

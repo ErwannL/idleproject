@@ -5,8 +5,8 @@ import { readFileSync } from 'node:fs';
 import { createNewState } from '../src/core/state.js';
 import { nextAction } from '../src/core/guide.js';
 import { makeItem } from '../src/core/loot.js';
-import { equipAdvice, isUpgrade, teamUpgradeFor } from '../src/core/inventory.js';
-import { ITEM_BASES, RARITIES } from '../src/data/items.js';
+import { equipAdvice, heroGains, isUpgrade, sheetVerdict, teamUpgradeFor } from '../src/core/inventory.js';
+import { ITEM_BASES, RARITIES, heroSlot } from '../src/data/items.js';
 import { COMPANIONS } from '../src/data/companions.js';
 import { GEAR_CLASSES, gearClassOf } from '../src/data/companion-gear.js';
 import { WEAPON_FX, weaponFx } from '../src/data/weapon-fx.js';
@@ -50,6 +50,27 @@ test('B-6 : 40 objets au hasard (plus de 20), le Sceau et la fiche disent la mê
   }
   assert.equal(hero + unit + none, 40);
   assert.ok(unit > 0 && hero > 0 && eq > 0, `les trois cas sont couverts (héros ${hero}, compagnon ${unit}, Sceau équiper ${eq})`);
+});
+
+test('B-6 : le verdict de la fiche (sheetVerdict, utilisé par le bandeau PC et le téléphone) = le conseil du Sceau, places libres et occupées', () => {
+  let occupied = 0, empty = 0, better = 0;
+  for (let n = 0; n < 60; n++) {
+    const s = teamState();
+    const item = makeItem(s, pick(ITEM_BASES).id, pick(['common', 'rare', 'epic', 'legendary']), 1 + Math.floor(rnd() * 40));
+    const slot = heroSlot(item);
+    if (n % 2) { const w = makeItem(s, pick(ITEM_BASES).id, pick(['common', 'rare', 'epic']), 1 + Math.floor(rnd() * 20)); s.equipment[slot] = { ...w, slot }; occupied++; } else { s.equipment[slot] = null; empty++; }
+    s.inventory = [item];
+    const g = heroGains(s).get(item.id);
+    if (!g) continue; // objet que le héros ne peut pas porter : couvert par le test précédent
+    const v = sheetVerdict(s, item, g.pct);
+    const a = nextAction(s, { claims: [] });
+    const sceauSaysHero = a.id === 'equip' && a.action === 'equip-best';
+    assert.equal(v === 'better', equipAdvice(s, item).who === 'hero', `${item.name} : bandeau ${v}`);
+    if (v === 'better') better++;
+    if (v !== 'better') assert.ok(!sceauSaysHero, `${item.name} : bandeau « ${v} » mais le Sceau dit équipe-le`);
+    if (sceauSaysHero) assert.equal(v, 'better', `${item.name} : le Sceau dit équipe-le mais le bandeau dit ${v}`);
+  }
+  assert.ok(occupied >= 20 && empty >= 20 && better > 0);
 });
 
 test('B-6 : un objet pour un compagnon dont le héros ne veut pas : le Sceau nomme le compagnon, la fiche aussi (jamais « Rien ne change » + conseil)', () => {
