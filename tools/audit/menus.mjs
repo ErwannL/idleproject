@@ -23,7 +23,7 @@ for (const sz of sizes) {
     const t0 = Date.now();
     await p.evaluate((t) => { try { __idle.ui.openTab(t, t === 'event' ? { eventDoors: true } : null); } catch (e) { window.__err = String(e); } }, t);
     await p.waitForTimeout(900); await close(); await p.waitForTimeout(300);
-    const open = await p.evaluate((t) => __idle.ui.tab === t, t);
+    const open = await p.evaluate((t) => __idle.ui.tab === (t === 'contracts' ? 'daybook' : t), t); // « contracts » n'est plus un onglet : openTab le renvoie vers Objectifs (daybook), partie « Plus tard » (v10.16)
     if (!open) { r.tabs[t] = { open: false }; continue; }
     await p.screenshot({ path: `${dir}/${t}.png` });
     r.tabs[t] = { open: true, ms: Date.now() - t0, ui: await p.evaluate(uiProbe), ov: await p.evaluate(overlapProbe) };

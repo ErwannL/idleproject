@@ -49,3 +49,23 @@
 /* Le bouton doré a sa propre taille de texte (18 px) : on la ramène quand les 2 boutons sont côte à côte. */
 #app#app#app.m-phone .mt-actions:has(> :nth-child(2)) > :is(.m-btn, .m-btn-gold), #app#app#app.m-phone .mt-actions:has(> :nth-child(2)) > :is(.m-btn, .m-btn-gold) > span { font-size: 14px !important; }
 @media (max-width: 370px) { #app#app#app.m-phone .mt-actions:has(> :nth-child(2)) > :is(.m-btn, .m-btn-gold), #app#app#app.m-phone .mt-actions:has(> :nth-child(2)) > :is(.m-btn, .m-btn-gold) > span { font-size: 13px !important; } }
+
+/* v10.42 (audit v10.41, C) : téléphone à faible hauteur (360×640) : la bande « Ton équipe » (150 px) + titre + filtres remplissaient la
+   fenêtre (276 px) ; aucune carte n'était visible et les puces du bas étaient estompées par le bord. Bande compacte : pastille du niveau
+   d'équipe et puissance sur une seule rangée en haut (plus de chevauchement avec les « ! »), personnages plus petits, filtres de 38 px. */
+@media (max-height: 700px) {
+  #app#app.m-phone .mt-team { height: 92px; margin-bottom: 6px; }
+  #app#app.m-phone .mt-team .mt-bu-btn :is(img, canvas) { transform: none; }
+  #app#app.m-phone .mt-team .mt-team-lbl { display: none; }
+  #app#app.m-phone .mt-team .mt-tlv-pill, #app#app.m-phone .mt-team .mt-tlv-pill.pet { top: 5px; left: 8px; right: auto; transform: none; }
+  #app#app.m-phone .mt-team .mt-team-pw { top: 5px; right: 8px; }
+  #app#app.m-phone .mt-team .mt-units { top: 33px; bottom: 1px; }
+  #app#app.m-phone .mt-team .mt-bu-btn { height: 46px; }
+  #app#app.m-phone .mt-team .mt-bu.empty .mt-bu-btn { width: 32px; height: 32px; margin-bottom: 2px; font-size: 20px; }
+  #app#app.m-phone .mt-team .mt-rank { font-size: 10px; }
+  #app#app.m-phone .mt-comp > .m-title { margin-bottom: 4px; }
+  #app#app.m-phone .mt-comp > .m-title .m-title-in { padding-block: 0; }
+  #app#app.m-phone .mt-comp > .m-title b { font-size: 16px; }
+  #app#app.m-phone .mt-filters { margin-bottom: 6px; }
+  #app#app.m-phone .mt-filters .m-mode, #app#app.m-phone .mt-filters .m-btn { height: 34px; min-height: 34px; }
+}
