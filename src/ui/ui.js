@@ -48,6 +48,7 @@ import { KEY_LABELS, boostKeys, cycleSub, focusables, installShortcuts, keyConfl
 import { installHoldToRepeat, selectorFor, holdFiredRecently } from './hold.js';
 import { installTips } from './tip.js';
 import { playSummonReveal } from './summon-fx.js';
+import { TOAST_MS, pushRewardToast } from '../core/reward-toasts.js'; // v10.42 (B-7)
 import { bossWarningPlan, showBossWarning } from './boss-warning.js'; // v9.1.9
 import { AnnounceQueue, PORTAL_MS, MOMENT_MS } from './announce-queue.js'; // v10.16
 import { playCinematic, stopCinematic } from './cinematic.js'; // v10.16 : « Moment fort » par la file d'annonces
@@ -1151,7 +1152,7 @@ export class UI {
       case 'bag-menu': local(() => { v.bagMenu = !v.bagMenu; }); break;
       case 'inv-view': if (value) markInvUsed(this.state, value); local(() => { v.invView = value || null; }); break;
       case 'apply-build': v.buildSel = Number(value); a.applyLoadout(Number(value)); break; // v9.1.3 : cartes de builds
-      case 'item-tab': this.itemDockPending = true; local(() => { v.itemTab = value; }); break; // v9.1.3 : onglets de la fiche d'objet
+      case 'item-tab': this.itemDockPending = true; local(() => { v.itemTab = value; v.itemMore = null; }); break; // v9.1.3 : onglets de la fiche d'objet ; v10.42 : le « ⋯ » se referme
       case 'fuse-all':
         if (!v.fuseArmed) { local(() => { v.fuseArmed = true; }); clearTimeout(this.fuseTimer); this.fuseTimer = setTimeout(() => { v.fuseArmed = false; this.invalidate(); }, BULK_CONFIRM_MS); break; }
         clearTimeout(this.fuseTimer); v.fuseArmed = false; a.fuseAll(); break;
@@ -3315,14 +3316,36 @@ export class UI {
   }
 
   // v9.3.9 : après « Tout récupérer », tout ce qui a été gagné, en icônes (fermé d'un toucher ou tout seul).
-  showClaimRecap(total, { count = 0, items = 0, left = 0 } = {}) {
-    if (!this.$('modal').classList.contains('hidden')) return;
+  showClaimRecap(total, { count = 0, items = 0, left = 0, modal = true } = {}) {
     const icons = rewardIcons(total, 'rw-big');
     if (!icons && !items) return;
+    // v10.42 (B-7) : un toast d'angle qui s'empile ; la fenêtre seulement pour un nouveau héros ou compagnon, un objet Légendaire
+    // ou mieux, un palier de piste (main.js : recapNeedsModal), ou quand rien ne bloque la vue.
+    if (!modal || !this.$('modal').classList.contains('hidden')) { this.rewardToast({ total, count, items, left }); return; }
     this.openModal(`<div class="claim-recap"><h2 id="modal-title">${img('icon_chest', 'ico20')} ${count} récompense${count > 1 ? 's' : ''} récupérée${count > 1 ? 's' : ''}</h2>
       ${icons}${items ? `<p>+${items} objet${items > 1 ? 's' : ''} dans le sac</p>` : ''}
       ${left ? `<p class="bad">${left} en attente : sac et Réserve pleins</p>` : ''}
       <div class="detail-actions"><button class="btn btn-primary" data-action="close-modal">Super !</button></div></div>`);
+  }
+
+  // v10.42 (B-7) : pile de toasts de récompenses en coin d'écran (3 au plus, regroupés ; core/reward-toasts.js). Toujours au-dessus de
+  // la barre du bas, jamais dessus. Ne bloque aucun clic (pointer-events: none).
+  rewardToast(data) {
+    this.rewardToasts = pushRewardToast(this.rewardToasts ?? [], { group: 'claim', ...data });
+    this.renderRewardToasts();
+    clearTimeout(this.rewardToastTimer);
+    this.rewardToastTimer = setTimeout(() => this.renderRewardToasts(), TOAST_MS + 50);
+  }
+
+  renderRewardToasts() {
+    const now = Date.now();
+    this.rewardToasts = (this.rewardToasts ?? []).filter((t) => now - t.at < TOAST_MS);
+    let box = document.getElementById('reward-toasts');
+    if (!box) { box = document.createElement('div'); box.id = 'reward-toasts'; box.setAttribute('aria-live', 'polite'); (this.root ?? document.body).appendChild(box); }
+    const tabs = document.getElementById('tabs');
+    const top = tabs?.getBoundingClientRect().top;
+    box.style.bottom = `${Math.round(window.innerHeight - (top > 0 ? top : window.innerHeight) + 8)}px`; // au-dessus de la barre du bas
+    box.innerHTML = this.rewardToasts.map((t) => `<div class="rw-toast"><span class="rw-toast-t">${img('icon_chest', 'ico20')} <span>${t.count} récompense${t.count > 1 ? 's' : ''}</span>${t.items ? ` <span>+${t.items} objet${t.items > 1 ? 's' : ''}</span>` : ''}</span>${rewardIcons(t.total)}${t.left ? `<small class="bad">${t.left} en attente : sac plein</small>` : ''}</div>`).join('');
   }
 
   // v10.9 (7 ter) : ouvre l'équipement sur le meilleur objet qui attend (fenêtre de l'objet avec son verdict et « Équiper »).

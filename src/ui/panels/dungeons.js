@@ -20,7 +20,7 @@ import { companionStill } from './expeditions.js';
 import { pageActive } from '../page.js'; // v10.4 : page plein écran
 import { TRAITS, bossTrait } from '../../core/boss-traits.js';
 import { ROLES } from '../../data/synergies.js';
-import { mBtn, mChip, mCost, mTitle } from '../mobile-kit.js'; // v10.12
+import { mBtn, mChip, mTitle } from '../mobile-kit.js'; // v10.12
 const isPhoneUi = () => true; // v10.13 : le PC emploie le même kit (cadre, cartouche, tuiles) que le téléphone ; desk-activities.css lui donne ses tailles
 import { DOORS, DUNGEON_GAIN, bestSweepTarget, dungeonSet, dungeonStars, mainGain, nightmareBest, nightmareOpen, nightmareMult, roman } from '../../core/dungeon-plus.js'; // v10.1 (P3)
 
@@ -207,7 +207,7 @@ function phoneList(state, target) {
   const recId = open.reduce((b, d) => (!b || dungeonStars(state, d.id) < dungeonStars(state, b.id) ? d : b), null)?.id;
   const all = target && state.keys > 0 ? mBtn(`Balayer tout (${state.keys})`, { action: 'sweep-all-ask' }) : '';
   return `<div class="m-frame cb-frame">${mTitle('icon_dungeon', 'Donjons', true)}
-    <div class="m-card dgm-head"><span class="m-costs">${mCost('icon_key', state.keys, 1)}</span><b class="dgm-keys">Clés</b>${all}</div>
+    <div class="m-card dgm-head dgm-head-slim"><span class="dgm-keyico">${img('icon_key')}</span><b class="dgm-keys"><span class="num">${state.keys}</span> clé${state.keys > 1 ? 's' : ''}</b>${all}</div>
     ${DUNGEONS.map((d) => phoneBanner(state, d, d.id === recId)).join('')}</div>`;
 }
 

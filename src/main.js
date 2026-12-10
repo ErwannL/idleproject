@@ -60,7 +60,7 @@ import { activateRush, rushById, upgradeRush , setRushSlot } from './core/rushes
 import { grantReward, rewardText } from './core/rewards.js';
 import { distributeSkillPoints, learnSkill } from './core/skills.js';
 import { generateItem, itemPower, makeItem, rarityById } from './core/loot.js';
-import { SLOTS, STAT_LABELS } from './data/items.js';
+import { RARITIES, SLOTS, STAT_LABELS } from './data/items.js';
 import { applyOfflineRewards, computeOfflineRewards } from './core/offline.js';
 import { Rng } from './core/rng.js';
 import { SAVE_KEY, clearSave, encodeSaveCode, loadGame, parseImport, saveGame, writeImported } from './core/save.js';
@@ -129,6 +129,8 @@ import { playsOnSite } from './ui/panels/options.js';
 import { skillKillGold, upgradeCompanionSkill } from './core/companions.js'; // v9.3.3
 import { equipBestAllGear, equipBestGear, equipGear, recycleGear, unequipGear, unitGear, upgradeAllGear, upgradeAllGearWhy, upgradeGear } from './core/companion-gear.js'; // v9.3.3
 import { bestOpenUpgrade, weakUpgrade, companionToLevel, companionToPlace } from './core/guide.js';
+import { bossTipText, retryHidden } from './core/boss-tip.js'; // v10.42 (B-5)
+import { recapNeedsModal } from './core/reward-toasts.js'; // v10.42 (B-7)
 import { PROLOGUE_HINT, playPrologue } from './ui/prologue.js'; // v9.3.7
 import { recycleUseless } from './core/inventory.js'; // v9.3.4
 import { sortLootBag } from './core/inventory.js'; // v9.7.1 : sac de butin
@@ -675,7 +677,11 @@ const actions = {
     const total = {};
     let n = 0;
     let items = 0;
-    const add = (given) => { if (given) { const { item, ...rest } = given; mergeReward(total, rest); n += 1; } };
+    const unitsBefore = Object.keys(state.companions.owned).length + Object.keys(state.heroes.owned).length; // v10.42 (B-7) : ce qui mérite une vraie fenêtre
+    let trackTier = false;
+    let bestRarity = null;
+    const seeRarity = (r) => { if (r && (!bestRarity || RARITIES.findIndex((x) => x.id === r) > RARITIES.findIndex((x) => x.id === bestRarity))) bestRarity = r; };
+    const add = (given) => { if (given) { const { item, ...rest } = given; mergeReward(total, rest); n += 1; seeRarity(item?.rarity); } };
     // v9.3.9 : plusieurs passes — un palier récupéré (Collections, hauts faits…) peut en ouvrir un autre : « Tout » prend
     // vraiment tout, au lieu de laisser « Récupérer : Collections (6) » juste après le clic.
     for (let pass = 0; pass < 8; pass++) {
@@ -688,7 +694,7 @@ const actions = {
         case 'login': add(claimLogin(state)); break;
         case 'mission': add(claimMission(state, c.period, c.id)); break;
         case 'missionBonus': add(claimMissionBonus(state, c.period)); break;
-        case 'track': add(claimTrackTier(state)); break;
+        case 'track': { const g = claimTrackTier(state); if (g) { add(g); trackTier = true; } break; }
         case 'contract': add(claimContract(state, c.id, rng)); break;
         case 'achievement': { const a = claimAchievement(state, c.id); if (a) add({ gems: a.gems }); break; }
         case 'event': { const g = claimEvent(state, c.id); if (g) { add(g); if (g.item) items += 1; } break; }
@@ -708,7 +714,8 @@ const actions = {
     if (!n) { ui.toast(left ? 'Sac et Réserve pleins : libère de la place pour récupérer les objets.' : 'Rien à récupérer pour le moment.'); return; }
     const text = [rewardText(total, formatNumber), items ? `${items} objet${items > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
     done(true, `Tout récupéré : ${text}${left ? ` (${left} en attente : sac et Réserve pleins)` : ''}`, '#7fd4ff');
-    ui.showClaimRecap?.(total, { count: n, items, left }); // v9.3.9 : récapitulatif en icônes
+    const unitsNow = Object.keys(state.companions.owned).length + Object.keys(state.heroes.owned).length;
+    ui.showClaimRecap?.(total, { count: n, items, left, modal: recapNeedsModal({ newUnits: unitsNow - unitsBefore, bestRarity, trackTier }) }); // v9.3.9 : récapitulatif en icônes ; v10.42 (B-7) : toast, fenêtre seulement pour l'exceptionnel
   },
   // Retour de session (v9.1.0, touche S) : récupérer tout et équiper le meilleur, puis un récapitulatif.
   // v9.1.3 : plus d'achat automatique d'améliorations ni de répartition des points : l'or et les points restent
@@ -1055,6 +1062,7 @@ const actions = {
   retryBoss() {
     const r = state.bossRetry;
     if (!r) return;
+    if (retryHidden(state)) { ui.toast(bossTipText(state), '#ffd35a'); return; } // v10.42 (B-5) : conseil d'abord
     state.bossRetry = null;
     changeStage(state, world, r.stage);
     done(true, 'Le héros retente le boss !', '#ffd35a');

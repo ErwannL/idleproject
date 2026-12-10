@@ -1,0 +1,49 @@
+/* v10.42 (audit v10.41, lot lisibilité) : B-12 pastilles de la barre du bas, J-3 fiche d'objet à mi-hauteur sur téléphone,
+   avant » après en %, rangée de 3 boutons au plus. Téléphone sous #app.m-phone, PC sous #app:not(.m-phone). Aucun texte < 12 px. */
+
+/* ── B-12 : « ✦ 152 » et la flèche verte sortent de l'icône Héros (comme les ★ des autres onglets) ──
+   La flèche ▲ prend la place d'une ★ (en haut à droite de l'icône), la pastille « ✦ 152 » passe entièrement au-dessus du bouton. */
+#app#app#app#app#app#app#app.m-phone #tabs > button > .badge-better { left: calc(50% + 12px) !important; right: auto !important; top: 3px !important; z-index: 3; }
+#app#app#app#app#app#app#app.m-phone #tabs > button > .nav-pts { top: -19px !important; right: 0 !important; left: auto !important; z-index: 3; }
+#app#app#app#app#app#app#app:not(.m-phone) #tabs > button > .badge-better { left: calc(50% + 17px) !important; right: auto !important; top: 2px !important; z-index: 3; }
+
+/* ── J-3 : fiche d'objet, téléphone : mi-hauteur, le combat reste visible au-dessus ── */
+#app#app#app#app#app#app#app.m-phone #panel > #eq-sheet { top: clamp(262px, 40dvh, 480px) !important; border-radius: 20px 20px 0 0 !important; }
+#app#app#app#app#app#app#app.m-phone #panel:has(> #eq-sheet)::before { background: transparent !important; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet > .m-title .m-title-in b { font-size: 18px !important; line-height: 28px; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet:has(.em-sheet-scroll) > .m-sheet-body { padding: 2px 12px 8px !important; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-head { margin: 0 0 6px !important; padding: 5px 8px !important; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-head .m-tile { width: 56px !important; height: 56px !important; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-name { font-size: 17px !important; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-slotnav { height: 24px !important; margin: 0 0 2px !important; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-sheet-scroll { margin: 0 0 6px !important; padding: 6px !important; display: flex; flex-direction: column; gap: 6px; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-sheet-scroll > * { flex: none; margin: 0 !important; }
+
+/* Lignes « avant » après » : valeur, ▲ +12 % en vert ou ▼ −25 % en rouge */
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-ba.em-ba-pct { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; row-gap: 0; font-size: 14px; line-height: 1.35; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-ba.em-ba-pct .em-ba-k { flex: 1 1 72px; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-ba.em-ba-pct .em-d { margin-left: auto; font-style: normal; font-weight: 900; font-size: 13px; white-space: nowrap; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-ba b.down, #app#app#app#app#app#app#app.m-phone #eq-sheet .em-ba .em-d.down { color: #c4262d !important; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-ba .em-d.up { color: #2f7a17 !important; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-panel > .em-loss, #app#app#app#app#app#app#app.m-phone #eq-sheet .em-panel .em-loss { display: none !important; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-panel { display: flex; flex-direction: column; gap: 4px; padding: 0 !important; height: auto !important; max-height: none !important; overflow: visible !important; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-panel:empty { display: none; }
+
+/* Rangée du bas : action principale (dorée), l'autre mode, « ⋯ » : 3 boutons au plus */
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-dock { flex: none !important; position: relative; padding: 0 !important; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-acts { position: relative; display: flex; align-items: stretch; gap: 8px; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-acts > .m-btn-gold { flex: 2 1 0; min-width: 0; height: 52px !important; min-height: 52px; margin: 0 !important; position: static !important; box-shadow: none; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-acts > .m-btn-gold > span { font-size: 20px !important; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-acts > .m-btn:not(.em-ico-btn) { flex: 1 1 0; min-width: 0; height: 52px; min-height: 52px; margin: 0; font-size: 14px; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-acts > .m-btn:not(.em-ico-btn) > span { font-size: 14px; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-acts > .em-ico-btn { flex: none; width: 52px; min-width: 52px; height: 52px; min-height: 52px; margin: 0; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-acts > .em-ico-btn svg { width: 26px; height: 26px; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-acts > .em-menu { position: absolute; right: 0; left: auto; bottom: calc(100% + 6px); top: auto; z-index: 8; width: min(280px, 100%); max-height: 46dvh; overflow-y: auto; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-acts > .em-menu .m-btn { min-height: 44px; font-size: 14px; }
+
+/* ── J-3 : fiche d'objet, PC : même contenu (avant » après en %, rouge si ça baisse) dans la fiche actuelle ── */
+#app#app#app#app#app#app#app:not(.m-phone) .em-ba.em-ba-pct { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+#app#app#app#app#app#app#app:not(.m-phone) .em-ba.em-ba-pct .em-ba-k { flex: 1 1 90px; }
+#app#app#app#app#app#app#app:not(.m-phone) .em-ba.em-ba-pct .em-d { margin-left: auto; font-style: normal; font-weight: 900; font-size: 13px; white-space: nowrap; }
+#app#app#app#app#app#app#app:not(.m-phone) .em-ba b.down, #app#app#app#app#app#app#app:not(.m-phone) .em-ba .em-d.down { color: #ff6a6a; }
+#app#app#app#app#app#app#app:not(.m-phone) .em-ba .em-d.up { color: #7fe0a0; }

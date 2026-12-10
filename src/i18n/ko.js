@@ -581,3 +581,14 @@ PATTERNS.unshift(...patterns1034());
 import { EXACT_1041, patterns1041 } from './ko-1041.js';
 for (const [k, v] of Object.entries(EXACT_1041)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
 { const p = patterns1041(lookup); PATTERNS.unshift(...p.slice(0, 2)); PATTERNS.push(...p.slice(2)); } // « Collections : … » en dernier (après « Collections : palier … »)
+
+// v10.42 (B-6) : verdict d'équipement unique (./ko-1042-coherence.js).
+import { EXACT_1042_COH } from './ko-1042-coherence.js';
+for (const [k, v] of Object.entries(EXACT_1042_COH)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+// v10.42 (lisibilité) : toasts de récompenses et conseil de boss (./ko-1042.js).
+import { EXACT_1042, patterns1042 } from './ko-1042.js';
+for (const [k, v] of Object.entries(EXACT_1042)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+PATTERNS.unshift(...patterns1042());
+// v10.42 (audit lisibilité) : fiche d'objet à mi-hauteur (./ko-1042-audit.js).
+import { EXACT_1042_AUDIT } from './ko-1042-audit.js';
+for (const [k, v] of Object.entries(EXACT_1042_AUDIT)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;

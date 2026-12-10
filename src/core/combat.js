@@ -42,6 +42,7 @@ import { behaviorHitMult, behaviorTakenMult, teamCounters } from './behaviors.js
 import { heroElement } from './companions.js'; // v9.6.1
 import { activeMajor } from './inventory.js'; // v9.6.1
 import { SEALS, grantSeal, needsSeal, worldGate, worldClosed } from './seals.js'; // v9.6.2
+import { recordBossLoss } from './boss-tip.js'; // v10.42 (B-5) : défaites d'affilée contre le même boss
 const ENEMY_WINDUP = 0.25; // v9.1.9 : avance de l'événement « enemyWindup » sur le coup ennemi (s)
 
 const MAX_EVENTS = 300;
@@ -989,7 +990,7 @@ function heroDies(state, world, balance) {
     emit(world, 'dungeonFailed', { earned, id: run.id, difficulty: run.difficulty, room: run.room, bossHpPct });
     return;
   }
-  if (isBossStage(from, balance)) state.bossRetry = { stage: from, power: heroPower(state, balance), ...(Number.isFinite(bossHpPct) ? { hpPct: Math.round(bossHpPct) } : {}) }; // v9.3.5 : vie restante du boss
+  if (isBossStage(from, balance)) { state.bossRetry = { stage: from, power: heroPower(state, balance), ...(Number.isFinite(bossHpPct) ? { hpPct: Math.round(bossHpPct) } : {}) }; recordBossLoss(state, from); } // v9.3.5 : vie restante du boss ; v10.42 : défaites d'affilée
   if (state.stage > 1) state.stage -= 1;
   state.kills = 0;
   emit(world, 'heroDeath', { from, to: state.stage, boss: isBossStage(from, balance) });

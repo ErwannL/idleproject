@@ -66,6 +66,7 @@ import { migrateCompanionGear934, migrateEquipment934 } from './migrations-v934.
 import { migrateEquipmentPlaces938, splitParts938 } from './migrations-v938.js'; // v9.3.8
 import { sanitizeAuroraModes } from './aurora-modes.js'; // v10.22 (3.5)
 import { sanitizeRetour1039 } from './migrations-v1039.js'; // v10.39 (envie de revenir)
+import { sanitizeLisibilite1042 } from './migrations-v1042.js'; // v10.42 (conseil de boss)
 
 // v1 : prototype · v2 (format identique) · v3 : pouvoirs, Renaissance, verrou
 // v4 : niveau, compétences, héros, compagnons, invocation, contrats, événements, matériaux, donjons.
@@ -759,6 +760,7 @@ export function sanitizeState(input, balance = BALANCE, now = Date.now()) {
   if (!state.bastion) delete state.bastion;
   if (raw.auroraModes) state.auroraModes = sanitizeAuroraModes(raw.auroraModes); // v10.22 (3.5) : modes du Festival des Aurores
   sanitizeRetour1039(state, raw); // v10.39 : Chasse intelligente, garantie d'amélioration
+  sanitizeLisibilite1042(state, raw); // v10.42 : conseil de boss après 2 défaites
   return state;
 }
 

@@ -143,3 +143,10 @@ span.dgp-face.ally.off { cursor: default; filter: grayscale(.8); }
 #app#app.page-ui:not(.page-narrow) .dgp-page .pg-side { display: flex; flex-direction: column; gap: 10px; }
 .dgp-page .dgp-help { top: 60px; }
 #app#app.page-ui .dgp-page { background: rgba(8, 12, 24, .94); border-radius: 12px; padding: 8px; }
+
+/* v10.42 (B-11) : carte des clés compacte : « 4 clés » (plus « 4/1 », qui faisait croire à un plafond), une seule ligne. PC et téléphone. */
+#app#app .cb-frame .dgm-head.dgm-head-slim { height: auto; min-height: 0; padding: 8px 12px; gap: 10px; display: flex; align-items: center; justify-content: space-between; }
+#app#app .cb-frame .dgm-head-slim .dgm-keyico { display: inline-flex; width: 32px; height: 32px; flex: 0 0 auto; }
+#app#app .cb-frame .dgm-head-slim .dgm-keyico img { width: 32px; height: 32px; image-rendering: pixelated; }
+#app#app .cb-frame .dgm-head-slim .dgm-keys { flex: 1; font-size: 16px; font-weight: 900; }
+#app#app .cb-frame .dgm-head-slim .m-btn { width: auto; margin: 0; min-height: 40px; }

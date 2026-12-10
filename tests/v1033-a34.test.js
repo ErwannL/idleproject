@@ -38,8 +38,9 @@ test('Équipement : la porte est la Forge (étape 10) ; avant, ni Améliorer, ni
   assert.match(d, /const modes = early \? ''/);
   assert.match(d, /ctx\.early\s*\n?\s*\? \(unit/);
   const p = read('src/ui/panels/equip-phone.js');
-  assert.match(p, /const modes = early \? ''/);
-  assert.match(p, /modes\.length \? mModes/);
+  // v10.42 : la fiche téléphone n'a plus de rangée d'onglets : avant la Forge, ni l'autre mode ni le « ⋯ » (seulement « Équiper »)
+  assert.match(p, /const second = early \|\|/);
+  assert.match(p, /const more = early \|\|/);
 });
 
 test('PC : badge de bonus avec son mot, compteurs avec leur mot dessous, chiffres du héros avec un mot', () => {

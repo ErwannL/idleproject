@@ -75,7 +75,11 @@ test('v10.40 : feuille chargée juste avant v10381-menus.css ; tel1029-lisible.c
   const i = links.indexOf('src/ui/v1040-icones.css');
   assert.ok(i >= 0);
   // v10.41 : la feuille v1041-test-debutant.css se glisse entre les deux (plus récente, donc après)
-  const next = links[i + 1] === 'src/ui/v1041-test-debutant.css' ? links[i + 2] : links[i + 1];
+  // v10.42 : v1042-audit.css vient juste après v1041-test-debutant.css
+  const skip = ['src/ui/v1041-test-debutant.css', 'src/ui/v1042-audit.css'];
+  let j = i + 1;
+  while (skip.includes(links[j])) j += 1;
+  const next = links[j];
   assert.equal(next, 'src/ui/v10381-menus.css');
   assert.equal(links.at(-1), 'src/ui/tel1029-lisible.css');
 });

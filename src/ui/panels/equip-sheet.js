@@ -15,9 +15,10 @@ import { bestGearFor, canEquip as unitCanEquip, classLabel, gearScore, gearStats
 import { canAfford, skillUpgradeCost } from '../../core/progression.js';
 import { formatStat } from '../../core/format.js';
 import { WEAK_GAIN_PCT, canReforge, canTargetReroll, targetRerollChoices, targetRerollCost, upgradeGainPct, upgradePreview, weakLabel } from '../../core/forge.js';
-import { KEEP_AFFIX_LABELS, activeMajor, teamUpgradeFor } from '../../core/inventory.js';
+import { KEEP_AFFIX_LABELS, activeMajor, equipAdvice, teamUpgradeFor } from '../../core/inventory.js';
 import { itemBase, rarityById, recycleLevelOf, recycleMaterials, recycleValue } from '../../core/loot.js';
 import { setById, setCounts } from '../../core/sets.js';
+import { withInherited } from '../../core/forge.js';
 import { computeHeroStats, statsWithItem } from '../../core/stats.js';
 import { STASH_SIZE } from '../../core/stash.js';
 import { slotIconName } from '../../render/pixel.js';
@@ -181,7 +182,7 @@ const shell = (ui, cls, label, body) => `<aside class="eq-sheet ${cls}${ui.view.
 // Lignes « Si tu l'équipes » : seulement ce qui change sur le héros.
 function compareRows(state, item) {
   const cur = computeHeroStats(state);
-  const next = statsWithItem(state, item);
+  const next = statsWithItem(state, withInherited(state, item));
   const row = (label, a, b, fmt, unit = '') => {
     const diff = b - a;
     if (Math.abs(diff) < 0.001) return '';
@@ -198,12 +199,23 @@ function compareRows(state, item) {
 // v10.12 (téléphone) : les mêmes lignes « avant → après », en données : [{ label, a, b, up }] (texte déjà formaté).
 export function compareList(state, item) {
   const cur = computeHeroStats(state);
-  const next = statsWithItem(state, item);
+  const next = statsWithItem(state, withInherited(state, item)); // v10.42 (B-6) : même comparaison qu'isUpgrade (renforts hérités)
   const int = (v) => formatNumber(Math.round(v));
   const defs = [['Dégâts/s', 'dps', int, ''], ['Vie', 'maxHp', int, ''], ['Vitesse', 'attacksPerSecond', (v) => formatDecimal(v, 2), '/s'],
     ['Armure', 'armor', (v) => formatDecimal(v), ' %'], ['Critique', 'critChance', (v) => formatDecimal(v), ' %'], ['Or', 'goldPct', (v) => formatDecimal(v), ' %']];
   return defs.filter(([, k]) => Math.abs(next[k] - cur[k]) >= 0.001)
     .map(([label, k, fmt, unit]) => ({ label, a: `${fmt(cur[k])}${unit}`, b: `${fmt(next[k])}${unit}`, up: next[k] > cur[k] }));
+}
+
+// v10.42 (J-3) : mêmes lignes que compareList, avec en plus la Puissance et la variation relative en % (`pct`), pour « avant → après ▲ +12 % ».
+export function compareListPct(state, item) {
+  const cur = computeHeroStats(state);
+  const next = statsWithItem(state, withInherited(state, item));
+  const int = (v) => formatNumber(Math.round(v));
+  const defs = [['Puissance', 'combatPower', int, ''], ['Dégâts/s', 'dps', int, ''], ['Vie', 'maxHp', int, ''], ['Vitesse', 'attacksPerSecond', (v) => formatDecimal(v, 2), '/s'],
+    ['Armure', 'armor', (v) => formatDecimal(v), ' %'], ['Critique', 'critChance', (v) => formatDecimal(v), ' %'], ['Or', 'goldPct', (v) => formatDecimal(v), ' %']];
+  return defs.filter(([, k]) => Number.isFinite(cur[k]) && Number.isFinite(next[k]) && Math.abs(next[k] - cur[k]) >= 0.001)
+    .map(([label, k, fmt, unit]) => ({ label, a: `${fmt(cur[k])}${unit}`, b: `${fmt(next[k])}${unit}`, up: next[k] > cur[k], pct: cur[k] > 0 ? ((next[k] - cur[k]) / cur[k]) * 100 : null }));
 }
 
 // Fiche d'un objet (porté par le héros, porté par un compagnon, ou dans le sac).
@@ -267,7 +279,7 @@ export function itemSheet(ui, state, ctx) {
   let bagBlock = '';
   if (!worn) {
     const mats = recycleMaterials(item);
-    const target = unit && unitCanEquip(state, unit.id, item).ok ? unit : !forHero ? companionById(teamUpgradeFor(state, item)) : null;
+    const target = unit && unitCanEquip(state, unit.id, item).ok ? unit : (!forHero || equipAdvice(state, item).who === 'unit') ? companionById(teamUpgradeFor(state, item)) : null; // v10.42 (B-6) : même verdict que le Sceau
     const worse = forHero && !target && (ctx.gains?.get(item.id)?.pct ?? 0) < -5;
     const equipBtn = target ? `<button class="btn btn-gold" data-action="gear-equip" data-value="${target.id}|${item.id}">Équiper sur ${escapeHtml(target.name)}</button>`
       : forHero ? `<button class="btn${worse ? '' : ' btn-gold'}" data-action="equip" data-id="${item.id}">Équiper</button>`

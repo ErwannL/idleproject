@@ -8,8 +8,7 @@ import { formatNumber } from './format.js';
 import { bossesForStage, createCombat, heroPower, isBossStage, step } from './combat.js';
 import { Rng } from './rng.js';
 import { endWorldRun } from './banner.js';
-import { isUpgrade, teamUpgradeFor, uselessItems } from './inventory.js';
-import { canEquip } from './classes.js';
+import { equipAdvice, isUpgrade, uselessItems } from './inventory.js';
 import { companionById, companionUpgradeCost, onExpedition, teamKind, teamSlotsOf, unitLevel } from './companions.js';
 import { teamAdvice } from './team-advisor.js'; // v9.5.0
 import { upgradeProfits } from './profit.js';
@@ -27,6 +26,7 @@ import { SEALS, needsSeal, worldGate } from './seals.js'; // v9.6.2
 import { BANNERS } from '../data/economy.js';
 import { BOSSES } from '../data/enemies.js';
 import { claimables } from './claimables.js';
+import { bossTipText, retryHidden } from './boss-tip.js'; // v10.42 (B-5)
 import { computeHeroStats, statsWithItem } from './stats.js';
 import { bastionSeal } from './bastion-base.js'; // v10.3 (10.6)
 
@@ -114,7 +114,7 @@ function whyOf(n, state, balance) {
       case 'equip': {
         if (n.action === 'equip-unit') return 'Ton compagnon devient plus fort';
         const cur = computeHeroStats(state, balance).combatPower;
-        const one = state.inventory.find((i) => isUpgrade(state, i, balance));
+        const one = state.inventory.find((i) => equipAdvice(state, i, balance).who === 'hero');
         const g = one ? (statsWithItem(state, one, balance).combatPower / cur - 1) * 100 : 0;
         return g > 0.05 ? `+${formatPct(g)} % de puissance` : 'Un objet meilleur que celui porté';
       }
@@ -143,7 +143,7 @@ const formatPct = (v) => (v >= 10 ? String(Math.round(v)) : v.toFixed(1).replace
 
 const GATED_TABS = { forge: 'forge', summon: 'summon', dungeons: 'dungeons', skills: 'skills' };
 
-function* actionCandidates(state, ctx = {}, balance = BALANCE) {
+export function* actionCandidates(state, ctx = {}, balance = BALANCE) {
   if (state.dungeon) yield { id: 'mode-dungeon', text: 'Donjon en cours', tab: 'dungeons' };
   if (state.tower) yield { id: 'mode-tower', text: 'Tour en cours', tab: 'tower' };
   if (state.worldRun) yield { id: 'mode-world', text: 'Monde en cours', tab: 'world' }; // v9.1.3 (doc4 lot 6)
@@ -164,14 +164,15 @@ function* actionCandidates(state, ctx = {}, balance = BALANCE) {
   if (bag.length >= 12 || bag.some((i) => isUpgrade(state, i, balance, current))) yield { id: 'lootbag', text: `Trier le coffre de butin (${bag.length})`, action: 'lootbag' };
   // v9.8 (E8) : « Équiper » suit isUpgrade (bilan dégâts/s × robustesse) ; le conseil semblait inutile à cause de
   // l'affichage des objets en valeurs brutes (« +6,3 M » à côté de « 2,4 Qa »), corrigé en A (gain en % de puissance).
-  const betterAll = state.inventory.filter((i) => isUpgrade(state, i, balance, current));
-  // v10.13 (9) : un objet meilleur seulement pour un compagnon : le conseil le dit et mène à lui (Équipement, ce compagnon choisi).
-  const better = betterAll.filter((i) => canEquip(state, i)).length;
-  if (!better && betterAll.length) {
-    const it = betterAll[0], uid = teamUpgradeFor(state, it);
-    if (uid) yield { id: 'equip', text: `Équiper ${companionById(uid)?.name ?? 'ton compagnon'} : ${it.name}`, action: 'equip-unit', value: uid, itemId: it.id };
+  // v10.42 (B-6) : un seul verdict par objet (equipAdvice), le même que la fiche : le héros d'abord, sinon un compagnon, jamais les deux.
+  const advice = state.inventory.map((i) => [i, equipAdvice(state, i, balance, current)]);
+  const heroPicks = advice.filter(([, a]) => a.who === 'hero').map(([i]) => i);
+  const unitPick = advice.find(([, a]) => a.who === 'unit');
+  if (!heroPicks.length && unitPick) {
+    const [it, a] = unitPick;
+    yield { id: 'equip', text: `Équiper ${companionById(a.unitId)?.name ?? 'ton compagnon'} : ${it.name}`, action: 'equip-unit', value: a.unitId, itemId: it.id };
   }
-  if (better) { const one = state.inventory.find((i) => isUpgrade(state, i, balance, current)); yield { id: 'equip', text: better > 1 ? `Équiper ${better} objets meilleurs` : `Équiper ${one.name}`, action: 'equip-best' }; } // v9.9 (K2) : le nom de l'objet
+  if (heroPicks.length) yield { id: 'equip', text: heroPicks.length > 1 ? `Équiper ${heroPicks.length} objets meilleurs` : `Équiper ${heroPicks[0].name}`, action: 'equip-best' }; // v9.9 (K2) : le nom de l'objet
   const place = companionToPlace(state, balance);
   if (place) yield { id: 'place', text: `Placer ${place.name} dans l'équipe`, action: 'place-companion', value: place.id };
   // v9.5.0 (3.6) : un compagnon du banc ferait mieux → « Meilleure équipe disponible », avec le gain (calculé à part).
@@ -238,6 +239,11 @@ function* actionCandidates(state, ctx = {}, balance = BALANCE) {
   }
   if (blocked) {
     const pct = bossRetryPct(state, balance);
+    const tipText = bossTipText(state, balance); // v10.42 (B-5) : après 2 défaites, un seul conseil chiffré ; « Retenter » caché tant qu'il n'est pas suivi
+    if (tipText && retryHidden(state, balance)) {
+      const t = state.bossTip;
+      yield t.kind === 'upgrade' ? { id: 'retry', text: tipText, action: 'buy', value: t.key, amount: String(Math.max(1, t.base + t.n - (state.upgrades[t.key] ?? 0))), tip: true } : { id: 'retry', text: tipText, tab: 'campaign', tip: true };
+    } else
     yield { id: 'retry', text: blocking !== null ? `Boss : ${blocking} % de vie restante` : pct >= 100 ? 'Retenter le boss (prêt)' : `Boss trop fort : améliore-toi (${pct} %)`, action: 'retry-boss' };
   }
   if (!state.autoAdvance && !state.farmBoss && state.smartHunt?.phase !== 'farm') yield { id: 'advance', text: 'Reprendre l\'avance', action: 'advance' }; // v10.39 : pas pendant la Chasse intelligente
@@ -332,7 +338,7 @@ function goalAction(state, balance) {
 
 // Objet du sac qui améliore le plus le héros (le premier trouvé), ou null.
 export function betterItem(state, balance = BALANCE, current = computeHeroStats(state, balance)) {
-  return state.inventory.find((i) => isUpgrade(state, i, balance, current)) ?? null;
+  return state.inventory.find((i) => equipAdvice(state, i, balance, current).who === 'hero') ?? null;
 }
 
 // Puissance du héros face au boss qui l'a battu, en % de ce qu'il faut pour le retenter (100 = prêt).

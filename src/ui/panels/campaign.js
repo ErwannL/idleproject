@@ -11,6 +11,7 @@ import { BOSSES } from '../../data/enemies.js';
 const TIER_LABELS = { mini: 'Mini-boss', mid: 'Boss', hard: 'Boss redoutable', mega: 'MÉGA BOSS' };
 import { bossForecast, escapeHtml, forecastHtml, progressBar } from '../common.js';
 import { bossRetryPct } from '../../core/guide.js';
+import { bossTipText, retryHidden } from '../../core/boss-tip.js'; // v10.42 (B-5)
 import { envLine, environmentFor } from '../../core/environment.js'; // v9.2.1
 import { elementBadge, elementWheel, zoneElement, wheelShown } from '../../core/elements.js'; // v9.5.1
 import { attachMap, pulse } from '../ui-vfx.js'; // v9.2.6
@@ -58,6 +59,8 @@ function retryBox(state) {
   const r = state.bossRetry;
   if (!r || state.stage !== r.stage - 1) return '';
   const pct = bossRetryPct(state);
+  // v10.42 (B-5) : après 2 défaites, un seul conseil chiffré à la place du bouton, jusqu'à ce qu'il soit suivi (ou 3 min).
+  if (retryHidden(state)) return `<div class="retry-box retry-tip"><div><b>Conseil :</b> <span>${escapeHtml(bossTipText(state))}</span></div></div>`;
   return `<div class="retry-box"><div><b>Boss trop fort pour l'instant.</b> Normal : le héros s'entraîne à l'étape d'avant et retentera seul.
       Pour aller plus vite : améliore tes dégâts.</div>
     <button class="btn btn-gold small" data-action="retry-boss">Retenter le boss (${pct >= 100 ? 'prêt' : `${pct} %`})</button></div>`;
@@ -195,7 +198,8 @@ function phoneView(ui, state, c) {
   }
   const r = state.bossRetry;
   const retry = r && state.stage === r.stage - 1 ? bossRetryPct(state) : null;
-  const main = retry !== null ? mBtnGold(`Retenter le boss (${retry >= 100 ? 'prêt' : `${retry} %`})`, { action: 'retry-boss' })
+  const tipOnly = retry !== null && retryHidden(state); // v10.42 (B-5)
+  const main = tipOnly ? `<div class="m-card retry-tip"><b>Conseil :</b> <span>${escapeHtml(bossTipText(state))}</span></div>` : retry !== null ? mBtnGold(`Retenter le boss (${retry >= 100 ? 'prêt' : `${retry} %`})`, { action: 'retry-boss' })
     : !state.autoAdvance && !busy ? mBtnGold('Avancer', { action: 'advance' }) : '';
   const rv = revengePending(state);
   const dots = Array.from({ length: REVENGE_STEPS }, (_, i) => `<i class="rv-dot${i < revengeLevel(state) ? ' on' : ''}"></i>`).join('');

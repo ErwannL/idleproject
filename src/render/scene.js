@@ -137,7 +137,7 @@ const MAX_FLOATING_TEXTS = 3; // v9.8 (E1) : 3 chiffres à la fois au plus (ils 
 // v9.2.6 : projectiles dessinés par PixelLab (boucles animées) à la place des anciens sprites fixes.
 const PROJ_VFX = { fx_arrow: 'proj_arrow', fx_arrow_fire1: 'proj_fireball', fx_fireball1: 'proj_fireball', fx_soul1: 'proj_soul', fx_meteor: 'proj_fireball' };
 // v9.2.7 : couleur de la traînée de frappe selon la rareté de l'arme.
-const TRAIL_COLORS = { common: '#dfe8f0', uncommon: '#8af07a', rare: '#6ab8ff', epic: '#c87aff', legendary: '#ffc23a', mythic: '#ff5a6a' };
+const TRAIL_COLORS = { common: '#dfe8f0', uncommon: '#8af07a', rare: '#6ab8ff', epic: '#c87aff', legendary: '#ffc23a', mythic: '#ff5a6a', astral: '#4de3ff', ascendant: '#ffffff' };
 const FLYING_PETS = new Set(['owl', 'fairy', 'wisp', 'dragonling', 'phoenix']);
 // v9.3.3 : familiers dont le dessin regarde vers la gauche : retournés pour faire face aux ennemis comme les autres.
 const LEFT_FACING_PETS = new Set(['phoenix']); // v9.2.9 : + dragonnet et phénix (ailés)
@@ -1441,9 +1441,10 @@ export class SceneRenderer {
       ctx.beginPath(); ctx.moveTo(ax + (tipX - ax) * 0.3, ay + (tipY - ay) * 0.3); ctx.lineTo(tipX, tipY); ctx.stroke();
     }
     if (wf.aura) {
-      const g = ctx.createRadialGradient(tipX, tipY, 0, tipX, tipY, 9);
+      const R = wf.aura === true ? 9 : wf.aura; // v10.42 (B-15) : rayon propre aux raretés Mythique et au-dessus
+      const g = ctx.createRadialGradient(tipX, tipY, 0, tipX, tipY, R);
       g.addColorStop(0, wf.color); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.globalAlpha = 0.35 * pulse; ctx.fillStyle = g; ctx.fillRect(tipX - 9, tipY - 9, 18, 18);
+      ctx.globalAlpha = 0.35 * pulse; ctx.fillStyle = g; ctx.fillRect(tipX - R, tipY - R, R * 2, R * 2);
     }
     ctx.restore();
     this.moteAcc = (this.moteAcc ?? 0) + (this.dt ?? 0) * wf.motes;
@@ -1462,6 +1463,7 @@ export class SceneRenderer {
     // v10.1 (P5) : plus d'anneau de couleur (le « croissant violet » contre les Titans) à chaque coup : sur un critique
     // seulement, une traînée de 0,15 s ; les coups normaux gardent leurs étincelles.
     if (crit) this.critTrail(x - 8, y, wf.color);
+    if (crit && wf.critBurst) this.burst(x, y, wf.color, wf.critBurst, 60 + wf.critBurst * 3); // v10.42 (B-15) : éclat au critique
     for (let i = 0; i < wf.impact; i++) {
       const a = -1.2 + Math.random() * 2.4, v = 40 + Math.random() * 80;
       this.effects.push({ kind: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 15, color: i % 2 ? wf.color : '#ffffff', life: 0.3, max: 0.3 });

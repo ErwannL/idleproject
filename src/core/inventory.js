@@ -360,6 +360,16 @@ export function isUpgrade(state, item, balance = BALANCE, current = computeHeroS
   return extras(next) > extras(current) + 1e-6;
 }
 
+// v10.42 (B-6) : UN seul verdict d'équipement, lu par le Sceau (guide.js) ET par la fiche d'objet (PC et téléphone).
+// who : 'hero' (meilleur pour le héros), 'unit' (meilleur pour le compagnon `unitId`, jamais pour le héros) ou null.
+// Le héros passe toujours avant un compagnon : jamais deux conseils différents pour le même objet.
+export function equipAdvice(state, item, balance = BALANCE, current = computeHeroStats(state, balance)) {
+  const forHero = canEquip(state, item);
+  if (forHero && isUpgrade(state, item, balance, current)) return { who: 'hero', unitId: null, forHero };
+  const unitId = teamUpgradeFor(state, item);
+  return unitId ? { who: 'unit', unitId, forHero } : { who: null, unitId: null, forHero };
+}
+
 // « Équiper le meilleur » (étape 3) : équipe, une pièce à la fois, l'objet du sac qui améliore le plus le
 // héros (même bilan qu'isUpgrade), jusqu'à ce qu'aucun objet du sac ne soit meilleur. Renvoie le nombre d'objets équipés.
 // v9.5.2 (2.1) : trois profils d'équipement. Attaque : dégâts d'abord ; Survie : PV effectifs d'abord ; Fortune : or et
