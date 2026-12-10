@@ -103,7 +103,7 @@ export function toMarkdown(summary, meta = {}) {
   const lines = [];
   lines.push(`# Mesure AVANT (v10.42) : revenu gratuit et invocations, vrai moteur`, '');
   lines.push(`Outil : \`node tools/sim-audit.mjs --profiles ${meta.profiles ?? 'occasionnel,regulier,tres-actif'} --seeds ${meta.seeds ?? '1,2,3'} --days ${meta.days ?? 180}${meta.fast ? ' --fast' : ''}\``);
-  lines.push(`Le joueur dépense tickets et gemmes à chaque connexion (SPEND=1) ; chaque source de gemmes est comptée (GEMTRACE=1). Chaque case est la **moyenne des graines** (min–max entre parenthèses). Invocations de héros = bannières limitée + permanente ; familiers = bannière familiers. « Légendaires obtenus » = tirages SSR (doublons compris) ; « distincts » = Légendaires différents possédés.`, '');
+  lines.push(`Le joueur dépense tickets et gemmes à chaque connexion (SPEND=1) ; chaque source de gemmes est comptée (GEMTRACE=1). Chaque case est la **moyenne des graines** (min–max entre parenthèses). Invocations de héros = bannières limitée + permanente ; familiers = bannière familiers. « Légendaires obtenus » = tirages SSR (doublons compris) ; « distincts » = Légendaires différents possédés, héros et familiers comptés séparément (l'audit les additionnait : 5 + 5 = « 10 différents »).`, '');
   for (const [pid, p] of Object.entries(summary)) {
     const days = Object.keys(p.checkpoints).map(Number).sort((a, b) => a - b);
     lines.push(`## ${p.name}`, '', `Graines : ${p.seeds.join(', ')}`, '');
@@ -195,6 +195,12 @@ export function compareSummaries(a, b, day) {
   return rows;
 }
 
+// Sortie par défaut : un dossier daté, jamais la mesure versionnée.
+export function defaultOut(now = new Date()) {
+  const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\..*/, '').replace('T', '-');
+  return `docs/mesures/essai-${stamp}/mesure`;
+}
+
 export async function runAudit(args) {
   const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
   const profiles = opt('--profiles', 'occasionnel,regulier,tres-actif').split(',').map((s) => s.trim()).filter(Boolean);
@@ -205,7 +211,8 @@ export async function runAudit(args) {
   const fast = args.includes('--fast');
   const tickMult = fast ? Number(opt('--tick-mult', 2)) : 1;
   const lookEvery = fast ? Number(opt('--look-every', 5)) : 5;
-  const out = resolve(ROOT, opt('--out', 'docs/mesures/v10.42-avant'));
+  // Par défaut : un dossier daté, pour ne jamais écraser la mesure versionnée (docs/mesures/v10.42-avant). Passer --out pour la remplacer exprès.
+  const out = resolve(ROOT, opt('--out', defaultOut()));
   const concurrency = Number(opt('--jobs', Math.max(1, Math.min(4, cpus().length))));
   const checkpoints = CHECKPOINTS.filter((d) => d <= days + 1);
   if (!checkpoints.includes(days) && days < CHECKPOINTS.at(-1)) checkpoints.push(days);

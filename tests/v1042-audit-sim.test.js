@@ -132,3 +132,12 @@ test('sim-economy : lit les gemmes par mois dans la mesure, avec repli si le fic
     assert.match(fallback.gemsPerMonth.source, /absente/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('sim-audit : sans --out, la sortie va dans un dossier daté et jamais sur la mesure versionnée', () => {
+  const a = lib.defaultOut(new Date('2026-03-04T05:06:07.890Z'));
+  assert.equal(a, 'docs/mesures/essai-20260304-050607/mesure');
+  assert.ok(!a.includes('v10.42-avant'));
+  assert.notEqual(lib.defaultOut(new Date('2026-03-04T05:06:08Z')), a);
+  const src = readFileSync('tools/lib-sim-audit.mjs', 'utf8');
+  assert.match(src, /opt\('--out', defaultOut\(\)\)/);
+});

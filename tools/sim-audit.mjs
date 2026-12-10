@@ -8,7 +8,7 @@
 // Usage : node tools/sim-butin.mjs [--hours 4] [--days 30] [--per 2] [--session 20] [--seed 1] [--json f] [--quiet]
 // v10.42 (audit v10.41, lot L1) : version « audit » de tools/sim-butin.mjs. SPEND=1 : le joueur dépense tickets et gemmes à
 // chaque connexion ; GEMTRACE=1 : chaque source de gemmes est comptée. Une seule commande pour les 3 profils × N graines :
-//   node tools/sim-audit.mjs --profiles occasionnel,regulier,tres-actif --seeds 1,2,3 --days 180 [--fast] [--out docs/mesures/v10.42-avant]
+//   node tools/sim-audit.mjs --profiles occasionnel,regulier,tres-actif --seeds 1,2,3 --days 180 [--fast] [--out docs/mesures/<nom>] (sans --out : docs/mesures/essai-<date>/mesure.*, la mesure versionnée n'est jamais écrasée)
 // (un processus par profil et par graine, quatre en parallèle ; écrit <out>.json et <out>.md). Un seul jeu : --per 2 --session 20 --seed 1 --days 30 --audit-json f.
 // --fast : même moteur de combat (même pas de 0,05 s, mêmes tirages) ; on saute seulement les relevés de confort (améliorations
 // par objet, détail des missions) qui ne touchent jamais à la partie. Voir docs/mesures/v10.42-avant.md pour la vérification à ±5 %.
