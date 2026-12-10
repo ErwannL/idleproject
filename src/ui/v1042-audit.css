@@ -51,3 +51,7 @@
 
 /* Un seul ✕ sur la fiche d'objet : celui de la fiche ; celui de la page est caché tant que la fiche est ouverte */
 #app#app#app#app#app#app#app.m-phone #panel:has(> #eq-sheet) > header #panel-close { display: none !important; }
+
+/* Jauge de fusion (« 1/5 → Légendaire ») : 12 px au moins, sans déborder */
+#app#app#app#app#app#app#app.m-phone .fusion-gauge .fg-text, #app#app#app#app#app#app#app:not(.m-phone) .fusion-gauge .fg-text { font-size: 12px; line-height: 1.2; overflow-wrap: anywhere; }
+#app#app#app#app#app#app#app.m-phone .fusion-gauge, #app#app#app#app#app#app#app:not(.m-phone) .fusion-gauge { font-size: 12px; }

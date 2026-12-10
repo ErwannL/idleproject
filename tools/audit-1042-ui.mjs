@@ -49,7 +49,7 @@ for (const [w, h] of [[390, 844], [360, 640], [1366, 768]]) {
     check(s.closeVisible === 1, `${tag} un seul ✕ visible (${s.closeVisible})`);
     check(s.scrollH >= 4 * 40, `${tag} zone de chiffres : ${Math.round(s.scrollH)} px (au moins 4 lignes)`);
     check(s.n <= 3, `${tag} fiche : ${s.n} boutons au plus 3`);
-    check(s.rows.length > 0 && s.rows.every((r) => /[▲▼]/.test(r.txt)), `${tag} lignes avant » après en % (${s.rows.length})`);
+    check(s.rows.length > 0 && s.rows.every((r) => /[▲▼]/.test(r.txt) && !/×/.test(r.txt.split(/[▲▼]/)[1] ?? '')), `${tag} lignes avant » après en % (${s.rows.length})`);
     const combat = await p.evaluate(() => { const c = document.querySelector('#game, #stage, canvas'); const q = c?.getBoundingClientRect(); const sh = document.querySelector('#eq-sheet').getBoundingClientRect(); return q ? { bottom: q.bottom, top: q.top, sheet: sh.top } : null; });
     check(combat && combat.top < combat.sheet - 100, `${tag} le combat reste visible au-dessus de la fiche`);
     await p.screenshot({ path: `${OUT}/fiche-objet-${tag}.png` });
@@ -62,6 +62,8 @@ for (const [w, h] of [[390, 844], [360, 640], [1366, 768]]) {
     await p.screenshot({ path: `${OUT}/fiche-objet-${tag}.png` });
   }
 
+  const fg = await p.evaluate(() => Math.min(99, ...[...document.querySelectorAll('.fusion-gauge .fg-text')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => parseFloat(getComputedStyle(e).fontSize))));
+  check(fg >= 12, `${tag} jauge de fusion : texte ${fg === 99 ? 'absent' : fg + ' px'}`);
   // 3. « ? » et Records de la fiche Héros
   const ok = await openTab(p, 'hero');
   await p.waitForTimeout(500);

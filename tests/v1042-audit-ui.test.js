@@ -67,10 +67,16 @@ test('J-3 : une ligne « avant » après » avec un pourcentage : ▲ vert si ç
   const down = phone.ba('Critique', '8 %', '6 %', false, phone.pctOf(8, 6));
   assert.match(down, /class="em-ba em-ba-pct"/);
   assert.match(down, /<b class="down">6 %<\/b>/);
-  assert.match(down, /<em class="em-d down">▼ −25 %<\/em>/);
+  assert.match(down, /<em class="em-d down">▼ −25\u00a0%<\/em>/);
   const up = phone.ba('Vie', '100', '112', true, phone.pctOf(100, 112));
-  assert.match(up, /<em class="em-d up">▲ \+12 %<\/em>/);
+  assert.match(up, /<em class="em-d up">▲ \+12\u00a0%<\/em>/);
+  // jamais « ×132 » : toujours un pourcentage, séparateur de milliers
+  assert.equal(phone.pctFull(13100), '+13\u202f100\u00a0%');
+  assert.equal(phone.pctFull(-4.5), '−4,5\u00a0%');
+  assert.match(phone.ba('Vie', '1', '133', true, 13200), /\+13\u202f200\u00a0%/);
+  assert.doesNotMatch(phone.ba('Vie', '1', '133', true, 13200), /×/);
   assert.equal(phone.ba('Vie', '1', '2'), '<div class="em-ba"><span class="em-ba-k">Vie</span><span class="em-ba-a">1</span><i>»</i><b class="up">2</b></div>');
+  assert.match(css, /\.fusion-gauge \.fg-text[^}]*font-size: 12px/);
   assert.match(css, /\.em-ba b\.down, [^{]*\.em-d\.down \{ color: #c4262d !important; \}/);
 });
 
