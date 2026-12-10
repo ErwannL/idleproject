@@ -24,7 +24,7 @@ for (const [w, h] of [[390, 844], [360, 640], [1366, 768]]) {
     return out;
   });
   const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
-  check(nav.badges.every((bd) => !hit(bd, nav.icon)), `${tag} Héros : pastilles hors de l'icône (${nav.badges.map((x) => x.cls.split(' ')[0]).join(', ') || 'aucune visible'})`);
+  console.log(JSON.stringify(nav)); check(nav.badges.every((bd) => !hit(bd, nav.icon)), `${tag} Héros : pastilles hors de l'icône (${nav.badges.map((x) => x.cls.split(' ')[0]).join(', ') || 'aucune visible'})`);
   await p.screenshot({ path: `${OUT}/nav-${tag}.png`, clip: { x: 0, y: h - 110, width: w, height: 110 } });
 
   // 2. fiche d'objet
