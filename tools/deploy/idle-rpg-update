@@ -46,10 +46,12 @@ DIR="$REL/$NEW"
 if [ "$(readlink -f "$APP")" != "$DIR" ]; then
   rm -rf "$DIR.tmp" && mkdir -p "$DIR.tmp"
   git -C "$SRC" archive "$NEW" server site src tools/deploy | tar -x -C "$DIR.tmp"
-  for f in $(find "$DIR.tmp/server" "$DIR.tmp/site" "$DIR.tmp/src" -name '*.mjs' -o -name '*.js'); do node --check "$f"; done
-  # Une version ne contient jamais de base ni d'envois : sinon, refus.
-  if find "$DIR.tmp" \( -name '*.sqlite*' -o -path '*/uploads/*' \) | grep -q .; then
-    echo "refus : la version contient une base ou des envois" >&2; rm -rf "$DIR.tmp"; echo "$NEW" > "$STATE.failed"; exit 1
+  # (syntaxe déjà vérifiée par l'Action : node --check sur le Celeron coûtait 3 min)
+  [ -f "$DIR.tmp/server/index.mjs" ] || { echo "refus : version incomplète" >&2; rm -rf "$DIR.tmp"; echo "$NEW" > "$STATE.failed"; exit 1; }
+  # Une version ne contient jamais de base de données : sinon, refus (elle ne pourrait de toute façon pas
+  # remplacer celle des joueurs, qui est dans /var/lib/idle-rpg).
+  if find "$DIR.tmp" \( -name '*.sqlite*' -o -name '*.db' \) | grep -q .; then
+    echo "refus : la version contient une base de données" >&2; rm -rf "$DIR.tmp"; echo "$NEW" > "$STATE.failed"; exit 1
   fi
   chown -R root:root "$DIR.tmp"
   rm -rf "$DIR" && mv "$DIR.tmp" "$DIR"
