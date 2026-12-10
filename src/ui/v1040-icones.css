@@ -35,7 +35,15 @@
 /* Écran haut : le bandeau « Ton équipe » rend de la hauteur à la grille pour que les portraits restent grands. */
 #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid { padding-top: 10px; padding-bottom: 4px; }
 @media (min-height: 801px) { #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-team { height: clamp(90px, 8.5vh, 130px); } }
-@media (max-height: 800px) { #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-team { height: 68px; } }
+/* Écran bas (1366 x 768) : le bloc « Conseils » (une ligne repliée) laisse sa place à la grille, les boutons d'équipes enregistrées et les espaces
+   se resserrent : les dessins des cartes font au moins 52 px (36 px avant). La bannière « Ton équipe » garde 68 px, personnages lisibles. */
+@media (max-height: 800px) {
+  #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-tips { display: none; }
+  #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-team { height: 68px; }
+  #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main { gap: 4px; }
+  #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-presets button.m-btn { height: 34px; min-height: 34px; }
+  #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid { padding-top: 8px; padding-bottom: 2px; }
+}
 /* Buste : le bas du dessin s'efface au lieu d'être coupé net. Familier : entier, rien à effacer. */
 /* Les côtés aussi : une arme qui dépasse du portrait s'estompe au lieu d'être coupée net. */
 #app#app#app#app#app#app#app img.hd-card.bust { -webkit-mask-image: linear-gradient(#000 80%, transparent 100%), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);

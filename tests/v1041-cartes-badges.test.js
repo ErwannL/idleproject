@@ -1,17 +1,17 @@
 // v10.41 : cartes Compagnons et Familiers (PC et téléphone), mesurées dans le vrai navigateur à 1920 x 1080, 1366 x 768 et 390 x 844 :
 // aucun badge (« Niv. », « Équipe », « ! ») ni aucun nom ne recouvre la case du dessin ; chaque nom tient dans sa carte avec au moins 4 px
-// de marge ; badges et noms font au moins 12 px ; le dessin tient dans sa case.
+// de marge ; badges et noms font au moins 12 px ; le dessin tient dans sa case ; à 1366 x 768 il fait au moins 48 px de haut.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const MARGE = 4;
 
 // Mesures faites dans la page : une liste de défauts en texte (vide = tout va bien) + le nombre de cartes vues.
-const mesure = (phone) => ({ phone, sel: phone
+const mesure = (phone, minH = 0) => ({ phone, minH, sel: phone
   ? { card: '.mt-comp .mt-ucard:not(.unowned)', pic: '.mt-art', badges: '.mt-lvl, .mt-in, .mt-bang', name: '.mt-name' }
   : { card: '.dc-grid > .dc-card:not(.locked)', pic: '.dc-pic', badges: '.dc-lv, .dc-in, .dc-bang', name: '.dc-name' } });
 
-function dansLaPage({ sel }) {
+function dansLaPage({ sel, minH }) {
   const defauts = [];
   const hit = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
   const cards = [...document.querySelectorAll(sel.card)];
@@ -32,6 +32,7 @@ function dansLaPage({ sel }) {
     if (n.scrollWidth > n.clientWidth + 1) defauts.push(`${nom} : nom coupé`);
     for (const img of pic.querySelectorAll('img')) {
       const ir = img.getBoundingClientRect();
+      if (ir.width && ir.height < minH) defauts.push(`${nom} : dessin de ${Math.round(ir.height)} px de haut (au moins ${minH})`);
       if (ir.width && (ir.left < pr.left - 0.5 || ir.right > pr.right + 0.5 || ir.top < pr.top - 0.5 || ir.bottom > pr.bottom + 0.5)) defauts.push(`${nom} : le dessin sort de sa case`);
     }
   }
@@ -49,7 +50,7 @@ test('v10.41 : badges et noms hors de la case du dessin, nom avec 4 px de marge 
         await g.page.evaluate((t) => document.querySelector(`[data-action="comp-tab"][data-value="${t}"]`)?.click(), tab);
         await closeAll(g.page);
         await g.page.waitForTimeout(600);
-        const r = await g.page.evaluate(dansLaPage, mesure(w < 600));
+        const r = await g.page.evaluate(dansLaPage, mesure(w < 600, w === 1366 ? 48 : 0));
         assert.equal(r.n, attendu, `${w}x${h} ${tab} : ${r.n} cartes vues, ${attendu} attendues`);
         assert.deepEqual(r.defauts, [], `${w}x${h} ${tab}`);
       }
