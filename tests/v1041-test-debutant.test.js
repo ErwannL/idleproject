@@ -313,6 +313,7 @@ test('15 — Téléphone : « Nouveau : Gemmes », « Nouveau : Héros » et « 
     await page.waitForTimeout(700); // le calque du tutoriel était masqué par cette feuille : un tick (0,5 s) pour que le jeu le voie
     const seen = new Set(); let last = '', shots = 0, fingerSeen = 0;
     for (let i = 0; i < 500 && seen.size < 3; i++) {
+      await page.evaluate(() => document.querySelectorAll('.best-card').forEach((e) => e.remove())); // carte « meilleur objet » (butin au hasard) : hors sujet, elle bloquerait la file
       const { out: p, buttons, finger, ok, label, icon } = await page.evaluate(probe);
       const keys = Object.keys(p);
       assert.ok(keys.length <= 1, `${size} : plus d'une bulle à la fois : ${keys} ${JSON.stringify(p)}`);
