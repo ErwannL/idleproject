@@ -59,6 +59,17 @@ for (const [w, h] of [[390, 844], [360, 640], [1366, 768]]) {
     await p.evaluate(() => document.querySelector('#eq-sheet [data-action="item-more"]')?.click());
     await p.waitForTimeout(500);
     await p.screenshot({ path: `${OUT}/fiche-objet-menu-${tag}.png` });
+    // objet porté : même hauteur de zone de chiffres (3 lignes complètes au moins, 120 px)
+    await p.evaluate(() => document.querySelector('#eq-sheet [data-action="close-sheet"]')?.click());
+    await p.waitForTimeout(500);
+    const worn = await p.evaluate(() => { const b = [...document.querySelectorAll('[data-action="eq-slot"]')].find((x) => x.getBoundingClientRect().width > 0 && !/slot_empty/.test(x.innerHTML)); if (!b) return false; b.click(); return true; });
+    await p.waitForTimeout(900);
+    if (worn) {
+      const wz = await p.evaluate(() => { const sh = document.querySelector('#eq-sheet'); if (!sh) return { top: 0, h: 0, n: 0, vh: innerHeight, none: true }; const r = sh.getBoundingClientRect(); return { top: r.top, h: sh.querySelector('.em-sheet-scroll')?.getBoundingClientRect().height ?? 0, n: [...sh.querySelectorAll('button.m-btn, button.m-btn-gold')].filter((b) => b.getBoundingClientRect().width > 0 && !b.closest('.em-menu') && !b.closest('.m-title')).length, vh: innerHeight }; });
+      check(wz.h >= 120, `${tag} objet porté : zone de chiffres ${Math.round(wz.h)} px (sheet à ${Math.round(wz.top)}/${wz.vh})`);
+      check(wz.n <= 3, `${tag} objet porté : ${wz.n} boutons`);
+      await p.screenshot({ path: `${OUT}/fiche-objet-porte-${tag}.png` });
+    }
   } else {
     const d = await p.evaluate(() => { const rows = [...document.querySelectorAll('.em-ba-pct')]; return { n: rows.length, ok: rows.every((e) => /[▲▼]/.test(e.textContent)) }; });
     check((!anyRows || d.n > 0) && d.ok, `${tag} PC : fiche avec avant » après en % (${d.n} lignes)`);

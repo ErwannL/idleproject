@@ -55,3 +55,7 @@
 /* Jauge de fusion (« 1/5 → Légendaire ») : 12 px au moins, sans déborder */
 #app#app#app#app#app#app#app.m-phone .fusion-gauge .fg-text, #app#app#app#app#app#app#app:not(.m-phone) .fusion-gauge .fg-text { font-size: 12px; line-height: 1.2; overflow-wrap: anywhere; }
 #app#app#app#app#app#app#app.m-phone .fusion-gauge, #app#app#app#app#app#app#app:not(.m-phone) .fusion-gauge { font-size: 12px; }
+
+/* Objet porté (flèches de place + éventuelle bande « Objet dépassé » en plus) : la fiche monte un peu pour garder la même zone de chiffres */
+#app#app#app#app#app#app#app.m-phone #panel > #eq-sheet:has(.em-slotnav) { top: clamp(170px, 27dvh, 480px) !important; }
+#app#app#app#app#app#app#app.m-phone #eq-sheet .em-slotnav { height: 22px !important; }
