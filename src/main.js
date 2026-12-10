@@ -4,7 +4,7 @@ import { sendMetrics } from './core/metrics.js';
 // Point d'entrée : charge la partie, applique les gains hors ligne, puis fait tourner
 // la simulation (minuterie, continue même fenêtre réduite) et le rendu (requestAnimationFrame,
 // suspendu automatiquement quand la fenêtre est masquée).
-import { stagesPerCycle } from './core/combat.js'; // v9.8 (A)
+import { stagesPerCycle, zoneIndexForStage } from './core/combat.js'; // v9.8 (A)
 import { setLoadoutSlot, toggleLoadout } from './core/skills.js'; // v9.7.1 (lot 6)
 import { activeBonds } from './data/bonds.js'; // v9.7.1 (lot 6)
 import { updateStars, worldStars } from './core/world-stars.js'; // v9.7.1 (lot 4)

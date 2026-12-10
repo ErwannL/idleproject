@@ -7,7 +7,7 @@ import { createNewState, sanitizeState } from '../src/core/state.js';
 import { heroPower } from '../src/core/combat.js';
 import { actionCandidates } from '../src/core/guide.js';
 import { BOSS_TIP, bossTip, bossTipText, recordBossLoss, retryHidden } from '../src/core/boss-tip.js';
-import { MAX_TOASTS, pushRewardToast, recapNeedsModal } from '../src/core/reward-toasts.js';
+import { MAX_TOASTS, newWorldSince, pushRewardToast, recapNeedsModal } from '../src/core/reward-toasts.js';
 import { translate as en } from '../src/i18n/en.js';
 import { translate as ko } from '../src/i18n/ko.js';
 
@@ -41,6 +41,18 @@ test('main.js : « Tout récupérer » passe par recapNeedsModal ; l\'écran n\'
   const ui = readFileSync(new URL('../src/ui/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /showClaimRecap\(total, \{[^}]*modal = true/);
   assert.match(ui, /if \(!modal \|\| !this\.\$\('modal'\)\.classList\.contains\('hidden'\)\) \{ this\.rewardToast/);
+});
+
+test('nouveau monde : la fenêtre s\'ouvre une fois quand le monde du record change, pas au lancement', () => {
+  const seen = { zone: 1 };
+  assert.equal(newWorldSince(seen, 1), false);
+  assert.equal(newWorldSince(seen, 2), true);
+  assert.equal(recapNeedsModal({ newWorld: newWorldSince(seen, 2) }), false, 'déjà vu');
+  assert.equal(newWorldSince(seen, 3), true);
+  assert.equal(newWorldSince(seen, 0), false, 'après une Renaissance');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /newWorldSince\(recapSeen, zoneIndexForStage\(state\.maxStage\)\)/);
+  assert.match(main, /recapNeedsModal\(\{[^}]*newWorld/);
 });
 
 // --- B-5 : conseil de boss ---
