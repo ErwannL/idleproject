@@ -7,11 +7,12 @@
 - **Fiches mieux cadrées sur téléphone** : la fiche d'objet ne passe plus sur les onglets, un seul titre à la fois, « Froid mordant » tient dans son cadre, le ✕ du Bastion ne cache plus « Ouvriers », et les petits écrans (360×640) gagnent de la place.
 - **Fiche d'objet claire** : la Puissance (dégâts et survie ensemble) vient en premier. Si un objet donne plus de vie mais moins de dégâts, une phrase dit s'il est meilleur au total. Le bouton doré « Équiper » n'apparaît que s'il l'est vraiment.
 - **Petit écran de PC (1024×600, fenêtre réduite)** : la fiche d'objet passe sous le Sac, ses boutons ne sont plus coupés ; Apparences écrit les noms sur 2 lignes ; « Compagnons » tient dans son titre.
+- **Combat sur grand téléphone** : personnages plus grands et décor (montagnes, arbres, château) qui remplit le ciel. Rien ne change sur les petits écrans ni sur PC.
 - **World Boss** : le multiplicateur d'Éveil s'écrit en court (×1,9×10⁶⁴) au lieu d'un nombre sans fin.
 
-**English** — Smoother menus: while a menu is open, the game stops fully redrawing what is hidden behind it (item sheet on a modest phone: about 11 → 25 frames per second). Your progress never stops while a menu is open. Better-fitted sheets on phones. The item sheet shows Power (damage and survival together) first, says whether an item is better overall, and only shows the gold "Equip" button when it really is. Small PC windows: the item sheet goes under the Bag, Looks names fit on 2 lines. World Boss: short Awakening multiplier.
+**English** — Smoother menus: while a menu is open, the game stops fully redrawing what is hidden behind it (item sheet on a modest phone: about 11 → 25 frames per second). Your progress never stops while a menu is open. Better-fitted sheets on phones. The item sheet shows Power (damage and survival together) first, says whether an item is better overall, and only shows the gold "Equip" button when it really is. Small PC windows: the item sheet goes under the Bag, Looks names fit on 2 lines. Tall phones: bigger characters and scenery that fills the sky. World Boss: short Awakening multiplier.
 
-**한국어** — 메뉴가 더 부드러워졌어요: 메뉴를 열면 뒤에 가려진 화면을 전부 다시 그리지 않아요(보통 휴대폰의 장비 상세: 초당 약 11 → 25프레임). 메뉴를 열어도 진행은 절대 멈추지 않아요. 휴대폰에서 상세 창이 화면에 잘 맞아요. 장비 상세는 전투력(피해와 생존을 합친 값)을 먼저 보여주고, 종합적으로 더 좋은지 알려주며, 정말 더 좋을 때만 금색 "장착" 버튼이 나와요. 작은 PC 창: 장비 상세가 가방 아래로 가고, 외형 이름은 2줄로 표시돼요. 월드 보스: 각성 배율을 짧게 표시해요.
+**한국어** — 메뉴가 더 부드러워졌어요: 메뉴를 열면 뒤에 가려진 화면을 전부 다시 그리지 않아요(보통 휴대폰의 장비 상세: 초당 약 11 → 25프레임). 메뉴를 열어도 진행은 절대 멈추지 않아요. 휴대폰에서 상세 창이 화면에 잘 맞아요. 장비 상세는 전투력(피해와 생존을 합친 값)을 먼저 보여주고, 종합적으로 더 좋은지 알려주며, 정말 더 좋을 때만 금색 "장착" 버튼이 나와요. 작은 PC 창: 장비 상세가 가방 아래로 가고, 외형 이름은 2줄로 표시돼요. 긴 휴대폰: 캐릭터가 더 커지고 배경이 하늘을 채워요. 월드 보스: 각성 배율을 짧게 표시해요.
 
 <details>
 <summary>Ascendrya v10.42.0 — Plus lisible : moins de fenêtres, conseils clairs</summary>

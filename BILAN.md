@@ -35,17 +35,15 @@ Ce qui change (téléphone et PC, même calcul) :
 
 **Retiré :** la ligne « Vie » de la comparaison. Elle est remplacée par « Survie », qui est ce que le verdict compte (la vie avec l'armure). La vie seule reste affichée dans la colonne du personnage.
 
-## Partie D : écran de combat sur téléphone
+## Partie D : écran de combat sur téléphone (P1)
 
-Trois maquettes en captures (`docs/captures-v1043/maquette-*`, planches `maquettes-412x915-planche.png` et `maquettes-360x640-planche.png`).
-Elles sont faites en modifiant le jeu à la volée dans le navigateur ; **rien n'est livré** : c'est un choix artistique qui attend ta décision.
+Trois maquettes ont été montrées (`docs/captures-v1043/maquettes-*-planche.png`). **Choix retenu : « c + a » sur les téléphones hauts.**
 
-- **a) Personnages plus grands** (zoom ×1,25, arrondi à ×1,2 par l'échelle nette) : le combat se lit mieux, mais le ciel reste vide.
-- **b) Quête et Boosts dans le ciel** : le ciel sert, la console du bas rétrécit, mais des boutons couvrent la scène et, en 360 × 640, la quête tombe sur « Moment fort ».
-- **c) Décor agrandi** (montagnes, arbres, château ×1,7) : le ciel se remplit sans rien cacher. Dans la maquette l'agrandissement n'est pas entier, d'où des pixels inégaux ; la vraie version demanderait ×2 ou des calques plus hauts.
-- En 360 × 640 le ciel n'est pas vide : le problème concerne les téléphones hauts (390 × 844, 412 × 915).
-
-Ma recommandation : **c + a, seulement sur les téléphones hauts** (décor ×2 et personnages ×1,25 si l'écran fait plus de 800 px de haut), et rien sur les écrans courts. b fait de la scène un panneau de boutons.
+- **Combat principal d'un téléphone de plus de 800 px de haut** (390 × 844, 412 × 915…) : personnages **×1,25** (échelle arrondie au-dessus pour rester nette, d'où ×1,2 environ selon l'écran) et décor lointain **×2** (montagnes, arbres, château). Le facteur est entier, donc les pixels restent nets. Le bas de chaque calque reste à sa place. Le sol, les calques de premier plan et ceux accrochés en haut ne changent pas (`src/render/scene.js`, `tallPhone`).
+- **Inchangé** : téléphone court (360 × 640, le ciel n'y est pas vide), PC (le mode « téléphone » n'existe que sous 700 px de large), autres scènes (vitrine, World Boss). La simulation n'est pas touchée.
+- **Bande des menus** (`#page-mini`) : elle garde le zoom du combat et montre toujours les personnages (capture `combat-412x915-menu-bande.png`).
+- Captures : `combat-<format>-avant.png` / `-apres.png` en 360 × 640, 390 × 844, 412 × 915 et 1366 × 768 (PC identique).
+- Revers : en 390 × 844, la scène montre environ 170 px logiques de large au lieu de 205, donc les ennemis arrivent un peu plus tard dans le champ.
 
 ## Tests
 
