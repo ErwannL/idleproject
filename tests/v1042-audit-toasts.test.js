@@ -73,7 +73,8 @@ test('une seule défaite : pas de conseil, « Retenter » reste là', () => {
 test('après 2 défaites : un seul conseil chiffré, calculé par le jeu', () => {
   const s = walled(2);
   const text = bossTipText(s);
-  assert.match(text, /^(Monte Dégâts de \d+ niveaux? : \+\d+ %|Farme l'étape \d+-\d+ pendant 3 min)$/);
+  // v10.45 (P1 n° 5) : le conseil dit d'abord combien il manque, puis le moyen (niveaux et leur prix, objet du Sac, ou farmer).
+  assert.match(text, /^Il te manque environ (\d+ %|×[\d,]+) de dégâts : (monte Dégâts de \d+ niveaux? \(\+\d+ %, .+ or\)|farme l'étape \d+-\d+ pendant 3 min pour l'or)$/);
   assert.equal(bossTipText(s), text, 'le conseil ne change pas à chaque lecture');
   assert.equal(retryHidden(s), true);
   const ids = [...actionCandidates(s)].filter((a) => a.id === 'retry');
@@ -86,9 +87,9 @@ test('après 2 défaites : un seul conseil chiffré, calculé par le jeu', () =>
 
 test('sans or, le conseil est « farmer l\'étape d\'avant » ; avec de l\'or, c\'est des niveaux de Dégâts', () => {
   const poor = walled(2, 0);
-  assert.match(bossTipText(poor), /^Farme l'étape/);
+  assert.match(bossTipText(poor), /: farme l'étape/);
   const rich = walled(2, 1e9);
-  assert.match(bossTipText(rich), /^Monte Dégâts de/);
+  assert.match(bossTipText(rich), /: monte Dégâts de/);
 });
 
 test('« Retenter » revient quand le conseil est suivi', () => {
@@ -156,7 +157,7 @@ test('12 min de défaites sans progrès : « Boss trop fort » ≤ 1, le Sceau g
       s.playSeconds = 1000 + t;
       const a = [...actionCandidates(s)].find((x) => x.id === 'retry');
       if (/Boss trop fort/.test(a.text)) tooStrong++;
-      if (/^(Monte Dégâts|Farme)/.test(a.text)) tipLines++;
+      if (/^(Monte Dégâts|Farme|Il te manque)/.test(a.text)) tipLines++; // v10.45 : « Il te manque environ … »
       if (a.action === 'retry-boss') { retryShown++; if (t % 30 === 0) { recordBossLoss(s, 20); s.bossRetry = { stage: 20, power: heroPower(s) * 1.1 }; } }
       else if (a.tip && a.action === 'buy') { /* le joueur n'achète pas : défaite suivante après le délai */ }
     }

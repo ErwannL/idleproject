@@ -6,7 +6,15 @@
 // Fermer en cours de combat termine la tentative avec les dégâts déjà infligés (la tentative est comptée au départ).
 import { WORLD_BOSS, WorldBossFight } from '../core/world-boss.js';
 import { WorldBossScene, PHASE_COLORS } from '../render/world-boss-scene.js';
-import { formatNumber } from '../core/format.js';
+import { formatNumber, isBigNumber } from '../core/format.js';
+
+// v10.45 (P1 n° 9) : au-delà de 10¹², les dégâts d'une tentative se lisent par rapport au record (« 72 % de ton record »),
+// le nombre exact en petit dessous. Record battu (ou pas de record) : le nombre seul, le titre dit déjà « Nouveau record ! ».
+export function attemptDamageHtml(label, damage, best, record = false) {
+  if (!isBigNumber(damage) || record || !(best > 0) || damage >= best) return `<div class="wb-end-dmg"><span>${label}</span><b class="num">${formatNumber(damage)}</b></div>`;
+  const pct = Math.max(1, Math.round((damage / best) * 100));
+  return `<div class="wb-end-dmg"><span>${label}</span><b class="num wb-rel">${pct} % de ton record</b><small class="num wb-exact">${formatNumber(damage)}</small></div>`;
+}
 import { walletIcon } from './panels/shop.js';
 import { festCoin } from './panels/event.js'; // test du grand événement : monnaie du mois sur l'écran de fin
 import { currentFest } from '../core/fest.js';
@@ -94,7 +102,7 @@ export function endHtml(sum, left, WORLD_BOSS) { // v10.3.1 : repris par le Boss
       : left > 0 ? `<button class="btn btn-gold wb-again" type="button"><span>Réessayer</span> (<b class="num">${left}</b>)</button>` : '<span class="muted">Plus de tentative aujourd\'hui : reviens demain.</span>';
     return `<div class="wb-end-card">
       <div class="wb-end-title"><span${sum.record || sum.defeated ? ' class="wb-record"' : ''}>${title}</span></div>
-      <div class="wb-end-dmg"><span>Dégâts de la tentative</span><b class="num">${formatNumber(sum.damage)}</b></div>
+      ${attemptDamageHtml('Dégâts de la tentative', sum.damage, sum.best, sum.record)}
       <div class="wb-end-grid">
         <div><span>Meilleur essai</span><b class="num">${formatNumber(sum.best)}</b></div>
         <div><span>Dégâts du jour</span><b class="num">${formatNumber(sum.today ?? sum.damage)}</b></div>
@@ -108,7 +116,7 @@ export function endHtml(sum, left, WORLD_BOSS) { // v10.3.1 : repris par le Boss
   }
   return `<div class="wb-end-card">
       <div class="wb-end-title">${sum.record ? '<span class="wb-record">Nouveau record !</span>' : '<span>Tentative terminée</span>'}</div>
-      <div class="wb-end-dmg"><span>Dégâts de la tentative</span><b class="num">${formatNumber(sum.damage)}</b></div>
+      ${attemptDamageHtml('Dégâts de la tentative', sum.damage, sum.best, sum.record)}
       <div class="wb-end-grid">
         <div><span>Meilleur score</span><b class="num">${formatNumber(sum.best)}</b></div>
         <div><span>Dégâts du jour</span><b class="num">${formatNumber(sum.today)}</b></div>

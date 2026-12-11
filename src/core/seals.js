@@ -5,6 +5,7 @@
 import { BALANCE } from '../data/balance.js';
 import { ZONES } from '../data/zones.js';
 import { cycleForStage, stageInZone, zoneIndexForStage } from './combat.js';
+import { rebirthWorth } from './rebirth.js';
 
 export const SEALS = { fromZone: 2, waitSeconds: 15 * 60 };
 
@@ -57,7 +58,16 @@ export function sanitizeSeals(state, raw, balance = BALANCE) {
 // v10.37 (équilibrage) : la Renaissance devient rare. Plus de sceau au monde 5 (la 1re Renaissance arrivait au jour 3,
 // à perte) ; mondes 7, 9 et 11 : 1, 2 et 3 Renaissances (avant 2, 4 et 6). Seuils du Bastion inchangés.
 export const WORLD_GATES = { 6: { rebirths: 1, bastion: 60 }, 8: { rebirths: 2, bastion: 120 }, 10: { rebirths: 3, bastion: 200 } }; // v10.8.1 : seuils du Bastion relevés (chantiers moins chers)
+// v10.45 (audit v10.43, P1 n° 7) : règle à l'essai, lue seulement par la simulation (tools/sim-audit.mjs, GATE_RULE=worth) :
+// la porte ne se ferme que si la Renaissance est rentable selon le jeu (rebirthWorth). Défaut inchangé (false).
+export const WORLD_GATE_RULE = { onlyWhenWorth: false };
 export function worldGate(state, stage, balance = BALANCE) {
+  const g = worldGateRaw(state, stage, balance);
+  if (g && WORLD_GATE_RULE.onlyWhenWorth && !rebirthWorth(state)) return null;
+  return g;
+}
+// La porte telle que le jeu la règle (sans la règle à l'essai de la simulation).
+export function worldGateRaw(state, stage, balance = BALANCE) {
   if (state?.pace !== 108 || cycleForStage(stage, balance) > 0 || stageInZone(stage, balance) !== 1) return null;
   const z = zoneIndexForStage(stage, balance);
   const g = WORLD_GATES[z];
@@ -66,4 +76,20 @@ export function worldGate(state, stage, balance = BALANCE) {
   const bastion = Object.values(state.bastion?.buildings ?? {}).reduce((t, b) => t + Math.max(0, Math.floor(b?.level ?? 0)), 0);
   if (reb >= g.rebirths || bastion >= g.bastion) return null;
   return { zone: z, rebirths: g.rebirths, bastion: g.bastion, text: `Monde ${z + 1} scellé : ${g.rebirths > 1 ? `${g.rebirths} Renaissances` : 'une Renaissance'} ou Bastion niveau ${g.bastion}` };
+}
+
+// v10.45 (P1 n° 7, choix du créateur : garder les portes, corriger le verdict) : la porte est annoncée 10 étapes avant.
+// { zone, stage (1re étape du monde scellé), left (étapes avant elle), rebirths, bastion, text } ou null.
+export const GATE_NOTICE_STAGES = 10;
+export function gateAhead(state, balance = BALANCE) {
+  const per = balance.stages.stagesPerZone;
+  const max = state?.maxStage ?? 1;
+  for (const z of Object.keys(WORLD_GATES).map(Number).sort((a, b) => a - b)) {
+    const stage = z * per + 1;
+    const left = stage - max;
+    if (left < 1 || left > GATE_NOTICE_STAGES) continue;
+    const g = worldGateRaw(state, stage, balance);
+    if (g) return { ...g, stage, left, text: `Le monde ${z + 1} demande ${g.rebirths > 1 ? `${g.rebirths} Renaissances` : 'une Renaissance'} (ou Bastion niveau ${g.bastion})` };
+  }
+  return null;
 }

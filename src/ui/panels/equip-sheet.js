@@ -13,7 +13,7 @@ import { canEquip, itemClass, weaponClass } from '../../core/classes.js';
 import { companionById, skillKillGold } from '../../core/companions.js';
 import { bestGearFor, canEquip as unitCanEquip, classLabel, gearScore, gearStats, gearUpgradePreview, slotName, statText, unitGear, wearerOf } from '../../core/companion-gear.js';
 import { canAfford, skillUpgradeCost } from '../../core/progression.js';
-import { formatStat } from '../../core/format.js';
+import { deltaPctText, formatStat, isBigNumber } from '../../core/format.js';
 import { WEAK_GAIN_PCT, canReforge, canTargetReroll, targetRerollChoices, targetRerollCost, upgradeGainPct, upgradePreview, weakLabel } from '../../core/forge.js';
 import { KEEP_AFFIX_LABELS, activeMajor, equipAdvice, sheetVerdict, teamUpgradeFor } from '../../core/inventory.js';
 import { itemBase, rarityById, recycleLevelOf, recycleMaterials, recycleValue } from '../../core/loot.js';
@@ -186,6 +186,8 @@ function compareRows(state, item) {
   const row = (label, a, b, fmt, unit = '') => {
     const diff = b - a;
     if (Math.abs(diff) < 0.001 || (['Puissance', 'Dégâts/s', 'Survie'].includes(label) && Math.abs(diff) <= Math.abs(a) * 1e-4)) return ''; // v10.43 : zone d'égalité
+    // v10.45 (P1 n° 9) : au-delà de 10¹², « Puissance +12 % » d'abord, « 1,8×10⁹³ → 2×10⁹³ » en petit dessous.
+    if (isBigNumber(a, b) && a > 0) return `<div class="eq-row chg eq-row-big"><span>${label}</span><b class="num ${diff > 0 ? 'good' : 'bad'}">${deltaPctText((diff / a) * 100)}</b><small class="num muted eq-row-exact">${fmt(a)}${unit} → ${fmt(b)}${unit}</small></div>`;
     return `<div class="eq-row chg"><span>${label}</span><span class="num muted">${fmt(a)}${unit}</span><i>→</i><b class="num ${diff > 0 ? 'good' : 'bad'}">${fmt(b)}${unit}</b></div>`;
   };
   const int = (v) => formatNumber(Math.round(v));
@@ -222,7 +224,8 @@ export function compareListPct(state, item) {
   // verdict (départagée par les bonus secondaires), où une ligne « −0,00 % » en rouge contredirait un bouton doré.
   const tiny = (k) => ['combatPower', 'dps', 'effectiveHp'].includes(k) && Math.abs(next[k] - cur[k]) <= Math.abs(cur[k]) * 1e-4;
   return defs.filter(([, k]) => Number.isFinite(cur[k]) && Number.isFinite(next[k]) && Math.abs(next[k] - cur[k]) >= 0.001 && !tiny(k))
-    .map(([label, k, fmt, unit]) => ({ label, a: `${fmt(cur[k])}${unit}`, b: `${fmt(next[k])}${unit}`, up: next[k] > cur[k], pct: cur[k] > 0 ? ((next[k] - cur[k]) / cur[k]) * 100 : null }));
+    .map(([label, k, fmt, unit]) => ({ label, a: `${fmt(cur[k])}${unit}`, b: `${fmt(next[k])}${unit}`, up: next[k] > cur[k], pct: cur[k] > 0 ? ((next[k] - cur[k]) / cur[k]) * 100 : null,
+      big: isBigNumber(cur[k], next[k]) })); // v10.45 (P1 n° 9) : au-delà de 10¹², le % passe devant, le nombre exact en petit
 }
 
 // v10.43 (D-2) : quand Dégâts/s et Survie vont en sens contraire, une phrase dit lequel l'emporte, avec le même verdict

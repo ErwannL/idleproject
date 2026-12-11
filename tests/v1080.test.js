@@ -105,7 +105,8 @@ test('10.8 (5) : paliers II à V (6 nœuds par branche), 6 nœuds clés avec leu
 
 test('10.8 (6) : Renaissance rentable (×1,25 et blocage de 8 h), Larme d\'Ascendrya à la première de la saison', () => {
   const s = createNewState(Date.now());
-  s.maxStage = 200; s.records.bestStage = 200; s.unlocks = { legacy: true };
+  // v10.45 : étape 199 (et pas 200) : à 200, la porte du monde 11 bloque, et devant une porte la Renaissance est rentable sans attendre.
+  s.maxStage = 199; s.records.bestStage = 199; s.unlocks = { legacy: true };
   s.playSeconds = 20000; s.recordAt = 20000;
   assert.equal(R.rebirthWorth(s), false, 'pas de blocage');
   s.recordAt = 20000 - 8 * 3600;

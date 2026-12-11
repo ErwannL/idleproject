@@ -371,7 +371,7 @@ function cleanActivities(state, raw) {
   sanitizeTower(state, raw);
   state.achievements = sanitizeAchievements(raw.achievements);
   const br = raw.bossRetry;
-  state.bossRetry = br && Number.isInteger(br.stage) && br.stage > 0 && Number.isFinite(br.power) && br.power > 0 ? { stage: br.stage, power: br.power, ...(Number.isFinite(br.hpPct) && br.hpPct >= 0 && br.hpPct <= 100 ? { hpPct: Math.round(br.hpPct) } : {}) } : null;
+  state.bossRetry = br && Number.isInteger(br.stage) && br.stage > 0 && Number.isFinite(br.power) && br.power > 0 ? { stage: br.stage, power: br.power, ...(Number.isFinite(br.hpPct) && br.hpPct >= 0 && br.hpPct <= 100 ? { hpPct: Math.round(br.hpPct) } : {}), ...(Number.isFinite(br.left) && br.left >= 0 && br.left <= 100 ? { left: Math.round(br.left) } : {}) } : null; // v10.45 : left = vie du boss d'étape à la défaite
   if (state.tower && raw.dungeon) state.tower = null; // jamais les deux à la fois
   state.loadouts = sanitizeLoadouts(raw.loadouts);
   state.fusionPity = sanitizeFusionPity(raw.fusionPity);

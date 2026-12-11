@@ -242,7 +242,9 @@ export function* actionCandidates(state, ctx = {}, balance = BALANCE) {
     const tipText = bossTipTextNow(state, balance); // v10.42 (B-5) : après 2 défaites, toujours un conseil chiffré (jamais « Boss trop fort ») ; « Retenter » caché 3 min
     if (tipText && retryHidden(state, balance)) {
       const t = state.bossTip;
-      yield t.kind === 'upgrade' ? { id: 'retry', text: tipText, action: 'buy', value: t.key, amount: String(Math.max(1, t.base + t.n - (state.upgrades[t.key] ?? 0))), tip: true } : { id: 'retry', text: tipText, tab: 'campaign', tip: true };
+      yield t.kind === 'upgrade' ? { id: 'retry', text: tipText, action: 'buy', value: t.key, amount: String(Math.max(1, t.base + t.n - (state.upgrades[t.key] ?? 0))), tip: true }
+        : t.kind === 'equip' ? { id: 'retry', text: tipText, action: 'equip-tip', value: t.id, tip: true } // v10.45 : l'objet du Sac qui suffit
+        : { id: 'retry', text: tipText, tab: 'campaign', tip: true };
     } else
     yield { id: 'retry', text: tipText ?? (blocking !== null ? `Boss : ${blocking} % de vie restante` : pct >= 100 ? 'Retenter le boss (prêt)' : `Boss trop fort : améliore-toi (${pct} %)`), action: 'retry-boss' };
   }

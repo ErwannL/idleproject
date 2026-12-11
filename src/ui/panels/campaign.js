@@ -11,7 +11,8 @@ import { BOSSES } from '../../data/enemies.js';
 const TIER_LABELS = { mini: 'Mini-boss', mid: 'Boss', hard: 'Boss redoutable', mega: 'MÉGA BOSS' };
 import { bossForecast, escapeHtml, forecastHtml, progressBar } from '../common.js';
 import { bossRetryPct } from '../../core/guide.js';
-import { bossTipText, retryHidden } from '../../core/boss-tip.js'; // v10.42 (B-5)
+import { gateAhead } from '../../core/seals.js'; // v10.45 (P1 n° 7) : porte de monde annoncée 10 étapes avant
+import { bossTipAction, bossTipText, retryHidden } from '../../core/boss-tip.js'; // v10.42 (B-5) ; v10.45 : bouton qui mène au conseil
 import { envLine, environmentFor } from '../../core/environment.js'; // v9.2.1
 import { elementBadge, elementWheel, zoneElement, wheelShown } from '../../core/elements.js'; // v9.5.1
 import { attachMap, pulse } from '../ui-vfx.js'; // v9.2.6
@@ -41,6 +42,7 @@ function summary(ui, state) {
       ${progressBar(pos / len, `${pos} / ${len}`)}
       ${forecastHtml(bossForecast(state, () => ui.invalidate()), state)}
       ${retryBox(state)}
+      ${gateNotice(state)}
     </div>`;
 }
 
@@ -54,13 +56,29 @@ function envHtml(state, zi, cycle) {
   return `${elem}<div class="env-line${env.countered >= 100 ? ' countered' : ''}">${escapeHtml(envLine(env))}</div>`;
 }
 
+// v10.45 (P1 n° 5) : le bouton du conseil (acheter les niveaux, équiper l'objet du Sac). Vide pour « farme ».
+function tipButton(state) {
+  const a = bossTipAction(state);
+  if (!a) return '';
+  return a.action === 'buy' ? `<button class="btn btn-gold small" data-action="buy" data-key="${escapeHtml(a.key)}" data-amount="${escapeHtml(a.amount)}">${escapeHtml(a.label)}</button>`
+    : `<button class="btn btn-gold small" data-action="equip" data-id="${escapeHtml(a.id)}">${escapeHtml(a.label)}</button>`;
+}
+
+// v10.45 (P1 n° 7) : « Le monde 7 demande une Renaissance (ou Bastion niveau 60) », dès 10 étapes avant la porte.
+function gateNotice(state, phone = false) {
+  const g = gateAhead(state);
+  if (!g) return '';
+  const btn = `<button class="btn small" data-action="open-tab" data-value="tree" data-view='{"treeSeg":"rebirth"}'>Voir la Renaissance</button>`;
+  return `<div class="${phone ? 'm-card ' : ''}gate-ahead"><span><b>${escapeHtml(g.text)}</b> · dans ${g.left} étape${g.left > 1 ? 's' : ''}</span>${btn}</div>`;
+}
+
 // Boss trop fort (v9.1.0) : c'est normal, et on le dit ; le bouton pour le retenter reste ici aussi.
 function retryBox(state) {
   const r = state.bossRetry;
   if (!r || state.stage !== r.stage - 1) return '';
   const pct = bossRetryPct(state);
   // v10.42 (B-5) : après 2 défaites, un seul conseil chiffré à la place du bouton, jusqu'à ce qu'il soit suivi (ou 3 min).
-  if (retryHidden(state)) return `<div class="retry-box retry-tip"><div><b>Conseil :</b> <span>${escapeHtml(bossTipText(state))}</span></div></div>`;
+  if (retryHidden(state)) return `<div class="retry-box retry-tip"><div><b>Conseil :</b> <span>${escapeHtml(bossTipText(state))}</span></div>${tipButton(state)}</div>`;
   return `<div class="retry-box"><div><b>Boss trop fort pour l'instant.</b> Normal : le héros s'entraîne à l'étape d'avant et retentera seul.
       Pour aller plus vite : améliore tes dégâts.</div>
     <button class="btn btn-gold small" data-action="retry-boss">Retenter le boss (${pct >= 100 ? 'prêt' : `${pct} %`})</button></div>`;
@@ -199,7 +217,7 @@ function phoneView(ui, state, c) {
   const r = state.bossRetry;
   const retry = r && state.stage === r.stage - 1 ? bossRetryPct(state) : null;
   const tipOnly = retry !== null && retryHidden(state); // v10.42 (B-5)
-  const main = tipOnly ? `<div class="m-card retry-tip"><b>Conseil :</b> <span>${escapeHtml(bossTipText(state))}</span></div>` : retry !== null ? mBtnGold(`Retenter le boss (${retry >= 100 ? 'prêt' : `${retry} %`})`, { action: 'retry-boss' })
+  const main = tipOnly ? `<div class="m-card retry-tip"><b>Conseil :</b> <span>${escapeHtml(bossTipText(state))}</span>${tipButton(state)}</div>` : retry !== null ? mBtnGold(`Retenter le boss (${retry >= 100 ? 'prêt' : `${retry} %`})`, { action: 'retry-boss' })
     : !state.autoAdvance && !busy ? mBtnGold('Avancer', { action: 'advance' }) : '';
   const rv = revengePending(state);
   const dots = Array.from({ length: REVENGE_STEPS }, (_, i) => `<i class="rv-dot${i < revengeLevel(state) ? ' on' : ''}"></i>`).join('');
@@ -207,7 +225,7 @@ function phoneView(ui, state, c) {
     ${rv ? mBtn('Face-à-face', { action: 'revenge' }) : '<span class="cb-mini-r" title="Le face-à-face avec le Colosse a lieu à la fin du monde.">fin du monde</span>'}</div>`;
   const arena = arenaUnlocked(state) ? `<button type="button" class="m-card cb-mini cb-arena" data-action="open-tab" data-value="arena"><span class="cb-mini-t"><b>Arène à cartes</b><span class="cb-mini-s">Étage ${cardArena(state).best + 1} · ${totalStars(state)} ★</span></span><span class="cb-mini-r">›</span></button>` : '';
   const cycles = maxCycle > 0 ? `<div class="m-chips">${Array.from({ length: maxCycle + 1 }, (_, i) => mChip(`×${i + 1}`, { action: 'cycle-pick', value: i, on: i === cycle })).join('')}</div>` : '';
-  return `<div class="m-frame cb-frame">${mTitle('icon_map', 'Carte', true)}${head}${retry === null ? forecastHtml(bossForecast(state, () => ui.invalidate()), state) : ''}${main}
+  return `<div class="m-frame cb-frame">${mTitle('icon_map', 'Carte', true)}${head}${retry === null ? forecastHtml(bossForecast(state, () => ui.invalidate()), state) : ''}${main}${gateNotice(state, true)}
     <div class="cb-mapbox"><div class="mini-map"><img class="px" src="assets/ui/worldmap.png" alt="">${markers}</div></div>
     <div class="world-picker cb-picker"><button type="button" class="m-btn" data-action="zone-sel" data-value="${sel - 1}" ${sel > 0 ? '' : 'disabled'} aria-label="Monde précédent"><span>◀</span></button>
       <b class="world-name">${sel + 1}. ${escapeHtml(ZONES[sel].name)}</b>

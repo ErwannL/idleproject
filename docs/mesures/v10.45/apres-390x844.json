@@ -1,0 +1,1777 @@
+{
+ "tag": "apres-390x844",
+ "w": 390,
+ "h": 844,
+ "minutes": 14,
+ "playEnd": 2572,
+ "errors": [],
+ "modals": [
+  {
+   "play": 591,
+   "el": 311,
+   "text": "2 récompenses récupérées 55 Gemmes20 Éclats Super !"
+  },
+  {
+   "play": 1283,
+   "el": 450,
+   "text": "Défaite Record : étape 2-10 Conseil du mentor Ennemi de NatureUn compagnon de Feu ferait +50 % de dégâts Conti"
+  },
+  {
+   "play": 1482,
+   "el": 489,
+   "text": "1 récompense récupérée 30 Éclats30 Gemmes+1 objet dans le sac Super !"
+  },
+  {
+   "play": 1853,
+   "el": 564,
+   "text": "2 récompenses récupérées 75 Gemmes40 Éclats Super !"
+  },
+  {
+   "play": 2965,
+   "el": 786,
+   "text": "1 récompense récupérée 220 Gemmes50 Éclats1 Tickets de familier Super !"
+  }
+ ],
+ "toasts": [
+  {
+   "play": 30,
+   "text": "2 récompenses50"
+  },
+  {
+   "play": 112,
+   "text": "1 récompense2010"
+  },
+  {
+   "play": 162,
+   "text": "1 récompense20"
+  },
+  {
+   "play": 189,
+   "text": "1 récompense20"
+  },
+  {
+   "play": 218,
+   "text": "1 récompense12"
+  },
+  {
+   "play": 325,
+   "text": "1 récompense2010"
+  },
+  {
+   "play": 409,
+   "text": "3 récompenses195110"
+  },
+  {
+   "play": 447,
+   "text": "1 récompense14"
+  },
+  {
+   "play": 637,
+   "text": "1 récompense16020"
+  },
+  {
+   "play": 690,
+   "text": "1 récompense20"
+  },
+  {
+   "play": 743,
+   "text": "2 récompenses60120"
+  },
+  {
+   "play": 782,
+   "text": "1 récompense2520"
+  },
+  {
+   "play": 790,
+   "text": "2 récompenses5535"
+  },
+  {
+   "play": 1040,
+   "text": "1 récompense30"
+  },
+  {
+   "play": 1086,
+   "text": "1 récompense +1 objet6905"
+  },
+  {
+   "play": 1117,
+   "text": "1 récompense2010"
+  },
+  {
+   "play": 1326,
+   "text": "1 récompense3020"
+  },
+  {
+   "play": 1398,
+   "text": "1 récompense16020"
+  },
+  {
+   "play": 1414,
+   "text": "2 récompenses18030"
+  },
+  {
+   "play": 1520,
+   "text": "1 récompense6"
+  },
+  {
+   "play": 1527,
+   "text": "2 récompenses +1 objet68405"
+  },
+  {
+   "play": 1596,
+   "text": "1 récompense140"
+  },
+  {
+   "play": 1664,
+   "text": "2 récompenses5515"
+  },
+  {
+   "play": 1702,
+   "text": "1 récompense301"
+  },
+  {
+   "play": 1777,
+   "text": "1 récompense13"
+  },
+  {
+   "play": 1967,
+   "text": "1 récompense2515"
+  },
+  {
+   "play": 2103,
+   "text": "1 récompense3020"
+  },
+  {
+   "play": 2125,
+   "text": "1 récompense3020 | 1 récompense5030"
+  },
+  {
+   "play": 2201,
+   "text": "1 récompense2020"
+  },
+  {
+   "play": 2444,
+   "text": "2 récompenses353522,4 K"
+  },
+  {
+   "play": 2482,
+   "text": "1 récompense115"
+  },
+  {
+   "play": 2534,
+   "text": "1 récompense15"
+  },
+  {
+   "play": 2724,
+   "text": "1 récompense2515"
+  },
+  {
+   "play": 2754,
+   "text": "1 récompense25"
+  },
+  {
+   "play": 2875,
+   "text": "1 récompense2510"
+  },
+  {
+   "play": 3018,
+   "text": "1 récompense16050"
+  }
+ ],
+ "seals": [
+  {
+   "play": 4,
+   "stage": 1,
+   "text": "Affronter Chef de guerre gobelin"
+  },
+  {
+   "play": 6,
+   "stage": 1,
+   "text": ""
+  },
+  {
+   "play": 8,
+   "stage": 1,
+   "text": "Améliorer Dégâts (10 or)"
+  },
+  {
+   "play": 9,
+   "stage": 1,
+   "text": ""
+  },
+  {
+   "play": 27,
+   "stage": 1,
+   "text": "Équiper Harnois"
+  },
+  {
+   "play": 30,
+   "stage": 2,
+   "text": "Tout récupérer (2)"
+  },
+  {
+   "play": 32,
+   "stage": 2,
+   "text": "Affronter Chef de guerre gobelin"
+  },
+  {
+   "play": 33,
+   "stage": 2,
+   "text": ""
+  },
+  {
+   "play": 47,
+   "stage": 2,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 49,
+   "stage": 2,
+   "text": ""
+  },
+  {
+   "play": 55,
+   "stage": 2,
+   "text": "Améliorer Dégâts ×6 (91 or)"
+  },
+  {
+   "play": 56,
+   "stage": 2,
+   "text": ""
+  },
+  {
+   "play": 86,
+   "stage": 3,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 88,
+   "stage": 4,
+   "text": ""
+  },
+  {
+   "play": 100,
+   "stage": 4,
+   "text": "Améliorer Dégâts ×6 (193 or)"
+  },
+  {
+   "play": 101,
+   "stage": 4,
+   "text": ""
+  },
+  {
+   "play": 112,
+   "stage": 5,
+   "text": "Mission finie : 20 gemmes"
+  },
+  {
+   "play": 113,
+   "stage": 5,
+   "text": ""
+  },
+  {
+   "play": 132,
+   "stage": 6,
+   "text": "Équiper Espadon"
+  },
+  {
+   "play": 135,
+   "stage": 6,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 136,
+   "stage": 6,
+   "text": "Première invocation : un compagnon"
+  },
+  {
+   "play": 138,
+   "stage": 6,
+   "text": ""
+  },
+  {
+   "play": 139,
+   "stage": 6,
+   "text": "Équiper Lancier : Épée courte"
+  },
+  {
+   "play": 142,
+   "stage": 6,
+   "text": ""
+  },
+  {
+   "play": 145,
+   "stage": 6,
+   "text": "Améliorer Vitesse d'attaque ×6 (217 or)"
+  },
+  {
+   "play": 147,
+   "stage": 6,
+   "text": ""
+  },
+  {
+   "play": 162,
+   "stage": 7,
+   "text": "Mission finie : 20 gemmes"
+  },
+  {
+   "play": 163,
+   "stage": 7,
+   "text": ""
+  },
+  {
+   "play": 166,
+   "stage": 7,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 168,
+   "stage": 7,
+   "text": ""
+  },
+  {
+   "play": 189,
+   "stage": 8,
+   "text": "Succès débloqué : Premier sang : 20 gemmes"
+  },
+  {
+   "play": 191,
+   "stage": 8,
+   "text": "Invoquer un compagnon (place libre)"
+  },
+  {
+   "play": 192,
+   "stage": 8,
+   "text": "Améliorer Dégâts ×4 (235 or)"
+  },
+  {
+   "play": 194,
+   "stage": 8,
+   "text": ""
+  },
+  {
+   "play": 209,
+   "stage": 9,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 210,
+   "stage": 9,
+   "text": ""
+  },
+  {
+   "play": 218,
+   "stage": 9,
+   "text": "Trouvé en chemin : Gemmes trouvées : 12 gemmes"
+  },
+  {
+   "play": 219,
+   "stage": 10,
+   "text": ""
+  },
+  {
+   "play": 221,
+   "stage": 10,
+   "text": "Fusion prête à la Forge"
+  },
+  {
+   "play": 222,
+   "stage": 10,
+   "text": "Invoquer un compagnon (place libre)"
+  },
+  {
+   "play": 224,
+   "stage": 10,
+   "text": "Fusion prête à la Forge"
+  },
+  {
+   "play": 225,
+   "stage": 10,
+   "text": ""
+  },
+  {
+   "play": 238,
+   "stage": 10,
+   "text": "Améliorer Vitesse d'attaque ×3 (199 or)"
+  },
+  {
+   "play": 239,
+   "stage": 10,
+   "text": ""
+  },
+  {
+   "play": 257,
+   "stage": 11,
+   "text": "Équiper Anneau de saphir"
+  },
+  {
+   "play": 272,
+   "stage": 11,
+   "text": "Fusion prête à la Forge"
+  },
+  {
+   "play": 280,
+   "stage": 12,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 288,
+   "stage": 12,
+   "text": ""
+  },
+  {
+   "play": 325,
+   "stage": 13,
+   "text": "Mission finie : 20 gemmes"
+  },
+  {
+   "play": 333,
+   "stage": 14,
+   "text": ""
+  },
+  {
+   "play": 340,
+   "stage": 14,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 348,
+   "stage": 14,
+   "text": ""
+  },
+  {
+   "play": 409,
+   "stage": 16,
+   "text": "Tout récupérer (3)"
+  },
+  {
+   "play": 416,
+   "stage": 16,
+   "text": ""
+  },
+  {
+   "play": 447,
+   "stage": 17,
+   "text": "Trouvé en chemin : Gemmes trouvées : 14 gemmes"
+  },
+  {
+   "play": 454,
+   "stage": 17,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 462,
+   "stage": 16,
+   "text": "Améliorer Dégâts ×10 (1,4 K or)"
+  },
+  {
+   "play": 470,
+   "stage": 16,
+   "text": ""
+  },
+  {
+   "play": 515,
+   "stage": 18,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 523,
+   "stage": 19,
+   "text": ""
+  },
+  {
+   "play": 584,
+   "stage": 21,
+   "text": "Tout récupérer (2)"
+  },
+  {
+   "play": 591,
+   "stage": 21,
+   "text": "Trier le coffre de butin (1)"
+  },
+  {
+   "play": 637,
+   "stage": 21,
+   "text": "Mission finie : 160 gemmes"
+  },
+  {
+   "play": 644,
+   "stage": 21,
+   "text": "Trier le coffre de butin (2)"
+  },
+  {
+   "play": 652,
+   "stage": 20,
+   "text": "Trier le coffre de butin (3)"
+  },
+  {
+   "play": 690,
+   "stage": 21,
+   "text": "Maîtrise : Roi Gluant : 20 gemmes"
+  },
+  {
+   "play": 698,
+   "stage": 21,
+   "text": "Trier le coffre de butin (4)"
+  },
+  {
+   "play": 743,
+   "stage": 21,
+   "text": "Tout récupérer (2)"
+  },
+  {
+   "play": 751,
+   "stage": 20,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 759,
+   "stage": 20,
+   "text": "Améliorer Vitesse d'attaque ×13 (3 K or)"
+  },
+  {
+   "play": 766,
+   "stage": 20,
+   "text": "Monter Lancier au niveau 2"
+  },
+  {
+   "play": 773,
+   "stage": 21,
+   "text": ""
+  },
+  {
+   "play": 782,
+   "stage": 21,
+   "text": "10 monstres découverts : 25 gemmes"
+  },
+  {
+   "play": 790,
+   "stage": 20,
+   "text": "Journalières : Vaincre 300 monstres : 30 gemmes"
+  },
+  {
+   "play": 797,
+   "stage": 20,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 805,
+   "stage": 20,
+   "text": ""
+  },
+  {
+   "play": 888,
+   "stage": 22,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 896,
+   "stage": 22,
+   "text": ""
+  },
+  {
+   "play": 987,
+   "stage": 24,
+   "text": "Améliorer Dégâts ×9 (4,1 K or)"
+  },
+  {
+   "play": 995,
+   "stage": 24,
+   "text": ""
+  },
+  {
+   "play": 1010,
+   "stage": 24,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 1017,
+   "stage": 25,
+   "text": "Arène : un étage à franchir (gemmes et étoiles)"
+  },
+  {
+   "play": 1025,
+   "stage": 25,
+   "text": "3 clés de donjon à utiliser"
+  },
+  {
+   "play": 1033,
+   "stage": 25,
+   "text": ""
+  },
+  {
+   "play": 1040,
+   "stage": 25,
+   "text": "Succès débloqué : Tueur de boss : 30 gemmes"
+  },
+  {
+   "play": 1048,
+   "stage": 25,
+   "text": ""
+  },
+  {
+   "play": 1086,
+   "stage": 26,
+   "text": "Coffre trouvé en chemin"
+  },
+  {
+   "play": 1094,
+   "stage": 27,
+   "text": "Équiper Casque à cornes"
+  },
+  {
+   "play": 1109,
+   "stage": 26,
+   "text": "3 clés de donjon à utiliser"
+  },
+  {
+   "play": 1117,
+   "stage": 26,
+   "text": "Mission finie : 20 gemmes"
+  },
+  {
+   "play": 1124,
+   "stage": 26,
+   "text": ""
+  },
+  {
+   "play": 1154,
+   "stage": 27,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 1162,
+   "stage": 26,
+   "text": ""
+  },
+  {
+   "play": 1215,
+   "stage": 28,
+   "text": "Améliorer Critique ×12 (5,4 K or)"
+  },
+  {
+   "play": 1222,
+   "stage": 28,
+   "text": "Monter Lancier au niveau 3"
+  },
+  {
+   "play": 1230,
+   "stage": 28,
+   "text": ""
+  },
+  {
+   "play": 1275,
+   "stage": 30,
+   "text": "Boss trop fort : améliore-toi (86 %)"
+  },
+  {
+   "play": 1283,
+   "stage": 30,
+   "text": ""
+  },
+  {
+   "play": 1305,
+   "stage": 29,
+   "text": "Il te manque environ 22 % de dégâts : farme l'étape 2-9 pendant 3 min pour l'or"
+  },
+  {
+   "play": 1313,
+   "stage": 29,
+   "text": "3 clés de donjon à utiliser"
+  },
+  {
+   "play": 1326,
+   "stage": 29,
+   "text": "25 équipements découverts : 30 gemmes"
+  },
+  {
+   "play": 1333,
+   "stage": 29,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 1341,
+   "stage": 29,
+   "text": "Il te manque environ 22 % de dégâts : farme l'étape 2-9 pendant 3 min pour l'or"
+  },
+  {
+   "play": 1349,
+   "stage": 29,
+   "text": ""
+  },
+  {
+   "play": 1398,
+   "stage": 29,
+   "text": "Mission finie : 160 gemmes"
+  },
+  {
+   "play": 1406,
+   "stage": 29,
+   "text": ""
+  },
+  {
+   "play": 1414,
+   "stage": 29,
+   "text": "Mission finie : 20 gemmes"
+  },
+  {
+   "play": 1421,
+   "stage": 29,
+   "text": ""
+  },
+  {
+   "play": 1444,
+   "stage": 28,
+   "text": "Améliorer Vitesse d'attaque ×7 (5,9 K or)"
+  },
+  {
+   "play": 1451,
+   "stage": 28,
+   "text": "Monter Lancier au niveau 4"
+  },
+  {
+   "play": 1459,
+   "stage": 30,
+   "text": "Retenter le boss (prêt)"
+  },
+  {
+   "play": 1467,
+   "stage": 30,
+   "text": ""
+  },
+  {
+   "play": 1474,
+   "stage": 29,
+   "text": "Trouvé en chemin : Boss errant vaincu : 30 gemmes"
+  },
+  {
+   "play": 1482,
+   "stage": 29,
+   "text": "Équiper Bassinet"
+  },
+  {
+   "play": 1505,
+   "stage": 29,
+   "text": "Équiper Lancier : Casque à cornes"
+  },
+  {
+   "play": 1520,
+   "stage": 29,
+   "text": "Trouvé en chemin : Gemmes trouvées : 6 gemmes"
+  },
+  {
+   "play": 1527,
+   "stage": 29,
+   "text": "Coffre trouvé en chemin"
+  },
+  {
+   "play": 1535,
+   "stage": 29,
+   "text": "Équiper Espadon"
+  },
+  {
+   "play": 1550,
+   "stage": 29,
+   "text": "Équiper Lancier : Espadon"
+  },
+  {
+   "play": 1566,
+   "stage": 29,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 1573,
+   "stage": 29,
+   "text": "Il te manque environ ×5,6 de dégâts : monte Dégâts de 4 niveaux (+46 %, 3,9 K or)"
+  },
+  {
+   "play": 1581,
+   "stage": 30,
+   "text": ""
+  },
+  {
+   "play": 1596,
+   "stage": 31,
+   "text": "6 boss découverts : 140 gemmes"
+  },
+  {
+   "play": 1603,
+   "stage": 31,
+   "text": ""
+  },
+  {
+   "play": 1634,
+   "stage": 33,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 1641,
+   "stage": 33,
+   "text": ""
+  },
+  {
+   "play": 1664,
+   "stage": 34,
+   "text": "Mission finie : 25 gemmes"
+  },
+  {
+   "play": 1672,
+   "stage": 34,
+   "text": ""
+  },
+  {
+   "play": 1702,
+   "stage": 36,
+   "text": "Mission finie : 30 gemmes"
+  },
+  {
+   "play": 1709,
+   "stage": 36,
+   "text": ""
+  },
+  {
+   "play": 1770,
+   "stage": 39,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 1777,
+   "stage": 39,
+   "text": "Trouvé en chemin : Gemmes trouvées : 13 gemmes"
+  },
+  {
+   "play": 1785,
+   "stage": 39,
+   "text": ""
+  },
+  {
+   "play": 1800,
+   "stage": 40,
+   "text": "Améliorer Double attaque ×11 (10,1 K or)"
+  },
+  {
+   "play": 1808,
+   "stage": 40,
+   "text": ""
+  },
+  {
+   "play": 1845,
+   "stage": 41,
+   "text": "Tout récupérer (2)"
+  },
+  {
+   "play": 1853,
+   "stage": 42,
+   "text": ""
+  },
+  {
+   "play": 1913,
+   "stage": 44,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 1921,
+   "stage": 44,
+   "text": ""
+  },
+  {
+   "play": 1936,
+   "stage": 45,
+   "text": "Tente le Défi de la semaine"
+  },
+  {
+   "play": 1944,
+   "stage": 45,
+   "text": ""
+  },
+  {
+   "play": 1967,
+   "stage": 46,
+   "text": "Mission finie : 25 gemmes"
+  },
+  {
+   "play": 1974,
+   "stage": 46,
+   "text": ""
+  },
+  {
+   "play": 2027,
+   "stage": 47,
+   "text": "Améliorer Dégâts critiques ×15 (21,1 K or)"
+  },
+  {
+   "play": 2035,
+   "stage": 48,
+   "text": ""
+  },
+  {
+   "play": 2103,
+   "stage": 49,
+   "text": "40 équipements découverts : 30 gemmes"
+  },
+  {
+   "play": 2110,
+   "stage": 49,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 2118,
+   "stage": 49,
+   "text": ""
+  },
+  {
+   "play": 2125,
+   "stage": 50,
+   "text": "Semaine : Trouver 30 objets Rares : 50 gemmes"
+  },
+  {
+   "play": 2133,
+   "stage": 50,
+   "text": ""
+  },
+  {
+   "play": 2193,
+   "stage": 52,
+   "text": "Affronter Nécromancien"
+  },
+  {
+   "play": 2201,
+   "stage": 52,
+   "text": "Journalières : Recycler 8 objets : 20 gemmes"
+  },
+  {
+   "play": 2209,
+   "stage": 52,
+   "text": ""
+  },
+  {
+   "play": 2254,
+   "stage": 52,
+   "text": "Améliorer Vitesse d'attaque ×8 (19,7 K or)"
+  },
+  {
+   "play": 2262,
+   "stage": 52,
+   "text": ""
+  },
+  {
+   "play": 2299,
+   "stage": 53,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 2307,
+   "stage": 53,
+   "text": ""
+  },
+  {
+   "play": 2444,
+   "stage": 56,
+   "text": "Mission finie : 20 gemmes"
+  },
+  {
+   "play": 2451,
+   "stage": 56,
+   "text": ""
+  },
+  {
+   "play": 2482,
+   "stage": 56,
+   "text": "Mission finie : 115 gemmes"
+  },
+  {
+   "play": 2489,
+   "stage": 56,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 2497,
+   "stage": 57,
+   "text": "Améliorer Dégâts ×15 (53,6 K or)"
+  },
+  {
+   "play": 2504,
+   "stage": 57,
+   "text": ""
+  },
+  {
+   "play": 2534,
+   "stage": 58,
+   "text": "Trouvé en chemin : Gemmes trouvées : 15 gemmes"
+  },
+  {
+   "play": 2542,
+   "stage": 58,
+   "text": ""
+  },
+  {
+   "play": 2572,
+   "stage": 59,
+   "text": "Sceau requis pour le boss : gagne-le avec un donjon (sinon accordé dans 15 min)"
+  },
+  {
+   "play": 2580,
+   "stage": 59,
+   "text": "Défi du jour : monte dans la Tour"
+  },
+  {
+   "play": 2588,
+   "stage": 59,
+   "text": "Sceau requis pour le boss : gagne-le avec un donjon (sinon accordé dans 15 min)"
+  },
+  {
+   "play": 2595,
+   "stage": 59,
+   "text": "Affronter Seigneur des Os"
+  },
+  {
+   "play": 2603,
+   "stage": 59,
+   "text": "Sceau requis pour le boss : gagne-le avec un donjon (sinon accordé dans 15 min)"
+  },
+  {
+   "play": 2610,
+   "stage": 59,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 2618,
+   "stage": 59,
+   "text": ""
+  },
+  {
+   "play": 2724,
+   "stage": 59,
+   "text": "Mission finie : 25 gemmes"
+  },
+  {
+   "play": 2731,
+   "stage": 59,
+   "text": "Améliorer Critique ×11 (61,9 K or)"
+  },
+  {
+   "play": 2739,
+   "stage": 59,
+   "text": ""
+  },
+  {
+   "play": 2754,
+   "stage": 59,
+   "text": "Succès débloqué : Aguerri : 25 gemmes"
+  },
+  {
+   "play": 2761,
+   "stage": 59,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 2769,
+   "stage": 59,
+   "text": ""
+  },
+  {
+   "play": 2875,
+   "stage": 59,
+   "text": "Mission finie : 25 gemmes"
+  },
+  {
+   "play": 2882,
+   "stage": 59,
+   "text": ""
+  },
+  {
+   "play": 2920,
+   "stage": 59,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 2927,
+   "stage": 59,
+   "text": ""
+  },
+  {
+   "play": 2957,
+   "stage": 59,
+   "text": "Piste du mois : 10 % : 220 gemmes"
+  },
+  {
+   "play": 2965,
+   "stage": 59,
+   "text": "Améliorer Vitesse d'attaque ×9 (73,9 K or)"
+  },
+  {
+   "play": 2980,
+   "stage": 59,
+   "text": "Monter Lancier au niveau 5"
+  },
+  {
+   "play": 2988,
+   "stage": 59,
+   "text": ""
+  },
+  {
+   "play": 3018,
+   "stage": 59,
+   "text": "Mission finie : 160 gemmes"
+  },
+  {
+   "play": 3025,
+   "stage": 59,
+   "text": ""
+  },
+  {
+   "play": 3101,
+   "stage": 59,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 3108,
+   "stage": 59,
+   "text": ""
+  },
+  {
+   "play": 3146,
+   "stage": 59,
+   "text": "Invoquer un compagnon (place libre)"
+  },
+  {
+   "play": 3154,
+   "stage": 59,
+   "text": ""
+  },
+  {
+   "play": 3199,
+   "stage": 59,
+   "text": "Améliorer Dégâts ×6 (69,1 K or)"
+  },
+  {
+   "play": 3206,
+   "stage": 59,
+   "text": "Monter Lancier au niveau 6"
+  },
+  {
+   "play": 3214,
+   "stage": 59,
+   "text": ""
+  },
+  {
+   "play": 3221,
+   "stage": 59,
+   "text": "Monter Lancier au niveau 7"
+  },
+  {
+   "play": 3229,
+   "stage": 59,
+   "text": ""
+  }
+ ],
+ "tips": [
+  {
+   "play": 1305,
+   "stage": 29,
+   "max": 30,
+   "seal": "Il te manque environ 22 % de dégâts : farme l'étape 2-9 pendant 3 min pour l'or",
+   "card": "",
+   "tip": {
+    "stage": 30,
+    "losses": 2,
+    "at": 1301.0999999993644,
+    "kind": "farm",
+    "farm": 29,
+    "ratio": 1.22
+   }
+  },
+  {
+   "play": 1313,
+   "stage": 29,
+   "max": 30,
+   "seal": "3 clés de donjon à utiliser",
+   "card": "Conseil : Il te manque environ 22 % de dégâts : farme l'étape 2-9 pendant 3 min pour l'or",
+   "tip": {
+    "stage": 30,
+    "losses": 2,
+    "at": 1301.0999999993644,
+    "kind": "farm",
+    "farm": 29,
+    "ratio": 1.22
+   }
+  },
+  {
+   "play": 1341,
+   "stage": 29,
+   "max": 30,
+   "seal": "Il te manque environ 22 % de dégâts : farme l'étape 2-9 pendant 3 min pour l'or",
+   "card": "",
+   "tip": {
+    "stage": 30,
+    "losses": 2,
+    "at": 1301.0999999993644,
+    "kind": "farm",
+    "farm": 29,
+    "ratio": 1.22
+   }
+  },
+  {
+   "play": 1349,
+   "stage": 29,
+   "max": 30,
+   "seal": "",
+   "card": "Conseil : Il te manque environ 22 % de dégâts : farme l'étape 2-9 pendant 3 min pour l'or",
+   "tip": {
+    "stage": 30,
+    "losses": 2,
+    "at": 1301.0999999993644,
+    "kind": "farm",
+    "farm": 29,
+    "ratio": 1.22
+   }
+  },
+  {
+   "play": 1358,
+   "stage": 29,
+   "max": 30,
+   "seal": "",
+   "card": "Conseil : Il te manque environ 22 % de dégâts : farme l'étape 2-9 pendant 3 min pour l'or",
+   "tip": {
+    "stage": 30,
+    "losses": 2,
+    "at": 1301.0999999993644,
+    "kind": "farm",
+    "farm": 29,
+    "ratio": 1.22
+   }
+  },
+  {
+   "play": 1368,
+   "stage": 29,
+   "max": 30,
+   "seal": "",
+   "card": "Conseil : Il te manque environ 22 % de dégâts : farme l'étape 2-9 pendant 3 min pour l'or",
+   "tip": {
+    "stage": 30,
+    "losses": 2,
+    "at": 1301.0999999993644,
+    "kind": "farm",
+    "farm": 29,
+    "ratio": 1.22
+   }
+  },
+  {
+   "play": 1376,
+   "stage": 29,
+   "max": 30,
+   "seal": "",
+   "card": "Conseil : Il te manque environ 22 % de dégâts : farme l'étape 2-9 pendant 3 min pour l'or",
+   "tip": {
+    "stage": 30,
+    "losses": 2,
+    "at": 1301.0999999993644,
+    "kind": "farm",
+    "farm": 29,
+    "ratio": 1.22
+   }
+  },
+  {
+   "play": 1383,
+   "stage": 29,
+   "max": 30,
+   "seal": "",
+   "card": "Conseil : Il te manque environ 22 % de dégâts : farme l'étape 2-9 pendant 3 min pour l'or",
+   "tip": {
+    "stage": 30,
+    "losses": 2,
+    "at": 1301.0999999993644,
+    "kind": "farm",
+    "farm": 29,
+    "ratio": 1.22
+   }
+  },
+  {
+   "play": 1391,
+   "stage": 29,
+   "max": 30,
+   "seal": "",
+   "card": "Conseil : Il te manque environ 22 % de dégâts : farme l'étape 2-9 pendant 3 min pour l'or",
+   "tip": {
+    "stage": 30,
+    "losses": 2,
+    "at": 1301.0999999993644,
+    "kind": "farm",
+    "farm": 29,
+    "ratio": 1.22
+   }
+  },
+  {
+   "play": 1398,
+   "stage": 29,
+   "max": 30,
+   "seal": "Mission finie : 160 gemmes",
+   "card": "Conseil : Il te manque environ 22 % de dégâts : farme l'étape 2-9 pendant 3 min pour l'or",
+   "tip": {
+    "stage": 30,
+    "losses": 2,
+    "at": 1301.0999999993644,
+    "kind": "farm",
+    "farm": 29,
+    "ratio": 1.22
+   }
+  },
+  {
+   "play": 1406,
+   "stage": 29,
+   "max": 30,
+   "seal": "",
+   "card": "Conseil : Il te manque environ 22 % de dégâts : farme l'étape 2-9 pendant 3 min pour l'or",
+   "tip": {
+    "stage": 30,
+    "losses": 2,
+    "at": 1301.0999999993644,
+    "kind": "farm",
+    "farm": 29,
+    "ratio": 1.22
+   }
+  },
+  {
+   "play": 1414,
+   "stage": 29,
+   "max": 30,
+   "seal": "Mission finie : 20 gemmes",
+   "card": "Conseil : Il te manque environ 22 % de dégâts : farme l'étape 2-9 pendant 3 min pour l'or",
+   "tip": {
+    "stage": 30,
+    "losses": 2,
+    "at": 1301.0999999993644,
+    "kind": "farm",
+    "farm": 29,
+    "ratio": 1.22
+   }
+  },
+  {
+   "play": 1421,
+   "stage": 29,
+   "max": 30,
+   "seal": "",
+   "card": "Conseil : Il te manque environ 22 % de dégâts : farme l'étape 2-9 pendant 3 min pour l'or",
+   "tip": {
+    "stage": 30,
+    "losses": 2,
+    "at": 1301.0999999993644,
+    "kind": "farm",
+    "farm": 29,
+    "ratio": 1.22
+   }
+  },
+  {
+   "play": 1429,
+   "stage": 29,
+   "max": 30,
+   "seal": "",
+   "card": "Conseil : Il te manque environ 22 % de dégâts : farme l'étape 2-9 pendant 3 min pour l'or",
+   "tip": {
+    "stage": 30,
+    "losses": 2,
+    "at": 1301.0999999993644,
+    "kind": "farm",
+    "farm": 29,
+    "ratio": 1.22
+   }
+  },
+  {
+   "play": 1474,
+   "stage": 29,
+   "max": 30,
+   "seal": "Trouvé en chemin : Boss errant vaincu : 30 gemmes",
+   "card": "Conseil : Il te manque environ ×2,1 de dégâts : farme l'étape 2-9 pendant 3 min pour l'or",
+   "tip": {
+    "stage": 30,
+    "losses": 3,
+    "at": 1470.9999999992099,
+    "kind": "farm",
+    "farm": 29,
+    "ratio": 2.09
+   }
+  },
+  {
+   "play": 1482,
+   "stage": 29,
+   "max": 30,
+   "seal": "Équiper Bassinet",
+   "card": "Conseil : Il te manque environ ×2,1 de dégâts : farme l'étape 2-9 pendant 3 min pour l'or",
+   "tip": {
+    "stage": 30,
+    "losses": 3,
+    "at": 1470.9999999992099,
+    "kind": "farm",
+    "farm": 29,
+    "ratio": 2.09
+   }
+  },
+  {
+   "play": 1489,
+   "stage": 29,
+   "max": 30,
+   "seal": "Équiper Bassinet",
+   "card": "Conseil : Il te manque environ ×2,1 de dégâts : farme l'étape 2-9 pendant 3 min pour l'or",
+   "tip": {
+    "stage": 30,
+    "losses": 3,
+    "at": 1470.9999999992099,
+    "kind": "farm",
+    "farm": 29,
+    "ratio": 2.09
+   }
+  },
+  {
+   "play": 1573,
+   "stage": 29,
+   "max": 30,
+   "seal": "Il te manque environ ×5,6 de dégâts : monte Dégâts de 4 niveaux (+46 %, 3,9 K or)",
+   "card": "",
+   "tip": {
+    "stage": 30,
+    "losses": 4,
+    "at": 1504.5999999991793,
+    "kind": "upgrade",
+    "gain": 46,
+    "ratio": 5.6,
+    "cost": 3948,
+    "key": "damage",
+    "n": 4,
+    "base": 36
+   }
+  }
+ ],
+ "stages": [
+  {
+   "play": 4,
+   "max": 1
+  },
+  {
+   "play": 30,
+   "max": 2
+  },
+  {
+   "play": 64,
+   "max": 3
+  },
+  {
+   "play": 88,
+   "max": 4
+  },
+  {
+   "play": 112,
+   "max": 5
+  },
+  {
+   "play": 130,
+   "max": 6
+  },
+  {
+   "play": 151,
+   "max": 7
+  },
+  {
+   "play": 172,
+   "max": 8
+  },
+  {
+   "play": 195,
+   "max": 9
+  },
+  {
+   "play": 219,
+   "max": 10
+  },
+  {
+   "play": 250,
+   "max": 11
+  },
+  {
+   "play": 280,
+   "max": 12
+  },
+  {
+   "play": 303,
+   "max": 13
+  },
+  {
+   "play": 333,
+   "max": 14
+  },
+  {
+   "play": 363,
+   "max": 15
+  },
+  {
+   "play": 409,
+   "max": 16
+  },
+  {
+   "play": 439,
+   "max": 17
+  },
+  {
+   "play": 507,
+   "max": 18
+  },
+  {
+   "play": 523,
+   "max": 19
+  },
+  {
+   "play": 546,
+   "max": 20
+  },
+  {
+   "play": 584,
+   "max": 21
+  },
+  {
+   "play": 843,
+   "max": 22
+  },
+  {
+   "play": 919,
+   "max": 23
+  },
+  {
+   "play": 942,
+   "max": 24
+  },
+  {
+   "play": 1017,
+   "max": 25
+  },
+  {
+   "play": 1040,
+   "max": 26
+  },
+  {
+   "play": 1094,
+   "max": 27
+  },
+  {
+   "play": 1215,
+   "max": 28
+  },
+  {
+   "play": 1237,
+   "max": 29
+  },
+  {
+   "play": 1260,
+   "max": 30
+  },
+  {
+   "play": 1588,
+   "max": 31
+  },
+  {
+   "play": 1611,
+   "max": 32
+  },
+  {
+   "play": 1634,
+   "max": 33
+  },
+  {
+   "play": 1664,
+   "max": 34
+  },
+  {
+   "play": 1686,
+   "max": 35
+  },
+  {
+   "play": 1702,
+   "max": 36
+  },
+  {
+   "play": 1725,
+   "max": 37
+  },
+  {
+   "play": 1747,
+   "max": 38
+  },
+  {
+   "play": 1770,
+   "max": 39
+  },
+  {
+   "play": 1800,
+   "max": 40
+  },
+  {
+   "play": 1823,
+   "max": 41
+  },
+  {
+   "play": 1853,
+   "max": 42
+  },
+  {
+   "play": 1876,
+   "max": 43
+  },
+  {
+   "play": 1898,
+   "max": 44
+  },
+  {
+   "play": 1936,
+   "max": 45
+  },
+  {
+   "play": 1967,
+   "max": 46
+  },
+  {
+   "play": 2004,
+   "max": 47
+  },
+  {
+   "play": 2035,
+   "max": 48
+  },
+  {
+   "play": 2072,
+   "max": 49
+  },
+  {
+   "play": 2125,
+   "max": 50
+  },
+  {
+   "play": 2148,
+   "max": 51
+  },
+  {
+   "play": 2186,
+   "max": 52
+  },
+  {
+   "play": 2224,
+   "max": 53
+  },
+  {
+   "play": 2330,
+   "max": 54
+  },
+  {
+   "play": 2368,
+   "max": 55
+  },
+  {
+   "play": 2444,
+   "max": 56
+  },
+  {
+   "play": 2497,
+   "max": 57
+  },
+  {
+   "play": 2519,
+   "max": 58
+  },
+  {
+   "play": 2550,
+   "max": 59
+  },
+  {
+   "play": 2572,
+   "max": 60
+  }
+ ],
+ "bossLog": [
+  {
+   "play": 1275,
+   "stage": 30,
+   "max": 30,
+   "tip": {
+    "stage": 30,
+    "losses": 1,
+    "at": 1273.5499999993895
+   },
+   "retry": null,
+   "seal": "Boss trop fort : améliore-toi (86 %)"
+  },
+  {
+   "play": 1305,
+   "stage": 29,
+   "max": 30,
+   "tip": {
+    "stage": 30,
+    "losses": 2,
+    "at": 1301.0999999993644,
+    "kind": "farm",
+    "farm": 29,
+    "ratio": 1.22
+   },
+   "retry": {
+    "stage": 30,
+    "power": 611949.7625395592,
+    "left": 6
+   },
+   "seal": "Il te manque environ 22 % de dégâts : farme l'étape 2-9 pendant 3 min pour l'or"
+  },
+  {
+   "play": 1474,
+   "stage": 29,
+   "max": 30,
+   "tip": {
+    "stage": 30,
+    "losses": 3,
+    "at": 1470.9999999992099,
+    "kind": "farm",
+    "farm": 29,
+    "ratio": 2.09
+   },
+   "retry": {
+    "stage": 30,
+    "power": 805455.5045219454,
+    "left": 45
+   },
+   "seal": "Trouvé en chemin : Boss errant vaincu : 30 gemmes"
+  },
+  {
+   "play": 1505,
+   "stage": 29,
+   "max": 30,
+   "tip": {
+    "stage": 30,
+    "losses": 4,
+    "at": 1504.5999999991793
+   },
+   "retry": {
+    "stage": 30,
+    "power": 1349970.0522070292,
+    "left": 82
+   },
+   "seal": "Équiper Lancier : Casque à cornes"
+  },
+  {
+   "play": 1573,
+   "stage": 29,
+   "max": 30,
+   "tip": {
+    "stage": 30,
+    "losses": 4,
+    "at": 1504.5999999991793,
+    "kind": "upgrade",
+    "gain": 46,
+    "ratio": 5.6,
+    "cost": 3948,
+    "key": "damage",
+    "n": 4,
+    "base": 36
+   },
+   "retry": {
+    "stage": 30,
+    "power": 1349970.0522070292,
+    "left": 82
+   },
+   "seal": "Il te manque environ ×5,6 de dégâts : monte Dégâts de 4 niveaux (+46 %, 3,9 K or)"
+  }
+ ]
+}

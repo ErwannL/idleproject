@@ -1,6 +1,18 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.44.0 — Menus plus rapides à ouvrir
+## Ascendrya v10.45.0 — Un boss qui bloque ? Le jeu te dit quoi faire
+
+- **Boss trop fort** : après 2 défaites, le jeu dit combien il te manque et le moyen le plus simple : « Il te manque environ ×3 de dégâts : monte Dégâts de 10 niveaux (+225 %, 1,6 K or) », ou l'objet de ton Sac qui suffit. Un bouton sur la Carte achète ces niveaux ou équipe l'objet. Si ça ne suffit pas seul, il le dit (« …, puis farme l'étape 2-19 »).
+- **Moins d'interruptions** : la fenêtre « Défaite » ne s'ouvre qu'une fois par boss ; ensuite, le conseil prend le relais.
+- **Renaissance** : devant la porte d'un monde (mondes 7, 9 et 11), la Renaissance est bien un bon choix et le jeu le dit, avec son gain. La porte est annoncée sur la Carte 10 étapes avant.
+- **Grands nombres** : au-delà de mille milliards, la fiche d'objet, les Améliorations et le World Boss montrent d'abord le gain en % (ou la part de ton record), le nombre exact en petit dessous.
+
+**English** — Stuck on a boss? After 2 defeats the game tells you how much you are missing and the easiest fix ("You need about ×3 more damage: raise Damage by 10 levels…", or an item from your Bag), with a button on the Map. The "Defeat" window shows only once per boss. Rebirth at a world gate is now shown as worth it, and the gate is announced 10 stages early. Huge numbers: the gain in % comes first, the exact number below.
+
+**한국어** — 보스가 너무 강한가요? 2번 패배하면 얼마나 부족한지와 가장 쉬운 방법을 알려줘요("공격력이 약 ×3 부족해요: 공격력을 10레벨 올리세요…" 또는 가방의 장비). 지도에 바로 가는 버튼도 있어요. "패배" 창은 보스마다 한 번만 떠요. 세계의 문 앞에서는 환생이 이득이라고 알려주고, 문은 10단계 전에 미리 알려줘요. 아주 큰 숫자는 % 증가량을 먼저, 정확한 숫자는 아래에 작게 보여줘요.
+
+<details>
+<summary>Ascendrya v10.44.0 — Menus plus rapides à ouvrir</summary>
 
 - **Menus plus rapides** : ouvrir un menu ne fait plus recalculer plusieurs fois tout l'écran. Sur un téléphone modeste (mesure en Chrome ralenti ×4), un menu s'affiche en environ 0,35 s au lieu de 0,53 s en moyenne (Équipement : 0,77 → 0,39 s).
 - **Qualité de la scène automatique** : si le combat rame (moins de 30 images par seconde pendant 5 s), la scène est dessinée avec moins de pixels ; elle remonte toute seule quand ça va mieux. Tu peux la choisir dans Paramètres › Interface › Qualité de la scène (Auto, Haute, Allégée, Basse).
@@ -9,6 +21,8 @@
 **English** — Faster menus: opening a menu no longer makes the game recompute the whole screen several times (modest phone, Chrome slowed ×4: about 0.35 s instead of 0.53 s on average; Equipment: 0.77 → 0.39 s). Automatic scene quality: if combat stutters (under 30 frames per second for 5 s), the scene is drawn with fewer pixels and goes back up by itself; choose it in Settings › Interface › Scene quality. Your progress is never affected.
 
 **한국어** — 메뉴가 더 빨리 열려요: 메뉴를 열 때 화면 전체를 여러 번 다시 계산하지 않아요(보통 휴대폰, Chrome ×4 감속: 평균 약 0.53초 → 0.35초, 장비: 0.77초 → 0.39초). 장면 품질 자동: 전투가 끊기면(5초 동안 초당 30프레임 미만) 장면을 더 적은 픽셀로 그리고, 좋아지면 스스로 돌아와요. 설정 › 인터페이스 › 장면 품질에서 고를 수 있어요. 진행에는 전혀 영향이 없어요.
+
+</details>
 
 <details>
 <summary>Ascendrya v10.43.0 — Menus plus fluides, fiches mieux cadrées</summary>

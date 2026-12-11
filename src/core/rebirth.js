@@ -9,7 +9,8 @@ import { noteRebirth } from './times.js';
 import { levelForStage } from './combat.js';
 import { makeItem } from './loot.js'; // v10.8.1 : Mythique de la première Renaissance
 import { Rng } from './rng.js';
-import { ITEM_BASES } from '../data/items.js'; // v9.2.0 (monde marin) : niveau de puissance des étapes
+import { ITEM_BASES } from '../data/items.js';
+import { worldGateRaw } from './seals.js'; // v10.45 (P1 n° 7) // v9.2.0 (monde marin) : niveau de puissance des étapes
 
 const BY_ID = new Map(TALENTS.map((t) => [t.id, t]));
 
@@ -258,9 +259,16 @@ export function plateauSince(state) {
   const valid = p && Number.isFinite(p.at) && p.stage <= (state.maxStage ?? 0);
   return valid ? p.at : (state.recordAt ?? state.playSeconds ?? 0);
 }
+// v10.45 (P1 n° 7, choix du créateur) : le joueur est devant une porte de monde (la prochaine étape est scellée et demande
+// une Renaissance) : il ne peut plus avancer, donc attendre « 8 h sans record » n'a plus de sens. Simulé sur 60 jours :
+// cette Renaissance (×1,27 au monde 7) fait progresser plus vite que de rester bloqué.
+export function atWorldGate(state) {
+  return Boolean(worldGateRaw(state, (state.maxStage ?? 1) + 1));
+}
 export function rebirthWorth(state) {
   const r = rebirthReward(state);
   if (r <= 0) return false;
+  if (atWorldGate(state) && rebirthMult(state) >= REBIRTH.worthMult) return true;
   const stuck = (state.playSeconds ?? 0) - plateauSince(state) >= (state.records?.rebirths ? REBIRTH.stuckSecondsNext : REBIRTH.stuckSeconds); // v10.8.1 : 8 h la première fois, 4 h ensuite
   return rebirthMult(state) >= REBIRTH.worthMult && (stuck || r >= Math.max(60, 0.5 * ((state.fragments ?? 0) + fragmentsSpent(state))));
 }
