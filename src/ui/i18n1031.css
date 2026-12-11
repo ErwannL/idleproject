@@ -1,0 +1,5 @@
+/* v10.31 (point F) : les textes traduits (coréen surtout) ne s'écrasent plus lettre par lettre.
+   PC seulement (#app:not(.m-phone)) : les boutons de quantité des Améliorations gardent leur largeur. */
+html[lang="ko"] #app:not(.m-phone) .d-upg .upg-buyall-row .buy-amounts { flex: 0 0 auto; }
+html[lang="ko"] #app:not(.m-phone) .d-upg .upg-buyall-row .buy-amounts .chip-btn { flex: 0 0 auto; white-space: nowrap; min-width: 44px; }
+html[lang="ko"] #app:not(.m-phone) .d-upg .upg-buyall-row .buy-all { flex: 1 1 auto; min-width: 0; white-space: nowrap; }

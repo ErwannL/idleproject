@@ -1,0 +1,37 @@
+/* v10.25.0 : pc1025-event (voir prompts/PROMPT-v10.25.0.md) */
+/* B3 : la page remplit la hauteur. Les 6 tuiles grandissent, le calendrier des 4 semaines occupe le bas. */
+#app:not(.m-phone) .ev1023.ev-page .ev-main { overflow-y: hidden; }
+#app:not(.m-phone) .ev1023.ev-page .ev-tiles { flex: 1 1 auto; min-height: 220px; grid-template-rows: 1fr 1fr; }
+#app:not(.m-phone) .ev1023.ev-page .ev-tile.drawn { height: auto; min-height: 104px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-weeks { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-wk-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-wk { display: grid; grid-template-columns: 64px 1fr; grid-template-rows: auto 1fr; gap: 4px 10px; align-items: center; padding: 8px 10px; border-radius: 10px; border: 2px solid #2c3866; background: #141c3a; color: #fff; min-width: 0; }
+#app:not(.m-phone) .ev1023.ev-page .ev-wk.done { opacity: .6; }
+#app:not(.m-phone) .ev1023.ev-page .ev-wk.on { border-color: #c9a14a; background: #262b4f; box-shadow: 0 0 0 2px rgba(201,161,74,.35), 0 0 16px rgba(201,161,74,.25); }
+#app:not(.m-phone) .ev1023.ev-page .ev-wk-h { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+#app:not(.m-phone) .ev1023.ev-page .ev-wk-h { flex-wrap: wrap; row-gap: 2px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-wk-h b { font-size: 15px; white-space: nowrap; }
+#app:not(.m-phone) .ev1023.ev-page .ev-wk-h small { white-space: nowrap; }
+#app:not(.m-phone) .ev1023.ev-page .ev-wk-h small { font-size: 13px; color: #b9c4e0; }
+#app:not(.m-phone) .ev1023.ev-page .ev-wk-h i { margin-left: auto; font-style: normal; font-size: 12px; color: #b9c4e0; white-space: nowrap; }
+#app:not(.m-phone) .ev1023.ev-page .ev-wk-h .ev-wk-now { color: #1a1408; background: #e8c45a; border-radius: 999px; padding: 1px 8px; font-weight: 700; }
+#app:not(.m-phone) .ev1023.ev-page .ev-wk-art { width: 64px; height: 56px; display: grid; place-items: center; overflow: hidden; }
+#app:not(.m-phone) .ev1023.ev-page .ev-wk-art .fh-boss-art { width: 64px; height: 56px; background-size: auto 100%; background-position: left center; }
+#app:not(.m-phone) .ev1023.ev-page .ev-wk-none img { width: 36px; height: 36px; opacity: .8; }
+#app:not(.m-phone) .ev1023.ev-page .ev-wk-txt { display: flex; flex-direction: column; min-width: 0; }
+#app:not(.m-phone) .ev1023.ev-page .ev-wk-txt small { font-size: 12px; color: #b9c4e0; }
+#app:not(.m-phone) .ev1023.ev-page .ev-wk-txt b { font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
+/* B4 : « ‹ Événements » à gauche du titre */
+#app:not(.m-phone) .ev1023.ev-page .ev-back { flex: 0 0 auto; margin-right: 12px; padding: 6px 14px; border-radius: 10px; border: 2px solid #3a4a80; background: #1a2347; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+#app:not(.m-phone) .ev1023.ev-page .ev-back:hover { border-color: #c9a14a; }
+/* 1366×768 et moins haut : calendrier compact (sans image) */
+@media (max-height: 1150px) {
+  #app:not(.m-phone) .ev1023.ev-page .ev-main { gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+  #app:not(.m-phone) .ev1023.ev-page .ev-tiles { min-height: 0; gap: 8px; }
+  #app:not(.m-phone) .ev1023.ev-page .ev-tile.drawn { min-height: 72px; }
+  #app:not(.m-phone) .ev1023.ev-page .ev-weeks { padding-top: 6px; padding-bottom: 6px; gap: 4px; }
+  #app:not(.m-phone) .ev1023.ev-page .ev-weeks > .ev-h2 { display: none; }
+  #app:not(.m-phone) .ev1023.ev-page .ev-wk { grid-template-columns: 1fr; padding: 4px 8px; gap: 0; }
+  #app:not(.m-phone) .ev1023.ev-page .ev-wk-art { display: none; }
+  #app:not(.m-phone) .ev1023.ev-page .ev-wk-txt { flex-direction: row; gap: 6px; align-items: baseline; }
+}

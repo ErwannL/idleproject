@@ -1,0 +1,64 @@
+/* Test complet du grand événement (« La Nuit du Grand Gel »).
+   Téléphone : l'écran de la fête (.fest-hub) et la page du grand événement (.ev1023) couvraient tout l'écran, y compris
+   sous la barre du bas du jeu (#tabs, 58 px, z 20). Résultat : la 2e rangée d'onglets de la fête (Survie, Missions,
+   Boutique) était entièrement cachée sous la barre, et le bouton « Partir en expédition » aussi tant qu'on ne faisait
+   pas défiler. Les deux écrans s'arrêtent maintenant au-dessus de la barre. */
+#app#app.m-phone .fest-hub, #app#app.m-phone .ev1023 { bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
+#app#app.m-phone .ev1023 .ev-main { padding-bottom: 12px; }
+
+/* World Boss du mois dans l'écran de la fête : boss vaincu (avant : « Titan verrouillé ») et bouton des paliers du mois. */
+#app .fest-hub .fh-lock.fh-beaten { flex-direction: column; gap: 10px; color: #b8f5c4; font-weight: 800; }
+#app .fest-hub .fh-month-tiers { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin: 6px 0; }
+#app .fest-hub .fh-month-tiers img { width: 22px; height: 22px; }
+
+/* ===== v10.39 : ergonomie de l'événement (PC et téléphone). Sélecteurs en 6 × #app pour passer devant v1038-cadres.css. ===== */
+/* 1. PC : fenêtres des reliques, des effets, des Défis, des infos et des récompenses plus larges (avant : 380 et 560 px, le texte passait à la ligne à chaque mot). */
+#app#app#app#app#app#app:not(.m-phone) #modal #modal-card:has(.ex-modal),
+#app#app#app#app#app#app:not(.m-phone) #modal #modal-card:has(.ev-rw-page) { width: min(740px, 94vw); max-width: min(740px, 94vw); }
+#app#app#app#app#app#app:not(.m-phone) #modal .ex-modal { max-width: none; }
+#app#app#app#app#app#app:not(.m-phone) #modal .ev-rw-page { max-width: none; }
+#app#app#app#app#app#app:not(.m-phone) #modal .ex-relic, #app#app#app#app#app#app:not(.m-phone) #modal .ex-chal { font-size: 14px; padding: 8px 12px; gap: 12px; }
+
+/* 2. PC : Survie mieux répartie, boutons « Récupérer » tous de la même taille. */
+#app#app#app#app#app#app:not(.m-phone) .fest-hub .sv { grid-template-columns: minmax(0, 1.25fr) minmax(340px, 1fr); gap: 14px 22px; }
+#app#app#app#app#app#app:not(.m-phone) .fest-hub .sv-head { grid-column: 1 / -1; }
+#app#app#app#app#app#app:not(.m-phone) .fest-hub .sv-main { grid-column: 1; grid-row: 2; }
+#app#app#app#app#app#app:not(.m-phone) .fest-hub .sv-tiers { grid-column: 2; grid-row: 2; align-content: start; gap: 8px; }
+#app#app#app#app#app#app:not(.m-phone) .fest-hub .sv-units { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+#app#app#app#app#app#app:not(.m-phone) .fest-hub .sv-unit { padding: 10px 6px 8px; }
+#app#app#app#app#app#app:not(.m-phone) .fest-hub .sv-unit .fest-unit-art { width: 72px; height: 72px; }
+#app#app#app#app#app#app:not(.m-phone) .fest-hub .sv-unit b { font-size: 14px; }
+#app#app#app#app#app#app:not(.m-phone) .fest-hub .sv-card { padding: 14px 16px; font-size: 15px; }
+#app#app#app#app#app#app:not(.m-phone) .fest-hub .sv-tier { min-height: 52px; padding: 8px 12px; gap: 12px; }
+#app#app#app#app#app#app .fest-hub .sv-tier .m-btn-gold, #app#app#app#app#app#app .fest-hub .sv-tier .m-btn { flex: 0 0 auto; width: 120px; min-width: 120px; min-height: 40px; padding: 4px 8px; text-align: center; }
+#app#app#app#app#app#app .fest-hub .sv-tier > small { flex: 0 0 120px; text-align: center; }
+
+/* 3. Invocation : noms entiers sur les cartes (2 lignes permises) et « Ultime débloquée » sur 2 lignes. Les cartes sont dans <body>, hors de #app. */
+.summon-fx.summon-fx.summon-fx .sfx-cards.count-10 .sfx-card { width: 106px; height: 140px; }
+.summon-fx.summon-fx.summon-fx .sfx-face b { white-space: normal; overflow: hidden; text-overflow: clip; overflow-wrap: break-word; text-align: center; line-height: 1.1; padding: 0 2px; }
+.summon-fx.summon-fx.summon-fx .sfx-face em.sfx-ult, .summon-fx.summon-fx.summon-fx .sfx-face .sfx-ult { white-space: normal; text-overflow: clip; line-height: 1.05; text-align: center; font-size: 10px; }
+.summon-fx.summon-fx.summon-fx .sfx-face small { white-space: normal; text-overflow: clip; text-align: center; }
+.summon-fx.summon-fx.summon-fx .sfx-cards.count-10 .sfx-face canvas.anim, .summon-fx.summon-fx.summon-fx .sfx-cards.count-10 .sfx-face img { height: 50px; }
+@media (max-width: 600px) {
+  .summon-fx.summon-fx.summon-fx .sfx-cards.count-10 { gap: 3px; padding: 0; }
+  .summon-fx.summon-fx.summon-fx .sfx-cards.count-10 .sfx-card { width: 66px; height: 124px; }
+  .summon-fx.summon-fx.summon-fx .sfx-cards.count-10 .sfx-face canvas.anim, .summon-fx.summon-fx.summon-fx .sfx-cards.count-10 .sfx-face img { height: 36px; }
+  .summon-fx.summon-fx.summon-fx .sfx-cards.count-10 .sfx-face b { font-size: 8.5px; letter-spacing: -.03em; padding: 0; }
+  .summon-fx.summon-fx.summon-fx .sfx-cards.count-10 .sfx-face small, .summon-fx.summon-fx.summon-fx .sfx-cards.count-10 .sfx-face em { font-size: 8.5px; }
+}
+
+/* 4. Récapitulatif de la course : un dégradé et une flèche en bas de la liste des étapes tant qu'il reste de quoi défiler.
+   La flèche colle au bas de la zone visible et s'éteint quand on arrive au bout (ou quand il n'y a rien à défiler). */
+#app#app#app#app#app#app .xr-recap .xr-log { position: relative; max-height: 112px; overscroll-behavior: contain; scrollbar-width: thin; }
+#app#app#app#app#app#app .xr-recap .xr-log::after { content: '▾'; flex: 0 0 100%; position: sticky; bottom: 0; height: 30px; margin-top: -30px; display: flex; align-items: flex-end; justify-content: center;
+  color: #ffd76a; font-size: 18px; line-height: 1; pointer-events: none; background: linear-gradient(180deg, rgba(17, 26, 51, 0), rgba(17, 26, 51, .96) 70%); opacity: 0; }
+@supports (animation-timeline: scroll()) {
+  #app#app#app#app#app#app .xr-recap .xr-log::after { animation: xr-more linear both; animation-timeline: scroll(nearest); animation-range: calc(100% - 32px) 100%; }
+  @keyframes xr-more { from { opacity: 1; } to { opacity: 0; } }
+}
+
+/* 5. Téléphone : barre d'onglets du hub plus basse. Essai d'une seule rangée de 6 : à 347 px chaque onglet ne fait que 54 px, donc
+   « Expédition » et « World Boss » ne tiennent pas en 12 px (règle du jeu : texte de 12 px au moins, jamais coupé, voir
+   v1033-fin-combat.test.js). On garde donc 2 rangées de 3, mais resserrées : rangées de 44 px (le minimum tactile), marges réduites. */
+#app#app#app#app#app#app.m-phone .fest-hub .fh-nav { gap: 3px; padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); }
+#app#app#app#app#app#app.m-phone .fest-hub .fh-nav > .fh-tab { min-height: 44px; padding-top: 2px; padding-bottom: 2px; }

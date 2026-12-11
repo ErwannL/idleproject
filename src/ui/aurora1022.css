@@ -1,0 +1,236 @@
+/* v10.22 : FESTIVAL DES AURORES (ui/aurora-hub.js) — écran plein cadre de la fête (.fest-hub.fh-aurora, ui/fest-hub.js).
+   Règles communes sous #app .fh-aurora ; PC sous #app:not(.m-phone) (la page d'accueil, la Carte et la boutique tiennent
+   sans barre de défilement) ; téléphone sous #app.m-phone (Ysolde en haut, tuiles en 2 colonnes, le tout défile). */
+#app .fest-hub.fh-aurora { --au: #7ff0c8; --au-gold: #f0be3c; background: #11182e; }
+#app .fh-aurora .au-top { gap: 14px; padding: 8px 14px; border-bottom: 2px solid var(--au); background: #0d1326; min-height: 58px; }
+#app .fh-aurora .au-title { font-size: 24px; color: var(--au); text-shadow: 0 2px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#app .fh-aurora .au-dates { flex: 1; color: #b9c4e0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#app .fh-aurora .au-wallet { border: 2px solid var(--au); background: #173640; padding: 4px 14px; }
+#app .fh-aurora .au-wallet b { font-size: 17px; }
+#app .fh-aurora .fh-close { border-color: #ff6e6e; }
+#app .fh-aurora .au-back { width: 40px; height: 40px; flex: 0 0 auto; border-radius: 10px; border: 1.5px solid var(--au); background: #18223f; color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
+#app .fh-aurora .au-main { padding: 12px 16px 12px; }
+#app .fh-aurora .fh-badge { top: 6px; right: 6px; }
+#app .fh-aurora .au-h { display: block; margin: 12px 0 8px; font-size: 16px; color: #b9c4e0; }
+
+/* ---- Page d'accueil ---- */
+#app .fh-aurora .au-home { display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; }
+#app .fh-aurora .au-stage { position: relative; display: grid; grid-template-columns: 1fr minmax(300px, .9fr) 1fr; gap: 16px; align-items: stretch; flex: 1 1 auto; min-height: 0; }
+#app .fh-aurora .au-art { position: relative; display: grid; place-items: center; min-height: 0; overflow: hidden; border-radius: 14px; border: 3px solid var(--au-gold); background: radial-gradient(ellipse at 50% 70%, #1d2d55, #090d1d 75%); }
+#app .fh-aurora .au-aurorax { border-color: var(--au); }
+#app .fh-aurora .au-art-img { max-width: 92%; max-height: calc(100% - 34px); object-fit: contain; image-rendering: pixelated; }
+#app .fh-aurora .au-art-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 10px; font-weight: 700; font-size: 14px; text-align: center; color: #fff3c8; background: linear-gradient(0deg, rgba(5,8,18,.9), rgba(5,8,18,0)); }
+#app .fh-aurora .au-aurorax .au-art-name { color: #b8fff0; text-shadow: 0 1px 0 #000, 0 0 6px #000; }
+#app .fh-aurora .au-sil { display: block; width: 60%; height: 72%; background: #04060e; opacity: .9; filter: drop-shadow(0 0 18px rgba(127,240,200,.25)); }
+#app .fh-aurora .au-sil.hero { clip-path: polygon(46% 2%, 56% 2%, 60% 14%, 56% 22%, 72% 30%, 92% 12%, 96% 16%, 74% 42%, 66% 60%, 70% 98%, 58% 98%, 52% 70%, 46% 98%, 34% 98%, 38% 60%, 30% 40%, 24% 58%, 16% 56%, 26% 30%, 44% 22%, 40% 14%); }
+#app .fh-aurora .au-sil.dragon { width: 86%; clip-path: polygon(2% 70%, 18% 50%, 30% 54%, 36% 30%, 22% 8%, 44% 24%, 52% 10%, 58% 28%, 80% 4%, 70% 34%, 86% 38%, 98% 30%, 92% 50%, 74% 56%, 78% 92%, 66% 92%, 60% 70%, 46% 72%, 40% 92%, 28% 92%, 30% 70%, 14% 74%); }
+#app .fh-aurora .au-feat { align-self: end; display: flex; flex-direction: column; gap: 6px; padding: 14px 18px; border-radius: 14px; border: 3px solid var(--au-gold); background: rgba(9,13,29,.95); }
+#app .fh-aurora .au-feat-t { color: var(--au-gold); font-size: 17px; }
+#app .fh-aurora .au-feat small { color: #b9c4e0; font-size: 14px; }
+#app .fh-aurora .au-feat-row { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+#app .fh-aurora .au-summon { min-width: 170px; min-height: 52px; font-size: 18px; }
+#app .fh-aurora .au-jalon { white-space: nowrap; border: 0; background: none; color: #fff; font-size: 15px; cursor: pointer; padding: 6px; }
+#app .fh-aurora .au-tiles { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; flex: 0 0 auto; }
+#app .fh-aurora .au-tile { --c: var(--au); position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 0 0 10px; min-width: 0; overflow: hidden; text-align: left;
+  border-radius: 12px; border: 3px solid var(--c); background: #1e2a4c; color: #fff; cursor: pointer; }
+#app .fh-aurora .au-tile.c-red { --c: #ff6e6e; } #app .fh-aurora .au-tile.c-violet { --c: #b998ff; } #app .fh-aurora .au-tile.c-blue { --c: #7fd4ff; } #app .fh-aurora .au-tile.c-gold { --c: #f0be3c; }
+#app .fh-aurora .au-tile-art { display: grid; place-items: center; height: 74px; background: color-mix(in srgb, var(--c) 28%, #121a33); }
+#app .fh-aurora .au-tile-art img { max-height: 62px; max-width: 80%; image-rendering: pixelated; }
+#app .fh-aurora .au-tile b { padding: 6px 12px 0; font-size: 19px; }
+#app .fh-aurora .au-tile small { padding: 0 12px; font-size: 13px; font-weight: 700; color: var(--c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app .fh-aurora .au-go { margin: 6px 10px 0; padding: 6px 10px; border-radius: 8px; background: #2c3a66; font-weight: 700; font-size: 14px; }
+#app .fh-aurora .au-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; flex: 0 0 auto; }
+#app .fh-aurora .au-link { position: relative; border: 0; background: none; color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; padding: 4px 0; }
+#app .fh-aurora .au-link .fh-badge { top: -6px; right: -22px; }
+#app .fh-aurora .au-note { color: #b9c4e0; font-size: 14px; }
+#app .fh-aurora .au-passbar { position: relative; flex: 0 0 auto; display: flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 10px; border: 2px solid #c9a14a; background: #0b1124; color: #fff; overflow: hidden; cursor: pointer; text-align: left; }
+#app .fh-aurora .au-passfill { position: absolute; left: 0; top: 0; bottom: 0; background: #5ec8a8; }
+#app .fh-aurora .au-passbar b { position: relative; font-size: 15px; text-shadow: 0 1px 2px #000; }
+#app .fh-aurora .au-passbar .fh-badge { top: 9px; right: 12px; }
+
+/* ---- Carte « Terres boréales » ---- */
+#app .fh-aurora .au-main.au-s-map { display: flex; flex-direction: column; gap: 10px; }
+#app .fh-aurora .au-map { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; flex: 1 1 auto; min-height: 0; }
+#app .fh-aurora .au-region { position: relative; min-height: 0; border-radius: 12px; border: 3px solid #c9a14a; background-size: cover; background-position: center; overflow: hidden; }
+#app .fh-aurora .au-region.locked { filter: saturate(.45) brightness(.7); }
+#app .fh-aurora .au-rname { position: absolute; top: 8px; left: 10px; padding: 4px 12px; border-radius: 8px; background: rgba(9,13,29,.9); font-weight: 700; font-size: 18px; z-index: 2; }
+#app .fh-aurora .au-rboss { position: absolute; top: 12%; right: 2%; width: 22%; height: 52%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: 12px; border: 3px solid #ff6e6e; background: #12081a; color: #fff; cursor: pointer; z-index: 2; padding: 4px; }
+#app .fh-aurora .au-rboss.colossus { border-color: var(--au); }
+#app .fh-aurora .au-skull { font-size: 32px; color: #ff6e6e; }
+#app .fh-aurora .au-rboss.colossus .au-skull { color: var(--au); }
+#app .fh-aurora .au-rboss small { font-size: 12px; font-weight: 700; text-align: center; line-height: 1.2; }
+#app .fh-aurora .au-road { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+#app .fh-aurora .au-road path { fill: none; stroke: #fff6d8; stroke-width: .9; vector-effect: non-scaling-stroke; stroke-width: 4px; }
+#app .fh-aurora .au-node { position: absolute; z-index: 2; width: 30px; height: 30px; margin: -15px 0 0 -15px; display: grid; place-items: center; border-radius: 50%; border: 2px solid #1a1f33; background: #b8bccb; color: #1a1f33; font-weight: 900; font-size: 15px; }
+#app .fh-aurora .au-node.done { background: #6ee08a; }
+#app .fh-aurora .au-node.next { background: #fff6d8; box-shadow: 0 0 0 4px var(--au-gold), 0 0 14px var(--au-gold); }
+#app .fh-aurora .au-node.locked { background: #8a8da3; }
+#app .fh-aurora .au-node.k-chest { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
+#app .fh-aurora .au-node.k-boss { width: 42px; height: 42px; margin: -21px 0 0 -21px; }
+#app .fh-aurora .au-node.nouki::after { content: '★'; position: absolute; top: -12px; right: -8px; color: var(--au); font-size: 14px; text-shadow: 0 1px 2px #000; }
+#app .fh-aurora .au-lock { position: absolute; left: 12%; top: 42%; z-index: 3; padding: 8px 18px; border-radius: 10px; border: 2px solid #b9c4e0; background: rgba(9,13,29,.92); font-weight: 700; font-size: 17px; }
+#app .fh-aurora .au-mapfoot { display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; }
+#app .fh-aurora .au-mapline { font-weight: 700; font-size: 16px; }
+#app .fh-aurora .au-mapbtns { display: flex; gap: 16px; }
+#app .fh-aurora .au-chain, #app .fh-aurora .au-wb { min-width: 280px; min-height: 44px; font-size: 17px; }
+
+/* ---- Boutique ---- */
+#app .fh-aurora .au-wtabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 26px; align-items: center; margin-bottom: 18px; }
+#app .fh-aurora .au-wtab { display: flex; flex-direction: column; align-items: flex-start; padding: 8px 18px; border-radius: 12px; border: 2px solid transparent; background: #1e2a4c; color: #fff; cursor: pointer; text-align: left; }
+#app .fh-aurora .au-wtab.on { border-color: var(--au-gold); background: #3a4b85; }
+#app .fh-aurora .au-wtab b { font-size: 19px; }
+#app .fh-aurora .au-wtab small { font-size: 13px; color: #b9c4e0; }
+#app .fh-aurora .au-wtab.live small { color: var(--au); }
+#app .fh-aurora .au-carry { color: #b9c4e0; font-size: 13px; }
+#app .fh-aurora .au-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+#app .fh-aurora .au-item { display: flex; gap: 14px; padding: 12px; border-radius: 12px; border: 2px solid #c9a14a; background: #1e2a4c; min-width: 0; }
+#app .fh-aurora .au-item.off { opacity: .8; }
+#app .fh-aurora .au-item.preview { border-color: #46557f; background: #1a2240; color: #b9c4e0; }
+#app .fh-aurora .au-item-art { flex: 0 0 84px; height: 84px; display: grid; place-items: center; border-radius: 10px; background: #111628; overflow: hidden; }
+#app .fh-aurora .au-item-art img { max-width: 72px; max-height: 72px; image-rendering: pixelated; }
+#app .fh-aurora .au-item-art .fest-unit-art { max-height: 76px; }
+#app .fh-aurora .au-q { font-size: 30px; font-weight: 900; color: #9fb0d8; }
+#app .fh-aurora .au-item-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+#app .fh-aurora .au-item-txt b { font-size: 17px; }
+#app .fh-aurora .au-item-txt small { font-size: 13px; color: #b9c4e0; }
+#app .fh-aurora .au-price-line { margin-top: auto; font-weight: 700; }
+#app .fh-aurora .au-buy { align-self: flex-start; margin-top: auto; min-width: 140px; border: 2px solid var(--au); background: #3d2b5c; }
+
+/* ---- Passe ---- */
+#app .fh-aurora .au-passhead { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+#app .fh-aurora .au-passhead > span:first-child { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+#app .fh-aurora .au-passhead b { font-size: 20px; }
+#app .fh-aurora .au-passhead small { font-size: 13px; color: #b9c4e0; }
+#app .fh-aurora .au-prem-on { padding: 6px 12px; border-radius: 999px; border: 2px solid var(--au-gold); color: var(--au-gold); font-weight: 700; }
+#app .fh-aurora .au-tiers { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; }
+#app .fh-aurora .au-rowlbl { display: none; }
+#app .fh-aurora .au-tier { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border-radius: 10px; border: 2px solid #2c3a66; background: #18223f; min-width: 0; }
+#app .fh-aurora .au-tier.on { border-color: var(--au); }
+#app .fh-aurora .au-tier > b { font-size: 14px; color: #b9c4e0; }
+#app .fh-aurora .au-tier-free, #app .fh-aurora .au-tier-prem { display: flex; justify-content: center; width: 100%; padding: 2px; border-radius: 6px; background: #111628; min-height: 34px; align-items: center; }
+#app .fh-aurora .au-tier-prem { background: #2b2140; }
+#app .fh-aurora .au-tier-prem.lock { opacity: .55; }
+#app .fh-aurora .got { opacity: .45; }
+#app .fh-aurora .au-tier .shop-give, #app .fh-aurora .au-jal .shop-give { font-size: 12px; }
+#app .fh-aurora .au-jalons { display: flex; gap: 10px; flex-wrap: wrap; }
+#app .fh-aurora .au-jal { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; border: 2px solid #2c3a66; background: #18223f; color: #fff; }
+#app .fh-aurora .au-jal.ready { border-color: var(--au-gold); cursor: pointer; }
+
+/* ---- Calendrier ---- */
+#app .fh-aurora .au-calgrid { display: flex; flex-direction: column; gap: 10px; }
+#app .fh-aurora .au-days, #app .fh-aurora .au-bars { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 6px; }
+#app .fh-aurora .au-bars { row-gap: 6px; grid-auto-flow: row; }
+#app .fh-aurora .au-day { display: flex; flex-direction: column; padding: 6px 10px; border-radius: 8px; background: #3a4b85; border: 2px solid transparent; }
+#app .fh-aurora .au-day.past { background: #26335c; }
+#app .fh-aurora .au-day.now { border-color: var(--au-gold); }
+#app .fh-aurora .au-day small { font-size: 13px; color: #b9c4e0; }
+#app .fh-aurora .au-day b { font-size: 20px; }
+#app .fh-aurora .au-bar { display: flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 6px; background: var(--c); color: #111628; overflow: hidden; }
+#app .fh-aurora .au-bar b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app .fh-aurora .au-calfoot { display: flex; align-items: center; gap: 18px; margin-top: 14px; flex-wrap: wrap; }
+#app .fh-aurora .au-calfoot small { color: #b9c4e0; font-size: 14px; }
+
+/* ---- Écrans branchés plus tard (Pêche, Histoire) ---- */
+#app .fh-aurora .au-soon { display: flex; flex-direction: column; gap: 6px; max-width: 520px; margin: 40px auto; padding: 18px; border-radius: 12px; border: 2px solid var(--au); background: rgba(9,13,29,.92); text-align: center; }
+#app .fh-aurora .au-soon b { font-size: 20px; color: var(--au); }
+#app .fh-aurora .au-soon small { font-size: 14px; color: #b9c4e0; }
+
+/* ---- PC : la page d'accueil et la Carte tiennent sans barre de défilement ---- */
+#app:not(.m-phone) .fh-aurora .au-main.au-s-home, #app:not(.m-phone) .fh-aurora .au-main.au-s-map { overflow: hidden; }
+#app:not(.m-phone) .fh-aurora .au-main.au-s-home { padding-top: 14px; }
+@media (max-height: 800px) {
+  #app:not(.m-phone) .fh-aurora .au-tile-art { height: 58px; }
+  #app:not(.m-phone) .fh-aurora .au-tile b { font-size: 17px; }
+  #app:not(.m-phone) .fh-aurora .au-main { padding: 10px 14px; }
+  #app:not(.m-phone) .fh-aurora .au-node { width: 26px; height: 26px; margin: -13px 0 0 -13px; font-size: 13px; }
+  #app:not(.m-phone) .fh-aurora .au-item-art { flex-basis: 64px; height: 64px; }
+  #app:not(.m-phone) .fh-aurora .au-grid { gap: 12px; }
+  #app:not(.m-phone) .fh-aurora .au-wtabs { margin-bottom: 12px; }
+}
+
+/* ---- Téléphone : Ysolde en haut, tuiles en 2 colonnes, le tout défile ---- */
+#app.m-phone .fh-aurora .au-top { flex-wrap: wrap; gap: 6px 10px; padding: 8px 10px; }
+#app.m-phone .fh-aurora .au-title { font-size: 18px; flex: 1 1 calc(100% - 60px); order: 1; }
+#app.m-phone .fh-aurora .au-back { order: 0; }
+#app.m-phone .fh-aurora .fh-close { order: 2; }
+#app.m-phone .fh-aurora .au-dates { order: 3; flex: 1 1 auto; font-size: 13px; }
+#app.m-phone .fh-aurora .au-wallet { order: 4; padding: 2px 10px; }
+#app.m-phone .fh-aurora .au-main { padding: 10px; overflow-y: auto; }
+#app.m-phone .fh-aurora .au-home { height: auto; }
+#app.m-phone .fh-aurora .au-stage { display: flex; flex-direction: column; gap: 10px; flex: 0 0 auto; }
+#app.m-phone .fh-aurora .au-ysolde { height: 260px; }
+#app.m-phone .fh-aurora .au-aurorax { height: 160px; }
+#app.m-phone .fh-aurora .au-feat { align-self: stretch; padding: 12px; }
+#app.m-phone .fh-aurora .au-summon { min-width: 140px; min-height: 48px; }
+#app.m-phone .fh-aurora .au-tiles { grid-template-columns: 1fr 1fr; gap: 10px; }
+#app.m-phone .fh-aurora .au-tile-art { height: 64px; }
+#app.m-phone .fh-aurora .au-tile b { font-size: 17px; }
+#app.m-phone .fh-aurora .au-links { gap: 8px 16px; }
+#app.m-phone .fh-aurora .au-passbar { height: auto; min-height: 44px; padding: 8px 12px; }
+#app.m-phone .fh-aurora .au-passbar b { font-size: 13px; padding-right: 26px; }
+#app.m-phone .fh-aurora .au-map { display: flex; flex-direction: column; gap: 10px; }
+#app.m-phone .fh-aurora .au-region { height: 190px; flex: 0 0 auto; }
+#app.m-phone .fh-aurora .au-rname { font-size: 14px; }
+#app.m-phone .fh-aurora .au-rboss { width: 26%; height: 46%; top: 6%; }
+#app.m-phone .fh-aurora .au-skull { font-size: 22px; }
+#app.m-phone .fh-aurora .au-rboss small { font-size: 11px; }
+#app.m-phone .fh-aurora .au-node { width: 24px; height: 24px; margin: -12px 0 0 -12px; font-size: 12px; }
+#app.m-phone .fh-aurora .au-node.k-chest, #app.m-phone .fh-aurora .au-node.k-boss { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+#app.m-phone .fh-aurora .au-lock { left: 6%; right: 30%; top: 38%; font-size: 13px; padding: 6px 10px; }
+#app.m-phone .fh-aurora .au-mapline { font-size: 13px; }
+#app.m-phone .fh-aurora .au-mapbtns { flex-direction: column; gap: 8px; }
+#app.m-phone .fh-aurora .au-chain, #app.m-phone .fh-aurora .au-wb { min-width: 0; width: 100%; }
+#app.m-phone .fh-aurora .au-wtabs { grid-template-columns: 1fr 1fr; gap: 8px; }
+#app.m-phone .fh-aurora .au-wtab { padding: 8px 10px; }
+#app.m-phone .fh-aurora .au-wtab b { font-size: 14px; }
+#app.m-phone .fh-aurora .au-carry { grid-column: 1 / -1; }
+#app.m-phone .fh-aurora .au-grid { grid-template-columns: 1fr; gap: 10px; }
+#app.m-phone .fh-aurora .au-item-art { flex-basis: 64px; height: 64px; }
+#app.m-phone .fh-aurora .au-passhead { flex-wrap: wrap; }
+#app.m-phone .fh-aurora .au-tiers { grid-template-columns: repeat(5, 1fr); }
+#app.m-phone .fh-aurora .au-calgrid { overflow-x: auto; }
+#app.m-phone .fh-aurora .au-days, #app.m-phone .fh-aurora .au-bars { grid-template-columns: repeat(14, 72px); }
+
+/* Corrections après contrôle : bandeau « Moment fort » caché sous l'écran du Festival ; téléphone : en-tête sur deux lignes,
+   Carte en simple colonne qui défile. */
+#app:has(.fest-hub.fh-aurora) .cinematic.banner { display: none; }
+#app.m-phone .fh-aurora .au-title { flex: 1 1 calc(100% - 120px); min-width: 0; }
+#app.m-phone .fh-aurora .au-dates { flex: 1 1 calc(100% - 150px); min-width: 0; }
+#app.m-phone .fh-aurora .au-wallet small { display: none; }
+#app.m-phone .fh-aurora .au-main.au-s-map { display: block; }
+#app.m-phone .fh-aurora .au-mapfoot { margin-top: 10px; }
+
+/* ---- World boss du Festival (intégration) : sélecteur des 4 boss, boss choisi, classement d'Aurorax ---- */
+#app .fh-aurora .au-boss { display: flex; flex-direction: column; gap: 10px; min-height: 100%; }
+#app .fh-aurora .au-bpicks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#app .fh-aurora .au-bpick { display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 8px; padding: 6px 10px; min-height: 56px; border-radius: 12px; border: 2px solid #2c3a66; background: #10172e; color: #fff; text-align: left; cursor: pointer; }
+#app .fh-aurora .au-bpick .fh-boss-art.mini { grid-row: 1 / 3; width: 44px; }
+#app .fh-aurora .au-bpick b { font-size: 15px; }
+#app .fh-aurora .au-bpick small { font-size: 12px; color: #9fb0d8; }
+#app .fh-aurora .au-bpick.live small { color: #7fe0a0; }
+#app .fh-aurora .au-bpick.on { border-color: var(--au); box-shadow: 0 0 0 2px var(--au) inset; background: #173640; }
+#app .fh-aurora .au-bossmain { flex: 1 1 auto; min-height: 0; }
+#app .fh-aurora .au-bossrep { color: #f2d083; font-size: 13px; }
+#app .fh-aurora .au-rank .au-h { margin: 4px 0 6px; font-size: 14px; }
+#app .fh-aurora .au-brs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#app .fh-aurora .au-br { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 10px; border: 1.5px solid #2c3a66; background: rgba(11,17,36,.85); }
+#app .fh-aurora .au-br.on { border-color: var(--au-gold); }
+#app .fh-aurora .au-br b { font-size: 13px; color: var(--au-gold); }
+#app .fh-aurora .au-br small, #app .fh-aurora .au-rank > small { font-size: 12px; color: #b9c4e0; }
+#app .fh-aurora .au-br small img { width: 18px; height: 18px; }
+#app:not(.m-phone) .fh-aurora .au-main.au-s-boss { overflow: hidden; }
+#app:not(.m-phone) .fh-aurora .au-bossmain .fh-boss-stage { min-height: 0; }
+@media (max-height: 800px) {
+  #app:not(.m-phone) .fh-aurora .au-bossmain .fh-boss-art.big { width: min(100%, 250px); }
+  #app:not(.m-phone) .fh-aurora .au-bossmain .fh-boss-name { font-size: 22px; }
+  #app:not(.m-phone) .fh-aurora .au-bossmain .fh-stats span { padding: 4px; }
+}
+#app.m-phone .fh-aurora .au-bpicks { grid-template-columns: 1fr 1fr; }
+#app.m-phone .fh-aurora .au-bossmain .fh-boss-name { font-size: 20px; }
+#app.m-phone .fh-aurora .au-bossmain .fh-boss-stage { min-height: 0; }
+#app.m-phone .fh-aurora .au-bossmain .fh-boss-fig { width: min(72%, 250px); }
+/* Intégration : Ysolde (sprite provisoire, pas d'illustration) agrandie ; pastille du lien Calendrier dans le flux. */
+#app .fh-aurora .au-ysolde img.au-art-img { width: min(64%, 300px); height: auto; }
+#app .fh-aurora .au-link .fh-badge { position: static; display: inline-grid; margin-left: 6px; vertical-align: middle; }
+#app .fh-aurora .au-rboss .fh-boss-art.au-rboss-art { width: min(80%, 96px); animation: none; }
+#app.m-phone .fh-aurora .au-rboss .fh-boss-art.au-rboss-art { width: min(80%, 56px); }

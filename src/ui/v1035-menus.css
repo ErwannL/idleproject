@@ -1,0 +1,40 @@
+/* v10.35 : test complet des menus (téléphone et PC). Chargée juste avant tel1029-lisible.css. */
+
+/* 1. Téléphone › Boutique : les 8 catégories (3 rangées de grandes tuiles) et l'encadré « Achats bientôt disponibles »
+   prenaient tout l'écran : on ne voyait que le haut des images des produits, sans nom ni prix.
+   Catégories en 4 colonnes basses (2 rangées ; sous 380 px, lettres plus serrées pour garder « Abonnements » entier en 12 px),
+   encadré resserré. Le premier produit se lit en entier (nom et prix). */
+#app#app#app#app#app.m-phone #panel-body .m-shop > .m-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 6px; }
+#app#app#app#app#app.m-phone #panel-body .m-shop > .m-tabs > .m-tab { min-width: 0; height: 50px; min-height: 50px; padding: 3px 1px 2px; gap: 1px; font-size: 12px; letter-spacing: -.6px; }
+#app#app#app#app#app.m-phone #panel-body .m-shop > .m-tabs > .m-tab img { width: 22px; height: 22px; }
+@media (max-width: 380px) { #app#app#app#app#app.m-phone #panel-body .m-shop > .m-tabs > .m-tab { padding: 3px 0 2px; letter-spacing: -.95px; } }
+#app#app#app#app#app.m-phone #panel-body .m-shop > .m-tabs > .m-tab > span { white-space: nowrap; overflow: visible; }
+#app#app#app#app#app.m-phone #panel-body .m-shop > .m-soon.m-soon-big { padding: 5px 10px; gap: 1px; margin-bottom: 8px; }
+#app#app#app#app#app.m-phone #panel-body .m-shop > .m-soon.m-soon-big b { font-size: 14px; }
+#app#app#app#app#app.m-phone #panel-body .m-shop > .m-soon.m-soon-big span { font-size: 12px; line-height: 1.25; }
+
+/* 2. PC › Compagnons et Familiers : la carte est basse (≈ 120 px) mais l'image gardait sa taille (≈ 90 px) et débordait
+   sous le nom et les étoiles : « Hibou érudit », « Fée des bois » s'écrivaient sur le dessin, illisibles.
+   L'image tient maintenant dans sa case, au-dessus du nom. */
+#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card > .dc-pic { position: relative; overflow: hidden; }
+#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card > .dc-pic img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; }
+
+/* 3. Arène › Survie : les paliers et l'aperçu des vagues étaient deux listes à puces collées à gauche (PC : les 2/3 du cadre vides,
+   la quantité de gemmes en petit au-dessus de la ligne). Paliers en pastilles alignées, aperçu des vagues en 2 colonnes. */
+#app#app#app .arena-miles { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; list-style: none; margin: 6px 0 10px; padding: 0; }
+#app#app#app .arena-miles > li { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 4px 8px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(0, 0, 0, .22); font-weight: 800; white-space: nowrap; }
+#app#app#app .arena-miles > li.done { border-color: rgba(91, 227, 125, .55); }
+#app#app#app .arena-miles > li :is(sup, sub, small) { vertical-align: baseline; font-size: inherit; }
+#app#app#app .arena-preview { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 14px; list-style: none; margin: 6px 0 0; padding: 0; }
+#app#app#app .arena-preview > li { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-height: 30px; padding: 2px 8px; border-radius: 8px; background: rgba(0, 0, 0, .18); }
+#app#app#app .arena-miles > li .rw, #app#app#app .arena-miles > li .rw-icons { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; font-size: 14px; }
+#app#app#app .arena-miles > li .rw img { width: 18px; height: 18px; }
+
+/* 4. Téléphone › icônes d'événement en haut du combat : les minuteurs (« 10 h 29 ») débordaient sur l'icône voisine
+   (46 px pour 42 px d'écart). Même taille de texte (12 px), lettres et espaces resserrés, 42 px au plus. */
+#app#app#app#app#app.m-phone #hq-events .hq-ev-timer { max-width: 42px; padding: 0 2px; letter-spacing: -.6px; word-spacing: -2px; overflow: hidden; text-overflow: clip; }
+
+/* 5. PC › Objectifs : « Tout récupérer » est remonté en tête (v10.33), mais il passait AU-DESSUS du titre « Objectifs »
+   (on ne le voyait pas : l'écran s'ouvrait tout en bas, voir ui.js). Le titre reste le premier, le bouton juste dessous. */
+#app#app#app#app#app:not(.m-phone) #panel .mp-frame:has(> .obj-sec) > .m-title,
+#app#app#app#app#app:not(.m-phone) #panel .mp-frame:has(.mp-sleep) > .m-title { order: -2; }

@@ -1,0 +1,71 @@
+/* v10.25.0 : pc1025-layout (voir prompts/PROMPT-v10.25.0.md) */
+
+/* C8 Bastion : « Ton Bastion se met au travail » en toast dans la colonne libre sous la vignette (ni sur la carte ni sur la
+   fiche), qui se ferme seul (camp.js, 6 s). */
+#app:not(.m-phone).page-ui .bs-kick.bs-toast { position: fixed !important; left: 12px !important; right: auto !important; top: auto !important;
+  bottom: calc(var(--page-bottom, 90px) + 12px) !important; transform: none !important; width: clamp(250px, 15vw, 330px) !important; max-width: none !important; box-sizing: border-box !important;
+  margin: 0 !important; z-index: 60; display: grid !important; grid-template-columns: 1fr !important; gap: 4px !important; padding: 10px 12px !important; }
+#app:not(.m-phone).page-ui .bs-kick.bs-toast > b { font-size: 15px !important; padding-right: 30px; }
+#app:not(.m-phone).page-ui .bs-kick.bs-toast span { font-size: 13px !important; display: flex !important; gap: 6px; align-items: center; }
+#app:not(.m-phone).page-ui .bs-kick.bs-toast span img { width: 20px !important; height: 20px !important; }
+#app:not(.m-phone).page-ui .bs-kick.bs-toast .bs-toast-x { position: absolute; top: 6px; right: 6px; }
+
+/* Règle PC ≥ 1900 px : aucune barre de défilement visible dans les pages (le contenu défile toujours à la molette). */
+@media (min-width: 1900px) {
+  #app:not(.m-phone) #panel :is(.m-frame, .mp-frame, .ar-scroll), #app:not(.m-phone) #panel-body { scrollbar-width: none !important; }
+  #app:not(.m-phone) #panel :is(.m-frame, .mp-frame, .ar-scroll)::-webkit-scrollbar, #app:not(.m-phone) #panel-body::-webkit-scrollbar { display: none; }
+}
+
+/* D. Talents : plus de barre de défilement (toutes tailles PC). */
+#app:not(.m-phone) #panel .m-frame.m-tr { scrollbar-width: none !important; }
+#app:not(.m-phone) #panel .m-frame.m-tr::-webkit-scrollbar { display: none; }
+
+/* D. PC petit écran (1366 × 768 et toute fenêtre basse) */
+@media (max-height: 820px) {
+  /* Défis : la tuile « Arène à cartes » plus basse, « Étages et récompenses » et « Monter » visibles ensemble. */
+  #app:not(.m-phone) #panel .cb-frame > .arena-tile { min-height: 0 !important; height: 60px !important; padding-top: 8px !important; padding-bottom: 8px !important; }
+  #app:not(.m-phone) #panel .cb-frame > .m-card.cb-tower { padding-top: 10px !important; padding-bottom: 10px !important; }
+  /* Carte : la carte des mondes tient entière (réduite). */
+  #app:not(.m-phone) #panel .cb-frame > .cb-mapbox { zoom: .86; }
+  /* Arène : onglets plus bas, la formation réduite tient au-dessus de « Combattre ». */
+  #app#app:not(.m-phone) #panel .ar-frame .m-modes .m-mode { min-height: 0 !important; height: 50px !important; flex-direction: row !important; gap: 8px; padding: 4px 8px !important; }
+  #app#app:not(.m-phone) #panel .ar-frame .m-modes .m-mode img { width: 28px !important; height: 28px !important; }
+  #app#app:not(.m-phone) #panel .ar-frame .ct-tip { padding-top: 4px !important; padding-bottom: 4px !important; margin-bottom: 4px !important; }
+  #app#app:not(.m-phone) #panel .ar-frame .ct-floors { margin-bottom: 2px !important; }
+  #app#app:not(.m-phone) #panel .ar-frame .ct-floor-card { padding-top: 6px !important; padding-bottom: 6px !important; }
+  /* Objectifs : « Tout récupérer » en haut (sous le titre) : plus rien de coupé sous le bouton épinglé (« Ça dort »). */
+  #app:not(.m-phone) #panel .mp-frame > .m-title { order: -2; }
+  #app:not(.m-phone) #panel .mp-frame:has(.mp-sleep) > :is(.gold-dock, .mp-claimbar) { position: static !important; order: -1; margin-top: 0 !important; margin-bottom: 8px; }
+  /* Expéditions : l'image plus basse, la liste entière au-dessus de « Tout envoyer ». */
+  #app:not(.m-phone) #panel .mt-exp > .mt-exp-head, #app:not(.m-phone) #panel .mt-exp > .mt-exp-head .exp-map { height: 140px !important; min-height: 0 !important; }
+}
+@media (max-height: 720px) {
+  #app:not(.m-phone) #panel .cb-frame > .cb-mapbox { zoom: .72; }
+}
+
+/* D. Objectifs : « Ça dort » — lignes entières (icône, texte qui passe à la ligne, ›), plus rien de coupé. */
+#app:not(.m-phone) #panel .mp-frame .mp-sleep { display: grid; gap: 6px; margin-top: 10px; }
+#app:not(.m-phone) #panel .mp-frame .mp-sleep > small { font-size: 13px; font-weight: 800; }
+#app:not(.m-phone) #panel .mp-frame .mp-sleep-list { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; overflow: visible !important; }
+#app:not(.m-phone) #panel .mp-frame .mp-sleep-row { display: flex !important; align-items: center; gap: 10px; width: 100%; min-width: 0; max-width: none !important; min-height: 48px; height: auto !important; padding: 6px 12px !important; text-align: left; white-space: normal !important; overflow: visible !important; }
+#app:not(.m-phone) #panel .mp-frame .mp-sleep-row .mp-sleep-ico { flex: none; display: inline-flex; }
+#app:not(.m-phone) #panel .mp-frame .mp-sleep-row .mp-sleep-t { flex: 1 1 auto; min-width: 0; font-size: 14px; line-height: 1.25; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+#app:not(.m-phone) #panel .mp-frame .mp-sleep-row .mp-sleep-go { flex: none; margin-left: auto; }
+
+/* C8 Bastion ≥ 1900 px : la page ne défile plus. La carte prend la hauteur qui reste (entière, réduite si besoin), la fiche
+   défile seule à droite (sans barre), l'âge sur une ligne, les compagnons libres en bande basse. */
+@media (min-width: 1900px) {
+  #app:not(.m-phone) #panel .m-frame.d-bs.d-bs-map { display: flex !important; flex-direction: column; overflow: hidden !important; }
+  #app:not(.m-phone) #panel .m-frame.d-bs.d-bs-map > * { flex: none; }
+  #app:not(.m-phone) #panel .m-frame.d-bs.d-bs-map > .d-bs-cols { flex: 1 1 0 !important; min-height: 0 !important; align-items: stretch; }
+  #app:not(.m-phone) #panel .d-bs-map .d-bs-left { display: flex !important; flex-direction: column; min-height: 0; overflow: hidden; gap: 8px; }
+  #app:not(.m-phone) #panel .d-bs-map .d-bs-left > * { flex: none; margin-bottom: 0 !important; }
+  #app:not(.m-phone) #panel .d-bs-map .d-bs-left > .bs-village { flex: 1 1 0 !important; min-height: 0 !important; height: auto !important; display: flex; justify-content: center; align-items: flex-start; overflow: hidden !important; }
+  #app:not(.m-phone) #panel .d-bs-map .d-bs-left > .bs-village > .bs-world { height: 100% !important; width: auto !important; max-width: 100%; aspect-ratio: 384 / 216; }
+  #app:not(.m-phone) #panel .d-bs-map .bs-age { padding: 6px 14px !important; animation: none; }
+  #app:not(.m-phone) #panel .d-bs-map .bs-age.fresh::before { display: none; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free { display: flex !important; flex-direction: row !important; flex-wrap: nowrap; align-items: center; gap: 16px; max-height: 104px; padding: 8px 16px !important; overflow: hidden; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free > * { flex: none; width: auto !important; margin: 0 !important; }
+  #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free > :last-child { flex: 1 1 auto; min-width: 0; overflow: auto hidden; scrollbar-width: none; }
+  #app:not(.m-phone) #panel .d-bs-map .d-bs-side { min-height: 0 !important; max-height: 100%; overflow: hidden auto !important; scrollbar-width: none !important; }
+}

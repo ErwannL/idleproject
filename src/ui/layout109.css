@@ -1,0 +1,315 @@
+/* v10.9 (partie 4) : une place fixe pour chaque chose, la même dans toutes les tailles de fenêtre (hors téléphone et bande).
+   Bande d'en-tête : carte de zone | rangée d'événements | boosts Q W E + Auto. Colonne de gauche : Chemin du héros
+   puis Carnet du jour. Bande du bas (ui.js, layoutColumn) : puces d'état, puis sorts | Sceau | coffre. */
+#play.band109 { --hdr-top: 6px; --hdr-h: 76px; }
+#play.band109 #zone-card { top: calc(var(--hdr-top) + 7px) !important; left: 6px !important; min-width: 190px; box-sizing: border-box; }
+#play.band109 #hq-events { top: var(--hdr-top); height: var(--hdr-h); box-sizing: border-box; border: 2px solid #4a3058; border-radius: 14px; padding: 4px 10px; align-items: center; }
+#play.band109 #boost-group { top: var(--hdr-top) !important; right: 116px !important; left: auto !important; bottom: auto !important; transform: none !important;
+  height: var(--hdr-h); flex-direction: row; align-items: center; gap: 6px; }
+#play.band109 #boost-group #rush-bar { flex-wrap: nowrap; }
+#play.band109 #auto-toggle { top: calc(var(--hdr-top) + (var(--hdr-h) - 28px) / 2) !important; right: 6px !important; left: auto !important; }
+#play.band109 #rift-chip { display: none !important; } /* la Faille est déjà dans la rangée d'événements */
+#play.band109 #hq-bounty { top: calc(var(--hdr-top) + var(--hdr-h) + 8px); }
+
+/* Colonne de gauche : les deux cartes s'empilent ; une carte absente ne laisse aucun trou. */
+#hq-left { position: absolute; left: 8px; top: 90px; width: 300px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+#hq-left > * { pointer-events: auto; }
+#hud106 #hq-left > #hq-path, #hud106 #hq-left > #hq-carnet { position: relative; left: auto; right: auto; top: auto; width: auto; }
+#hud106.hq-phone #hq-left { top: 150px; left: 6px; right: 6px; width: auto; }
+#hud106.hq-wide #hq-left { width: 380px; }
+#hud106 #hq-left > #hq-carnet { background: #24162ce0; border: 2px solid #4a3058; border-radius: 12px; padding: 8px; }
+#hud106 #hq-left > #hq-carnet:has(.hq-carnet-done), #hud106 #hq-left > #hq-carnet:has(.hq-carnet-chip) { background: none; border: 0; padding: 0; }
+.hq-carnet-done { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; border-radius: 12px; border: 2px solid #4fd46a; background: #163a1ee8;
+  color: #c8ffd0; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; text-align: left; box-shadow: 0 3px 8px #0007; }
+.hq-carnet-done img { width: 28px; height: 28px; flex: none; }
+.hq-carnet-done b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Bande du bas : puces d'état sur une ligne, puis sorts | Sceau | coffre. */
+#play.band109 #env-chip, #play.band109 #scene-bottom { position: absolute; z-index: 3; height: 22px; }
+#play.band109 #scene-bottom { display: flex; align-items: center; }
+#play.band109 #skill-bar, #play.band109 #next-action { position: absolute; }
+/* Sceau : 2 lignes au plus, coupé avec « … », jamais au milieu d'un mot. */
+#next-action #next-action-text { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; text-overflow: ellipsis; word-break: normal; overflow-wrap: normal; }
+#next-action #next-action-why { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; }
+
+/* Coffre de butin : un vrai bouton, toujours visible, en bas à droite. */
+#loot-bag { width: 76px; height: 64px; background: none; border: 0; cursor: pointer; }
+#loot-bag > .lb-art { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: none; overflow: visible; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 3px 4px #000a); }
+#loot-bag.lb-empty > .lb-art { filter: grayscale(.35) brightness(.8) drop-shadow(0 3px 4px #000a); }
+#loot-bag > .lb-count { position: absolute; top: -4px; right: -2px; width: auto; height: 20px; min-width: 20px; padding: 0 5px; clip-path: none; overflow: visible;
+  border-radius: 10px; background: #e23b4a; color: #fff; font: 800 12px/20px system-ui, sans-serif; text-align: center; border: 2px solid #fff; box-sizing: border-box; }
+#loot-bag.lb-empty > .lb-count { display: none; }
+#loot-bag > .lb-up:not(.hidden) { position: absolute; left: -4px; top: -4px; width: 18px; height: 18px; clip-path: none; overflow: visible; border-radius: 9px; background: #2fbf5a; color: #fff;
+  font: 900 11px/18px system-ui, sans-serif; font-style: normal; text-align: center; }
+#loot-bag > .lb-bubble:not(.hidden) { position: absolute; bottom: calc(100% + 6px); right: 0; width: auto; height: auto; clip-path: none; overflow: visible; padding: 4px 8px; border-radius: 8px;
+  background: #fff3d8; color: #3a2410; font: 800 12px/1.2 system-ui, sans-serif; white-space: nowrap; box-shadow: 0 3px 8px #0008; }
+#loot-bag.hidden { display: none; }
+#loot-bag:hover > .lb-art { transform: translateY(-2px); }
+#play.band109 #bastion-tower { display: none !important; } /* le Bastion est dans la rangée d'événements */
+
+/* v10.9 (partie 5) : tuiles du Carnet — icône dans sa colonne de 56 px, titre jamais couvert, tampon en bas à droite
+   sur la barre finie, bouton sur toute la largeur sous la barre. */
+#app #panel .db-card { position: relative; display: grid !important; grid-template-columns: 56px minmax(0, 1fr); grid-template-areas: "art body" "go go"; column-gap: 12px; row-gap: 10px;
+  align-items: center; min-height: 0 !important; padding: 12px 14px !important; overflow: hidden; }
+#app #panel .db-card .db-art { grid-area: art; width: 56px !important; min-width: 0 !important; height: 56px; display: grid; place-items: center; align-self: start; overflow: hidden; }
+#app #panel .db-card .db-art img { width: 56px !important; height: 56px !important; object-fit: contain; }
+#app #panel .db-card .db-body { grid-area: body; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+#app #panel .db-card .db-body b, #app #panel .db-card .db-body small { white-space: normal; overflow-wrap: break-word; }
+#app #panel .db-card .db-go { grid-area: go; width: 100%; margin: 0; }
+#app #panel .db-card .db-stamp { position: absolute !important; right: 10px !important; bottom: 8px !important; top: auto !important; left: auto !important; transform: rotate(-6deg) !important; font-size: 12px; z-index: 1; }
+
+/* v10.9 (partie 6) : Améliorations — 3 colonnes seulement s'il y a la place ; icônes dans leur case de 48 px. */
+@media (max-width: 1399px) {
+  #app #panel .upg-page107 .upg-cols3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* v10.11 (1) : 2 colonnes — « Frapper fort » à gauche, « Tenir » puis « Gagner plus » à droite (jamais de colonne vide). */
+  #app #panel .upg-page107 .upg-cols3 { grid-template-areas: "strike endure" "strike earn"; align-items: start; }
+  #app #panel .upg-page107 .upg-cols3 > .g-strike { grid-area: strike; } #app #panel .upg-page107 .upg-cols3 > .g-endure { grid-area: endure; }
+  #app #panel .upg-page107 .upg-cols3 > .g-earn { grid-area: earn; grid-column: auto; }
+  #app #panel .upg-page107 .upg-pg-top { height: 140px !important; }
+}
+@media (max-width: 699px) { #app #panel .upg-page107 .upg-cols3 { grid-template-columns: minmax(0, 1fr); grid-template-areas: "strike" "endure" "earn"; } }
+#app #panel .upg-card { grid-template-columns: 48px minmax(0, 1fr) auto; }
+#app #panel .upg-card .upg-icon { width: 48px !important; height: 48px !important; flex: none; overflow: hidden; }
+#app #panel .upg-card .upg-icon img { width: 44px !important; height: 44px !important; object-fit: contain; }
+#app #panel .upg-card .upg-name { overflow-wrap: normal; word-break: normal; }
+.upg-weak-note { margin: 10px 2px 4px; font-size: 12px; }
+/* Carte « Meilleur achat » : illustration 120 px à gauche, texte sur toute la largeur restante, bouton dessous sur téléphone. */
+#app #panel .upg-bestbuy { display: grid !important; grid-template-columns: 120px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+#app #panel .upg-bestbuy .upg-bb-medal { width: 120px !important; height: 120px !important; }
+#app #panel .upg-bestbuy .upg-bb-main { min-width: 0; overflow-wrap: normal; word-break: normal; }
+@media (max-width: 699px) {
+  #app #panel .upg-bestbuy { grid-template-columns: 96px minmax(0, 1fr); }
+  #app #panel .upg-bestbuy .upg-bb-medal { width: 96px !important; height: 96px !important; }
+  #app #panel .upg-bestbuy > .btn, #app #panel .upg-bestbuy > button { grid-column: 1 / -1; width: 100%; }
+}
+@media (max-width: 699px) {
+  #app #panel .upg-card { grid-template-columns: 48px minmax(0, 1fr) !important; }
+  #app #panel .upg-card .upg-main { min-width: 0; }
+  #app #panel .upg-card .upg-buy { grid-column: 1 / -1; display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 8px; }
+  #app #panel .upg-bestbuy > :last-child { grid-column: 1 / -1; width: 100%; justify-self: stretch; }
+  #app #panel .upg-hero { overflow: hidden; }
+}
+
+/* v10.9 (partie 3) : livre des recherches — onglets de branche en haut, 3 médaillons par page, rien sur la reliure. */
+.bs-btabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.bs-btab { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 6px; border-radius: 10px; border: 2px solid #5a4422; background: #2a1d10; color: #ffe9c0; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
+.bs-btab img { width: 28px; height: 28px; image-rendering: pixelated; }
+.bs-btab.on { border-color: #ffd34d; background: #4a3214; box-shadow: 0 0 0 2px #ffd34d55; }
+#app .bs-tree .bs-branches { display: block; }
+.bs-spread { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14%; padding: 9% 18% 12%; }
+.bs-leaf { display: flex; align-items: flex-start; justify-content: space-between; gap: 0; padding: 0 8%; min-width: 0; }
+.bs-leaf .bs-link { align-self: center; margin-top: -18px; }
+#app .bs-spread .bs-node { width: 64px; height: 64px; margin-bottom: 30px; flex: none; }
+#app .bs-spread .bs-node > img { width: 46px; height: 46px; }
+/* Nom : 2 lignes au plus, centré sous le médaillon, jamais coupé au milieu d'un mot. */
+#app .bs-spread .bs-nname { position: absolute; top: calc(100% + 3px); left: 50%; transform: translateX(-50%); width: 84px; max-width: 84px;
+  white-space: normal; overflow-wrap: normal; word-break: keep-all; hyphens: none; text-align: center; line-height: 1.1; font-size: 11px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* Minuteur : dans la page, au-dessus du médaillon. */
+#app .bs-spread .bs-node .bs-time { top: -16px; font-size: 10px; }
+.bs-turn { display: none; }
+/* Téléphone : une seule page à la fois, flèches pour tourner. */
+#app.page-narrow .bs-spread { grid-template-columns: minmax(0, 1fr); padding: 12% 12% 14%; }
+#app.page-narrow .bs-spread.leaf-0 .bs-leaf.right, #app.page-narrow .bs-spread.leaf-1 .bs-leaf.left { display: none; }
+#app.page-narrow .bs-spread .bs-leaf { padding: 0 4%; }
+#app.page-narrow .bs-spread .bs-node { width: 56px; height: 56px; }
+#app.page-narrow .bs-spread .bs-node > img { width: 40px; height: 40px; }
+#app.page-narrow .bs-turn { display: grid; place-items: center; position: absolute; top: 50%; width: 32px; height: 44px; margin-top: -22px; border-radius: 8px; border: 2px solid #5a4422; background: #2a1d10e8; color: #ffe08a; font-size: 22px; font-weight: 900; }
+#app.page-narrow .bs-turn.prev { left: 2px; } #app.page-narrow .bs-turn.next { right: 2px; }
+#app.page-narrow .bs-turn[disabled] { opacity: .35; }
+#app.page-narrow .bs-btab { font-size: 12px; padding: 3px 8px 3px 4px; } #app.page-narrow .bs-btab img { width: 22px; height: 22px; }
+#app#app .bs-tree .bs-branches:has(.bs-spread) { padding: 0 !important; display: flex !important; flex-direction: column; justify-content: center; flex: 1; }
+#app#app .bs-btabs { align-self: start; align-items: flex-start; height: auto; flex: none; }
+#app#app .bs-btab { height: auto; min-height: 0; align-self: flex-start; }
+#app#app .bs-spread .bs-node { width: 64px; height: 64px; }
+#app#app.page-ui:not(.page-narrow) .bs-pg[data-view="research"] .bs-main { grid-template-rows: auto auto minmax(0, 1fr); align-content: stretch; }
+/* Pages du dessin : gauche ≈ 20 à 51 %, droite ≈ 54 à 85 % de la largeur ; 8 % de marge depuis le bord et la reliure. */
+#app#app .bs-spread { column-gap: 6%; padding: 8% 16% 10% 21%; }
+#app#app .bs-spread .bs-leaf { padding: 0 6%; }
+#app#app .bs-spread .bs-node { width: 54px; height: 54px; padding: 3px; }
+#app#app .bs-spread .bs-node > img { width: 40px; height: 40px; }
+#app#app .bs-spread .bs-link { min-width: 2px; max-width: 14px; }
+#app#app .bs-spread .bs-nname { width: 66px; max-width: 66px; font-size: 10px; }
+/* Le dessin du livre est étiré au cadre : les pages restent au même endroit (gauche 19-50 %, droite 53-86 %). */
+#app#app .bs-tree:has(.bs-spread) { background-size: 100% 100% !important; background-position: center !important; }
+#app#app .bs-spread { column-gap: 0; padding: 0 14% 0 19%; grid-template-columns: 31fr 3fr 31fr; }
+#app#app .bs-spread .bs-leaf.left { grid-column: 1; } #app#app .bs-spread .bs-leaf.right { grid-column: 3; }
+#app#app .bs-spread .bs-leaf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; padding: 0 8%; }
+#app#app .bs-spread .bs-link { display: none; }
+#app#app .bs-spread .bs-node { width: 60px; height: 60px; margin-bottom: 34px; }
+#app#app .bs-spread .bs-node > img { width: 44px; height: 44px; }
+#app#app .bs-spread .bs-nname { width: auto; max-width: none; left: -14px; right: -14px; transform: none; }
+#app.page-narrow .bs-tree:has(.bs-spread) { min-height: 300px; }
+#app#app.page-narrow .bs-spread { grid-template-columns: minmax(0, 1fr); padding: 0 14%; }
+#app#app.page-narrow .bs-spread .bs-leaf { grid-column: 1 !important; }
+/* Pages hautes et étroites : les 3 médaillons d'une page s'empilent, le nom a toute la largeur de la page. */
+#app#app .bs-spread { flex: 1; min-height: 360px; padding: 10% 16% 12% 21%; align-items: stretch; }
+#app#app .bs-spread .bs-leaf { display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 0 8%; }
+#app#app .bs-spread .bs-nname { left: 50%; right: auto; transform: translateX(-50%); width: 150px; max-width: 150px; font-size: 11px; }
+#app#app .bs-spread .bs-node { margin-bottom: 28px; }
+#app#app.page-narrow .bs-spread { min-height: 420px; padding: 12% 18%; }
+#app#app.page-narrow .bs-spread.leaf-0 .bs-leaf.right, #app#app.page-narrow .bs-spread.leaf-1 .bs-leaf.left { display: none; }
+#app#app.page-narrow .bs-spread { min-height: 380px; padding: 16% 20% 18%; }
+#app#app.page-narrow .bs-spread.leaf-0 { padding-left: 20%; padding-right: 53%; }
+#app#app.page-narrow .bs-spread.leaf-1 { padding-left: 53%; padding-right: 20%; }
+#app#app.page-narrow .bs-spread .bs-nname { width: 96px; max-width: 96px; }
+
+/* v10.9 (partie 2) : carte du Bastion — étiquette sur une ligne, centrée sous le bâtiment, jamais plus large que l'écart
+   entre deux dalles (elles ne se touchent donc jamais) ; minuteur au-dessus du toit, dans le cadre du bâtiment. */
+#app .bs-plot .bs-tag { max-width: var(--tagw, 150%); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; }
+#app .bs-plot .bs-tag > * { flex: none; }
+#app .bs-plot .bs-job { top: 2%; }
+#app .bs-village { overflow: hidden; }
+/* Téléphone : la carte entière dans la largeur (zoom avec deux doigts ou + / −), plus de défilement de côté. */
+#app#app .bs-village .bs-world { width: min(100%, calc(var(--map-h, 100000px) * 384 / 216)); }
+#app .bs-village .bs-world { transform-origin: var(--zx, 50%) var(--zy, 50%); transform: scale(var(--zoom, 1)) translate(var(--px, 0px), var(--py, 0px)); transition: transform .15s ease-out; }
+#app .bs-village.zoomed .bs-world { cursor: grab; }
+.bs-zoom { position: absolute; right: 8px; bottom: 8px; z-index: 5; display: flex; gap: 4px; }
+.bs-zoom button { width: 34px; height: 34px; border-radius: 8px; border: 2px solid #c9963f; background: #1b1408e8; color: #ffe08a; font: 900 18px/1 system-ui, sans-serif; cursor: pointer; }
+
+/* v10.9 (7) : images tenues dans leur case (portraits d'ouvriers, boss des bannières, apparences). */
+#app#app .bs-wpic > img, #app#app .bs-hero > img.bs-hero-b, #app#app .dg-card.dg-banner > img.dg-boss,
+#app#app .look-pic > img.look-hd, #app#app .look-preview-pic > img.look-hd { max-width: 100% !important; max-height: 100% !important;
+  object-fit: contain; box-sizing: border-box; }
+#app#app .dg-card.dg-banner > img.dg-boss { bottom: 0 !important; top: auto !important; }
+#app#app .dg-card.dg-banner > img.dg-boss { bottom: 0 !important; }
+#app#app .look-pic > img.look-hd, #app#app .look-preview-pic > img.look-hd { bottom: 0 !important; }
+#app#app .bs-wpic > img { width: 100% !important; height: 100% !important; }
+
+/* v10.9.1 : Forge en page — chaque atelier tient dans sa case : l'illustration rétrécit, le texte et le bouton restent visibles. */
+#app#app.page-ui:not(.page-narrow) .fg-loop > .fg-step { min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; }
+#app#app.page-ui:not(.page-narrow) .fg-step > .fg-scene { flex: 1 1 0; min-height: 72px; }
+#app#app.page-ui:not(.page-narrow) .fg-step > :not(.fg-scene) { flex: none; }
+#app#app.page-ui:not(.page-narrow) .fg-scene > .fg-diagram { max-height: calc(100% - 44px); }
+@media (max-height: 1100px) {
+  #app#app.page-ui:not(.page-narrow) .fg-diagram { min-height: 0; gap: 6px; }
+  #app#app.page-ui:not(.page-narrow) .fg-it { width: 52px; height: 52px; } #app#app.page-ui:not(.page-narrow) .fg-it img { width: 44px; height: 44px; }
+  #app#app.page-ui:not(.page-narrow) .fg-diagram > img { width: 36px; height: 36px; }
+}
+@media (max-height: 1100px) {
+  #app#app.page-ui:not(.page-narrow) .fg-rule { display: none; } /* la règle reste au survol du schéma */
+  #app#app.page-ui:not(.page-narrow) .fg .pg-top, #app#app.page-ui:not(.page-narrow) .fg-top { max-height: 120px; }
+  #app#app.page-ui:not(.page-narrow) .fg .pg-top img { max-height: 120px; object-fit: cover; }
+  #app#app.page-ui:not(.page-narrow) .fg-loop > .fg-step { gap: 5px; padding: 8px 10px; }
+}
+@media (max-height: 1100px) {
+  #app#app.page-ui:not(.page-narrow) .fg-step > .fg-scene { min-height: 56px; }
+  #app#app.page-ui:not(.page-narrow) .fg-step .btn.fg-btn { min-height: 32px; padding-top: 4px; padding-bottom: 4px; }
+  #app#app.page-ui:not(.page-narrow) .fg-step .fg-now { padding-top: 4px; padding-bottom: 4px; font-size: 13px; }
+  #app#app.page-ui:not(.page-narrow) .fg-loop { gap: 6px; grid-template-rows: minmax(0, 1fr) 14px minmax(0, 1fr); }
+}
+/* v10.9.1 : portraits des ouvriers du Bastion — l'image remplit le cercle sans en sortir. */
+#app#app .bs-wpic { position: relative; }
+#app#app .bs-wpic > img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-height: none !important; object-fit: contain; object-position: center bottom; }
+#app#app .bs-hero > img.bs-hero-b:not(.node) { bottom: 0; } /* v10.9.1 : le bâtiment de la fiche ne sort plus du cadre */
+
+/* v10.11 (1) : une amélioration « peu utile » reste dans sa colonne, grisée à 70 %, effet lisible, petite étiquette. */
+#app .upg-card.weak { opacity: .7; filter: none; }
+#app .upg-card.weak .upg-effect { opacity: 1; }
+.upg-weak-tag { margin-left: 6px; font-size: 10px; padding: 1px 6px; border-radius: 6px; background: #3a3348; color: #cbbfe0; }
+.upg-all-max { margin: 8px 4px; font-weight: 800; color: #9cf08a; }
+.upg-missing { display: block; margin-top: 4px; text-align: center; }
+.buy-all[disabled] { opacity: .55; filter: grayscale(.6); cursor: not-allowed; }
+
+/* v10.11 (2) : fiche Héros — le personnage tient dans sa case (jamais sur les cadres de statistiques ni les cases
+   d'objets) ; Niveau et Puissance passent sous la case, sur leur propre ligne. */
+#app#app .eq-figure .eq-art-box { overflow: hidden; contain: paint; min-height: 0; }
+#app#app .eq-figure .eq-art-box { position: relative; }
+#app#app .eq-figure .eq-art-box > img.eq-art { position: absolute; inset: 0; max-height: none !important; max-width: none !important; width: 100% !important; height: 100% !important; object-fit: contain; object-position: center bottom; transform: none !important; margin: 0 !important; }
+#app#app .eq-figure .eq-art-box canvas { max-height: 100% !important; max-width: 100% !important; }
+#app#app .eq-figure .eq-id { position: relative; margin-top: 6px !important; z-index: 2; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
+#app#app .eq-figure .eq-id .eq-quick-row { flex-basis: 100%; display: flex; justify-content: center; }
+/* v10.11 (2.4, 2.5) : téléphone — dessin à gauche (110 px), Niveau et Puissance à droite, cases d'objets en grille
+   dessous ; onglets de personnage : le nom passe sur 2 lignes, jamais coupé net. */
+@media (max-width: 600px) {
+  #app#app .eq-figure { display: grid !important; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 10px; }
+  #app#app .eq-figure .eq-art-box { width: 110px !important; height: 110px !important; }
+  #app#app .eq-figure .eq-id { margin-top: 0 !important; justify-content: flex-start; }
+  #app#app .eq-figure .eq-power b { white-space: nowrap; }
+  #app#app .eq-figure .eq-nav { display: none; }
+  #app#app .eq-whos { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 88%, transparent); }
+  #app#app .eq-who { flex: none; }
+  #app#app .eq-who b { white-space: nowrap; overflow: visible; text-overflow: clip; max-width: none; }
+}
+
+/* v10.11 (3) : Bastion — « il manque un ouvrier » se voit et s'explique (pioche orange, pas un cadenas). */
+#app .bs-plot .bs-need { display: flex; align-items: center; justify-content: center; gap: 0; width: 26px; height: 26px; border-radius: 50%; background: #f08a24; border: 2px solid #fff;
+  color: #fff; font: 900 13px/1 system-ui, sans-serif; box-shadow: 0 2px 6px #0008; animation: bs-need-pulse 1.6s ease-in-out infinite; }
+#app .bs-plot .bs-need > b { font-size: 11px; margin-left: -2px; margin-top: -8px; }
+@keyframes bs-need-pulse { 50% { transform: scale(1.14); box-shadow: 0 0 0 5px #f08a2455; } }
+html.reduce-motion #app .bs-plot .bs-need { animation: none; }
+#app .bs-plot .bs-lvl.need { background: #f08a24; color: #fff; padding: 0 6px; border-radius: 8px; white-space: nowrap; font-size: 10px; }
+#app .bs-chip.bs-workers { font: inherit; color: inherit; cursor: default; display: inline-flex; align-items: center; gap: 5px; }
+#app .bs-chip.bs-workers.warn { background: #f08a24; border-color: #ffd0a0; color: #fff; cursor: pointer; animation: bs-need-pulse 2s ease-in-out infinite; }
+.bs-idle-box { display: grid; gap: 3px; margin: 6px 0; padding: 10px 12px; border-radius: 10px; border: 2px solid #f08a24; background: #3a2410; color: #ffe0c0; }
+.bs-idle-box b { color: #ffb36b; font-size: 14px; } .bs-idle-tip { color: #fff3d8; font-weight: 700; }
+.bs-wcard { position: relative; } .bs-wcard .bs-wname { display: block; font-size: 10px; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-wcard .bs-wbest { position: absolute; top: 2px; left: 4px; color: #ffd34d; font-style: normal; font-weight: 900; text-shadow: 0 1px 2px #000; }
+.bs-need-btn { background: #3a2410; border: 2px solid #f08a24; color: #ffb36b; font-weight: 800; }
+.bs-idlers-wrap { display: grid; gap: 6px; }
+.bs-idlers-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 10px; background: #16203a; border: 1px solid #2a3654; }
+.bs-idlers-head b { font-size: 13px; }
+/* Carte en fenêtre moyenne : 60 % carte, 40 % fiche ; étiquettes lisibles. */
+@media (min-width: 900px) and (max-width: 1399px) {
+  #app#app.page-ui:not(.page-narrow) .bs-pg { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) !important; }
+  #app .bs-plot .bs-tag { font-size: 12px !important; }
+}
+/* v10.11 (4) : barre de vague 1400 px au plus, centrée, texte en 16 px. */
+@media (min-width: 1300px) {
+  #play.band109 #hud { left: 50% !important; right: auto !important; width: min(1400px, calc(100% - 32px)) !important; transform: translateX(-50%); }
+  #play.band109 #progress-text { font-size: 16px; }
+}
+
+/* v10.11 (5) : page centrée — le contenu tient dans une colonne de 1600 px au plus ; le haut et les cartes partagent les
+   mêmes bords. Assez de place : la mini-fenêtre reste à gauche, hors de la colonne. */
+@media (min-width: 1300px) {
+  #app#app.page-ui:not(.page-narrow) #panel#panel #panel-body { padding-left: max(12px, calc((100% - 1600px) / 2)) !important; padding-right: max(12px, calc((100% - 1600px) / 2)) !important; box-sizing: border-box; }
+  #app#app.page-ui:not(.page-narrow) #panel#panel #panel-body:not(:has(> .pg)) { padding-top: calc(var(--pg-mini-h, 160px) - 50px) !important; }
+}
+@media (min-width: 2220px) {
+  #app#app.page-ui:not(.page-narrow) .pg-top { margin-left: 0 !important; }
+}
+/* Illustrations de tête des volets : 120 px au plus (le contenu utile commence plus haut). */
+@media (min-width: 601px) { #app #panel:not(.page) #panel-body > .art-banner-wrap .art-banner { height: auto !important; max-height: 120px !important; object-fit: cover; width: 100%; } }
+
+/* v10.11 (6.3) : Améliorations sur téléphone — Dégâts/s et quantités, puis directement les lignes (le héros est déjà
+   dans la scène ; « Meilleur achat » devient l'étoile ★ sur sa ligne ; catégories et tri dans le menu ⚙). */
+@media (max-width: 600px) {
+  #app #panel .upg-hero, #app #panel .upg-bestbuy, #app #panel .upg-cats, #app #panel .fold:has(.upg-filters) { display: none !important; }
+  #app #panel .upg-top .buy-amounts { display: inline-flex; }
+  /* Cibles tactiles de 44 px au moins. */
+  #app #panel button.btn, #app #panel .chip-btn, #app #panel .eq-slot-box { min-height: 44px; }
+  #app #panel .chip-btn { min-width: 44px; }
+}
+
+/* v10.11 (7) : bulle « Nouveau : … » posée dans le ciel, au-dessus du combat, jamais sur le héros. */
+#app .res-bubble { top: 8px !important; bottom: auto !important; }
+#app #play.phone-band .res-bubble, #app .hq-phone ~ .res-bubble { top: 140px !important; }
+/* v10.11 (4.6, 6.4) : les grands messages (Moment fort, Renaissance, nouvelle zone…) s'affichent dans le ciel, au-dessus
+   du combat, jamais sur les monstres, l'équipe ou la carte de zone. */
+#app .cinematic { align-items: flex-start; padding-top: max(90px, 14%); }
+#app .cinematic .cine-text { background: rgba(8, 10, 22, .55); border-radius: 14px; padding: 10px 20px; }
+#app #play.phone-band .cinematic, #app .layout-tall .cinematic { padding-top: 150px; }
+
+/* v10.11 (6.1) : téléphone — la scène reste visible en bande de 120 px en haut (copie vivante), la page dessous ;
+   toucher la bande revient au combat. */
+#app#app.page-ui.page-narrow #page-mini { display: block; position: fixed; left: 0; right: 0; top: 0; width: 100%; height: 120px; z-index: 51;
+  padding: 0; margin: 0; border: 0; border-bottom: 2px solid #c9963f; border-radius: 0; overflow: hidden; background: #05070e; cursor: pointer; }
+#app#app.page-ui.page-narrow #page-mini canvas { width: 100%; height: 100%; object-fit: cover; }
+#app#app.page-ui.page-narrow #panel#panel#panel { top: 120px !important; }
+/* v10.11 (3.7) : main de la première visite du Bastion. */
+.bs-hand { position: fixed; z-index: 9500; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; /* v10.20 : ne bloque plus les boutons qu'elle survole (elle part seule ou au toucher du bâtiment) */ }
+.bs-hand-finger { font-size: 30px; filter: drop-shadow(0 2px 3px #000); animation: bs-hand-tap 1s ease-in-out infinite; }
+.bs-hand-bubble { max-width: 220px; padding: 8px 12px; border-radius: 10px; background: #fff3d8; color: #3a2410; font: 800 13px/1.3 system-ui, sans-serif; box-shadow: 0 4px 12px #000a; text-align: center; }
+@keyframes bs-hand-tap { 50% { transform: translateY(-6px); } }
+html.reduce-motion .bs-hand-finger { animation: none; }
+/* v10.11 (boucle) : Apparences — l'étiquette de rareté reste au-dessus du dessin ; le grand dessin de l'aperçu tient dans sa case. */
+#app .look-card .look-badge { z-index: 4; }
+#app#app .look-preview-pic > img.look-hd { left: 0 !important; transform: none !important; height: 100% !important; object-position: left bottom; }
+
+/* v10.33.1 : portraits du héros dans leur case — une seule image par case carrée (avant : illustration + héros animé
+   côte à côte dans 72 px, tous deux coupés), entière et centrée ; le héros animé de la Fiche ne dépasse plus à droite. */
+#app#app .mp-look-pic:has(> img.look-hd) > canvas.anim { display: none; }
+#app#app .mp-look-pic > img.look-hd { position: static; transform: none; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center; }
+#app#app .mp-look-pic > canvas.anim { width: 100%; height: 100%; object-fit: contain; }
+#app#app .look-preview-pic canvas.anim { width: 70%; max-width: 70%; height: auto; margin-left: 30%; }

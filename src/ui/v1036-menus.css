@@ -1,0 +1,24 @@
+/* v10.36 : test complet des menus (PC et téléphone) — voir test-menus-v10.36.0/BILAN.md dans les fichiers du projet. */
+
+/* 1. PC : sous le bouton doré épinglé (pied doré), une bande de 15 à 42 px laissait voir le texte qui défilait derrière
+      (Talents › Renaissance : « Rentable maintenant… » écrit sous le bouton ; Boss, Encyclopédie). La bande prend la couleur du cadre.
+      Pas pour les pieds dorés posés en haut de l'écran (Objectifs, Statistiques, écran « en sommeil ») : rien n'est caché sous eux. */
+#app:not(.m-phone) #panel :is(.m-frame, .mp-frame):not(:has(> .obj-sec)):not(:has(> .st-scroll)):not(:has(.mp-sleep)) > .gold-dock { box-shadow: 0 46px 0 0 #0b1124; }
+
+/* 2. Raison sous un bouton grisé (why-off.js) dans une ligne de carte (Objectifs › Hauts faits, Encyclopédie › Récompense) :
+      elle se posait au milieu de la ligne, écrasait le titre (« Récompense / 1/5 » sur deux lignes) et poussait le bouton au centre.
+      Elle passe maintenant sous la ligne, alignée sous le bouton. */
+#app #panel .m-card.mp-row:has(> .why-auto) { flex-wrap: wrap; row-gap: 2px; }
+#app #panel .m-card.mp-row > .why-auto { flex: 1 0 100%; order: 99; margin: 0; text-align: right; }
+#app.m-phone #panel .m-card.mp-row > .why-auto { text-align: center; }
+
+/* 3. PC › Boutique : les 8 catégories prenaient deux rangées (Packs et Marchands en larges barres), l'encadré « Achats bientôt
+      disponibles » trois lignes, et le dessin de chaque offre 150 px : en 1366 × 768, aucun prix visible sans descendre.
+      Catégories sur une rangée, encadré sur une ligne, dessin moins haut : la première rangée d'offres se lit en entier (nom, contenu, prix). */
+#app#app#app:not(.m-phone) #panel-body .m-shop > .m-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 6px; }
+#app#app#app:not(.m-phone) #panel-body .m-shop > .m-modes > * { min-width: 0; width: auto; height: 58px; min-height: 0; margin: 0; grid-column: auto; flex-direction: column; justify-content: center; gap: 3px; padding: 4px 2px; font-size: 13px; white-space: nowrap; letter-spacing: -.2px; }
+#app#app#app:not(.m-phone) #panel-body .m-shop > .m-modes > * img { width: 24px; height: 24px; }
+#app#app#app:not(.m-phone) #panel-body .m-shop > .m-soon.m-soon-big { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 10px; row-gap: 0; padding: 6px 12px; }
+#app#app#app:not(.m-phone) #panel-body .m-shop .m-offer-art { height: 112px; min-height: 0; }
+#app#app#app:not(.m-phone) #panel-body .m-shop .m-offer-art > img.shop-big { max-height: 92px; width: auto; }
+@media (max-width: 1250px) { #app#app#app:not(.m-phone) #panel-body .m-shop > .m-modes > * { font-size: 12px; letter-spacing: -.7px; padding-inline: 0; } #app#app#app:not(.m-phone) #panel-body .m-shop > .m-modes { gap: 4px; } }

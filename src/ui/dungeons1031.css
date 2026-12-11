@@ -1,0 +1,7 @@
+/* v10.3.1 : portes de salles. (La feuille de donjon et la mécanique du boss sont refaites en 10.4 : ./dungeons1040.css.) */
+/* Portes : toujours côte à côte (2 ou 3), à leur vraie taille 96 × 128, même sur téléphone. */
+.door-cards { flex-wrap: nowrap; gap: 8px; }
+.door-card { width: auto; flex: 1 1 0; min-width: 0; max-width: 150px; padding: 8px 4px; touch-action: manipulation; }
+.door-card > b, .door-card > span { text-align: center; overflow-wrap: anywhere; }
+.door-card > span { font-size: 11px; }
+.door-screen .door-timer { display: block; margin-top: 10px; text-align: center; }

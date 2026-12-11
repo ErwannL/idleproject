@@ -1,0 +1,39 @@
+/* v10.25 : correctifs PC (aucun sélecteur téléphone). */
+/* Compagnons : au-delà de 14 cartes, la 3e rangée était écrasée à 46 px (gabarit prévu pour 2 rangées + la ligne des cadenas).
+   Les rangées prennent maintenant la hauteur d'une carte et la grille défile. */
+#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:has(> :nth-child(15 of .dc-card)) { grid-template-rows: none; grid-auto-rows: auto; align-content: start; }
+#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:has(> :nth-child(15 of .dc-card)) > .dc-card { height: 150px; }
+#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:has(> :nth-child(15 of .dc-card)) > .dc-locks { min-height: 46px; }
+/* Sac d'équipement : le badge « +4,3 % » chevauchait le bord haut de la case et la flèche verte. Il passe sous la case,
+   en pastille pleine largeur, avec plus d'espace entre les rangées ; la flèche (doublon du badge) est masquée quand il y a un badge. */
+#app#app#app#app:not(.m-phone) .de-bag .m-grid { row-gap: 26px; margin-top: 4px; }
+#app#app#app:not(.m-phone) .de-bag .m-tile .m-gain { top: auto; bottom: -19px; left: 0; right: 0; transform: none; max-width: none; text-align: center; padding: 0 2px; border-radius: 6px; font-size: 11px; line-height: 15px; }
+#app#app#app:not(.m-phone) .de-bag .m-tile:has(.m-gain) .m-up { display: none; }
+/* Invocation : la bannière vedette (960×384) était posée en « cover » dans un bandeau de 135 px : on n'en voyait qu'une
+   tranche (le visage coupé). Le bandeau grandit et l'image est montrée entière en hauteur, calée à droite. */
+#app#app#app:not(.m-phone) .eco-feature.has-banner { min-height: 230px; background-size: auto 100%, auto 100%; background-position: 0 0, right center; background-color: #0d1630; }
+/* v10.26.0 (F4) : bannière de l'événement sans héros dessinés. Liste des événements : vrais portraits HD posés sur la scène,
+   Bram entre le titre et le boss, Hivria à droite du boss (le boss reste au centre, le titre à gauche). */
+#app#app:not(.m-phone) .ev1023 .ev-grand.drawn > .ev-card-heroes { position: absolute; inset: 0; pointer-events: none; }
+#app#app:not(.m-phone) .ev1023 .ev-card-heroes > .ev-ch { position: absolute; bottom: 5%; height: 64%; aspect-ratio: 1; display: flex; align-items: flex-end; justify-content: center; filter: drop-shadow(0 4px 6px rgba(5,8,18,.7)); }
+#app#app:not(.m-phone) .ev1023 .ev-card-heroes > .ev-ch.free { left: 31%; height: 56%; }
+#app#app:not(.m-phone) .ev1023 .ev-card-heroes > .ev-ch.banner { right: 9%; }
+#app#app:not(.m-phone) .ev1023 .ev-card-heroes .ev-ch-img { max-width: 100%; max-height: 100%; object-fit: contain; image-rendering: pixelated; }
+#app#app:not(.m-phone) .ev1023 .ev-main:has(.ev-card-heroes) .ev-heroes .ev-hero-art { display: none; }
+#app#app:not(.m-phone) .ev1023 .ev-main:has(.ev-card-heroes) .ev-heroes .ev-hero { padding: 10px 12px; border: 1.5px solid #3b4a7a; border-radius: 10px; background: #0a0f22; }
+/* Page de l'événement : les cartes « Héros gratuit » / « Invocation limitée » portent les portraits HD, plus grands, l'étiquette
+   en bas du portrait (la scène n'a plus de héros dessinés : chaque héros n'est montré qu'une fois). */
+#app#app#app:not(.m-phone) .ev1023.ev-page .ev-hero-band.drawn .ev-pc { width: auto; min-width: 150px; padding: 6px 6px 0; display: flex; flex-direction: column; align-items: center; border: 1.5px solid rgba(201,161,74,.7); border-radius: 12px; background: linear-gradient(180deg, rgba(5,8,18,.15), rgba(5,8,18,.7)); }
+#app#app#app:not(.m-phone) .ev1023.ev-page .ev-hero-band.drawn .ev-pc-img { height: clamp(72px, 11vh, 150px); max-height: none; width: auto; max-width: 180px; object-fit: contain; }
+#app#app#app:not(.m-phone) .ev1023.ev-page .ev-hero-band.drawn .ev-pc .ev-tag { margin: -14px 0 6px; position: relative; font-size: 13px; }
+/* v10.26.0 (G) Expédition : force demandée / force actuelle, barre verte (victoire) ou rouge. */
+#app#app:not(.m-phone) .fest-hub .fh-gauge { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; margin-top: 4px; max-width: 520px; }
+#app#app:not(.m-phone) .fest-hub .fh-gauge-row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: #c9d3ee; }
+#app#app:not(.m-phone) .fest-hub .fh-gauge-row b { color: #fff; font-size: 14px; }
+#app#app:not(.m-phone) .fest-hub .fh-gauge-bar { position: relative; height: 12px; border-radius: 6px; background: #0a0f22; border: 1px solid #3b4a7a; overflow: hidden; }
+#app#app:not(.m-phone) .fest-hub .fh-gauge-bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 6px; }
+#app#app:not(.m-phone) .fest-hub .fh-gauge.win .fh-gauge-bar > i { background: linear-gradient(90deg, #2f9d55, #6fe08a); }
+#app#app:not(.m-phone) .fest-hub .fh-gauge.lose .fh-gauge-bar > i { background: linear-gradient(90deg, #a8282f, #ef5a5a); }
+#app#app:not(.m-phone) .fest-hub .fh-gauge > em { font-style: normal; font-size: 13px; font-weight: 700; }
+#app#app:not(.m-phone) .fest-hub .fh-gauge.win > em { color: #7be08a; }
+#app#app:not(.m-phone) .fest-hub .fh-gauge.lose > em { color: #ff8a8a; }

@@ -1,0 +1,28 @@
+/* v10.33.1 (D.1) : PC seulement — Invocation en un bouton par tirage, sans défiler ; chip des boosts à côté de « Reste sur l'étape ». */
+/* v10.33.1 (D.1, PC) — Invocation : un seul bouton par tirage aussi sur PC (tickets d'abord, puis gemmes), 2 lignes dans le bouton. */
+#app#app:not(.m-phone) .m-sum-row.one { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 6px; }
+#app#app:not(.m-phone) .m-sum-row.one > button.m-sum-one { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; height: 64px; min-height: 64px; padding: 4px 8px; line-height: 1.1; min-width: 0; }
+#app#app:not(.m-phone) .m-sum-row.one > button .m-sum-x { font-size: 20px; white-space: nowrap; }
+#app#app:not(.m-phone) .m-sum-row.one > button .m-sum-p { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 16px; font-weight: 800; white-space: nowrap; }
+#app#app:not(.m-phone) .m-sum-row.one > button .m-sum-p img { width: 20px; height: 20px; }
+#app#app:not(.m-phone) .m-sum-row.one > button .m-sum-n { font-size: 17px; }
+#app#app:not(.m-phone) .m-sum-row.one > button .m-sum-p small { font-size: 14px; font-weight: 800; }
+#app#app:not(.m-phone) .m-sum-row.one + .why-off { position: static; margin: 0 0 4px; }
+/* PC 1080 de haut : la vedette laisse 20 px pour que rien ne défile. */
+@media (min-width: 601px) and (min-height: 821px) and (max-height: 1100px) {
+  #app#app:not(.m-phone) .m-summon .m-sum-feature { min-height: 0 !important; max-height: 260px; }
+}
+/* PC peu haut (1366×768) : tout l'écran d'Invocation sans défiler — la vedette rétrécit. */
+@media (min-width: 601px) and (max-height: 820px) {
+  #app#app:not(.m-phone) .m-summon .m-sum-feature { min-height: 0 !important; height: 132px !important; padding: 6px 18px !important; }
+  #app#app:not(.m-phone) .m-summon .m-modes button.m-mode { height: 56px; min-height: 56px; padding-top: 2px; padding-bottom: 2px; }
+  #app#app:not(.m-phone) .m-summon .m-modes button.m-mode img { width: 28px; height: 28px; }
+  #app#app:not(.m-phone) .m-summon .m-sum-head { min-height: 0; height: 52px; }
+  #app#app:not(.m-phone) .m-summon .m-sum-feature .eco-feature-art { width: 116px; height: 116px; }
+  #app#app:not(.m-phone) .m-summon .m-sum-feature .eco-feature-art img { max-height: 116px; }
+  #app#app:not(.m-phone) .m-summon .m-sum-feature .vt-name { font-size: 24px; }
+}
+/* v10.33.1 (PC 1920) : « ❚❚ Reste sur l'étape » est plus large que la place laissée à sa gauche : le chip « Or ×1,1 » se pousse. */
+#app#app:not(.m-phone) #play.band109 #boost-group { right: 212px !important; }
+/* v10.33.1 : PC, panneau ouvert (Invocation…) : pas de carte « Nouveau : … » d'un monstre ni de bulle de ressource sur le combat. */
+#app#app:not(.m-phone).panel-open .beh-card, #app#app:not(.m-phone).panel-open .res-bubble { display: none !important; }

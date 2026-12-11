@@ -1,0 +1,101 @@
+/* v10.31.0 (B) : PC seulement — Compagnons : « Ton équipe », la puissance, « Meilleure équipe » et « Filtrer » sur une ligne à part
+   AU-DESSUS de la bannière (HTML : companions-desk.js, banner()). La bannière ne contient plus que les personnages. */
+#app#app#app#app:not(.m-phone) .dc-frame .dc-team-head { position: static; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; height: auto; min-height: 40px; left: auto; right: auto; top: auto; }
+#app#app#app#app:not(.m-phone) .dc-frame .dc-team-head > .dc-team-lbl { position: static; flex: none; font-size: 20px; text-shadow: none; white-space: nowrap; }
+#app#app#app#app:not(.m-phone) .dc-frame .dc-team-head > .dc-team-pw { position: static; flex: none; margin-left: 0; white-space: nowrap; }
+#app#app#app#app:not(.m-phone) .dc-frame .dc-team-head > .dc-team-best { flex: 1 1 auto; justify-content: center; margin: 0; }
+#app#app#app#app:not(.m-phone) .dc-frame .dc-team-head > .dc-fbtn { flex: none; width: auto; min-height: 40px; height: 40px; margin: 0 0 0 auto; padding: 0 14px; }
+#app#app#app#app:not(.m-phone) .dc-frame .dc-team-head .dc-fbtn .dc-fact { max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+/* bannière : seuls les personnages, du haut au bas du cadre */
+#app#app#app#app:not(.m-phone) .dc-frame .dc-team { height: clamp(112px, 16vh, 190px); flex: none; }
+#app#app#app#app:not(.m-phone) .dc-frame .dc-units { top: 8px; bottom: 8px; left: 8px; right: 8px; }
+/* la ligne « Compagnons / Familiers + niveau d'équipe » peut passer à la ligne au lieu d'écraser le texte */
+#app#app#app#app:not(.m-phone) #panel .dc-frame .dc-filters { flex-wrap: wrap !important; }
+#app#app#app#app:not(.m-phone) #panel .dc-frame .dc-filters > .dc-tlv { flex: 1 1 200px !important; min-width: 180px; }
+#app#app#app#app:not(.m-phone) .dc-frame .dc-filters > .dc-sep { display: none; }
+/* « Puissance d'équipe » : seul « ⚔ nombre » reste (l'infobulle garde le mot) pour que la ligne tienne sur une seule rangée */
+#app#app#app#app:not(.m-phone) .dc-frame .dc-team-head .dc-pw-x { display: none; }
+/* deux colonnes étroites (1280 x 720...) : le niveau d'équipe est déjà dans la fiche à droite, on libère la place pour la grille */
+@container mframe (min-width: 700px) and (max-width: 1179px) { #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-filters > .dc-tlv { display: none !important; } }
+/* une colonne : la ligne du haut est une vraie rangée (la rangée de la grille ne l'écrase plus) */
+@container mframe (max-width: 699px) { #app#app#app#app:not(.m-phone) .dc-frame > .dc-cols { grid-template-rows: none; } #app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid { min-height: 232px; } }
+/* colonne de 465 px : les 4 boutons du bas tiennent sans que « Enregistrer » ne soit coupé */
+@container mframe (min-width: 700px) and (max-width: 1179px) {
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-presets button.m-btn { font-size: 13px; padding: 0 4px; gap: 3px; }
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-presets button.m-btn img { display: none; }
+}
+/* colonne de 465 px (1280 x 720, 1366 x 768...) : la ligne du haut reste UNE seule rangée (libellé, puissance, « Meilleure équipe », « Filtrer » rétrécis) */
+@container mframe (min-width: 700px) and (max-width: 1179px) {
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-team-head { flex-wrap: nowrap; gap: 4px; min-height: 36px; }
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-team-head > .dc-team-lbl { font-size: 15px; }
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-team-head > .dc-team-pw { font-size: 12px; padding: 2px 7px; }
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-team-head > .dc-team-best { flex: 1 1 auto; min-width: max-content; margin: 0; }
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold { height: 34px; min-height: 34px; padding: 0 8px; font-size: 13px !important; white-space: nowrap; }
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold span { font-size: 13px !important; white-space: nowrap; }
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-team-head > .dc-fbtn { height: 34px; min-height: 34px; padding: 0 6px; font-size: 13px; gap: 4px; }
+}
+/* écran bas : bannière plus basse pour que les deux rangées de cartes tiennent sans être coupées par les boutons du bas */
+@media (max-height: 800px) {
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-team { height: 80px; }
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-main { gap: 6px; }
+}
+/* v10.31 (B, tentative 3) : une colonne (fenêtre ~1116 px de large) : la FICHE a toute sa hauteur et c'est la colonne qui défile (plus de fiche écrasée à 85 px) */
+@container mframe (max-width: 699px) {
+  #app#app#app#app:not(.m-phone) .dc-frame > .dc-cols { overflow-y: auto; overflow-x: hidden; grid-auto-rows: auto; align-content: start; padding-right: 4px; }
+  #app#app#app#app:not(.m-phone) .dc-frame > .dc-cols > .dc-sheet { max-height: none; overflow: visible; min-height: max-content; }
+  #app#app#app#app:not(.m-phone) .dc-frame > .dc-cols > .dc-sheet > .dc-art { flex: none; height: 240px; }
+  #app#app#app#app:not(.m-phone) .dc-frame > .dc-cols > .dc-grid { overflow: visible; }
+}
+/* deux colonnes + écran bas (1280 x 720) : la fiche se resserre pour que ses boutons du bas ne soient pas rognés */
+@media (max-height: 760px) {
+  @container mframe (min-width: 700px) and (max-width: 1179px) {
+    #app#app#app#app:not(.m-phone) .dc-frame .dc-sheet { gap: 5px; padding: 8px 12px; }
+    #app#app#app#app:not(.m-phone) .dc-frame .dc-sheet > .dc-art { min-height: 48px; }
+  }
+}
+/* v10.31 (B, tentative 4) : fenêtre ~1116 px (cadre 700-779 px) : DEUX colonnes (grille + fiche) pour que tout tienne sans défilement */
+@container mframe (min-width: 700px) and (max-width: 779px) {
+  #app#app#app#app:not(.m-phone) .dc-frame > .dc-cols { grid-template-columns: minmax(0, 1fr) 324px; gap: 10px; }
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-team { height: 128px; }
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-sheet { padding: 8px 8px; gap: 6px; }
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-sheet > .dc-art { min-height: 60px; }
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-presets button.m-btn { font-size: 13px; padding: 0 4px; }
+}
+@container mframe (min-width: 700px) and (max-width: 779px) {
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head { gap: 3px; flex-wrap: wrap; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-lbl { font-size: 13px; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-pw, #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-pw b { font-size: 12px; padding: 2px 4px; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-best { min-width: max-content; flex: 1 1 auto; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold { padding: 0 6px !important; width: auto; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold, #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold * { font-size: 13px !important; letter-spacing: 0 !important; white-space: nowrap; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-fbtn { font-size: 13px !important; padding: 0 6px !important; gap: 3px; width: auto !important; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-fbtn svg { width: 13px; height: 13px; }
+}
+@container mframe (min-width: 700px) and (max-width: 779px) {
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-sheet button.m-btn { font-size: 13px !important; padding-left: 4px; padding-right: 4px; white-space: nowrap; }
+}
+/* v10.31 (B, tentative 4) : écran bas (720 / 768 px) : le bloc « Conseils : synergies et liens » reste visible, en une petite ligne sous les boutons */
+@media (max-height: 820px) {
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-tips { display: block; flex: none; }
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-tips .fold-head { min-height: 32px; padding: 4px 12px; font-size: 13px; }
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-main { gap: 4px; }
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-team-head { min-height: 32px; }
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold, #app#app#app#app:not(.m-phone) .dc-frame .dc-team-head > .dc-fbtn { height: 30px; min-height: 30px; }
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-u.empty .dc-u-btn { width: 36px; height: 36px; font-size: 20px; }
+  #app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid { padding-top: 6px; }
+}
+
+/* v10.31 (B, tentative 5) : fenêtre ~1116 px : « Ton équipe », « Meilleure équipe », la puissance et « Filtrer » tiennent sur UNE rangée (colonne de ~390 px) */
+@container mframe (min-width: 700px) and (max-width: 779px) {
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head { flex-wrap: nowrap; gap: 3px; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-lbl { font-size: 12px; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-pw, #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-pw b { font-size: 12px; padding: 2px 3px; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-best { flex: 1 1 auto; min-width: 0; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold, #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold * { font-size: 12px !important; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold { padding: 0 4px !important; }
+  #app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head > .dc-fbtn { font-size: 12px !important; padding: 0 4px !important; }
+}
+/* v10.31 (B, tentative 5) : le dessin d'un personnage reste dans sa case (il ne recouvre plus « Avant » / « Arrière ») */
+#app#app#app#app:not(.m-phone) .dc-frame .dc-u-btn { clip-path: inset(-12px -12px 0 -12px); }
+#app#app#app#app:not(.m-phone) .dc-frame .dc-u-btn > :is(img, canvas) { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }

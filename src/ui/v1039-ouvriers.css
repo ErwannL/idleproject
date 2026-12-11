@@ -1,0 +1,163 @@
+/* v10.39 : Bastion, qui va dans quel bâtiment (agent 1).
+   Chargée juste avant evenement-correctifs.css. Toutes les règles ont 6 × #app : elles passent devant v1038-cadres.css
+   (5 × #app) et les anciennes feuilles du Bastion (bastion104, desk-base, v1032-ouvriers, v1033-pcx).
+   Rien d'autre que de la mise en page : aucune valeur de jeu. */
+
+/* ── A. Trois états de portrait, nets (pas seulement l'opacité) ──
+   libre (st-free) : couleur, bonus en grand, vert au bon métier ; « Pas de place » (st-noroom) : bord en tirets, bonus gris ;
+   « Ailleurs : Forge » (st-away) : bord bleu, pleine couleur (on peut le déplacer) ; équipe / expédition (st-lock) : gris,
+   cadenas, fond rayé. Les anciennes règles (.busy / .off à 45 %) ne s'appliquent plus à « ailleurs ». */
+#app#app#app#app#app#app .bs-wcard { opacity: 1; filter: none; min-height: 44px; }
+#app#app#app#app#app#app .bs-wcard .bs-wjob { display: block; max-width: 100%; font-size: 11px; line-height: 1.1; color: #b9c4dc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app#app#app#app#app#app .bs-wcard .bs-wjob.good { color: #7fe0a0; font-weight: 800; }
+#app#app#app#app#app#app .bs-wcard .bs-wrow { display: flex; align-items: baseline; justify-content: center; gap: 4px; flex-wrap: wrap; line-height: 1.1; }
+#app#app#app#app#app#app .bs-wcard .bs-wrow .bs-wlv { font-size: 11px; color: #9fb0d0; }
+#app#app#app#app#app#app .bs-wcard .bs-wrow .bs-wbonus { font-size: 14px; font-weight: 900; color: #fff; }
+#app#app#app#app#app#app .bs-wcard.match .bs-wrow .bs-wbonus { color: #7fe0a0; }
+#app#app#app#app#app#app .bs-wcard .bs-wtag { display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 11px; line-height: 1.15; font-weight: 800; border-radius: 6px; padding: 1px 4px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+#app#app#app#app#app#app .bs-wcard .bs-wtag img { width: 12px; height: 12px; }
+#app#app#app#app#app#app .bs-wcard.st-free { border-color: #3a5a8a; background: #13213c; }
+#app#app#app#app#app#app .bs-wcard.st-free.match { border-color: #3fa86a; background: #12301f; }
+#app#app#app#app#app#app .bs-wcard.here { border-color: var(--gold, #ffd34d); background: #22305a; }
+#app#app#app#app#app#app .bs-wcard.here .bs-wtag { color: #1a1300; background: var(--gold, #ffd34d); }
+#app#app#app#app#app#app .bs-wcard.st-away { border-color: #5aa0ff; background: #142440; }
+#app#app#app#app#app#app .bs-wcard.st-away .bs-wtag { color: #cfe4ff; background: #23406e; }
+#app#app#app#app#app#app .bs-wcard.st-noroom { border-style: dashed; border-color: #6a7390; background: #121826; }
+#app#app#app#app#app#app .bs-wcard.st-noroom .bs-wpic { filter: saturate(.55); }
+#app#app#app#app#app#app .bs-wcard.st-noroom .bs-wrow .bs-wbonus { color: #c3cbe0; font-size: 12px; }
+#app#app#app#app#app#app .bs-wcard.st-noroom .bs-wtag { color: #ffd9a0; background: #3a2c14; }
+#app#app#app#app#app#app .bs-wcard.st-lock { opacity: .75; border-color: #2a3040; background: repeating-linear-gradient(135deg, #10141e 0 6px, #161b28 6px 12px); cursor: not-allowed; }
+#app#app#app#app#app#app .bs-wcard.st-lock .bs-wpic, #app#app#app#app#app#app .bs-wcard.st-lock .bs-wtrade { filter: grayscale(1); opacity: .6; }
+#app#app#app#app#app#app .bs-wcard.st-lock .bs-wrow .bs-wbonus { color: #9aa3b8; font-size: 12px; }
+#app#app#app#app#app#app .bs-wcard.st-lock .bs-wtag { color: #e0e4ee; background: #2c3344; }
+#app#app#app#app#app#app .bs-wcard.st-lock:hover { border-color: #2a3040; }
+
+/* ── C. Titre du bloc « Ouvrier » : métier conseillé en texte, et à quoi sert l'ouvrier ici ── */
+#app#app#app#app#app#app .bs-wblock .bs-wadvice { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 0 0; font-size: 14px; line-height: 1.25; color: #e8eefc; }
+#app#app#app#app#app#app .bs-wblock .bs-wadvice img { width: 24px; height: 24px; image-rendering: pixelated; }
+#app#app#app#app#app#app .bs-wblock .bs-wadvice b { color: #7fe0a0; }
+#app#app#app#app#app#app .bs-wblock .bs-wrole { margin: 2px 0 6px; font-size: 13px; line-height: 1.3; color: #aeb9d4; }
+#app#app#app#app#app#app .bs-wblock .bs-wrole.drive { color: #ffd29a; }
+
+/* ── B. Places pleines : bandeau neutre (pas l'orange d'alarme) ; bâtiment dont l'effet marche sans ouvrier : neutre aussi ── */
+#app#app#app#app#app#app .bs-full-box { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 6px 0; padding: 8px 12px; border-radius: 10px; border: 2px solid #5aa0ff; background: #12233f; color: #dbe8ff; font-size: 13px; line-height: 1.3; }
+#app#app#app#app#app#app .bs-full-box b { color: #9fd0ff; font-size: 14px; }
+#app#app#app#app#app#app .bs-full-box small { color: #c8d6f0; font-size: 12px; font-weight: 700; }
+#app#app#app#app#app#app .bs-idle-box.calm { border-color: #4a5a7a; background: #151d2e; color: #d6deef; }
+#app#app#app#app#app#app .bs-idle-box.calm b { color: #c9d6f2; }
+
+/* Confirmations dans la fiche : « Déplacer … ici ? », « Remplacer qui ? », « Réorganiser au mieux ? » */
+#app#app#app#app#app#app .bs-ask { display: grid; gap: 6px; margin: 6px 0; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--gold, #ffd34d); background: #221a08; color: #fff3d8; font-size: 13px; line-height: 1.3; box-shadow: 0 4px 14px rgba(0, 0, 0, .45); }
+#app#app#app#app#app#app .bs-ask > b { font-size: 15px; color: #ffe07a; }
+#app#app#app#app#app#app .bs-ask .bs-ask-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+#app#app#app#app#app#app .bs-ask .bs-ask-btns .btn { min-height: 44px; min-width: 96px; font-size: 14px; }
+#app#app#app#app#app#app .bs-swap-list { display: grid; gap: 4px; max-height: 300px; overflow-y: auto; }
+#app#app#app#app#app#app .bs-swap-row { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 8px; border-radius: 10px; border: 2px solid #3a4560; background: #111a2c; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#app#app#app#app#app#app .bs-swap-row:hover { border-color: #8fa3d6; }
+#app#app#app#app#app#app .bs-swap-row.free { border-color: #3fa86a; }
+#app#app#app#app#app#app .bs-swap-row .bs-wpic { width: 40px; height: 40px; flex: none; }
+#app#app#app#app#app#app .bs-swap-row .grow { display: grid; gap: 1px; min-width: 0; }
+#app#app#app#app#app#app .bs-swap-row .grow small { font-size: 12px; color: #b9c4dc; }
+#app#app#app#app#app#app .bs-swap-row .bs-swap-loss { color: #ffcf8a; }
+#app#app#app#app#app#app .bs-swap-row.free .bs-swap-loss { color: #7fe0a0; }
+#app#app#app#app#app#app .bs-reorg-list { margin: 0; padding-left: 18px; display: grid; gap: 2px; font-size: 13px; }
+#app#app#app#app#app#app .bs-reorg-list .was { color: #b9c4dc; }
+
+/* ── D. Carte : bâtiment sans ouvrier quand toutes les places sont prises → petit badge, pas de « + » rouge ── */
+#app#app#app#app#app#app .bs-plot .bs-noworker { position: absolute; left: 50%; top: 4%; transform: translateX(-50%); z-index: 3; padding: 1px 6px; border-radius: 8px; border: 1px solid #7d8aa8; background: rgba(20, 26, 40, .86); color: #d6deef; font-size: 12px; font-weight: 700; line-height: 1.3; white-space: nowrap; pointer-events: none; }
+#app#app#app#app#app#app .bs-plot .bs-noworker.warn { border-color: #d9a24a; color: #ffd9a0; }
+#app#app#app#app#app#app.m-phone .mt-bs .bs-plot .bs-noworker { font-size: 10px; padding: 0 4px; top: 0; }
+/* compteur « Ouvriers 7/7 » : plein n'est pas une erreur (coche verte) */
+#app#app#app#app#app#app .m-chip.bs-workers.full, #app#app#app#app#app#app .bs-chip.bs-workers.full { border-color: #3fa86a; color: #d8ffe6; }
+#app#app#app#app#app#app .bs-workers .bs-okmark { margin-left: 4px; color: #7fe0a0; font-style: normal; font-weight: 900; }
+
+/* ── E. Tableau Métier → bâtiments (onglet Ouvriers) ── */
+#app#app#app#app#app#app .bs-trades-card { padding: 6px 10px; }
+#app#app#app#app#app#app .bs-trades-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: #ffe07a; font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+#app#app#app#app#app#app .bs-ttable { display: grid; gap: 4px; margin-top: 4px; }
+#app#app#app#app#app#app .bs-trow { display: grid; grid-template-columns: minmax(118px, auto) minmax(0, 1.3fr) minmax(0, 2fr); gap: 4px 10px; align-items: center; padding: 4px 6px; border-radius: 8px; background: rgba(255, 255, 255, .04); font-size: 13px; line-height: 1.3; }
+#app#app#app#app#app#app .bs-tjob { display: flex; align-items: center; gap: 6px; }
+#app#app#app#app#app#app .bs-tjob img { width: 24px; height: 24px; image-rendering: pixelated; }
+#app#app#app#app#app#app .bs-tbuild { color: #7fe0a0; font-weight: 700; }
+#app#app#app#app#app#app .bs-tbuild .off { color: #7d869c; font-weight: 400; }
+#app#app#app#app#app#app .bs-tpeople { color: #c8d2e8; }
+#app#app#app#app#app#app .bs-tpeople i { color: #7d869c; }
+#app#app#app#app#app#app.m-phone .bs-trow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+#app#app#app#app#app#app.m-phone .bs-trow .bs-tpeople { grid-column: 1 / -1; font-size: 12px; }
+
+/* ── F. Onglet Ouvriers : trois groupes, deux boutons ── */
+#app#app#app#app#app#app .bs-wgroup + .bs-wgroup { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, .08); }
+#app#app#app#app#app#app .bs-wgroup.g-free .d-bs-sub, #app#app#app#app#app#app .bs-wgroup.g-free .mt-sub { color: #7fe0a0; }
+#app#app#app#app#app#app .bs-wgroup.g-work .d-bs-sub, #app#app#app#app#app#app .bs-wgroup.g-work .mt-sub { color: #9fd0ff; }
+#app#app#app#app#app#app .bs-wgroup.g-lock .d-bs-sub, #app#app#app#app#app#app .bs-wgroup.g-lock .mt-sub { color: #b9c4dc; }
+#app#app#app#app#app#app .m-tilewrap.bs-ghost.g-at .m-tile { opacity: 1; }
+#app#app#app#app#app#app .m-tilewrap.bs-ghost.g-at .bs-gtag { color: #cfe4ff; }
+#app#app#app#app#app#app .m-tilewrap.bs-ghost.g-lock .m-tile { opacity: .5; filter: grayscale(.8); }
+#app#app#app#app#app#app .m-tilewrap.bs-ghost.g-lock .bs-gtag { color: #c8d0e0; }
+#app#app#app#app#app#app .bs-wbtns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+#app#app#app#app#app#app .bs-wbtns > * { flex: 1 1 180px; }
+#app#app#app#app#app#app :is(.d-bw, .mt-bw).calm { display: grid; gap: 0; color: #c9d6f2; text-align: right; }
+#app#app#app#app#app#app :is(.d-bw, .mt-bw).calm b { font-size: 13px; }
+#app#app#app#app#app#app :is(.d-bw, .mt-bw).calm small { font-size: 12px; color: #9fb0d0; }
+#app#app#app#app#app#app :is(.d-bw, .mt-bw).calm.warn small { color: #ffcf8a; }
+
+
+/* Titre « Ouvrier » et métier conseillé sur la même ligne (la place va aux portraits). */
+#app#app#app#app#app#app .bs-wblock .bs-wtitle { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; }
+#app#app#app#app#app#app .bs-wblock .bs-wtitle .bs-wadvice { margin: 0; font-size: 14px; font-weight: 600; }
+
+/* ── G. PC : la bulle « Compris » et l'illustration ne cachent plus les portraits (au moins deux rangées visibles) ──
+   Bâtiment sans ouvrier : l'illustration se réduit à une bande (nom, petit bâtiment à droite) et la bulle passe dans le
+   fil de la fiche, au-dessus du nom, au lieu de couvrir la moitié de l'image. */
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side:has(.bs-full-box, .bs-idle-box) .bs-hero { height: auto; min-height: 58px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 6px 8px 6px; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side:has(.bs-full-box, .bs-idle-box) .bs-hero .bs-hero-b { width: 64px; height: 64px; left: auto; right: 56px; bottom: 0; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side:has(.bs-full-box, .bs-idle-box) .bs-hero .bs-tip { position: relative; inset: auto; margin: 0 48px 0 0; padding: 4px 8px; font-size: 13px; line-height: 1.25; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side:has(.bs-full-box, .bs-idle-box) .bs-hero .bs-tip span { font-size: 13px; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side:has(.bs-full-box, .bs-idle-box) .bs-hero .bs-shead { position: relative; left: auto; bottom: auto; align-self: flex-start; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side:has(.bs-full-box, .bs-idle-box) .bs-wrole { margin-bottom: 4px; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-idle-box, #app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-full-box { margin: 4px 0; padding: 6px 10px; row-gap: 1px; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-wgrid { margin-top: 4px; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-wblock :is(.bs-full-box, .bs-idle-box) { line-height: 1.2; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-wblock .bs-wrole { font-size: 13px; line-height: 1.25; margin-top: 0; }
+/* portraits de la fiche sur PC : 46 px (comme sous 900 px de haut), pour deux rangées sous le bandeau */
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-wcard .bs-wpic { width: 46px; height: 46px; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-wcard { gap: 1px; padding: 3px 2px; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-wcard :is(.bs-wname, .bs-wjob, .bs-wlv, .bs-wtag) { font-size: 12px; line-height: 1.15; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-wcard .bs-wrow .bs-wbonus { font-size: 14px; }
+/* PC : portraits de la fiche en rangées couchées (portrait à gauche ; nom et métier, puis bonus et état à droite) :
+   deux lignes de texte au lieu de cinq, plusieurs rangées visibles sous le bandeau des places. */
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-wgrid { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-wcard { grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-rows: auto auto; grid-template-areas: "pic name row" "pic job tag"; justify-items: start; align-items: center; column-gap: 8px; row-gap: 0; padding: 2px 30px 2px 6px; text-align: left; min-height: 44px; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-wcard .bs-wpic { grid-area: pic; align-self: center; width: 40px; height: 40px; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-wcard .bs-wname { grid-area: name; font-size: 13px; font-weight: 800; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-wcard .bs-wjob { grid-area: job; text-align: left; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-wcard .bs-wrow { grid-area: row; justify-self: end; flex-wrap: nowrap; gap: 6px; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-wcard .bs-wtag { grid-area: tag; justify-self: end; white-space: nowrap; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-wcard .bs-wtrade { right: 6px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-wcard .bs-wbest { top: 0; left: 2px; }
+#app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-wmore { min-height: 44px; }
+#app#app#app#app#app#app .bs-full-box > span { flex-basis: 100%; }
+
+/* v10.39 (G) : « Comptoir » (nom court unique, data/bastion.js) est plus long que l'ancien « Marché » : il s'écarte d'« Expéditions ». */
+#app#app#app#app#app#app:not(.m-phone) .d-bs .bs-plot[data-building="trade"] .bs-tag { transform: translateX(calc(-50% - 6px)); }
+@media (min-width: 1300px) and (max-height: 820px) {
+  /* la rangée Comptoir · Expéditions · Enchantement · Ménagerie, mesurée à 1366 : au moins 5 px entre deux noms */
+  #app#app#app#app#app#app:not(.m-phone) .d-bs .bs-plot[data-building="trade"] .bs-tag { transform: translateX(calc(-50% - 23px)); }
+  #app#app#app#app#app#app:not(.m-phone) .d-bs .bs-plot[data-building="expeditions"] .bs-tag { transform: translateX(calc(-50% - 20px)); }
+  #app#app#app#app#app#app:not(.m-phone) .d-bs .bs-plot[data-building="enchant"] .bs-tag { transform: translateX(-50%); }
+}
+#app#app#app#app#app#app.m-phone .mt-bs .bs-plot[data-building="trade"] .bs-tag { margin-left: -4px; }
+#app#app#app#app#app#app.m-phone .mt-bs .bs-plot[data-building="trade"] .bs-nm { letter-spacing: -.5px; }
+/* v10.39 (PC bas, 1366x768) : la ligne « ce que fait l'ouvrier ici » ne pousse pas la fiche de l'ouvrier sous le bas de la colonne */
+@media (max-height: 820px) {
+  #app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-wblock .bs-wrole { margin: 0 0 2px; }
+  #app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-wblock .bs-wrole + .bs-worker-now { margin-top: 0; }
+  #app#app#app#app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-wblock .bs-wtitle { margin-top: -6px; }
+}
+
+/* v10.39 (chef) : aide « ? » du Bastion, table métier → bâtiments */
+#app#app#app#app#app#app .panel-help-card .hp-trades { display: grid; gap: 4px; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, .22); font-size: 13px; line-height: 1.3; }
+#app#app#app#app#app#app .panel-help-card .hp-trades > b { font-size: 14px; color: var(--gold, #ffd25e); }
+
+/* v10.39 (chef) : téléphone, « sans ouvrier » sur 2 lignes : deux bâtiments voisins (Runes, Ascension) ne se touchent plus */
+#app#app#app#app#app#app.m-phone .mt-bs .bs-plot .bs-noworker { white-space: normal; width: min-content; max-width: 52px; text-align: center; line-height: 1.05; padding: 1px 3px; }

@@ -1,0 +1,57 @@
+/* v10.33.1 (fin combat) : Événement — petits textes relevés à 12 px (tour 4 tailles, partie de fin). */
+/* World Boss : seuils des paliers de contribution (10 M, 50 M…) étaient en 11 px (PC et téléphone). */
+#app#app#app .eb14-ic small.num { font-size: 12px; }
+/* Téléphone, page du grand événement : étiquettes « Héros gratuit » / « Invocation limitée » en 11 px. */
+#app#app#app.m-phone .ev1023 .ev-hero-band.drawn .ev-tag { font-size: 12px; }
+/* Téléphone, combat du World Boss : « Ultime ×3 » de la barre d'attaques en 11 px. */
+#app#app#app.m-phone #skill-bar .ult-btn b { font-size: 12px; }
+/* World Boss (fiche) : « Finis l'étape 10 de la Carte » tenait sur 4 lignes dans un tiers de largeur (fenêtre étroite PC 1366, téléphone 360) et
+   poussait Classement/Fermer sous le bord : le bouton doré prend toute la ligne, les deux autres se partagent la suivante. */
+#app .eb14 .detail-actions, #modal .eb14 .detail-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+#app .eb14 .detail-actions > .btn, #modal .eb14 .detail-actions > .btn { flex: 1 1 40%; min-width: 0; }
+#app .eb14 .detail-actions > .btn-gold, #modal .eb14 .detail-actions > .btn-gold { flex: 1 1 100%; }
+/* PC : la fiche du World Boss héritait de la carte de fenêtre étroite (380 px en 1366) : largeur lisible. */
+#app:not(.m-phone) #modal-card:has(.eb14), #app:not(.m-phone) #modal-card:has(.ev-rw-page) { width: min(560px, calc(100vw - 32px)); max-width: min(560px, calc(100vw - 32px)); }
+#app:not(.m-phone) #modal-card .eb14 { max-width: none; }
+/* Téléphone (360/390) : barre d'onglets de la fête — 6 onglets sur une rangée ne tenaient pas (« Boutique » rognée) :
+   2 rangées de 3, chaque onglet entier sans défiler, libellé ≥ 12 px sur une ligne. */
+#app#app.m-phone .fest-hub .fh-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; overflow: visible; padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+#app#app.m-phone .fest-hub .fh-nav > .fh-tab { min-width: 0; min-height: 44px; flex-direction: row; justify-content: center; gap: 4px; padding: 4px 2px; }
+#app#app.m-phone .fest-hub .fh-tab-art, #app#app.m-phone .fest-hub .fh-tab-art img, #app#app.m-phone .fest-hub .fh-tab-art .fh-boss-art.mini { width: 28px; height: 28px; max-width: 28px; max-height: 28px; flex: 0 0 28px; }
+#app#app.m-phone .fest-hub .fh-tab b { font-size: 12px; white-space: nowrap; overflow-wrap: normal; }
+#app#app.m-phone .fest-hub .fh-badge { top: -6px; right: -2px; }
+/* Téléphone : Récompenses — les rangées défilaient à l'horizontale et coupaient des cartes (« 3 » du palier 1 B, jalons) :
+   grille qui passe à la ligne, cartes entières, contenu de carte qui passe à la ligne lui aussi. */
+#app#app.m-phone .ev-rw-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; overflow: visible; }
+#app#app.m-phone .ev-rc { min-width: 0; padding: 6px 4px; }
+#app#app.m-phone .ev-rc-give, #app#app.m-phone .ev-rc .rw-icons { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 4px; max-width: 100%; }
+#app#app.m-phone .ev-rk { min-width: 0; }
+/* Téléphone : sous-onglets des Missions (6 dans une grille de 5) — « Événe-ment » coupé : 3 colonnes, mots entiers. */
+#app#app.m-phone .fest-hub .fh-mtabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#app#app.m-phone .fest-hub .fh-mtab { min-height: 44px; flex-direction: row; justify-content: center; gap: 4px; }
+#app#app.m-phone .fest-hub .fh-mtab b { overflow-wrap: normal; word-break: normal; hyphens: none; }
+/* Téléphone : Survie, noms des compagnons (« Pyromancienn-e ») : moins de marge, mots entiers. */
+#app#app.m-phone .fest-hub .sv-units { gap: 4px; }
+#app#app.m-phone .fest-hub .sv-unit { padding: 6px 1px; min-width: 0; }
+#app#app.m-phone .fest-hub .sv-unit b { overflow-wrap: normal; word-break: normal; hyphens: none; letter-spacing: -.2px; }
+/* Téléphone (360/390), au repos : la zone qui défile (onglets de la fête, Récompenses) coupait net la dernière ligne visible au ras
+   de la barre (« Libère l'étape 10 », « Améliorer Bram », « Vague 40 », carte Jalons). Un fondu collé au bas de la zone dit
+   « ça continue » ; en fin de défilement il recouvre un espace vide (56 px), jamais un bouton. */
+#app .fest-hub .fh-main::after, #app #modal-card .ev-rw-page::after { /* PC aussi (1366 : Missions, Récompenses) */
+  content: ''; display: block; position: sticky; bottom: 0; height: 56px; margin: 0 -14px; pointer-events: none; z-index: 3;
+  background: linear-gradient(180deg, rgba(11,17,36,0) 0%, rgba(11,17,36,.85) 55%, rgb(11,17,36) 80%); /* fond de la fête et des fenêtres : rgb(11,17,36) */
+}
+#app #modal-card .ev-rw-page { margin-bottom: -10px; }
+/* Le collage « sticky » se fait au bord intérieur du rembourrage : on le ramène au ras du cadre (fh-main : 16 px, fenêtre : 10 px). */
+#app .fest-hub .fh-main::after { bottom: -16px; }
+#app #modal-card .ev-rw-page::after { bottom: -10px; }
+/* v10.34 (Récompenses / fête, tout en bas) PC 1366 et 1920, onglet Expédition : la grille avait une hauteur figée (100 %) et la colonne
+   de droite (héros, fiche, Jalons d'invocation) la débordait ; le fondu, placé après la grille, se collait alors sur la carte
+   « Jalons d'invocation » (paliers 10…120 effacés). La rangée prend la hauteur de son contenu : le fondu arrive après, sur du vide. */
+#app#app#app:not(.m-phone) .fest-hub.fh-tab-adventure .fh-adv { height: auto; min-height: max(560px, 100%); grid-template-rows: minmax(560px, auto); }
+/* v10.34 (Défis, téléphone 360/390) : la rangée « Récompense » (libellé + 4 ou 5 gains + jetons) restait sur une seule ligne et
+   sortait de la carte (flocon et « 50 » de « Bénédiction », « 45 » de « Contre le boss gelé » coupés). Elle passe à la ligne :
+   libellé seul en haut si besoin, puis les gains qui se répartissent sur plusieurs lignes, tous entiers dans la carte. */
+#app#app.m-phone .fest-hub .fd-gift { flex-wrap: wrap; min-width: 0; max-width: 100%; row-gap: 2px; }
+#app#app.m-phone .fest-hub .fd-gift-row { flex-wrap: wrap; min-width: 0; max-width: 100%; gap: 4px 8px; }
+#app#app.m-phone .fest-hub .fd-gift-row .shop-give { white-space: nowrap; flex: 0 0 auto; }

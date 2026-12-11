@@ -1,0 +1,105 @@
+/* v10.33.0 (TOUR) : défauts trouvés au tour complet du jeu (4 tailles, partie neuve et partie de fin).
+   Téléphone : tout est sous #app.m-phone. PC : tout est sous #app:not(.m-phone). Rien ne change pour l'autre. */
+
+/* ---------- TÉLÉPHONE ---------- */
+/* T1. Carte de zone : le nom (« Plaines verdoyantes 1-1 ») n'est plus coupé par « … » : la pastille ×3 passe sur le bord haut de la carte. */
+#app#app#app.m-phone #zone-card #zone-name .zn-x { position: absolute; top: -9px; right: 8px; margin: 0; z-index: 2; }
+#app#app#app.m-phone #zone-card #zone-name { padding-right: 0; }
+/* T2. « Moment fort » : sous la carte Chemin du héros (qui finit à 193 px), jamais par-dessus. */
+body:has(#app.m-phone) .cinematic.banner.banner, #app#app#app.m-phone .cinematic.banner { inset: 200px 0 auto 0 !important; }
+/* T3. Bastion › Constructions : « Atelier d'enchantement » entier (la vignette de l'ouvrier rétrécit). */
+#app#app#app.m-phone .mt-brow .mt-bw { flex: 0 1 auto; min-width: 0; gap: 4px; }
+#app#app#app.m-phone .mt-brow .mt-bw .m-tile { width: 38px; }
+#app#app#app.m-phone .mt-brow .mt-btxt b { font-size: 13px; }
+/* T4. Bastion › Ouvriers : 3 compagnons par rangée (à 4, « Pyromancienne » et « Bibliothèque » se chevauchaient). */
+#app#app#app.m-phone .mt-free .m-grid { --cols: 3 !important; }
+/* T5. Donjons : « Essences de maîtrise » passe à la ligne au lieu de passer sous « Entrer ». */
+#app#app#app.m-phone .cb-frame .dgm-row { flex-wrap: wrap; row-gap: 2px; min-width: 0; }
+#app#app#app.m-phone .cb-frame .dgm-gain { white-space: normal; max-width: 100%; }
+/* T6. Rangées de 5 onglets ou plus (Encyclopédie, Boutique) : elles passent à la ligne au lieu de défiler avec un mot coupé au bord. */
+#app#app#app.m-phone #panel-body :is(.m-modes, .m-tabs):has(> :nth-child(5)) { flex-wrap: wrap; overflow: visible; }
+#app#app#app.m-phone #panel-body :is(.m-modes, .m-tabs):has(> :nth-child(5)) > * { flex: 1 1 calc(25% - 6px); min-width: 72px; }
+/* T7. Statistiques : la rangée des 13 mondes défile ; un fondu à droite montre qu'il y en a d'autres (plus de chip coupée net). */
+#app#app#app.m-phone #panel-body .mp-chips.mp-scroll { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); padding-right: 24px; }
+/* T8. Compagnons : « Choisir la meilleure équipe +234 % » tient sur une ligne (le « % » ne reste plus seul). */
+#app#app#app#app.m-phone .gold-dock .mt-actions > .m-btn-gold, #app#app#app#app.m-phone .mt-comp > .mt-actions > .m-btn-gold { white-space: nowrap; letter-spacing: -.3px; }
+/* T9. Équipement › Ensembles : « Dégâts/s 5,7×10¹⁰³ » ne se chevauche plus. */
+#app#app#app.m-phone .m-stats2 .m-stat { gap: 5px; padding: 4px 5px; }
+#app#app#app.m-phone .m-stats2 .m-stat > img { width: 16px; height: 16px; }
+#app#app#app.m-phone .m-stats2 .m-stat .m-k { flex: 0 1 auto; min-width: 0; white-space: nowrap; font-size: 12px; overflow: visible; }
+#app#app#app.m-phone .m-stats2 .m-stat .m-v { margin-left: auto; font-size: 13px; white-space: nowrap; }
+/* T10. Écran de combat : petits textes à 12 px (minuteur sous l'icône d'événement, PV du boss, mot « Boss »). */
+#app#app#app#app.m-phone .hq-ev-timer, #app#app#app#app.m-phone #combat-console #progress.boss2 .pb-line, #app#app#app#app.m-phone .bw-sub { font-size: 12px; }
+
+/* ---------- PC ---------- */
+/* P1. Onglets de la barre du haut (Objectifs, Apparences…) : 12 px, plus 11 px. */
+#app#app#app:not(.m-phone) #panel-subtabs .subtab span, #app#app#app:not(.m-phone) #panel-subtabs .subtab .sub-short { font-size: 12px !important; }
+/* P2. Pastilles de nombre (3, 9+, 1 objet) : 12 px, plus 10 px. */
+#app#app#app:not(.m-phone) .badge.count, #app#app#app:not(.m-phone) .badge-count, #app#app#app:not(.m-phone) .badge-better { font-size: 12px !important; line-height: 18px; min-width: 18px; height: 18px; }
+/* P3. Apparences : la vitrine d'animations ne dépasse plus de son cadre (dessin qui rétrécit, boutons d'animation à la ligne). */
+#app#app:not(.m-phone) #panel .d-looks > .d-look-show { justify-content: stretch; }
+#app#app:not(.m-phone) #panel .d-looks > .d-look-show .showcase-slot { flex: 1 1 0; min-height: 0; display: flex; margin: 0; }
+#app#app:not(.m-phone) #panel .d-looks > .d-look-show .showcase { flex: 1 1 0; min-height: 0; }
+#app#app:not(.m-phone) #panel .d-looks > .d-look-show .sc-stage { flex: 1 1 0; min-height: 80px; }
+#app#app:not(.m-phone) #panel .d-looks > .d-look-show .sc-canvas { height: 100% !important; object-fit: cover; object-position: 50% 85%; }
+#app#app:not(.m-phone) #panel .d-looks > .d-look-show .sc-chips { flex: 0 1 auto; min-height: 28px; flex-wrap: wrap !important; overflow-x: hidden; overflow-y: auto; max-height: 62px; gap: 6px; padding: 0; scrollbar-width: thin; }
+#app#app:not(.m-phone) #panel .d-looks > .d-look-show .sc-info { flex: none; min-height: 0; }
+/* T11. Équipement › Améliorer : la raison du bouton grisé est dans le pied doré (data-why) ; on ne la répète pas dans la carte. */
+#app#app#app.m-phone #panel:has(.dock-why) .em-up > .em-why { display: none; }
+/* T3 (suite) : vignette d'ouvrier plus petite ; le nom de la construction passe avant sur 2 lignes. */
+#app#app#app.m-phone .mt-brow .mt-bimg { width: 30px; height: 30px; }
+#app#app#app.m-phone .mt-brow { gap: 8px; }
+#app#app#app.m-phone .mt-brow .mt-bw .m-tile { width: 34px; }
+#app#app#app.m-phone .mt-brow .mt-btxt { flex: 1 1 0; }
+/* T6 (suite) : dans une rangée qui passe à la ligne, un libellé long (« Compagnons et familiers ») passe sur 2 lignes entières. */
+#app#app#app#app.m-phone #panel-body :is(.m-modes, .m-tabs):has(> :nth-child(5)) .m-mode span, #app#app#app#app.m-phone #panel-body :is(.m-modes, .m-tabs):has(> :nth-child(5)) > * > span { white-space: normal; text-align: center; line-height: 1.1; overflow: visible; text-overflow: clip; }
+/* T6 (suite) : rangée de 8 onglets de la Boutique : bords serrés, mot entier (« Abonnements », « Compagnons »). */
+#app#app#app#app.m-phone #panel-body .m-tabs:has(> :nth-child(5)) > .m-tab { padding-left: 2px; padding-right: 2px; font-size: 12px; letter-spacing: -.5px; white-space: nowrap; overflow: visible; }
+#app#app#app#app.m-phone #panel-body .m-tabs:has(> :nth-child(8)) > .m-tab { flex: 1 1 calc(33.3% - 6px); letter-spacing: 0; }
+/* P5. Compétences : le bouton « Améliorer · n pt » est épinglé en bas de la fiche (plus au milieu du cadre), reste visible si la fiche défile. */
+#app#app#app:not(.m-phone) .m-dsk .dsk-detail > .dsk-btns { margin-top: auto; position: sticky; bottom: 0; padding-top: 14px; padding-bottom: 2px; background: linear-gradient(180deg, transparent, var(--m-card, #141c38) 14px); z-index: 3; }
+/* T6 (fin) : 7 onglets ou plus (Encyclopédie) : 3 par rangée, « Équipements » et « Compagnons et familiers » entiers. */
+#app#app#app#app.m-phone #panel-body :is(.m-modes, .m-tabs):has(> :nth-child(7)) > * { flex: 1 1 calc(33.3% - 6px); }
+
+/* ---------- Tour, essai 2 ---------- */
+/* P6. Bastion › Ouvriers, 1366x768 : le dessin du bâtiment (150 px) poussait la fiche de l'ouvrier sous le bord de la colonne (« ? » sur la ligne d'XP). Il rétrécit : la fiche tient en entier. */
+@media (max-height: 800px) {
+  #app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-hero:not(.lib) { height: 104px; }
+  #app#app#app:not(.m-phone) .d-bs .d-bs-side .bs-hero-b:not(.node) { width: 120px; height: 120px; }
+}
+/* P6 (suite) : la ligne d'XP laisse la place au « ? » (jamais dessous). */
+#app#app#app:not(.m-phone) .bs-wrate small { padding-right: 4px; }
+/* P7. Objectifs : « Ça dort » en dernier de sa section (plus de titre coupé sous le pied doré à l'ouverture). */
+#app#app#app:not(.m-phone) .obj-sec > .mp-sleep { order: 9; margin-top: 4px; }
+/* P8. Cadres qui défilent (Carte...) : les 4 losanges et le filet restent en place seulement en haut ; dès qu'on défile ils s'effacent au lieu de rester au milieu du contenu. */
+@keyframes tour-orn-off { to { opacity: 0; } }
+@supports (animation-timeline: scroll()) {
+  #app#app#app:not(.m-phone) .m-frame { scroll-timeline: --tour-orn block; }
+  #app#app#app:not(.m-phone) .m-frame::before, #app#app#app:not(.m-phone) .m-frame::after { animation: tour-orn-off linear both; animation-timeline: --tour-orn; animation-range: 0 24px; }
+}
+/* P9. Bastion : « +27 % » ne laisse plus le « % » seul sur la ligne suivante. */
+#app#app#app:not(.m-phone) .bs-kick.bs-toast span { text-wrap: pretty; }
+/* T13. Téléphone : pastille du menu (9+) et pastille d'événement (3) à 12 px, plus 10 et 11 px. */
+#app#app#app#app.m-phone #drawer-btn .badge.count { font-size: 12px; min-width: 18px; height: 18px; line-height: 18px; padding: 0 3px; }
+#app#app#app#app.m-phone #hq-events .hq-dot:not(.quiet) { font-size: 12px; min-width: 18px; height: 18px; line-height: 14px; }
+/* P10. Boutique (1366x768) : 20 px de contenu restaient visibles sous le pied doré (le pied collait 20 px trop haut : marge basse du panneau). Il colle au bord. */
+#app#app#app:not(.m-phone) #panel-body > .m-frame.d-shop > .gold-dock { bottom: -20px; }
+/* T14. Arène › Boss commun (téléphone) : « rapporte [20 Gemmes] et compte… » : l'icône, le nombre et le mot sur une ligne (le mot se mettait sous l'icône et cassait la phrase). */
+#app#app#app.m-phone .arena-why .rw-icons { display: inline-flex; align-items: center; vertical-align: middle; gap: 4px; }
+#app#app#app.m-phone .arena-why .rw { display: inline-flex; flex-direction: row; align-items: center; gap: 3px; }
+#app#app#app.m-phone .arena-why .rw .rw-name { display: inline; font-size: 12px; }
+/* T15. Combat (téléphone) : compteurs d'objectifs de session — « recyclés » ne déborde plus sur « ennemis » (marges et espace réduits, le mot reste entier). */
+#app#app#app#app.m-phone #goals-pill > span { padding-inline: 1px; column-gap: 2px; min-width: 0; }
+#app#app#app#app.m-phone #goals-pill > span > .gp-w { letter-spacing: -.7px; white-space: nowrap; }
+#app#app#app#app.m-phone #goals-pill > span { flex: 1 1 0; }
+/* P12. PC 1920x1080, partie neuve : la carte « Nouvel objet ! » du premier objet (bas à 48 %) se posait sur le héros. Elle monte dans le ciel de la scène. */
+#app#app#app:not(.m-phone) #stage-area .best-cards:has(.first-item) { top: 22%; bottom: auto; left: 30%; }
+/* T16. Téléphone, carte du Bastion : les noms « Enchantement » et « Ménagerie » (même rangée, colonnes voisines) se touchaient. On les écarte l'un de l'autre. */
+/* v10.33.1 (fin Bastion) : la pastille d'Enchantement (64 px fixes) laissait déborder le nom (75 px) jusque sur Ménagerie : elle prend la largeur du nom. */
+#app#app#app#app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-tag { width: auto; max-width: none; white-space: nowrap; transform: translateX(calc(-50% + 6px)); }
+#app#app#app#app.m-phone .mt-bs .bs-plot[data-building="enchant"] .bs-nm { white-space: nowrap; }
+#app#app#app#app.m-phone .mt-bs .bs-plot[data-building="menagerie"] .bs-tag { transform: translateX(calc(-50% + 13px)); }
+/* P13. PC, Boutique : le pied doré « Gagner des gemmes » collé en bas coupait les cartes (Pass mensuel, Pass premium…). Il se pose à la fin du contenu : plus aucune carte dessous. */
+#app#app#app#app:not(.m-phone) #panel-body > .m-frame.d-shop > .gold-dock { position: static !important; margin: auto 0 0 !important; padding-top: 14px; bottom: auto; }
+/* P14. PC, bouton « Avancer ▶ » du combat (carte du Chemin / console) : 11 px → 12 px, plus haut. */
+#app#app#app#app:not(.m-phone) .adv-auto .btn, #app#app#app#app:not(.m-phone) #combat-console #advance-btn { font-size: 13px; min-height: 32px; padding: 4px 12px; }

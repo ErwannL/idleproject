@@ -1,0 +1,52 @@
+/* v10.23 (A3, A5) : PC seulement — toute règle est sous #app:not(.m-phone) (tests/pc-guard.test.js).
+   A3. Compagnons : la fiche et les deux rangées de la grille tiennent dans la page, sans barre de défilement interne,
+   en 1920×1080 comme en 1366×768. */
+
+/* ---------- A3. Compagnons ---------- */
+/* Bandeau « Ton équipe » un peu plus bas : la hauteur rendue va à la grille. */
+#app#app#app:not(.m-phone) .dc-frame .dc-team { height: clamp(132px, 15vh, 168px); }
+/* Deux rangées de cartes dans la hauteur de la grille : la carte suit la rangée, le portrait prend ce qui reste. */
+#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid { grid-auto-rows: minmax(96px, calc((100% - 8px) / 2)); padding-top: 14px; }
+#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:has(> .dc-locks) { grid-template-rows: repeat(2, minmax(80px, calc((100% - 62px) / 2))) 46px; }
+/* Unités pas encore obtenues : petites cases cadenas sur une ligne (companions-desk.js). */
+#app#app#app:not(.m-phone) .dc-locks { grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; height: 46px; }
+#app#app#app:not(.m-phone) .dc-locks-lbl { flex: none; color: var(--m-soft); font: 800 13px/1 system-ui, sans-serif; white-space: nowrap; margin-right: 4px; }
+#app#app#app:not(.m-phone) .dc-lock { --rc: #555e80; flex: 0 1 44px; min-width: 22px; height: 44px; margin: 0; padding: 0; display: grid; place-items: center; border-radius: 10px; border: 2px solid var(--rc);
+  background: linear-gradient(180deg, #2a3150, #161b30); cursor: pointer; }
+#app#app#app:not(.m-phone) .dc-lock img { width: 22px; height: 22px; image-rendering: pixelated; opacity: .9; }
+#app#app#app:not(.m-phone) .dc-lock:hover { filter: brightness(1.15); }
+#app#app#app:not(.m-phone) .dc-lock.dc-more { flex: 0 0 auto; padding: 0 8px; color: var(--m-soft); font: 800 13px/1 system-ui, sans-serif; }
+#app#app#app:not(.m-phone) .dc-lock.sel { outline: 3px solid #fff; outline-offset: 1px; }
+#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card { height: 100%; min-height: 0; padding-top: 20px; padding-bottom: 5px; }
+#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card > .dc-pic { flex: 1 1 0; min-height: 0; }
+#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card > .dc-name { margin-top: 1px; }
+#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card > .dc-pic img { width: auto; height: 100%; max-height: 96px; max-width: 100%; }
+#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card.locked > .dc-pic { padding: 4px 0; }
+#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card.locked > .dc-pic img { max-height: 48px; }
+/* Fiche : moins d'espace entre les blocs ; l'illustration rétrécit avant que quoi que ce soit ne soit coupé. */
+#app#app#app:not(.m-phone) .dc-frame .dc-sheet { gap: 8px; padding: 12px; }
+#app#app#app:not(.m-phone) .dc-frame .dc-sheet > .dc-art { flex: 1 1 200px; min-height: 64px; max-height: 240px; }
+#app#app#app:not(.m-phone) .dc-frame .dc-sheet .dc-st3 > span { padding: 5px 4px; }
+#app#app#app:not(.m-phone) .dc-frame .dc-sheet .dc-skill { padding: 6px 4px 7px; gap: 2px; }
+#app#app#app:not(.m-phone) .dc-frame .dc-sheet .dc-skill-ic { width: 42px; height: 42px; }
+#app#app#app:not(.m-phone) .dc-frame .dc-sheet .dc-skill-ic img { width: 40px; height: 40px; }
+#app#app#app:not(.m-phone) .dc-frame .dc-sheet button.m-btn { min-height: 40px; height: 40px; }
+@media (max-height: 820px) {
+  #app#app#app:not(.m-phone) .dc-frame .dc-sheet .dc-st3 img { width: 20px; height: 20px; }
+  #app#app#app:not(.m-phone) .dc-frame .dc-sheet .dc-st3 b { font-size: 17px; }
+  #app#app#app:not(.m-phone) .dc-frame .dc-sheet .dc-skill small { font-size: 12px; line-height: 1.1; }
+  #app#app#app:not(.m-phone) .dc-frame .dc-sheet .dc-sname { font-size: 22px; }
+  /* « Niveau max » répète « Niv. 20 / 20 » écrit sous le nom : la place va à l'illustration. */
+  #app#app#app:not(.m-phone) .dc-frame .dc-sheet > .dc-up.max { display: none; }
+  #app#app#app:not(.m-phone) .dc-frame .dc-sheet .dc-st3 > span { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 5px; row-gap: 0; padding: 4px; }
+  #app#app#app:not(.m-phone) .dc-frame .dc-sheet .dc-st3 > span > small { grid-column: 1 / -1; }
+  #app#app#app:not(.m-phone) .dc-frame .dc-sheet .dc-skill-ic { width: 34px; height: 34px; }
+  #app#app#app:not(.m-phone) .dc-frame .dc-sheet .dc-skill-ic img { width: 32px; height: 32px; }
+}
+
+/* ---------- A5. Barres de défilement PC réduites ---------- */
+/* Compétences, écran bas (1366×768) : l'aperçu en combat (qui se rejoue au survol des cartes ailleurs) cède sa place pour que
+   « Améliorer » et les boutons de la fiche tiennent sans défiler. */
+@media (max-height: 800px) {
+  #app#app#app:not(.m-phone) .m-dsk .dsk-detail > .dsk-prev { display: none; }
+}

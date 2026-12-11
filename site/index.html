@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- v9.3.1 : landing page de préinscription : 4 sections (vidéo, objectif communautaire 50 000, découvrir, formulaire),
+       traductions centralisées (site/i18n/<langue>.js : EN par défaut, FR ; JA/KO/ZH prévus), ?lang=xx + hreflang. -->
+  <title>Ascendrya · Fantasy Idle RPG in pixel art · Pre-register now</title>
+  <meta name="description" content="Ascendrya is an epic Fantasy Idle RPG in pixel art. Collect legendary heroes, summon magical companions and conquer powerful bosses. Pre-register on PC (Steam) & Mobile.">
+  <meta name="theme-color" content="#0b1022">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://ascendrya.com/">
+  <link rel="alternate" hreflang="en" href="https://ascendrya.com/?lang=en">
+  <link rel="alternate" hreflang="fr" href="https://ascendrya.com/?lang=fr">
+  <link rel="alternate" hreflang="x-default" href="https://ascendrya.com/">
+  <meta property="og:url" content="https://ascendrya.com/">
+  <meta property="og:site_name" content="Ascendrya">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ascendrya">
+  <meta property="og:title" content="Ascendrya · Build your team. Conquer your destiny.">
+  <meta property="og:description" content="An epic Fantasy Idle RPG. Collect legendary heroes, summon magical companions and conquer powerful bosses.">
+  <meta property="og:image" content="https://ascendrya.com/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ascendrya · Build your team. Conquer your destiny.">
+  <meta name="twitter:description" content="An epic Fantasy Idle RPG. Collect legendary heroes, summon magical companions and conquer powerful bosses.">
+  <meta name="twitter:image" content="assets/og.jpg">
+  <!-- Icône du site (Google l'affiche dans les résultats : 48 px minimum, adresse fixe à la racine). -->
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" as="image" href="assets/trailer-poster.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" media="print" onload="this.media='all'">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Ascendrya","genre":["RPG","Idle","Fantasy"],"gamePlatform":["PC","Android"],"inLanguage":["en","fr"],"image":"https://ascendrya.com/assets/og.jpg","url":"https://ascendrya.com/","description":"An epic Fantasy Idle RPG in pixel art."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Ascendrya","url":"https://ascendrya.com/","logo":"https://ascendrya.com/favicon-512.png","sameAs":["https://x.com/Ascendrya","https://www.tiktok.com/@ascendrya","https://www.youtube.com/@AscendryaRPG"]}</script>
+  <style>
+    :root {
+      --night: #070b19; --navy: #0b1022; --panel: #131c37; --panel-2: #1a2648; --line: #33436d;
+      --gold: #f2b43a; --gold-soft: #ffd77a; --gold-deep: #7a3d00; --ice: #9fe0ff; --violet: #b78cff;
+      --text: #eef3ff; --muted: #b3bfdb; --ok: #6fe08a; --err: #ff9aa8;
+      --pixel: 'Press Start 2P', ui-monospace, monospace;
+      --body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --r: 16px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 68px; }
+    html, body { margin: 0; }
+    body { background: var(--navy); color: var(--text); font: 16px/1.55 var(--body); overflow-x: clip; }
+    img { max-width: 100%; display: block; }
+    .px { image-rendering: pixelated; }
+    a { color: var(--gold-soft); }
+    :focus-visible { outline: 3px solid var(--ice); outline-offset: 3px; border-radius: 6px; }
+    .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+    .skip { position: absolute; left: 12px; top: -60px; z-index: 60; background: var(--gold); color: #1d1000; padding: 10px 14px; border-radius: 10px; font-weight: 800; }
+    .skip:focus { top: 12px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px; cursor: pointer; text-decoration: none;
+      font: 800 15px/1 var(--body); letter-spacing: .02em; color: #241300; padding: 14px 22px;
+      background: linear-gradient(180deg, #ffe08a, var(--gold) 55%, #d98a12); box-shadow: 0 4px 0 var(--gold-deep), 0 10px 26px rgba(242,180,58,.35); transition: transform .15s, filter .15s; }
+    .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--gold-deep); }
+    .btn.big { font-size: 17px; padding: 18px 30px; border-radius: 14px; }
+
+    /* Menu */
+    .nav { position: fixed; inset: 0 0 auto; z-index: 40; transition: background .25s, box-shadow .25s; }
+    .nav.solid { background: rgba(7,11,25,.92); box-shadow: 0 6px 24px rgba(0,0,0,.35); backdrop-filter: blur(8px); }
+    .nav .wrap { display: flex; align-items: center; gap: 12px; height: 60px; }
+    .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--gold); font: 12px/1 var(--pixel); text-shadow: 2px 2px 0 var(--gold-deep); margin-right: auto; }
+    .brand img { width: 28px; height: 28px; }
+    .nav nav { display: flex; gap: 4px; }
+    .nav nav a { color: var(--text); text-decoration: none; font-weight: 700; font-size: 14px; padding: 8px 10px; border-radius: 10px; }
+    .nav nav a:hover { background: rgba(255,255,255,.08); }
+    .nav .btn { padding: 10px 14px; font-size: 14px; box-shadow: 0 3px 0 var(--gold-deep); }
+    .langs { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .langs button { background: transparent; color: var(--muted); border: 0; font: 800 12px/1 var(--body); padding: 9px 9px; cursor: pointer; }
+    .langs button[aria-pressed="true"] { background: var(--panel-2); color: var(--gold-soft); }
+    @media (max-width: 720px) { .nav nav, .nav .btn { display: none; } }
+
+    /* 1. Vidéo d'accueil */
+    .hero { position: relative; min-height: 100svh; display: grid; place-items: center; text-align: center; overflow: hidden; isolation: isolate; padding: 90px 0 70px; }
+    .hero .media { position: absolute; inset: 0; z-index: -2; background: #000 url(assets/trailer-poster.webp) center / cover no-repeat; }
+    .hero video { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; opacity: 0; transition: opacity .6s; }
+    .hero video.on { opacity: 1; }
+    /* Écran vertical : vidéo entière (16:9) en haut, sur la même image floutée (pas de recadrage géant). */
+    @media (max-aspect-ratio: 1/1) {
+      .hero { place-items: end center; }
+      .hero .media::before { content: ''; position: absolute; inset: -20px; background: inherit; filter: blur(14px) brightness(.55); }
+      .hero video { position: relative; height: auto; aspect-ratio: 16 / 9; margin-top: 64px; object-fit: contain; }
+    }
+    .hero::after { content: ''; position: absolute; inset: 0; z-index: -1;
+      background: radial-gradient(ellipse at 50% 45%, rgba(7,11,25,.35), rgba(7,11,25,.78) 70%), linear-gradient(transparent 60%, var(--navy)); }
+    .logo { margin: 0; font: clamp(34px, 9vw, 84px)/1.05 var(--pixel); color: var(--gold); letter-spacing: .02em;
+      text-shadow: 0 4px 0 var(--gold-deep), 0 0 30px rgba(255,190,70,.45); animation: rise .8s ease-out both; }
+    .slogan { margin: 18px 0 0; font: 800 clamp(20px, 4.4vw, 32px)/1.2 var(--body); text-shadow: 0 2px 12px #000; animation: rise .8s .1s ease-out both; }
+    .pitch { margin: 12px auto 0; max-width: 36em; color: #dde5ff; font-size: clamp(15px, 2.4vw, 18px); text-shadow: 0 2px 10px #000; animation: rise .8s .2s ease-out both; }
+    .platforms { display: inline-flex; gap: 8px; align-items: center; margin-top: 16px; padding: 6px 14px; border-radius: 999px; background: rgba(7,11,25,.6);
+      border: 1px solid var(--line); font-weight: 800; font-size: 13px; letter-spacing: .04em; color: var(--ice); animation: rise .8s .3s ease-out both; }
+    .hero .btn { margin-top: 26px; animation: rise .8s .4s ease-out both, glow 2.6s 1.2s ease-in-out infinite; }
+    .reel-toggle { position: absolute; right: 14px; bottom: 14px; background: rgba(7,11,25,.65); color: var(--text); border: 1px solid var(--line); border-radius: 999px;
+      width: 40px; height: 40px; cursor: pointer; font-size: 14px; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+    @keyframes glow { 50% { box-shadow: 0 4px 0 var(--gold-deep), 0 0 36px rgba(255,200,80,.7); } }
+
+    /* Sections */
+    .block { padding: 64px 0; }
+    .head { text-align: center; margin-bottom: 28px; }
+    .kicker { font: 10px/1 var(--pixel); color: var(--ice); letter-spacing: .08em; text-transform: uppercase; }
+    .head h2 { margin: 12px 0 0; font: clamp(18px, 3.6vw, 28px)/1.35 var(--pixel); color: var(--gold-soft); text-shadow: 0 3px 0 var(--gold-deep); }
+    .head p { margin: 12px auto 0; max-width: 40em; color: var(--muted); }
+
+    /* 2. Objectif communautaire */
+    .goal { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--line); border-radius: var(--r); padding: 22px 18px; box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+    .count { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 8px 12px; text-align: center; }
+    .count b { font: clamp(28px, 7vw, 46px)/1 var(--pixel); color: var(--gold); text-shadow: 0 3px 0 var(--gold-deep); }
+    .count span { color: var(--muted); font-weight: 700; }
+    .bar { position: relative; height: 18px; margin: 18px 0 8px; border-radius: 999px; background: #0a1024; border: 1px solid var(--line); overflow: hidden; }
+    .bar > span { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #ffb52e, #ffe08a); transition: width 1.2s ease-out; }
+    .bar i { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,.35); }
+    .next { text-align: center; font-weight: 800; color: var(--ice); min-height: 1.5em; }
+    .tiers { --cols: 5; display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 10px; margin-top: 18px; }
+    @media (max-width: 860px) { .tiers { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
+    .bonus { margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--line); text-align: center; }
+    .bonus h3 { margin: 0; font: 13px/1.4 var(--pixel); color: var(--ice); }
+    .bonus p { margin: 8px auto 0; max-width: 36em; color: var(--muted); font-size: 13px; }
+    .bonus .tiers { max-width: 460px; margin-left: auto; margin-right: auto; }
+    @media (max-width: 860px) { .bonus .tiers { grid-template-columns: repeat(2, 1fr); } }
+    .tier.bonus, .tier.secret { background: linear-gradient(180deg, #151a3d, #0d1530); }
+    .tier .mystery { width: 72px; height: 72px; display: grid; place-items: center; font: 34px/1 var(--pixel); color: var(--ice); text-shadow: 0 3px 0 #1b2a5a; border: 2px dashed var(--line); border-radius: 14px; }
+    .tier { position: relative; background: #0d1530; border: 1px solid var(--line); border-radius: 14px; padding: 14px 10px 12px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .tier .ms { font: 11px/1 var(--pixel); color: #1d1000; background: var(--gold-soft); border: 2px solid var(--gold-deep); border-radius: 8px; padding: 5px 7px; }
+    .tier img { width: 72px; height: 72px; object-fit: contain; }
+    .tier .nm { font-weight: 800; font-size: 14px; line-height: 1.3; }
+    .tier .dt { color: var(--muted); font-size: 12px; line-height: 1.35; }
+    .tier .tag { font-size: 10px; font-weight: 800; color: #2a1600; background: var(--gold); border-radius: 6px; padding: 2px 6px; }
+    .tier .st { margin-top: auto; font-size: 12px; font-weight: 800; color: var(--muted); }
+    .tier.reached { border-color: var(--ok); }
+    .tier.reached .st { color: var(--ok); }
+    .tier.next { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 24px rgba(242,180,58,.3); }
+    .tier.next .st { color: var(--gold-soft); }
+    .tier.locked img { filter: grayscale(.6) brightness(.7); }
+
+    /* 3. Découvrir */
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 760px) { .features { grid-template-columns: 1fr; } }
+    .feat { position: relative; overflow: hidden; border-radius: var(--r); border: 1px solid var(--line); background: radial-gradient(circle at 50% 35%, #273766, var(--panel) 70%); text-align: center; padding: 0 0 20px; }
+    .feat .art { height: 230px; display: grid; place-items: center; }
+    .feat .art img { max-height: 200px; width: auto; filter: drop-shadow(0 10px 18px rgba(0,0,0,.55)); transition: transform .3s; }
+    .feat:hover .art img { transform: translateY(-6px) scale(1.04); }
+    .feat .art.shot { padding: 0; }
+    .feat .art.shot img { max-height: none; width: 100%; height: 100%; object-fit: cover; }
+    .feat h3 { margin: 16px 0 0; font: 15px/1.3 var(--pixel); color: var(--gold-soft); }
+    .feat p { margin: 10px 16px 0; color: var(--muted); }
+
+    /* 4. Formulaire */
+    .signup { max-width: 560px; margin: 0 auto; background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 2px solid var(--gold); border-radius: 20px; padding: 26px 20px; text-align: center; box-shadow: 0 0 40px rgba(242,180,58,.18); }
+    .signup h2 { margin: 0; font: clamp(17px, 4vw, 24px)/1.35 var(--pixel); color: var(--gold); text-shadow: 0 3px 0 var(--gold-deep); }
+    .signup > p { color: var(--muted); margin: 12px 0 18px; }
+    .signup form { display: grid; gap: 12px; text-align: left; }
+    .signup label.lbl { font-weight: 800; font-size: 14px; }
+    .signup input[type=email] { width: 100%; font: 16px var(--body); padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: #0a1024; color: var(--text); }
+    .consent { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--muted); }
+    .consent input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--gold); }
+    .signup .btn { width: 100%; }
+    .status { min-height: 1.4em; margin: 0; font-weight: 800; text-align: center; }
+    .status.ok { color: var(--ok); } .status.err { color: var(--err); }
+    .thanks[hidden] { display: none !important; }
+    .thanks { min-width: 0; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; margin-top: 18px; padding: 18px; border-radius: 14px; border: 2px solid var(--ok); background: rgba(0,0,0,.25); display: grid; gap: 12px; text-align: center; }
+    .thanks h3 { margin: 0; } .thanks p { margin: 0; }
+    .ref-link { display: flex; gap: 8px; } .ref-link input { flex: 1; min-width: 0; padding: 10px; border-radius: 10px; border: 1px solid #fff4; background: #0006; color: inherit; font: inherit; }
+    .ref-share { display: flex; gap: 8px; justify-content: center; }
+    .thanks .btn { width: auto; flex: none; padding-inline: 18px; } .ref-link input { min-width: 0; }
+    .ref-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(84px, 100%), 1fr)); gap: 8px; }
+    .ref-steps li { padding: 10px 6px; border-radius: 10px; background: #fff1; display: grid; gap: 4px; font-size: .9em; }
+    .socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+    .socials a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); color: var(--text); text-decoration: none; font-weight: 700; font-size: 14px; }
+    .socials svg { width: 18px; height: 18px; fill: currentColor; }
+    .follow { margin: 20px 0 0; font-size: 13px; color: var(--muted); font-weight: 700; }
+
+    footer { padding: 28px 0 100px; text-align: center; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
+    footer nav { display: flex; justify-content: center; gap: 16px; margin-bottom: 8px; }
+    @media (min-width: 721px) { footer { padding-bottom: 28px; } }
+
+    /* Bouton fixe (mobile) */
+    .sticky { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 45; transform: translateY(150%); transition: transform .3s; }
+    .sticky.on { transform: none; }
+    body.registered .sticky { display: none; }
+    .mail-notice { position: fixed; left: 50%; top: 76px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 12px; max-width: calc(100% - 32px); padding: 12px 16px; border-radius: 12px; font-weight: 800; box-shadow: 0 6px 18px #0009; }
+    .mail-notice.ok { background: #163a1e; border: 2px solid var(--ok); color: #c8ffd0; } .mail-notice.err { background: #3a1616; border: 2px solid var(--err); color: #ffd0d0; }
+    .mail-notice button { background: none; border: 0; color: inherit; font-size: 18px; cursor: pointer; }
+    @media (max-width: 480px) { .thanks { padding: 14px 10px; } .ref-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .sticky .btn { width: 100%; }
+    @media (min-width: 721px) { .sticky { display: none; } }
+
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s, transform .6s; }
+    .reveal.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .logo, .slogan, .pitch, .platforms, .hero .btn { animation: none; }
+    }
+    /* 10.8.3 : section Parrainage (visible avant l'inscription) */
+    .invite { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--line); border-radius: var(--r); padding: 24px 18px; box-shadow: 0 18px 40px rgba(0,0,0,.35); display: grid; gap: 22px; }
+    .inv-from, .from-friend { margin: 0; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--gold); background: rgba(242,180,58,.12); font-weight: 800; text-align: center; }
+    .from-friend { margin-bottom: 14px; }
+    .inv-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; counter-reset: st; }
+    .inv-steps li { counter-increment: st; background: #0d1530; border: 1px solid var(--line); border-radius: 14px; padding: 16px 14px; display: grid; gap: 6px; justify-items: center; text-align: center; }
+    .inv-steps li::before { content: counter(st); font: 14px/1 var(--pixel); color: #1d1000; background: var(--gold-soft); border: 2px solid var(--gold-deep); border-radius: 10px; padding: 8px 10px; }
+    .inv-steps b { font-size: 15px; } .inv-steps span { color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .inv-track { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .inv-track::before { content: ''; position: absolute; left: 10%; right: 10%; top: 50px; height: 4px; background: var(--line); border-radius: 4px; }
+    .inv-track { list-style: none; margin: 0; padding: 0; }
+    .inv-track .rw { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; }
+    .inv-track .ic { width: 100px; height: 100px; display: grid; place-items: center; border-radius: 50%; background: #0d1530; border: 3px solid var(--line); }
+    .inv-track .ic img { width: 64px; height: 64px; object-fit: contain; }
+    .inv-track .n { font: 10px/1.3 var(--pixel); color: var(--ice); }
+    .inv-track .r { font-weight: 800; font-size: 13px; line-height: 1.3; }
+    .inv-track .rw.got .ic { border-color: var(--ok); box-shadow: 0 0 18px rgba(111,224,138,.45); }
+    .inv-track .rw.next .ic { border-color: var(--gold); box-shadow: 0 0 18px rgba(242,180,58,.5); }
+    .inv-track .rw.top .ic { border-color: var(--violet); box-shadow: 0 0 22px rgba(183,140,255,.5); }
+    .inv-act { display: grid; gap: 10px; justify-items: center; text-align: center; }
+    .inv-act p { margin: 0; color: var(--muted); }
+    .inv-act .mine { width: 100%; max-width: 560px; display: grid; gap: 10px; }
+    .inv-act .count { font-weight: 800; color: var(--text); }
+    .inv-act .ref-share .btn { padding: 10px 16px; font-size: 14px; }
+    .inv-fine { margin: 0; color: var(--muted); font-size: 12px; text-align: center; }
+    @media (max-width: 720px) {
+      .inv-steps { grid-template-columns: 1fr; }
+      .inv-steps li { grid-template-columns: auto 1fr; justify-items: start; text-align: left; align-items: center; }
+      .inv-steps li::before { grid-row: span 2; }
+      .inv-track { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+      .inv-track::before { top: 32px; }
+      .inv-track .ic { width: 64px; height: 64px; border-width: 2px; } .inv-track .ic img { width: 40px; height: 40px; }
+      .inv-track .r { font-size: 11px; } .inv-track .n { font: 800 11px/1.2 var(--body); white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main" data-t="skip">Skip to content</a>
+  <header class="nav" id="nav">
+    <div class="wrap">
+      <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="28" height="28" class="px">ASCENDRYA</a>
+      <nav aria-label="Menu">
+        <a href="#rewards" data-t="nav.rewards">Rewards</a>
+        <a href="#invite" data-t="nav.invite">Invite friends</a>
+        <a href="#discover" data-t="nav.discover">Discover</a>
+      </nav>
+      <div class="langs" id="langs" role="group" aria-label="Language" data-t-attr="aria-label:nav.lang"></div>
+      <a class="btn" href="#join" data-track="cta_nav" data-t="nav.cta">Pre-register</a>
+    </div>
+  </header>
+
+  <section class="hero" id="top" aria-labelledby="logo">
+    <div class="media" aria-hidden="true">
+      <video id="reel" muted loop playsinline preload="none" poster="assets/trailer-poster.webp" disablepictureinpicture></video>
+    </div>
+    <div class="wrap">
+      <h1 class="logo" id="logo">ASCENDRYA</h1>
+      <p class="slogan" data-t="hero.slogan">Build your team. Conquer your destiny.</p>
+      <p class="pitch" data-t="hero.pitch">An epic Fantasy Idle RPG. Collect legendary heroes, summon magical companions and conquer powerful bosses.</p>
+      <div class="platforms" data-t="hero.platforms">PC (Steam) &amp; Mobile</div>
+      <div><a class="btn big" href="#join" data-track="cta_hero" data-t="hero.cta">PRE-REGISTER NOW</a></div>
+    </div>
+    <button class="reel-toggle" id="reel-toggle" type="button" hidden aria-label="Pause video">❚❚</button>
+  </section>
+
+  <main id="main">
+    <section class="block wrap" id="rewards" aria-labelledby="t-goal">
+      <div class="head reveal">
+        <div class="kicker" data-t="goal.kicker">Community goal</div>
+        <h2 id="t-goal" data-t="goal.title">Unlock rewards together</h2>
+        <p data-t="goal.lead">Every milestone reached unlocks a reward for all pre-registered players, delivered at launch.</p>
+      </div>
+      <div class="goal reveal">
+        <div class="count"><b id="count">—</b><span id="count-of"></span></div>
+        <div class="count"><span data-t="goal.count">Pre-registered adventurers</span></div>
+        <div class="bar" role="progressbar" id="goal-bar" aria-valuemin="0" aria-valuemax="50000" aria-valuenow="0" data-t-attr="aria-label:goal.aria"><span id="goal-fill"></span></div>
+        <p class="next" id="goal-next" aria-live="polite"></p>
+        <div class="tiers" id="tiers"></div>
+        <div class="bonus" id="bonus" hidden>
+          <h3 id="bonus-title"></h3>
+          <p id="bonus-lead"></p>
+          <div class="tiers" id="bonus-tiers"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block wrap" id="invite" aria-labelledby="t-inv">
+      <div class="head reveal">
+        <div class="kicker" data-t="invite.kicker">Referral</div>
+        <h2 id="t-inv" data-t="invite.title">Invite your friends, win together</h2>
+        <p data-t="invite.lead">Every friend who pre-registers with your link earns you rewards at launch, and moves the counter forward for everyone.</p>
+      </div>
+      <div class="invite reveal" id="invite-box"></div>
+    </section>
+
+    <section class="block wrap" id="discover" aria-labelledby="t-disc">
+      <div class="head reveal">
+        <div class="kicker" data-t="discover.kicker">Discover Ascendrya</div>
+        <h2 id="t-disc" data-t="discover.title">Your legend starts here</h2>
+      </div>
+      <div class="features">
+        <article class="feat reveal"><div class="art"><img class="px" src="assets/px/hero_dragon_knight.webp" alt="" width="193" height="256" loading="lazy" decoding="async"></div>
+          <h3 data-t="discover.heroes.0">HEROES</h3><p data-t="discover.heroes.1">Collect and upgrade legendary heroes.</p></article>
+        <article class="feat reveal"><div class="art"><img class="px" src="assets/px/pet_phoenix.webp" alt="" width="143" height="178" loading="lazy" decoding="async"></div>
+          <h3 data-t="discover.familiars.0">FAMILIARS</h3><p data-t="discover.familiars.1">Summon magical companions.</p></article>
+        <article class="feat reveal"><div class="art shot"><img class="px" src="assets/worlds/colossus.en.webp" data-t-attr="src:discover.bossesShot" alt="" width="640" height="360" loading="lazy" decoding="async"></div>
+          <h3 data-t="discover.bosses.0">BOSS BATTLES</h3><p data-t="discover.bosses.1">Challenge powerful enemies.</p></article>
+      </div>
+    </section>
+
+    <section class="block wrap" id="join" aria-labelledby="t-join">
+      <div class="signup reveal">
+        <h2 id="t-join" data-t="form.title">JOIN THE ADVENTURE!</h2>
+        <p data-t="form.lead">Get the launch announcement and every milestone reward. One email, nothing else.</p>
+        <p class="from-friend" id="from-friend" hidden></p>
+        <form id="prereg" novalidate>
+          <label class="lbl" for="email" data-t="form.email">Email address</label>
+          <input id="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@email.com" data-t-attr="placeholder:form.placeholder">
+          <label class="consent"><input id="consent" type="checkbox" required><span><span data-t="form.consent">I agree to be contacted about the launch of the game.</span> <a href="confidentialite.html" data-t="form.privacy">Privacy policy</a></span></label>
+          <button class="btn big" type="submit" data-track="prereg_submit" data-t="form.submit">Pre-register</button>
+          <p class="status" id="status" role="status"></p>
+        </form>
+        <div id="thanks" class="thanks" hidden></div>
+        <p class="follow" data-t="form.follow">Follow us</p>
+        <div class="socials" id="socials"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <nav><a href="confidentialite.html" data-t="footer.privacy">Privacy</a><a href="classement/" data-t="footer.ranking">Leaderboard</a><a href="#top" data-t="footer.top">Back to top</a></nav>
+    <small>© <span id="year">2026</span> Ascendrya · <span data-t="footer.rights">All rights reserved.</span></small>
+  </footer>
+  <div class="sticky" id="sticky"><a class="btn big" href="#join" data-track="cta_sticky" data-t="hero.cta">PRE-REGISTER NOW</a></div>
+  <script src="/stats.js" defer></script>
+  <script type="module" src="site.js"></script>
+</body>
+</html>

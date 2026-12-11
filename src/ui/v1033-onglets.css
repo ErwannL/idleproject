@@ -1,0 +1,27 @@
+/* v10.33.0 : TÉLÉPHONE seulement (tout est sous #app.m-phone). Rangées d'onglets : aucun mot coupé au milieu, police ≥ 12 px.
+   - Héros › Équipement : la tuile « Équipement » (72 px) passait en « Équipemen / t ».
+   - Rangée du haut (#panel-subtabs, ≤ 5 onglets) : 11 px → 12 px ; on gagne la place sur les marges et les espaces. */
+
+/* Tuiles de mode (.m-modes) : un mot ne se coupe jamais ; il se serre un peu s'il le faut. */
+#app#app#app#app.m-phone .m-modes .m-mode span { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; hyphens: none; font-size: 12px; letter-spacing: -.4px; }
+#app#app#app#app.m-phone .m-modes .m-mode { padding-left: 1px; padding-right: 1px; }
+
+/* Rangée du haut, 5 onglets ou moins : 12 px, mots entiers. */
+#app#app#app#app.m-phone #panel #panel-subtabs:not(.m-many) { gap: 2px; padding-left: 2px; padding-right: 2px; }
+#app#app#app#app.m-phone #panel #panel-subtabs:not(.m-many) .subtab { padding-left: 0 !important; padding-right: 0 !important; }
+#app#app#app#app.m-phone #panel #panel-subtabs .subtab span,
+#app#app#app#app.m-phone #panel #panel-subtabs .subtab.use-short .sub-short { font-size: 12px !important; letter-spacing: -.8px !important; white-space: nowrap; word-break: keep-all; hyphens: none; }
+
+/* Barre du bas (#tabs) : libellés 12 px, entiers, sur une ligne (« Invocation » compris). Chaque bouton prend au moins
+   la largeur de son mot ; la place restante se partage comme avant (Combat un peu plus large). */
+#app#app#app#app.m-phone #tabs { gap: 2px; padding-left: 4px; padding-right: 4px; }
+#app#app#app#app.m-phone #tabs > button { flex: 1 1 auto; width: auto !important; min-width: max-content; padding-left: 1px; padding-right: 1px; }
+#app#app#app#app.m-phone #tabs > button.menu-center { flex-grow: 1.35; }
+#app#app#app#app.m-phone #tabs > button > span { font-size: 12px !important; letter-spacing: -.5px !important; white-space: nowrap !important; word-break: keep-all; hyphens: none; overflow: visible !important; text-overflow: clip !important; max-width: none !important; transform: none !important; }
+
+/* Pastilles et compteurs de la barre du bas et des onglets : 12 px au moins (✦ 152, ▲, 1, récompense), sans déborder. */
+#app#app#app#app.m-phone #tabs .nav-pts { top: 0 !important; right: 1px !important; font-size: 12px !important; line-height: 16px; padding-left: 4px; padding-right: 4px; letter-spacing: -.3px; white-space: nowrap; max-width: 100%; }
+#app#app#app#app.m-phone #tabs .badge-better, #app#app#app#app.m-phone #tabs .badge-count,
+#app#app#app#app.m-phone #panel-subtabs .badge-better, #app#app#app#app.m-phone #panel-subtabs .badge-count,
+#app#app#app#app.m-phone .m-modes .badge-better, #app#app#app#app.m-phone .m-modes .badge-count { font-size: 12px !important; line-height: 16px; min-width: 16px; height: 16px; padding: 0 3px; white-space: nowrap; }
+#app#app#app#app.m-phone #tabs button .menu-reward, #app#app#app#app.m-phone #tabs .badge.count { font-size: 12px !important; }
