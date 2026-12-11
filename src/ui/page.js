@@ -150,8 +150,13 @@ function copyBand(src, r, app, bw, bh) {
   if (nowB - lastBandAt < BAND_MIN_GAP_MS - 1 && mini.width > 0 && mini.dataset.frames) { lastCopyKey = ''; return; }
   const want = bandHeight(r.scale);
   if (Math.abs(want - bh) > 1) { app.style.setProperty('--pg-band-h', `${want}px`); rects = null; }
-  if (!rects || rects.src !== src || rects.mini !== mini || rects.w !== bw || rects.h !== bh || nowB - rects.at > BAND_RECT_MS) {
+  // v10.44 : cadres déjà connus pour cette taille de bande → relus après l'image (lecture gratuite), au plus toutes les 500 ms.
+  // Avant, relus ici, au milieu de l'image, ce qui forçait un recalcul complet des styles juste après l'ouverture d'un menu.
+  if (!rects || rects.src !== src || rects.mini !== mini || rects.w !== bw || rects.h !== bh) {
     rects = { src, mini, w: bw, h: bh, at: nowB, sr: src.getBoundingClientRect(), mr: mini.getBoundingClientRect() };
+  } else if (nowB - rects.at > BAND_RECT_MS) {
+    rects.at = nowB; const cur = rects;
+    afterPaint('band-rects', () => { if (rects === cur && src.isConnected && mini?.isConnected) { cur.sr = src.getBoundingClientRect(); cur.mr = mini.getBoundingClientRect(); } });
   }
   const { sr, mr } = rects;
   if (!sr.width || !sr.height) return;

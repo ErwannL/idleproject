@@ -1888,10 +1888,11 @@ function killCoinsFx(event) {
   if (now - killFlyAt < 320 || ui.calm || document.hidden) return;
   const d = renderer.deaths?.get(event.enemyId);
   const target = document.querySelector('#topbar [data-currency="gold"]');
-  if (!d || !target?.offsetWidth) return;
   // v10.19 (7.3) : les pièces passent derrière les fenêtres : rien ne vole par-dessus une fenêtre ouverte (modale, ou panneau
   // sur téléphone, qui couvre le chemin de la scène au compteur d'or ; ex. « Niv. 32 » dans Équipement).
+  // v10.44 : ce test (sans lecture de taille) passe avant offsetWidth, qui forçait un recalcul des styles sous un menu.
   if (document.querySelector('#modal:not(.hidden)') || (ui.root.classList.contains('m-phone') && ui.root.classList.contains('panel-open'))) return;
+  if (!d || !target?.offsetWidth) return;
   killFlyAt = now;
   const r = renderer.canvas.getBoundingClientRect();
   flyTo('gold', [r.left + (d.x * r.width) / renderer.width, r.top + (d.y * r.height) / renderer.height], target, event.boss ? 8 : 2);
@@ -2281,7 +2282,10 @@ function frame(ts) {
   sceneDt = covered ? 0 : sceneDt + dt;
   // v10.43 : sous une page, au plus PAGE_SCENE_FPS dessins/s ET jamais deux images de suite : sur un téléphone lent (6 à 12 i/s),
   // le menu récupère au moins une image sur deux au lieu de partager chaque image avec le dessin du combat.
-  const sceneDue = !paged || (sceneDt >= 1 / PAGE_SCENE_FPS && !sceneDrewLast);
+  // v10.44 : l'image où le panneau va être redessiné après un geste du joueur (ouverture, achat) ne dessine pas la scène : le
+  // menu s'affiche une image plus tôt sur un téléphone lent ; la scène est dessinée à l'image suivante (temps rattrapé).
+  const panelDue = paged && ui.dirty && Boolean(ui.tab) && performance.now() - (ui.userAt ?? 0) < 400;
+  const sceneDue = !paged || (sceneDt >= 1 / PAGE_SCENE_FPS && !sceneDrewLast && !panelDue);
   sceneDrewLast = false;
   if (!covered && sceneDue) { renderer.render(state, world, sceneDt); sceneDt = 0; sceneDrewLast = paged; }
   // v10.24.4 : sous un écran plein cadre, le HUD caché n'est remis à jour que 5 fois par seconde (avant : 60, une dizaine

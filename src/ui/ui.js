@@ -476,6 +476,9 @@ export class UI {
     new ResizeObserver(() => { this._rootBox = { w: root.clientWidth, h: root.clientHeight }; this.updateLayout(); }).observe(root);
     this.updateLayout();
     this.watchSheets(); // v10.12
+    // v10.44 : position de défilement du panneau suivie par l'événement scroll (lu là, la mise en page est à jour : gratuit).
+    // renderPanel s'en sert pour ne pas relire ni réécrire scrollTop pour rien (chaque accès forçait un recalcul complet).
+    { const body = this.$('panel-body'); body?.addEventListener('scroll', () => { this.bodyScrollY = body.scrollTop; }, { passive: true }); }
     setMenuCount(MENUS.length);
     setCustomKeys(pref('keys'));
     this.restoreNav();
@@ -1020,7 +1023,7 @@ export class UI {
     if (tab !== this.tab) {
       if (this.tab === 'daybook') this.actions.bastion?.('book'); // v10.3 : « Le Bastion a fini… » lu dans le Carnet
       this.typed = {};
-      if (this.tab) this.scrollMem[this.tab] = this.$('panel-body').scrollTop;
+      if (this.tab) this.scrollMem[this.tab] = this.bodyScrollY ?? this.$('panel-body').scrollTop; // v10.44 : position déjà connue
       this.pendingScroll = view ? 0 : this.scrollMem[tab] ?? 0;
     }
     if (tab === 'ranking' || tab === 'guild') (this.loadSince ??= {})[tab] = Date.now(); // v10.16 (B6) : « Impossible de charger » au bout de 5 s
@@ -3564,7 +3567,7 @@ export class UI {
     const pageOn = syncPage(this); // v10.4 : en page, pas de bannière (la scène voilée fait le fond)
     // v10.44 : lu seulement s'il sert (même onglet redessiné). En changeant d'onglet, la position vient de pendingScroll : la
     // lire ici forçait un recalcul complet des styles de l'ANCIEN contenu, remplacé juste après (≈ 30–50 ms sur téléphone modeste).
-    const scroll = this.pendingScroll == null ? body.scrollTop : 0;
+    const scroll = this.pendingScroll != null ? 0 : (this.bodyScrollY ?? body.scrollTop); // (connue par l'événement scroll)
     // v10.35 : en changeant d'onglet, les zones défilantes internes repartent en haut. Avant, elles étaient retrouvées
     // par leur classe (.m-frame, la même pour tous les écrans) : après avoir descendu la Boutique, Objectifs s'ouvrait
     // tout en bas, ses onglets cachés sous le titre (Objectifs, Statistiques, Donjons, Collections…).
@@ -3618,7 +3621,9 @@ export class UI {
     if (this.root?.classList.contains('m-phone')) { try { footDock(this.$('panel'), body); } catch { /* jamais bloquant */ } } // v10.29 : téléphone, pied doré hors du défilement
     try { fillDock(body); } catch { /* jamais bloquant */ } // v10.17.1 (6) : le pied doré en bas de la fenêtre
     try { body.querySelectorAll('.gold-dock').forEach(dedupeWhy); } catch { /* jamais bloquant */ } // v10.41 (12) : une raison écrite une seule fois
-    body.scrollTop = this.pendingScroll ?? scroll;
+    // v10.44 : écrite seulement si elle change (écrire scrollTop force la mise en page, même pour la même valeur).
+    const wantY = this.pendingScroll ?? scroll;
+    if (this.bodyScrollY === undefined || wantY !== this.bodyScrollY) { body.scrollTop = wantY; this.bodyScrollY = body.scrollTop; }
     this.pendingScroll = null;
     // v10.12 (lot Boutique) : une rangée .m-tabs qui défile garde l'onglet choisi visible (centré une fois par changement d'onglet).
     // v10.35 : toutes les rangées de pastilles (avant : par la règle CSS scroll-initial-target, qui faisait aussi défiler
