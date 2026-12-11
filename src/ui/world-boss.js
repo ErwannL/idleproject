@@ -240,7 +240,7 @@ export function openWorldBoss(state, actions) {
     q('.wb-dmg b').textContent = formatNumber(fight.damage);
     q('.wb-phase b').textContent = `${fight.phase}/${fight.cfg.phases.length}`;
     el.dataset.phase = String(fight.phase);
-    if (!monthBar && p.layer > 0) { q('.wb-layer').classList.remove('hidden'); q('.wb-layer b').textContent = `×${p.layer + 1}`; }
+    if (!monthBar && p.layer > 0) { q('.wb-layer').classList.remove('hidden'); q('.wb-layer b').textContent = `×${formatNumber(p.layer + 1)}`; }
     if (fight.phase > ctx.shownPhase && fight.phase > 0) {
       const ph = fight.cfg.phases[fight.phase - 1];
       // v10.19 (5.5) : Titan du jour : les attaques de phase (4 et 5) ont aussi le bandeau « ATTAQUE + nom ».
@@ -250,7 +250,7 @@ export function openWorldBoss(state, actions) {
     }
     ctx.shownPhase = fight.phase;
     if (p.layer > ctx.shownLayer) {
-      if (!calm) banner(`<small><span>Éveil</span> <b class="num">×${p.layer + 1}</b></small><b>Le boss se relève !</b>`, '#ffd23f');
+      if (!calm) banner(`<small><span>Éveil</span> <b class="num">×${formatNumber(p.layer + 1)}</b></small><b>Le boss se relève !</b>`, '#ffd23f');
       ctx.shownLayer = p.layer;
       ctx.shownPhase = fight.phase;
     }
