@@ -210,7 +210,10 @@ Lecture honnête :
   onglet du haut allumé, page placée, défilement retrouvé, qualité basse = toile moins dense de même taille, partie qui avance,
   réglage visible dans Paramètres, retour en Auto).
 - `tests/v1043-cadrage.test.js` : le test de version ne fige plus « 10.43.0 » (même principe que v1042) ; `tests/v1043-fluide.test.js` reste vert.
-- Suite complète : TESTS_RESULT
+- Suite complète, 2 passes : **1 604 tests sans navigateur réussis, 0 échec** (1 ignoré, déjà ignoré avant) ; **23 fichiers
+  Playwright (128 tests), 2 en parallèle : 126 réussis, 1 échec, 1 ignoré**. L'échec (`v1039-ouvriers`, vrai jeu PC 1920 : fiche du
+  Bastion) **réussit relancé seul (12/12)** : c'est le manque de temps sous charge déjà connu, pas une régression. Les appels à
+  ascendrya.com sont refusés par le réseau du conteneur (sans effet sur les tests).
 
 ## Version
 
