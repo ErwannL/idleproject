@@ -309,6 +309,7 @@ Voir [`.env.example`](.env.example). Aucun secret n'est nécessaire pour le mome
 | `DB_FILE` | fichier SQLite | `data/games.sqlite` |
 | `SITE_DIR` / `WEB_DIR` | dossiers statiques (site, jeu compilé) | `site/` / `dist/web/` |
 | `TRUST_PROXY` | `1` derrière un tunnel de confiance (limitation par IP réelle) | `0` |
+| `KALYOS_IDENTITY_URL` / `KALYOS_IDENTITY_SECRET` | compte Kalyos (voir [tools/deploy/README.md](tools/deploy/README.md#compte-kalyos)) ; sans elles, comptes locaux | vides |
 
 ### API
 
@@ -322,6 +323,7 @@ Voir [`.env.example`](.env.example). Aucun secret n'est nécessaire pour le mome
 | `DELETE /api/account` | oui | supprime le compte et ses données (`{password}` requis) |
 | `POST /api/preregister` | non | `{email, consent: true}` ; réponse identique que l'email existe ou non |
 | `POST /api/preregister/remove` | non | retire un email de la liste |
+| `POST /api/internal/kalyos/player-deleted` | secret Kalyos | `{playerId}` : efface le(s) compte(s) lié(s) à ce joueur Kalyos ; bloquée par Caddy côté Internet |
 
 Les journaux ne contiennent ni email, ni mot de passe, ni contenu de sauvegarde.
 

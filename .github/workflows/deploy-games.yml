@@ -1,5 +1,5 @@
 # Prépare la version serveur d'Ascendrya pour le serveur « games » et la publie sur une branche de déploiement :
-# main -> deploy-games, test/deploy-games -> deploy-games-test. Contenu : server/, site/, src/, tools/deploy/
+# main -> deploy-games, test/deploy-games -> deploy-games-test. Contenu : server/, site/, src/, tools/deploy/, tools/kalyos-import.mjs
 # (ce que le serveur exécute). Le serveur la récupère (tools/deploy/idle-rpg-update) ; la base des joueurs
 # (/var/lib/idle-rpg) n'est jamais dans cette branche. Aucun secret ici : ils restent dans /etc/idle-rpg.env.
 name: Déploiement games
@@ -32,7 +32,8 @@ jobs:
           mkdir -p "$OUT/tools"
           cp -a server site src "$OUT/"
           cp -a tools/deploy "$OUT/tools/deploy"
-          find "$OUT/server" "$OUT/site" "$OUT/src" \( -name '*.mjs' -o -name '*.js' \) -print0 | xargs -0 -n1 node --check
+          cp tools/kalyos-import.mjs "$OUT/tools/" # import des comptes dans Kalyos (à lancer à la main sur le serveur)
+          find "$OUT/server" "$OUT/site" "$OUT/src" "$OUT/tools/kalyos-import.mjs" \( -name '*.mjs' -o -name '*.js' \) -print0 | xargs -0 -n1 node --check
           printf '%s\n' "$GITHUB_SHA" > "$OUT/SOURCE_COMMIT"
           du -sh "$OUT"
       - name: Essai de démarrage (base vide jetable)

@@ -33,6 +33,33 @@ sudo systemctl daemon-reload && sudo systemctl enable --now idle-rpg-update.time
 
 Suivi : `journalctl -u idle-rpg-update -u idle-rpg-hook`. Forcer une vérification : `sudo systemctl start idle-rpg-update`.
 
+## Compte Kalyos
+
+Compte unique pour tous les jeux du studio : Kalyos (même machine, `http://127.0.0.1:3100`) est le fournisseur
+d'identité ; le jeu garde ses sessions, ses sauvegardes et son API publique (web, bureau, Android : rien ne change).
+Activation : `KALYOS_IDENTITY_URL` et `KALYOS_IDENTITY_SECRET` dans `/etc/idle-rpg.env` (même secret que
+`IDENTITY_API_SECRET` côté Kalyos), puis redémarrage d'`idle-rpg`. Sans ces deux variables, comptes locaux comme avant.
+
+- Inscription et invité -> compte joueur : compte Kalyos d'abord (nom pris -> 409, Kalyos injoignable -> 503, rien de créé).
+- Connexion : par Kalyos (nom d'utilisateur ou e-mail) ; si Kalyos est injoignable ou en erreur 5xx, dernier mot de passe
+  connu en local (journalisé). Changement de nom : Kalyos puis local. Suppression : données du jeu effacées et lien retiré
+  (le compte Kalyos reste).
+- Kalyos appelle `POST /api/internal/kalyos/player-deleted` quand un joueur supprime son compte Kalyos. `/api/internal/*`
+  doit rester bloqué par Caddy côté Internet.
+- Import des comptes existants (une fois, idempotent ; idéalement serveur arrêté, sur la base réelle ou une copie) :
+
+```sh
+# Variables lues dans /etc/idle-rpg.env (jamais sur la ligne de commande), script lancé sous l'utilisateur du service
+# (les fichiers -wal/-shm de la base doivent garder le bon propriétaire).
+U=$(systemctl show -p User --value idle-rpg); U=${U:-root}
+sudo U="$U" sh -c 'set -a; . /etc/idle-rpg.env; set +a; exec runuser -u "$U" -- node /srv/idle-rpg/tools/kalyos-import.mjs --db /var/lib/idle-rpg/games.sqlite --dry-run'
+# puis la même commande sans --dry-run
+```
+
+Le script envoie les comptes joueurs (`guest = 0`) et les préinscriptions, écrit `accounts.kalyos_player_id`, affiche le
+bilan (créés, liés, ignorés avec la raison, préinscriptions) et vérifie que les sauvegardes n'ont pas bougé (code 2 sinon).
+Un compte « ignoré » (nom déjà pris sur Kalyos par un autre joueur) garde sa connexion locale.
+
 ## Déploiement immédiat (webhook GitHub)
 
 En plus du minuteur, GitHub prévient le serveur à chaque push : l'URL du webhook est
