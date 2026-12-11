@@ -1,6 +1,19 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.41.0 — Corrections du test d'un débutant
+## Ascendrya v10.42.0 — Plus lisible : moins de fenêtres, conseils clairs
+
+- **Récompenses** : « Tout récupérer » montre une petite notification dans le coin (3 au plus) ; une vraie fenêtre seulement pour un nouveau héros ou compagnon, un objet Légendaire ou mieux, un nouveau monde ou un palier de piste. Une partie neuve de 12 min passe de 27 fenêtres à 3.
+- **Boss trop fort** : après 2 défaites contre le même boss, le Sceau donne un seul conseil chiffré (« Monte Dégâts de 5 niveaux : +18 % » ou « Farme l'étape 2-19 pendant 3 min ») ; « Retenter » revient quand le conseil est suivi ou après 3 min.
+- **Équipement** : le Sceau et la fiche d'objet utilisent le même calcul, ils ne se contredisent plus.
+- **Fiche d'objet sur téléphone** : à mi-écran, le combat reste visible ; chaque ligne montre avant → après en %, en rouge si ça baisse ; 3 boutons, le reste dans « ⋯ ».
+- **Donjons** : « 4 clés » au lieu de « 4/1 », carte plus fine.
+- **Bouton Héros (téléphone)** : la pastille et la flèche sortent de l'icône.
+- **Armes Mythiques, Astrales et Ascendantes** : chacune son effet (traînée, aura, éclat au critique).
+- **Petit téléphone (360×640)** : Compagnons et Invocation tiennent à l'écran (boutons visibles, plus de chevauchement).
+- **Outil de mesure** : `tools/sim-audit.mjs` simule 3 profils de joueurs sur 180 jours (aucun chiffre du jeu n'a changé).
+
+<details>
+<summary>Ascendrya v10.41.0 — Corrections du test d'un débutant</summary>
 
 - **Bastion** : une icône à lui (une petite forteresse), plus celle des Expéditions.
 - **Bouton Héros** : les pastilles « 2 objets » et « ✦ 7 » se rangent en haut à droite de l'icône, jamais dessus.
@@ -17,6 +30,8 @@
 - **Portraits des Compagnons et Familiers** : portraits carrés, entiers et centrés (plus de zoom à 160 % au téléphone) ; sur PC, le dessin dans sa case, les badges au-dessus et le nom dessous ; le Barbare sans frange grise ; petites icônes réduites avec lissage.
 - **Éveils** : les 30 illustrations d'éveil nettoyées, avec un contour net.
 - **Fondus** : la bordure dorée des cadres reste nette, seul le contenu s'estompe ; les onglets Compagnons / Bastion / Expéditions du téléphone en 12 px.
+
+</details>
 
 <details>
 <summary>Ascendrya v10.40.0 — Équilibrage : missions et boucle de jeu</summary>
