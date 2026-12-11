@@ -16,7 +16,7 @@ import { activeClass, canEquip, weaponClass } from '../../core/classes.js';
 import { STAR_TIERS, companionById, companionUpgradeCost, heroElement, isAwakened, skillKillGold, unitLevel } from '../../core/companions.js';
 import { upgradeAllGearWhy, bestGearFor, canEquip as unitCanEquip, classLabel, gearScore, gearStats, gearStatsWith, gearUpgradePreview, slotName, statText, unitGear, unitGearStats, wearerOf } from '../../core/companion-gear.js';
 import { elementBadge } from '../../core/elements.js';
-import { formatStat } from '../../core/format.js';
+import { deltaPctText, formatStat } from '../../core/format.js';
 import { heroById } from '../../core/heroes.js';
 import { WEAK_GAIN_PCT, upgradeAllHeroWhy, canReforge, canRetype, canTargetReroll, fusableRarities, reforgeCost, retypeCost, targetRerollChoices, targetRerollCost, upgradeGainPct, upgradePreview, upgradeRanking, weakLabel } from '../../core/forge.js';
 import { GEAR_PROFILES, KEEP_AFFIX_LABELS, RECYCLE_MODES, bulkRecycleCandidates, equipAdvice, recycleRules, sheetVerdict, teamUpgradeFor } from '../../core/inventory.js';
@@ -76,7 +76,8 @@ export const pctFull = (v) => {
   return `${v > 0 ? '+' : v < 0 ? '−' : ''}${n}\u00a0%`;
 };
 export const pctOf = (a, b) => (a > 0 && Number.isFinite(a) && Number.isFinite(b) ? ((b - a) / a) * 100 : null);
-export const ba = (label, a, b, good = true, pct = null) => `<div class="em-ba${pct === null ? '' : ' em-ba-pct'}"><span class="em-ba-k">${e(label)}</span>${pct === null ? '' : '<span class="em-ba-v">'}<span class="em-ba-a">${e(a)}</span><i>»</i><b class="${good ? 'up' : 'down'}">${e(b)}</b>${pct === null ? '' : `</span><em class="em-d ${good ? 'up' : 'down'}">${good ? '▲' : '▼'} ${e(pctFull(pct))}</em>`}</div>`;
+// v10.45 (P1 n° 9) : 6e argument `big` (valeurs au-delà de 10¹²) : le % est le gros chiffre, « avant » après » passe en petit dessous.
+export const ba = (label, a, b, good = true, pct = null, big = false) => `<div class="em-ba${pct === null ? '' : ' em-ba-pct'}${big && pct !== null ? ' em-ba-big' : ''}"><span class="em-ba-k">${e(label)}</span>${pct === null ? '' : '<span class="em-ba-v">'}<span class="em-ba-a">${e(a)}</span><i>»</i><b class="${good ? 'up' : 'down'}">${e(b)}</b>${pct === null ? '' : `</span><em class="em-d ${good ? 'up' : 'down'}">${good ? '▲' : '▼'} ${e(big ? deltaPctText(pct) : pctFull(pct))}</em>`}</div>`;
 
 // =====================================================================================================================
 // Écran
@@ -646,7 +647,7 @@ export function equipPanel(ui, state, ctx, item, f) {
     const adv = equipAdvice(state, item); // v10.42 (B-6) : même verdict que le Sceau
     const target = unit && unitCanEquip(state, unit.id, item).ok ? unit : (!forHero || adv.who === 'unit') ? companionById(teamUpgradeFor(state, item)) : null;
     const cmp = forHero && !target ? compareListPct(state, item) : [];
-    const rows = cmp.map((r) => ba(r.label, r.a, r.b, r.up, r.pct)).join('');
+    const rows = cmp.map((r) => ba(r.label, r.a, r.b, r.up, r.pct, r.big)).join('');
     const better = forHero && !target && adv.who === 'hero'; // v10.43 (D-2) : le bouton doré suit le même verdict que la ligne Puissance
     const note = cmp.length ? mixedNote(state, item, better) : '';
     const noteLine = note ? `<p class="em-verdict em-mixed ${better ? 'good' : 'bad'}">${e(note)}</p>` : '';

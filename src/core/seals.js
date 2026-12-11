@@ -5,6 +5,7 @@
 import { BALANCE } from '../data/balance.js';
 import { ZONES } from '../data/zones.js';
 import { cycleForStage, stageInZone, zoneIndexForStage } from './combat.js';
+import { rebirthWorth } from './rebirth.js';
 
 export const SEALS = { fromZone: 2, waitSeconds: 15 * 60 };
 
@@ -57,6 +58,9 @@ export function sanitizeSeals(state, raw, balance = BALANCE) {
 // v10.37 (équilibrage) : la Renaissance devient rare. Plus de sceau au monde 5 (la 1re Renaissance arrivait au jour 3,
 // à perte) ; mondes 7, 9 et 11 : 1, 2 et 3 Renaissances (avant 2, 4 et 6). Seuils du Bastion inchangés.
 export const WORLD_GATES = { 6: { rebirths: 1, bastion: 60 }, 8: { rebirths: 2, bastion: 120 }, 10: { rebirths: 3, bastion: 200 } }; // v10.8.1 : seuils du Bastion relevés (chantiers moins chers)
+// v10.45 (audit v10.43, P1 n° 7) : règle à l'essai, lue seulement par la simulation (tools/sim-audit.mjs, GATE_RULE=worth) :
+// la porte ne se ferme que si la Renaissance est rentable selon le jeu (rebirthWorth). Défaut inchangé (false).
+export const WORLD_GATE_RULE = { onlyWhenWorth: false };
 export function worldGate(state, stage, balance = BALANCE) {
   if (state?.pace !== 108 || cycleForStage(stage, balance) > 0 || stageInZone(stage, balance) !== 1) return null;
   const z = zoneIndexForStage(stage, balance);
@@ -65,5 +69,6 @@ export function worldGate(state, stage, balance = BALANCE) {
   const reb = state.records?.rebirths ?? 0;
   const bastion = Object.values(state.bastion?.buildings ?? {}).reduce((t, b) => t + Math.max(0, Math.floor(b?.level ?? 0)), 0);
   if (reb >= g.rebirths || bastion >= g.bastion) return null;
+  if (WORLD_GATE_RULE.onlyWhenWorth && !rebirthWorth(state)) return null;
   return { zone: z, rebirths: g.rebirths, bastion: g.bastion, text: `Monde ${z + 1} scellé : ${g.rebirths > 1 ? `${g.rebirths} Renaissances` : 'une Renaissance'} ou Bastion niveau ${g.bastion}` };
 }

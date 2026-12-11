@@ -2101,7 +2101,8 @@ export class UI {
       case 'heroDeath':
         this.banner(`Vaincu… retour à l'étape ${stageLabel(event.to)}`, 'lose');
         // v9.9 (K4) : défaite contre un boss d'étape → Conseil du mentor (au plus une fois toutes les 3 minutes).
-        if (event.boss && performance.now() - (this.mentorAt ?? -1e9) > 180000) { this.mentorAt = performance.now(); setTimeout(() => this.mentorScreen('Défaite', `Record : étape ${stageLabel(state.maxStage)}`), 1500); }
+        // v10.45 (P1 n° 6) : une seule fenêtre par boss (la 1re défaite) ; ensuite le conseil chiffré du Sceau et de la Carte prend le relais.
+        if (event.boss && (state.bossTip?.losses ?? 1) <= 1 && performance.now() - (this.mentorAt ?? -1e9) > 180000) { this.mentorAt = performance.now(); setTimeout(() => this.mentorScreen('Défaite', `Record : étape ${stageLabel(state.maxStage)}`), 1500); }
         if (smartHuntView(state)) break; // v10.39 (F) : pendant la Chasse intelligente, le bandeau de la scène explique ; pas de message « Le héros reste… » ni « refait l'étape précédente »
         this.news(state?.autoAdvance === false ? 'Le héros reste sur l\'étape : améliore-le puis appuie sur « Avancer ».'
           : event.boss ? 'Normal : le héros s\'entraîne à l\'étape d\'avant et retentera le boss quand il sera 15 % plus fort. Pour aller plus vite : améliore tes dégâts.'
@@ -3219,6 +3220,7 @@ export class UI {
     }
     else if (n.action === 'bastion-open') openBastion(this, n.value); // v10.3 (10.6)
     else if (n.action === 'retry-boss') this.actions.retryBoss();
+    else if (n.action === 'equip-tip') this.actions.equip(n.value); // v10.45 (P1 n° 5) : conseil du boss « équipe [objet] »
     else if (n.action === 'advance') this.actions.advance();
     // v9.3.5 : un clic fait l'action (équiper tout, placer, améliorer, monter, recycler).
     else if (n.action === 'lootbag') this.lootBag?.toggle(true); // v9.7.1

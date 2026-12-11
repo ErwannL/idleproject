@@ -595,3 +595,7 @@ for (const [k, v] of Object.entries(EXACT_1042_AUDIT)) if (!Object.hasOwn(EXACT,
 // v10.43 (audit mobile et performance) : fiche d'objet qui tranche, bouton « + » des équipes (./ko-1043.js).
 import { EXACT_1043 } from './ko-1043.js';
 for (const [k, v] of Object.entries(EXACT_1043)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+// v10.45 (audit v10.43, plaisir de jeu) : conseil chiffré du boss, … (./ko-1045.js).
+import { EXACT_1045, patterns1045 } from './ko-1045.js';
+for (const [k, v] of Object.entries(EXACT_1045)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+PATTERNS.unshift(...patterns1045(trOr));

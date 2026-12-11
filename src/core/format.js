@@ -86,3 +86,15 @@ export function formatStat(stat, value, signed = false) {
   const body = PERCENT_STATS.has(stat) ? `${formatDecimal(value)} %` : formatNumber(Math.round(value));
   return `${sign}${body}`;
 }
+
+// v10.45 (audit v10.43, P1 n° 9) : au-delà de 10¹², un nombre ne se « sent » plus. Les écrans montrent alors d'abord le
+// gain en % (ou par rapport au record), et le nombre exact en petit dessous. Affichage seulement : aucun calcul ne change.
+export const BIG_NUMBER = 1e12;
+export const isBigNumber = (...values) => values.some((v) => Number.isFinite(v) && Math.abs(v) >= BIG_NUMBER);
+// Variation relative lisible : « +12 % », « −1,7 % », « +0,01 % » (deux décimales sous 0,1 %).
+export function deltaPctText(pct) {
+  if (!Number.isFinite(pct)) return '';
+  const a = Math.abs(pct);
+  const n = a < 0.1 ? formatDecimal(a, 2) : a < 10 ? formatDecimal(a, 1) : a < 1e6 ? String(Math.round(a)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f') : formatNumber(a);
+  return `${pct > 0 ? '+' : pct < 0 ? '−' : ''}${n}\u00a0%`;
+}

@@ -50,6 +50,8 @@ if (process.env.GUARANTEE_MIN) { const { UPGRADE_GUARANTEE } = await import('../
 // Réglages à l'essai sans toucher balance.js : EARLY_START=0.5 EARLY_UNTIL=60 node tools/sim-compte.mjs …
 if (process.env.EARLY_START) BALANCE.enemyScaling.campaign.early = { until: Number(process.env.EARLY_UNTIL ?? 80), start: Number(process.env.EARLY_START), pow: Number(process.env.EARLY_POW ?? 1) };
 if (process.env.GATES) { const { WORLD_GATES } = await import('../src/core/seals.js'); for (const k of Object.keys(WORLD_GATES)) delete WORLD_GATES[k]; Object.assign(WORLD_GATES, JSON.parse(process.env.GATES)); }
+if (process.env.STUCK_MIN) { const { REBIRTH } = await import('../src/data/rebirth.js'); REBIRTH.stuckSeconds = REBIRTH.stuckSecondsNext = Number(process.env.STUCK_MIN) * 60; } // v10.45 : « rentable » après N min de jeu sans record (au lieu de 8 h puis 4 h)
+if (process.env.GATE_RULE === 'worth') { const { WORLD_GATE_RULE } = await import('../src/core/seals.js'); WORLD_GATE_RULE.onlyWhenWorth = true; } // v10.45 : porte fermée seulement si la Renaissance est rentable
 const args = process.argv.slice(2);
 if (args.includes('--profiles')) { const { runAudit } = await import('./lib-sim-audit.mjs'); await runAudit(args); process.exit(0); }
 if (args.includes('--audit-json')) { process.env.SPEND ??= '1'; process.env.GEMTRACE ??= '1'; }

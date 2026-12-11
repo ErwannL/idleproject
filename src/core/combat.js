@@ -968,6 +968,9 @@ function heroDies(state, world, balance) {
   // Donjon : on note où l'on en était (salle, PV restants du boss) avant de vider la vague.
   const boss = state.dungeon || state.tower || state.challenge ? world.enemies.find((e) => e.boss && !e.summoned) : null;
   const bossHpPct = boss ? Math.max(0, Math.round((boss.hp / boss.maxHp) * 1000) / 10) : null;
+  // v10.45 (P1 n° 5) : boss d'étape de la Carte : vie qu'il lui restait (lue par le conseil chiffré, core/boss-tip.js). Affichage seulement.
+  const campBoss = boss ? null : world.enemies.find((e) => e.boss && !e.summoned && e.maxHp > 0);
+  const bossLeft = campBoss ? Math.min(100, Math.max(0, Math.round((campBoss.hp / campBoss.maxHp) * 100))) : null;
   resetWave(world, balance);
   if (state.worldRun) {
     // v9.1.3 (doc4 lot 6) : défaite dans le monde (un score s'arrête et compte les dégâts déjà infligés).
@@ -990,7 +993,7 @@ function heroDies(state, world, balance) {
     emit(world, 'dungeonFailed', { earned, id: run.id, difficulty: run.difficulty, room: run.room, bossHpPct });
     return;
   }
-  if (isBossStage(from, balance)) { state.bossRetry = { stage: from, power: heroPower(state, balance), ...(Number.isFinite(bossHpPct) ? { hpPct: Math.round(bossHpPct) } : {}) }; recordBossLoss(state, from); } // v9.3.5 : vie restante du boss ; v10.42 : défaites d'affilée
+  if (isBossStage(from, balance)) { state.bossRetry = { stage: from, power: heroPower(state, balance), ...(Number.isFinite(bossHpPct) ? { hpPct: Math.round(bossHpPct) } : {}), ...(Number.isFinite(bossLeft) ? { left: bossLeft } : {}) }; recordBossLoss(state, from); } // v9.3.5 : vie restante du boss ; v10.42 : défaites d'affilée
   if (state.stage > 1) state.stage -= 1;
   state.kills = 0;
   emit(world, 'heroDeath', { from, to: state.stage, boss: isBossStage(from, balance) });
