@@ -1,0 +1,2121 @@
+{
+ "tag": "avant-1366x768",
+ "w": 1366,
+ "h": 768,
+ "minutes": 14,
+ "playEnd": 2858,
+ "errors": [],
+ "modals": [
+  {
+   "play": 599,
+   "el": 313,
+   "text": "1 récompense récupérée 30 Gemmes Super !"
+  },
+  {
+   "play": 1130,
+   "el": 419,
+   "text": "Défaite Record : étape 2-10 Conseil du mentor Ennemi de NatureUn compagnon de Feu ferait +50 % de dégâts Conti"
+  },
+  {
+   "play": 2171,
+   "el": 627,
+   "text": "3 récompenses récupérées 125 Gemmes70 Éclats Super !"
+  },
+  {
+   "play": 2546,
+   "el": 702,
+   "text": "Défaite Record : étape 3-15 Conseil du mentor Ennemi de EauUn compagnon de Nature ferait +50 % de dégâts Conti"
+  },
+  {
+   "play": 3178,
+   "el": 829,
+   "text": "1 récompense récupérée 220 Gemmes50 Éclats1 Tickets de familier Super !"
+  }
+ ],
+ "toasts": [
+  {
+   "play": 35,
+   "text": "2 récompenses50"
+  },
+  {
+   "play": 44,
+   "text": "1 récompense2520"
+  },
+  {
+   "play": 163,
+   "text": "1 récompense20"
+  },
+  {
+   "play": 197,
+   "text": "1 récompense20"
+  },
+  {
+   "play": 265,
+   "text": "1 récompense2515"
+  },
+  {
+   "play": 288,
+   "text": "1 récompense2515 | 1 récompense +1 objet2705"
+  },
+  {
+   "play": 402,
+   "text": "3 récompenses200120"
+  },
+  {
+   "play": 485,
+   "text": "1 récompense +1 objet3905"
+  },
+  {
+   "play": 493,
+   "text": "2 récompenses +1 objet3901525"
+  },
+  {
+   "play": 690,
+   "text": "1 récompense2520"
+  },
+  {
+   "play": 705,
+   "text": "2 récompenses4520"
+  },
+  {
+   "play": 766,
+   "text": "1 récompense3015"
+  },
+  {
+   "play": 889,
+   "text": "1 récompense2510"
+  },
+  {
+   "play": 1153,
+   "text": "1 récompense140"
+  },
+  {
+   "play": 1221,
+   "text": "2 récompenses4525"
+  },
+  {
+   "play": 1357,
+   "text": "1 récompense +1 objet1,1 K5"
+  },
+  {
+   "play": 1449,
+   "text": "1 récompense13"
+  },
+  {
+   "play": 1494,
+   "text": "3 récompenses8530"
+  },
+  {
+   "play": 1615,
+   "text": "1 récompense2010"
+  },
+  {
+   "play": 1668,
+   "text": "2 récompenses19020"
+  },
+  {
+   "play": 1874,
+   "text": "1 récompense +1 objet1,7 K5"
+  },
+  {
+   "play": 1957,
+   "text": "1 récompense2515"
+  },
+  {
+   "play": 2026,
+   "text": "1 récompense2020"
+  },
+  {
+   "play": 2101,
+   "text": "1 récompense +1 objet1,7 K5"
+  },
+  {
+   "play": 2387,
+   "text": "1 récompense +1 objet3,9 K5"
+  },
+  {
+   "play": 2516,
+   "text": "1 récompense20,8 K2515"
+  },
+  {
+   "play": 2592,
+   "text": "1 récompense115"
+  },
+  {
+   "play": 2637,
+   "text": "1 récompense3020"
+  },
+  {
+   "play": 2690,
+   "text": "1 récompense301"
+  },
+  {
+   "play": 2804,
+   "text": "1 récompense25"
+  },
+  {
+   "play": 2827,
+   "text": "1 récompense25 | 1 récompense +1 objet6,4 K5"
+  },
+  {
+   "play": 2843,
+   "text": "2 récompenses +1 objet6,4 K55160"
+  },
+  {
+   "play": 2942,
+   "text": "1 récompense2515"
+  },
+  {
+   "play": 2965,
+   "text": "1 récompense2515 | 1 récompense +1 objet6,9 K5"
+  },
+  {
+   "play": 3056,
+   "text": "1 récompense11"
+  },
+  {
+   "play": 3079,
+   "text": "1 récompense11 | 1 récompense2010"
+  }
+ ],
+ "seals": [
+  {
+   "play": 4,
+   "stage": 1,
+   "text": "Affronter Chef de guerre gobelin"
+  },
+  {
+   "play": 6,
+   "stage": 1,
+   "text": ""
+  },
+  {
+   "play": 8,
+   "stage": 1,
+   "text": "Améliorer Dégâts (10 or)"
+  },
+  {
+   "play": 9,
+   "stage": 1,
+   "text": ""
+  },
+  {
+   "play": 29,
+   "stage": 1,
+   "text": "Équiper Pendentif de rubis"
+  },
+  {
+   "play": 32,
+   "stage": 1,
+   "text": "Affronter Chef de guerre gobelin"
+  },
+  {
+   "play": 33,
+   "stage": 1,
+   "text": ""
+  },
+  {
+   "play": 35,
+   "stage": 2,
+   "text": "Tout récupérer (2)"
+  },
+  {
+   "play": 36,
+   "stage": 2,
+   "text": ""
+  },
+  {
+   "play": 44,
+   "stage": 2,
+   "text": "5 monstres découverts : 25 gemmes"
+  },
+  {
+   "play": 46,
+   "stage": 2,
+   "text": "Équiper Bassinet"
+  },
+  {
+   "play": 49,
+   "stage": 2,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 50,
+   "stage": 2,
+   "text": "Affronter Chef de guerre gobelin"
+  },
+  {
+   "play": 52,
+   "stage": 2,
+   "text": ""
+  },
+  {
+   "play": 53,
+   "stage": 2,
+   "text": "Améliorer Dégâts ×7 (114 or)"
+  },
+  {
+   "play": 55,
+   "stage": 2,
+   "text": ""
+  },
+  {
+   "play": 76,
+   "stage": 3,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 77,
+   "stage": 3,
+   "text": ""
+  },
+  {
+   "play": 98,
+   "stage": 3,
+   "text": "Améliorer Dégâts ×5 (170 or)"
+  },
+  {
+   "play": 100,
+   "stage": 4,
+   "text": ""
+  },
+  {
+   "play": 118,
+   "stage": 4,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 120,
+   "stage": 5,
+   "text": ""
+  },
+  {
+   "play": 138,
+   "stage": 6,
+   "text": "Première invocation : un compagnon"
+  },
+  {
+   "play": 139,
+   "stage": 6,
+   "text": ""
+  },
+  {
+   "play": 145,
+   "stage": 6,
+   "text": "Améliorer Vitesse d'attaque ×6 (217 or)"
+  },
+  {
+   "play": 147,
+   "stage": 6,
+   "text": ""
+  },
+  {
+   "play": 150,
+   "stage": 6,
+   "text": "Trier le coffre de butin (1)"
+  },
+  {
+   "play": 163,
+   "stage": 7,
+   "text": "Mission finie : 20 gemmes"
+  },
+  {
+   "play": 165,
+   "stage": 7,
+   "text": "Trier le coffre de butin (2)"
+  },
+  {
+   "play": 197,
+   "stage": 8,
+   "text": "Succès débloqué : Premier sang : 20 gemmes"
+  },
+  {
+   "play": 198,
+   "stage": 8,
+   "text": "Trier le coffre de butin (2)"
+  },
+  {
+   "play": 237,
+   "stage": 10,
+   "text": "2 points de compétence à dépenser"
+  },
+  {
+   "play": 239,
+   "stage": 10,
+   "text": "Améliorer Dégâts ×7 (505 or)"
+  },
+  {
+   "play": 241,
+   "stage": 10,
+   "text": ""
+  },
+  {
+   "play": 265,
+   "stage": 11,
+   "text": "Mission finie : 25 gemmes"
+  },
+  {
+   "play": 272,
+   "stage": 11,
+   "text": "Fusion prête à la Forge"
+  },
+  {
+   "play": 280,
+   "stage": 12,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 288,
+   "stage": 12,
+   "text": "Coffre trouvé en chemin"
+  },
+  {
+   "play": 296,
+   "stage": 12,
+   "text": "Équiper Cuirasse de plates"
+  },
+  {
+   "play": 311,
+   "stage": 13,
+   "text": "Invoquer un compagnon (place libre)"
+  },
+  {
+   "play": 319,
+   "stage": 13,
+   "text": "Fusion prête à la Forge"
+  },
+  {
+   "play": 327,
+   "stage": 14,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 334,
+   "stage": 14,
+   "text": ""
+  },
+  {
+   "play": 402,
+   "stage": 16,
+   "text": "Tout récupérer (3)"
+  },
+  {
+   "play": 410,
+   "stage": 16,
+   "text": ""
+  },
+  {
+   "play": 432,
+   "stage": 17,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 440,
+   "stage": 17,
+   "text": ""
+  },
+  {
+   "play": 455,
+   "stage": 17,
+   "text": "Améliorer Vitesse d'attaque ×14 (2,3 K or)"
+  },
+  {
+   "play": 463,
+   "stage": 18,
+   "text": ""
+  },
+  {
+   "play": 485,
+   "stage": 19,
+   "text": "Coffre trouvé en chemin"
+  },
+  {
+   "play": 493,
+   "stage": 19,
+   "text": "Mission finie : 25 gemmes"
+  },
+  {
+   "play": 500,
+   "stage": 19,
+   "text": "Équiper Anneau de saphir"
+  },
+  {
+   "play": 516,
+   "stage": 20,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 523,
+   "stage": 20,
+   "text": "Fusion prête à la Forge"
+  },
+  {
+   "play": 531,
+   "stage": 20,
+   "text": ""
+  },
+  {
+   "play": 591,
+   "stage": 21,
+   "text": "Succès débloqué : Hors des plaines : 30 gemmes"
+  },
+  {
+   "play": 599,
+   "stage": 21,
+   "text": ""
+  },
+  {
+   "play": 682,
+   "stage": 21,
+   "text": "Améliorer Dégâts ×11 (2,5 K or)"
+  },
+  {
+   "play": 690,
+   "stage": 21,
+   "text": "10 monstres découverts : 25 gemmes"
+  },
+  {
+   "play": 697,
+   "stage": 22,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 705,
+   "stage": 22,
+   "text": "Mission finie : 20 gemmes"
+  },
+  {
+   "play": 713,
+   "stage": 22,
+   "text": ""
+  },
+  {
+   "play": 759,
+   "stage": 24,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 766,
+   "stage": 24,
+   "text": "Journalières : Vaincre 300 monstres : 30 gemmes"
+  },
+  {
+   "play": 774,
+   "stage": 23,
+   "text": ""
+  },
+  {
+   "play": 827,
+   "stage": 25,
+   "text": "Arène : un étage à franchir (gemmes et étoiles)"
+  },
+  {
+   "play": 835,
+   "stage": 25,
+   "text": "2 clés de donjon à utiliser"
+  },
+  {
+   "play": 843,
+   "stage": 25,
+   "text": ""
+  },
+  {
+   "play": 866,
+   "stage": 26,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 874,
+   "stage": 26,
+   "text": ""
+  },
+  {
+   "play": 889,
+   "stage": 27,
+   "text": "Mission finie : 25 gemmes"
+  },
+  {
+   "play": 896,
+   "stage": 26,
+   "text": ""
+  },
+  {
+   "play": 911,
+   "stage": 26,
+   "text": "Améliorer Critique ×12 (5,4 K or)"
+  },
+  {
+   "play": 919,
+   "stage": 26,
+   "text": "Monter Paladin d'azur au niveau 2"
+  },
+  {
+   "play": 926,
+   "stage": 27,
+   "text": ""
+  },
+  {
+   "play": 964,
+   "stage": 27,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 972,
+   "stage": 27,
+   "text": ""
+  },
+  {
+   "play": 1077,
+   "stage": 29,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 1085,
+   "stage": 29,
+   "text": ""
+  },
+  {
+   "play": 1123,
+   "stage": 30,
+   "text": "Boss trop fort : améliore-toi (86 %)"
+  },
+  {
+   "play": 1130,
+   "stage": 30,
+   "text": ""
+  },
+  {
+   "play": 1145,
+   "stage": 30,
+   "text": "Améliorer Vitesse d'attaque ×9 (6,8 K or)"
+  },
+  {
+   "play": 1153,
+   "stage": 31,
+   "text": "6 boss découverts : 140 gemmes"
+  },
+  {
+   "play": 1160,
+   "stage": 30,
+   "text": ""
+  },
+  {
+   "play": 1221,
+   "stage": 31,
+   "text": "Tout récupérer (2)"
+  },
+  {
+   "play": 1228,
+   "stage": 31,
+   "text": ""
+  },
+  {
+   "play": 1236,
+   "stage": 31,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 1244,
+   "stage": 31,
+   "text": ""
+  },
+  {
+   "play": 1357,
+   "stage": 33,
+   "text": "Coffre trouvé en chemin"
+  },
+  {
+   "play": 1365,
+   "stage": 33,
+   "text": "Équiper Diadème"
+  },
+  {
+   "play": 1380,
+   "stage": 32,
+   "text": "Équiper Paladin d'azur : Bassinet"
+  },
+  {
+   "play": 1395,
+   "stage": 32,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 1403,
+   "stage": 33,
+   "text": "Améliorer Dégâts ×12 (11,3 K or)"
+  },
+  {
+   "play": 1411,
+   "stage": 33,
+   "text": "Monter Paladin d'azur au niveau 3"
+  },
+  {
+   "play": 1418,
+   "stage": 33,
+   "text": "2 clés de donjon à utiliser"
+  },
+  {
+   "play": 1426,
+   "stage": 34,
+   "text": "Monter Paladin d'azur au niveau 4"
+  },
+  {
+   "play": 1434,
+   "stage": 34,
+   "text": ""
+  },
+  {
+   "play": 1441,
+   "stage": 34,
+   "text": "Monter Paladin d'azur au niveau 5"
+  },
+  {
+   "play": 1449,
+   "stage": 35,
+   "text": "Trouvé en chemin : Gemmes trouvées : 13 gemmes"
+  },
+  {
+   "play": 1456,
+   "stage": 35,
+   "text": ""
+  },
+  {
+   "play": 1471,
+   "stage": 35,
+   "text": "Boss trop fort : améliore-toi (86 %)"
+  },
+  {
+   "play": 1479,
+   "stage": 35,
+   "text": ""
+  },
+  {
+   "play": 1494,
+   "stage": 36,
+   "text": "Tout récupérer (3)"
+  },
+  {
+   "play": 1502,
+   "stage": 35,
+   "text": ""
+  },
+  {
+   "play": 1539,
+   "stage": 36,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 1547,
+   "stage": 37,
+   "text": ""
+  },
+  {
+   "play": 1615,
+   "stage": 38,
+   "text": "Mission finie : 20 gemmes"
+  },
+  {
+   "play": 1622,
+   "stage": 38,
+   "text": ""
+  },
+  {
+   "play": 1638,
+   "stage": 38,
+   "text": "Améliorer Double attaque ×12 (13,3 K or)"
+  },
+  {
+   "play": 1645,
+   "stage": 38,
+   "text": ""
+  },
+  {
+   "play": 1653,
+   "stage": 38,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 1660,
+   "stage": 38,
+   "text": ""
+  },
+  {
+   "play": 1668,
+   "stage": 39,
+   "text": "Mission finie : 160 gemmes"
+  },
+  {
+   "play": 1675,
+   "stage": 39,
+   "text": ""
+  },
+  {
+   "play": 1705,
+   "stage": 40,
+   "text": "Boss trop fort : améliore-toi (86 %)"
+  },
+  {
+   "play": 1713,
+   "stage": 40,
+   "text": ""
+  },
+  {
+   "play": 1736,
+   "stage": 39,
+   "text": "Farme l'étape 2-19 pendant 3 min"
+  },
+  {
+   "play": 1743,
+   "stage": 39,
+   "text": ""
+  },
+  {
+   "play": 1836,
+   "stage": 39,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 1844,
+   "stage": 39,
+   "text": ""
+  },
+  {
+   "play": 1866,
+   "stage": 39,
+   "text": "Améliorer Vitesse d'attaque ×7 (15,9 K or)"
+  },
+  {
+   "play": 1874,
+   "stage": 39,
+   "text": "Coffre trouvé en chemin"
+  },
+  {
+   "play": 1882,
+   "stage": 39,
+   "text": "Équiper Diadème"
+  },
+  {
+   "play": 1897,
+   "stage": 40,
+   "text": ""
+  },
+  {
+   "play": 1912,
+   "stage": 39,
+   "text": "Farme l'étape 2-19 pendant 3 min"
+  },
+  {
+   "play": 1920,
+   "stage": 39,
+   "text": ""
+  },
+  {
+   "play": 1957,
+   "stage": 39,
+   "text": "Mission finie : 25 gemmes"
+  },
+  {
+   "play": 1965,
+   "stage": 39,
+   "text": ""
+  },
+  {
+   "play": 2018,
+   "stage": 39,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 2026,
+   "stage": 39,
+   "text": "Journalières : Recycler 8 objets : 20 gemmes"
+  },
+  {
+   "play": 2033,
+   "stage": 39,
+   "text": ""
+  },
+  {
+   "play": 2094,
+   "stage": 39,
+   "text": "Améliorer Dégâts critiques ×16 (27,2 K or)"
+  },
+  {
+   "play": 2101,
+   "stage": 39,
+   "text": "Coffre trouvé en chemin"
+  },
+  {
+   "play": 2109,
+   "stage": 39,
+   "text": "Équiper Espadon"
+  },
+  {
+   "play": 2125,
+   "stage": 39,
+   "text": "Équiper Paladin d'azur : Épée courte"
+  },
+  {
+   "play": 2140,
+   "stage": 40,
+   "text": "Monter Paladin d'azur au niveau 6"
+  },
+  {
+   "play": 2148,
+   "stage": 41,
+   "text": ""
+  },
+  {
+   "play": 2156,
+   "stage": 41,
+   "text": "Monter Paladin d'azur au niveau 7"
+  },
+  {
+   "play": 2163,
+   "stage": 41,
+   "text": "Tout récupérer (3)"
+  },
+  {
+   "play": 2171,
+   "stage": 42,
+   "text": ""
+  },
+  {
+   "play": 2211,
+   "stage": 43,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 2219,
+   "stage": 44,
+   "text": ""
+  },
+  {
+   "play": 2242,
+   "stage": 45,
+   "text": "Tente le Défi de la semaine"
+  },
+  {
+   "play": 2249,
+   "stage": 45,
+   "text": ""
+  },
+  {
+   "play": 2287,
+   "stage": 47,
+   "text": "Affronter Chauve-souris de cristal"
+  },
+  {
+   "play": 2295,
+   "stage": 47,
+   "text": ""
+  },
+  {
+   "play": 2326,
+   "stage": 49,
+   "text": "Améliorer Vitesse d'attaque ×5 (25,8 K or)"
+  },
+  {
+   "play": 2333,
+   "stage": 49,
+   "text": ""
+  },
+  {
+   "play": 2387,
+   "stage": 51,
+   "text": "Coffre trouvé en chemin"
+  },
+  {
+   "play": 2395,
+   "stage": 51,
+   "text": "Équiper Cuirasse de plates"
+  },
+  {
+   "play": 2410,
+   "stage": 51,
+   "text": "Équiper Paladin d'azur : Cuirasse de plates"
+  },
+  {
+   "play": 2425,
+   "stage": 52,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 2433,
+   "stage": 52,
+   "text": "Affronter Nécromancien"
+  },
+  {
+   "play": 2440,
+   "stage": 53,
+   "text": ""
+  },
+  {
+   "play": 2516,
+   "stage": 55,
+   "text": "Trouvé en chemin : Portail vers une salle au trésor : 15 gemmes"
+  },
+  {
+   "play": 2524,
+   "stage": 55,
+   "text": ""
+  },
+  {
+   "play": 2539,
+   "stage": 55,
+   "text": "Boss trop fort : améliore-toi (86 %)"
+  },
+  {
+   "play": 2546,
+   "stage": 55,
+   "text": ""
+  },
+  {
+   "play": 2554,
+   "stage": 55,
+   "text": "Améliorer Critique ×11 (61,9 K or)"
+  },
+  {
+   "play": 2562,
+   "stage": 55,
+   "text": ""
+  },
+  {
+   "play": 2592,
+   "stage": 55,
+   "text": "Mission finie : 115 gemmes"
+  },
+  {
+   "play": 2600,
+   "stage": 55,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 2607,
+   "stage": 55,
+   "text": ""
+  },
+  {
+   "play": 2637,
+   "stage": 56,
+   "text": "40 équipements découverts : 30 gemmes"
+  },
+  {
+   "play": 2645,
+   "stage": 55,
+   "text": ""
+  },
+  {
+   "play": 2690,
+   "stage": 56,
+   "text": "Mission finie : 30 gemmes"
+  },
+  {
+   "play": 2698,
+   "stage": 56,
+   "text": ""
+  },
+  {
+   "play": 2781,
+   "stage": 56,
+   "text": "Améliorer Dégâts ×11 (41,7 K or)"
+  },
+  {
+   "play": 2789,
+   "stage": 56,
+   "text": ""
+  },
+  {
+   "play": 2804,
+   "stage": 57,
+   "text": "Succès débloqué : Aguerri : 25 gemmes"
+  },
+  {
+   "play": 2812,
+   "stage": 58,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 2820,
+   "stage": 58,
+   "text": ""
+  },
+  {
+   "play": 2827,
+   "stage": 58,
+   "text": "Coffre trouvé en chemin"
+  },
+  {
+   "play": 2835,
+   "stage": 59,
+   "text": "Équiper Anneau de saphir"
+  },
+  {
+   "play": 2843,
+   "stage": 59,
+   "text": "Mission finie : 160 gemmes"
+  },
+  {
+   "play": 2851,
+   "stage": 59,
+   "text": "Affronter Seigneur des Os"
+  },
+  {
+   "play": 2858,
+   "stage": 59,
+   "text": "Sceau requis pour le boss : gagne-le avec un donjon (sinon accordé dans 15 min)"
+  },
+  {
+   "play": 2866,
+   "stage": 59,
+   "text": "Défi du jour : monte dans la Tour"
+  },
+  {
+   "play": 2874,
+   "stage": 59,
+   "text": "Sceau requis pour le boss : gagne-le avec un donjon (sinon accordé dans 15 min)"
+  },
+  {
+   "play": 2881,
+   "stage": 59,
+   "text": ""
+  },
+  {
+   "play": 2942,
+   "stage": 59,
+   "text": "Mission finie : 25 gemmes"
+  },
+  {
+   "play": 2950,
+   "stage": 59,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 2957,
+   "stage": 59,
+   "text": ""
+  },
+  {
+   "play": 2965,
+   "stage": 59,
+   "text": "Coffre trouvé en chemin"
+  },
+  {
+   "play": 2972,
+   "stage": 59,
+   "text": "Équiper Harnois"
+  },
+  {
+   "play": 2988,
+   "stage": 59,
+   "text": "Sceau requis pour le boss : gagne-le avec un donjon (sinon accordé dans 13 min)"
+  },
+  {
+   "play": 2995,
+   "stage": 59,
+   "text": ""
+  },
+  {
+   "play": 3011,
+   "stage": 59,
+   "text": "Améliorer Vitesse d'attaque ×8 (105,7 K or)"
+  },
+  {
+   "play": 3018,
+   "stage": 59,
+   "text": ""
+  },
+  {
+   "play": 3056,
+   "stage": 59,
+   "text": "Trouvé en chemin : Gemmes trouvées : 11 gemmes"
+  },
+  {
+   "play": 3064,
+   "stage": 59,
+   "text": ""
+  },
+  {
+   "play": 3079,
+   "stage": 59,
+   "text": "Mission finie : 20 gemmes"
+  },
+  {
+   "play": 3086,
+   "stage": 59,
+   "text": ""
+  },
+  {
+   "play": 3124,
+   "stage": 59,
+   "text": "1 point de compétence à dépenser"
+  },
+  {
+   "play": 3132,
+   "stage": 59,
+   "text": ""
+  },
+  {
+   "play": 3170,
+   "stage": 59,
+   "text": "Piste du mois : 10 % : 220 gemmes"
+  },
+  {
+   "play": 3178,
+   "stage": 59,
+   "text": ""
+  },
+  {
+   "play": 3223,
+   "stage": 59,
+   "text": "Trier le coffre de butin (25)"
+  }
+ ],
+ "tips": [
+  {
+   "play": 1736,
+   "stage": 39,
+   "max": 40,
+   "seal": "Farme l'étape 2-19 pendant 3 min",
+   "card": "",
+   "tip": {
+    "stage": 40,
+    "losses": 2,
+    "at": 1727.7499999989764,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1743,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 2,
+    "at": 1727.7499999989764,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1752,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 2,
+    "at": 1727.7499999989764,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1760,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 2,
+    "at": 1727.7499999989764,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1768,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 2,
+    "at": 1727.7499999989764,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1776,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 2,
+    "at": 1727.7499999989764,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1783,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 2,
+    "at": 1727.7499999989764,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1791,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 2,
+    "at": 1727.7499999989764,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1798,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 2,
+    "at": 1727.7499999989764,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1806,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 2,
+    "at": 1727.7499999989764,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1814,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 2,
+    "at": 1727.7499999989764,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1821,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 2,
+    "at": 1727.7499999989764,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1829,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 2,
+    "at": 1727.7499999989764,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1836,
+   "stage": 39,
+   "max": 40,
+   "seal": "1 point de compétence à dépenser",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 2,
+    "at": 1727.7499999989764,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1844,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 2,
+    "at": 1727.7499999989764,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1851,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 2,
+    "at": 1727.7499999989764,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1859,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 2,
+    "at": 1727.7499999989764,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1866,
+   "stage": 39,
+   "max": 40,
+   "seal": "Améliorer Vitesse d'attaque ×7 (15,9 K or)",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 2,
+    "at": 1727.7499999989764,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1912,
+   "stage": 39,
+   "max": 40,
+   "seal": "Farme l'étape 2-19 pendant 3 min",
+   "card": "",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1920,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1927,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1935,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1942,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1950,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1957,
+   "stage": 39,
+   "max": 40,
+   "seal": "Mission finie : 25 gemmes",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1965,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1973,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1980,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1988,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 1995,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 2003,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 2010,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 2018,
+   "stage": 39,
+   "max": 40,
+   "seal": "1 point de compétence à dépenser",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 2026,
+   "stage": 39,
+   "max": 40,
+   "seal": "Journalières : Recycler 8 objets : 20 gemmes",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 2033,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 2041,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 2048,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 2056,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 2063,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 2071,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 2079,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 2086,
+   "stage": 39,
+   "max": 40,
+   "seal": "",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  },
+  {
+   "play": 2094,
+   "stage": 39,
+   "max": 40,
+   "seal": "Améliorer Dégâts critiques ×16 (27,2 K or)",
+   "card": "Conseil : Farme l'étape 2-19 pendant 3 min",
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   }
+  }
+ ],
+ "stages": [
+  {
+   "play": 4,
+   "max": 1
+  },
+  {
+   "play": 35,
+   "max": 2
+  },
+  {
+   "play": 70,
+   "max": 3
+  },
+  {
+   "play": 100,
+   "max": 4
+  },
+  {
+   "play": 120,
+   "max": 5
+  },
+  {
+   "play": 138,
+   "max": 6
+  },
+  {
+   "play": 160,
+   "max": 7
+  },
+  {
+   "play": 180,
+   "max": 8
+  },
+  {
+   "play": 206,
+   "max": 9
+  },
+  {
+   "play": 233,
+   "max": 10
+  },
+  {
+   "play": 265,
+   "max": 11
+  },
+  {
+   "play": 280,
+   "max": 12
+  },
+  {
+   "play": 304,
+   "max": 13
+  },
+  {
+   "play": 327,
+   "max": 14
+  },
+  {
+   "play": 357,
+   "max": 15
+  },
+  {
+   "play": 402,
+   "max": 16
+  },
+  {
+   "play": 432,
+   "max": 17
+  },
+  {
+   "play": 463,
+   "max": 18
+  },
+  {
+   "play": 485,
+   "max": 19
+  },
+  {
+   "play": 516,
+   "max": 20
+  },
+  {
+   "play": 584,
+   "max": 21
+  },
+  {
+   "play": 697,
+   "max": 22
+  },
+  {
+   "play": 728,
+   "max": 23
+  },
+  {
+   "play": 759,
+   "max": 24
+  },
+  {
+   "play": 827,
+   "max": 25
+  },
+  {
+   "play": 858,
+   "max": 26
+  },
+  {
+   "play": 889,
+   "max": 27
+  },
+  {
+   "play": 949,
+   "max": 28
+  },
+  {
+   "play": 1077,
+   "max": 29
+  },
+  {
+   "play": 1100,
+   "max": 30
+  },
+  {
+   "play": 1153,
+   "max": 31
+  },
+  {
+   "play": 1251,
+   "max": 32
+  },
+  {
+   "play": 1274,
+   "max": 33
+  },
+  {
+   "play": 1297,
+   "max": 34
+  },
+  {
+   "play": 1449,
+   "max": 35
+  },
+  {
+   "play": 1494,
+   "max": 36
+  },
+  {
+   "play": 1547,
+   "max": 37
+  },
+  {
+   "play": 1569,
+   "max": 38
+  },
+  {
+   "play": 1592,
+   "max": 39
+  },
+  {
+   "play": 1683,
+   "max": 40
+  },
+  {
+   "play": 2148,
+   "max": 41
+  },
+  {
+   "play": 2171,
+   "max": 42
+  },
+  {
+   "play": 2195,
+   "max": 43
+  },
+  {
+   "play": 2219,
+   "max": 44
+  },
+  {
+   "play": 2242,
+   "max": 45
+  },
+  {
+   "play": 2265,
+   "max": 46
+  },
+  {
+   "play": 2287,
+   "max": 47
+  },
+  {
+   "play": 2303,
+   "max": 48
+  },
+  {
+   "play": 2326,
+   "max": 49
+  },
+  {
+   "play": 2356,
+   "max": 50
+  },
+  {
+   "play": 2371,
+   "max": 51
+  },
+  {
+   "play": 2395,
+   "max": 52
+  },
+  {
+   "play": 2440,
+   "max": 53
+  },
+  {
+   "play": 2471,
+   "max": 54
+  },
+  {
+   "play": 2494,
+   "max": 55
+  },
+  {
+   "play": 2585,
+   "max": 56
+  },
+  {
+   "play": 2713,
+   "max": 57
+  },
+  {
+   "play": 2812,
+   "max": 58
+  },
+  {
+   "play": 2835,
+   "max": 59
+  },
+  {
+   "play": 2858,
+   "max": 60
+  }
+ ],
+ "bossLog": [
+  {
+   "play": 1123,
+   "stage": 30,
+   "max": 30,
+   "tip": {
+    "stage": 30,
+    "losses": 1,
+    "at": 1119.8999999995292
+   },
+   "retry": null,
+   "seal": "Boss trop fort : améliore-toi (86 %)"
+  },
+  {
+   "play": 1464,
+   "stage": 34,
+   "max": 35,
+   "tip": {
+    "stage": 35,
+    "losses": 1,
+    "at": 1463.4499999992167
+   },
+   "retry": {
+    "stage": 35,
+    "power": 2613810.5054550357
+   },
+   "seal": ""
+  },
+  {
+   "play": 1705,
+   "stage": 40,
+   "max": 40,
+   "tip": {
+    "stage": 40,
+    "losses": 1,
+    "at": 1700.8499999990008
+   },
+   "retry": null,
+   "seal": "Boss trop fort : améliore-toi (86 %)"
+  },
+  {
+   "play": 1728,
+   "stage": 39,
+   "max": 40,
+   "tip": {
+    "stage": 40,
+    "losses": 2,
+    "at": 1727.7499999989764
+   },
+   "retry": {
+    "stage": 40,
+    "power": 3213457.198544153
+   },
+   "seal": ""
+  },
+  {
+   "play": 1736,
+   "stage": 39,
+   "max": 40,
+   "tip": {
+    "stage": 40,
+    "losses": 2,
+    "at": 1727.7499999989764,
+    "kind": "farm",
+    "farm": 39
+   },
+   "retry": {
+    "stage": 40,
+    "power": 3213457.198544153
+   },
+   "seal": "Farme l'étape 2-19 pendant 3 min"
+  },
+  {
+   "play": 1912,
+   "stage": 39,
+   "max": 40,
+   "tip": {
+    "stage": 40,
+    "losses": 3,
+    "at": 1907.299999998813,
+    "kind": "farm",
+    "farm": 39
+   },
+   "retry": {
+    "stage": 40,
+    "power": 4420745.899247957
+   },
+   "seal": "Farme l'étape 2-19 pendant 3 min"
+  },
+  {
+   "play": 2539,
+   "stage": 55,
+   "max": 55,
+   "tip": {
+    "stage": 55,
+    "losses": 1,
+    "at": 2534.4000000004544
+   },
+   "retry": null,
+   "seal": "Boss trop fort : améliore-toi (86 %)"
+  }
+ ]
+}

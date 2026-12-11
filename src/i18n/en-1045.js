@@ -7,6 +7,7 @@ export const EXACT_1045 = {
 };
 const UP = { 'Dégâts': 'Damage', 'Points de vie': 'Health' };
 export const patterns1045 = (tr) => [
+  [/^Ouvre le monde (\d+)$/, (m) => `Opens world ${m[1]}`],
   [/^Le monde (\d+) demande une Renaissance \(ou Bastion niveau (\d+)\)$/, (m) => `World ${m[1]} needs a Rebirth (or Bastion level ${m[2]})`],
   [/^Le monde (\d+) demande (\d+) Renaissances \(ou Bastion niveau (\d+)\)$/, (m) => `World ${m[1]} needs ${m[2]} Rebirths (or Bastion level ${m[3]})`],
   [/^· dans (\d+) étapes?$/, (m) => `· in ${m[1]} stage${m[1] === '1' ? '' : 's'}`],

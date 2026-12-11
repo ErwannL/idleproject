@@ -1,6 +1,18 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.43.0 — Menus plus fluides, fiches mieux cadrées
+## Ascendrya v10.45.0 — Un boss qui bloque ? Le jeu te dit quoi faire
+
+- **Boss trop fort** : après 2 défaites, le jeu dit combien il te manque et le moyen le plus simple : « Il te manque environ ×3 de dégâts : monte Dégâts de 10 niveaux (+225 %, 1,6 K or) », ou l'objet de ton Sac qui suffit. Un bouton sur la Carte achète ces niveaux ou équipe l'objet. Si ça ne suffit pas seul, il le dit (« …, puis farme l'étape 2-19 »).
+- **Moins d'interruptions** : la fenêtre « Défaite » ne s'ouvre qu'une fois par boss ; ensuite, le conseil prend le relais.
+- **Renaissance** : devant la porte d'un monde (mondes 7, 9 et 11), la Renaissance est bien un bon choix et le jeu le dit, avec son gain. La porte est annoncée sur la Carte 10 étapes avant.
+- **Grands nombres** : au-delà de mille milliards, la fiche d'objet, les Améliorations et le World Boss montrent d'abord le gain en % (ou la part de ton record), le nombre exact en petit dessous.
+
+**English** — Stuck on a boss? After 2 defeats the game tells you how much you are missing and the easiest fix ("You need about ×3 more damage: raise Damage by 10 levels…", or an item from your Bag), with a button on the Map. The "Defeat" window shows only once per boss. Rebirth at a world gate is now shown as worth it, and the gate is announced 10 stages early. Huge numbers: the gain in % comes first, the exact number below.
+
+**한국어** — 보스가 너무 강한가요? 2번 패배하면 얼마나 부족한지와 가장 쉬운 방법을 알려줘요("공격력이 약 ×3 부족해요: 공격력을 10레벨 올리세요…" 또는 가방의 장비). 지도에 바로 가는 버튼도 있어요. "패배" 창은 보스마다 한 번만 떠요. 세계의 문 앞에서는 환생이 이득이라고 알려주고, 문은 10단계 전에 미리 알려줘요. 아주 큰 숫자는 % 증가량을 먼저, 정확한 숫자는 아래에 작게 보여줘요.
+
+<details>
+<summary>Ascendrya v10.43.0 — Menus plus fluides, fiches mieux cadrées</summary>
 
 - **Menus plus fluides** : quand un menu est ouvert, le jeu arrête de redessiner en plein ce qui est caché derrière. Sur un téléphone modeste, la fiche d'objet passe d'environ 11 à 25 images par seconde ; sur un grand écran de PC, les menus restent à 60.
 - **La progression continue** : ouvrir un menu ne ralentit jamais le combat, les récompenses ni le gain hors ligne. Seul l'affichage est allégé.
@@ -13,6 +25,8 @@
 **English** — Smoother menus: while a menu is open, the game stops fully redrawing what is hidden behind it (item sheet on a modest phone: about 11 → 25 frames per second). Your progress never stops while a menu is open. Better-fitted sheets on phones. The item sheet shows Power (damage and survival together) first, says whether an item is better overall, and only shows the gold "Equip" button when it really is. Small PC windows: the item sheet goes under the Bag, Looks names fit on 2 lines. Tall phones: bigger characters and scenery that fills the sky. World Boss: short Awakening multiplier.
 
 **한국어** — 메뉴가 더 부드러워졌어요: 메뉴를 열면 뒤에 가려진 화면을 전부 다시 그리지 않아요(보통 휴대폰의 장비 상세: 초당 약 11 → 25프레임). 메뉴를 열어도 진행은 절대 멈추지 않아요. 휴대폰에서 상세 창이 화면에 잘 맞아요. 장비 상세는 전투력(피해와 생존을 합친 값)을 먼저 보여주고, 종합적으로 더 좋은지 알려주며, 정말 더 좋을 때만 금색 "장착" 버튼이 나와요. 작은 PC 창: 장비 상세가 가방 아래로 가고, 외형 이름은 2줄로 표시돼요. 긴 휴대폰: 캐릭터가 더 커지고 배경이 하늘을 채워요. 월드 보스: 각성 배율을 짧게 표시해요.
+
+</details>
 
 <details>
 <summary>Ascendrya v10.42.0 — Plus lisible : moins de fenêtres, conseils clairs</summary>

@@ -1,0 +1,143 @@
+[
+ {
+  "seed": 1,
+  "wallMin": 45,
+  "stage": 20,
+  "boss": true,
+  "text": "Il te manque environ 29 % de dégâts : monte Dégâts de 2 niveaux (+43 %, 652 or)",
+  "followed": "3/3",
+  "control": "0/3"
+ },
+ {
+  "seed": 2,
+  "wall": null
+ },
+ {
+  "seed": 3,
+  "wall": null
+ },
+ {
+  "seed": 4,
+  "wall": null
+ },
+ {
+  "seed": 5,
+  "wallMin": 27,
+  "stage": 15,
+  "boss": true,
+  "text": "Il te manque environ ×3,2 de dégâts : monte Dégâts de 10 niveaux (+225 %, 1,6 K or)",
+  "followed": "3/3",
+  "control": "3/3"
+ },
+ {
+  "seed": 6,
+  "wallMin": 31,
+  "stage": 15,
+  "boss": true,
+  "text": "Il te manque environ 47 % de dégâts : monte Dégâts de 5 niveaux (+103 %, 745 or)",
+  "followed": "3/3",
+  "control": "3/3"
+ },
+ {
+  "seed": 7,
+  "wall": null
+ },
+ {
+  "seed": 8,
+  "wallMin": 44,
+  "stage": 20,
+  "boss": true,
+  "text": "Il te manque environ ×2,4 de dégâts : monte Dégâts de 13 niveaux (+158 %, 8,1 K or)",
+  "followed": "3/3",
+  "control": "3/3"
+ },
+ {
+  "seed": 9,
+  "wall": null
+ },
+ {
+  "seed": 10,
+  "wallMin": 31,
+  "stage": 15,
+  "boss": true,
+  "text": "Il te manque environ 35 % de dégâts : monte Dégâts de 5 niveaux (+103 %, 745 or)",
+  "followed": "3/3",
+  "control": "3/3"
+ },
+ {
+  "seed": 11,
+  "wallMin": 78,
+  "stage": 35,
+  "boss": true,
+  "text": "Il te manque environ 31 % de dégâts : monte Dégâts de 10 niveaux (+184 %, 24,4 K or)",
+  "followed": "3/3",
+  "control": "0/3"
+ },
+ {
+  "seed": 12,
+  "wall": null
+ },
+ {
+  "seed": 13,
+  "wallMin": 73,
+  "stage": 35,
+  "boss": true,
+  "text": "Il te manque environ ×4 de dégâts : monte Dégâts de 13 niveaux (+304 %, 27,5 K or)",
+  "followed": "3/3",
+  "control": "0/3"
+ },
+ {
+  "seed": 14,
+  "wallMin": 29,
+  "stage": 15,
+  "boss": true,
+  "text": "Il te manque environ 24 % de dégâts : monte Dégâts de 5 niveaux (+107 %, 745 or)",
+  "followed": "3/3",
+  "control": "3/3"
+ },
+ {
+  "seed": 15,
+  "wallMin": 45,
+  "stage": 20,
+  "boss": true,
+  "text": "Il te manque environ 60 % de dégâts : monte Dégâts de 7 niveaux (+61 %, 2,8 K or)",
+  "followed": "3/3",
+  "control": "0/3"
+ },
+ {
+  "seed": 16,
+  "wallMin": 27,
+  "stage": 15,
+  "boss": true,
+  "text": "Il te manque environ 74 % de dégâts : monte Dégâts de 5 niveaux (+111 %, 745 or)",
+  "followed": "3/3",
+  "control": "3/3"
+ },
+ {
+  "seed": 17,
+  "wall": null
+ },
+ {
+  "seed": 18,
+  "wallMin": 83,
+  "stage": 35,
+  "boss": true,
+  "text": "Il te manque environ ×2,6 de dégâts : monte Dégâts de 10 niveaux (+178 %, 24,4 K or)",
+  "followed": "3/3",
+  "control": "0/3"
+ },
+ {
+  "seed": 19,
+  "wallMin": 27,
+  "stage": 15,
+  "boss": true,
+  "text": "Il te manque environ ×2,1 de dégâts : monte Dégâts de 6 niveaux (+118 %, 957 or)",
+  "followed": "3/3",
+  "control": "3/3"
+ },
+ {
+  "seed": 20,
+  "wall": null
+ }
+]
+Murs trouvés : 12/20 · boss battus en suivant le conseil : 36/36 · sans le suivre : 21/36

@@ -41,13 +41,14 @@ function randomBag(seed) {
   return { s, bag };
 }
 
-test('version 10.43.0 partout (package.json, jeu, notes de version)', () => {
-  assert.equal(GAME_VERSION, '10.43.0');
-  assert.equal(JSON.parse(read('package.json')).version, '10.43.0');
-  assert.equal(JSON.parse(read('package-lock.json')).version, '10.43.0');
+test('version courante partout (package.json, jeu, notes de version) ; la note 10.43.0 reste', () => {
+  // v10.45 : ne fige plus « 10.43.0 » (la version avance) : la version du jeu est partout la même, et la 10.43.0 est repliée.
+  const v = JSON.parse(read('package.json')).version;
+  assert.equal(GAME_VERSION, v);
+  assert.equal(JSON.parse(read('package-lock.json')).version, v);
   const notes = read('docs/RELEASE_NOTES.md');
-  assert.match(notes, /^<!--[^\n]*-->\n\n## Ascendrya v10\.43\.0/);
-  assert.match(notes, /<summary>Ascendrya v10\.42\.0/, 'la 10.42.0 est repliée');
+  assert.ok(notes.startsWith(`<!--`) && notes.includes(`\n## Ascendrya v${v}`), 'note de la version courante dépliée');
+  assert.match(notes, /<summary>Ascendrya v10\.43\.0/, 'la 10.43.0 est repliée');
   for (const lang of ['English', '한국어']) assert.ok(notes.slice(0, notes.indexOf('\n<details>')).includes(lang), `note en ${lang}`);
 });
 

@@ -7,6 +7,7 @@ export const EXACT_1045 = {
 };
 const UP = { 'Dégâts': '공격력', 'Points de vie': '체력' };
 export const patterns1045 = (tr) => [
+  [/^Ouvre le monde (\d+)$/, (m) => `${m[1]}번째 세계가 열려요`],
   [/^Le monde (\d+) demande une Renaissance \(ou Bastion niveau (\d+)\)$/, (m) => `${m[1]}번째 세계는 환생이 필요해요 (또는 요새 레벨 ${m[2]})`],
   [/^Le monde (\d+) demande (\d+) Renaissances \(ou Bastion niveau (\d+)\)$/, (m) => `${m[1]}번째 세계는 환생 ${m[2]}번이 필요해요 (또는 요새 레벨 ${m[3]})`],
   [/^· dans (\d+) étapes?$/, (m) => `· ${m[1]}단계 남음`],

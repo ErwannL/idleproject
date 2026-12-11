@@ -285,7 +285,7 @@ export default {
       const rbGain = Math.round((PRESTIGE.rebirthMultiplier ** rebirthGain(state) - 1) * 100);
       const rbOk = canRebirth(state) && !rebirthBlocked(state) && rebirthWorth(state);
       const rbWhy = !canRebirth(state) ? (state.maxStage < REBIRTH.minStage ? `Rentable à l'étape ${stageLabel(REBIRTH.minStage)}` : 'Termine la mini-quête « Renaissance »') : rebirthBlocked(state) ?? (rebirthWorth(state) ? '' : 'Rentable un peu plus loin');
-      const rebirth = rebirthShown(state) && (fam?.id === 'earn' || fams.length === 1) ? `<div class="m-card m-uprebirth"><div class="m-rb-t">${img('icon_star')}<b>Renaissance</b><small>+${rbGain} % dégâts, PV et or, pour toujours</small></div>${mBtn(rbOk ? `Renaître · +${rbGain} %` : rbWhy, { action: 'rebirth', disabled: !rbOk })}</div>` : '';
+      const rebirth = rebirthShown(state) && (fam?.id === 'earn' || fams.length === 1) ? `<div class="m-card m-uprebirth"><div class="m-rb-t">${img('icon_star')}<b>Renaissance</b><small>${atWorldGate(state) ? `<b>Ouvre le monde ${zoneIndexForStage(state.maxStage + 1) + 1}</b> ` : ''}+${rbGain} % dégâts, PV et or, pour toujours</small></div>${mBtn(rbOk ? `Renaître · +${rbGain} %` : rbWhy, { action: 'rebirth', disabled: !rbOk })}</div>` : '';
       return `<div class="m-frame m-hero m-up">${mTitle('icon_upgrade', 'Améliorations', true)}${head}${modes}
         <div class="m-uplist">${list || '<p class="m-note">Tout est au maximum ✓</p>'}</div>${rebirth}
         ${beginner ? '<p class="m-note">D\'autres améliorations s\'ouvrent au fil des boss.</p>' : nextUp ? `<p class="m-note">Prochaine ligne : ${escapeHtml(nextUp.label)}, dans 2 boss</p>` : ''}</div>`;
