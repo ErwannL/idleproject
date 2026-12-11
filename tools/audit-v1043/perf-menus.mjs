@@ -53,7 +53,7 @@ for (const cfg of configs) {
     await p.evaluate(() => { __idle.state.ui.speed = 1; });
     let note = null;
     if (fn) note = await fn(p);
-    await p.waitForTimeout(Number(process.env.WARM ?? 1500)); // v10.44 : WARM=15000 laisse la qualité automatique de la scène se régler
+    await p.waitForTimeout(name === '1-combat' ? Number(process.env.WARM ?? 1500) : 1500); // v10.44 : WARM=15000 laisse la qualité automatique de la scène se régler (combat)
     const m0 = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
     const s0 = await p.evaluate(() => { const st = __idle.state; return { play: st.playSeconds, kills: st.records.kills, gold: st.gold }; });
     await p.evaluate(resetPm);

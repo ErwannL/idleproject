@@ -1,0 +1,57 @@
+# BILAN v10.43.0 : menus fluides, cadrage et fiche d'objet (prompt 1 de l'audit mobile et performance v10.43)
+
+Branche `v10.43-menus-fluides`, base `main` @ 7752b2b (v10.42.0). Les 2 premiers commits (menus fluides, cadrage téléphone,
+World Boss) viennent de l'audit ; ce bilan couvre ce qui a été ajouté pour terminer la version.
+Tout a été vérifié dans Chrome sans écran (Playwright) et par des tests. **Aucun vrai téléphone n'a été testé, aucun APK n'a été construit.**
+
+## Partie A : la version
+
+- Version **10.43.0** : `package.json`, `package-lock.json`, `src/version.js` (la version Android en est tirée).
+- `tests/v1042-audit.test.js` ne fige plus « 10.42.0 » : il vérifie que la version courante est partout et que la note 10.42.0 existe toujours.
+- Note de version `docs/RELEASE_NOTES.md` en français, avec un résumé en anglais et en coréen ; la 10.42.0 est repliée.
+
+## Partie B : cadrage restant (A-2)
+
+| Défaut | Correction | Vérifié |
+|---|---|---|
+| **PC 1024 × 600** : fiche d'objet serrée en 3e colonne, boutons « Amél / Refor / Équip » tronqués, « Réserve » qui chevauche | Sous 1100 px de large, la fiche passe **sous** le personnage et le Sac, sur toute la largeur ; le cadre défile et, quand on touche un objet, il descend jusqu'à la fiche (`showDeskDetails`, `src/ui/ui.js`) | Captures 1024 × 600 et 700 × 900 : boutons entiers, plus de chevauchement dans le Sac (sonde : 6 boutons recouverts → 0 sur l'écran Équipement) |
+| **Apparences** (1024 × 600, 768 × 1024, 700 × 900) : 5 colonnes de 45 px forcées, noms les uns sur les autres | Sous 1100 px : colonnes d'au moins 64 px, nom sur 2 lignes au plus ; sous 900 px, l'en-tête « Apparence équipée » passe en colonne | Captures 1024 × 600 et 768 × 1024 |
+| **Fenêtre 700 × 900** : « Compagnot », « + Enregistrer » qui déborde | Titre en `clamp()` (cadre de moins de 700 px) ; sous 120 px par bouton, « + » seul (le bouton garde le titre « Enregistrer l'équipe ») | Capture 700 × 900 |
+| **Tablette 768 × 1024** : pastilles « ! » de l'équipe qui mordent sur le portrait voisin | Sous 1100 px, la pastille se range dans le coin du portrait | Capture 768 × 1024 |
+| **Android, téléphone à l'horizontale** | **Déjà fait depuis la v10.8** : `MainActivity.java` bloque le portrait sur téléphone (`SCREEN_ORIENTATION_USER_PORTRAIT` si le petit côté fait moins de 600 dp) et laisse tourner les tablettes. Le constat de l'audit venait d'un Chrome émulé et du seul manifeste. Je n'ai **pas** ajouté `sensorPortrait` au manifeste : il bloquerait aussi les tablettes, ce que la v10.8 a voulu éviter. `npx cap sync` ne réécrit ni le manifeste ni `MainActivity`. Un test garde ce verrou. | **Non testé sur un appareil** |
+
+Toutes les nouvelles règles CSS PC sont sous `@media (max-width: 1099px)` ou un `@container` étroit, jamais sous `.m-phone` : le téléphone et le PC large ne changent pas.
+
+## Partie C : la fiche d'objet qui se contredisait (D-2)
+
+D'où venait chaque chiffre [CODE] :
+- **Puissance** = `combatPower` = 10 × √(dégâts/s × PV effectifs) (`src/core/stats.js`). Le verdict « meilleur » (`isUpgrade`, utilisé par le Sceau et la fiche) compare exactement la même chose : log(dégâts/s) + log(survie). Sur la Cuirasse de la capture, la vie est ×132 et les dégâts −1,7 % : la Puissance monte de +1 104 %, et l'objet est bien meilleur. Les chiffres étaient justes, mais rien ne disait lequel compte.
+- **Le bouton doré** suivait une autre règle : doré sauf si la Puissance baisse de plus de 5 %. Un objet entre −5 % et 0 % avait donc un gros « Équiper » doré sans être meilleur. Sur 146 objets tirés au hasard (3 parties), **39 avaient un bouton doré en désaccord avec le verdict ; maintenant 0.**
+
+Ce qui change (téléphone et PC, même calcul) :
+1. **Une seule vérité en premier** : la ligne **Puissance** (dégâts et survie ensemble), puis ses deux moitiés **Dégâts/s** et **Survie** (PV effectifs : vie et armure), puis le reste (Vitesse, Armure, Critique, Or).
+2. Quand Dégâts/s et Survie vont en sens contraire, une phrase tranche : « Plus solide, moins de dégâts : meilleur au total. » (ou « moins bon au total »), avec le même verdict que le bouton.
+3. Le bouton « Équiper » est **doré seulement si l'objet est meilleur** selon ce verdict.
+
+**Retiré :** la ligne « Vie » de la comparaison. Elle est remplacée par « Survie », qui est ce que le verdict compte (la vie avec l'armure). La vie seule reste affichée dans la colonne du personnage.
+
+## Partie D : écran de combat sur téléphone
+
+Trois maquettes préparées en captures (`docs/captures-v1043/maquette-*`), **rien de livré** : c'est un choix artistique qui attend ta décision.
+
+## Tests
+
+- Nouveau : `tests/v1043-cadrage.test.js` (version, Puissance ⇔ verdict sur 3 × 60 objets, phrase « au total », bouton doré, règles PC étroit, Android, anglais et coréen).
+- Tests sans navigateur : **1 604 réussis, 0 échec** (1 ignoré, déjà ignoré sur `main`).
+- Tests navigateur (22 fichiers Playwright, 2 en parallèle) : voir la PR.
+- Aucune erreur JavaScript dans les captures.
+
+## Sauvegardes
+
+Aucun champ ajouté, retiré ou renommé : pas de migration. La partie de fin de jeu (`tests/fixtures/endgame.json`) se charge et joue dans toutes les captures.
+
+## Ce que je n'ai pas pu vérifier
+
+- Aucun vrai téléphone ni tablette ; pas d'APK construit (orientation Android non testée sur appareil).
+- Pas d'Electron : le « petit PC » est une fenêtre Chrome de 1024 × 600.
+- Les gains de fluidité des 2 premiers commits sont ceux mesurés par l'audit (Chrome émulé sans GPU) ; je ne les ai pas remesurés.
