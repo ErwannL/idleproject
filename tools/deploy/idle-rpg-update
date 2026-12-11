@@ -41,7 +41,7 @@ echo "nouvelle version $NEW ($BRANCH, source $(git -C "$SRC" show "$NEW:SOURCE_C
 DIR="$REL/$NEW"
 rm -rf "$DIR" "$DIR.tmp" && mkdir -p "$DIR.tmp"
 {
-  git -C "$SRC" archive "$NEW" server site src tools/deploy | tar -x -C "$DIR.tmp"
+  git -C "$SRC" archive "$NEW" server site src tools/deploy $(git -C "$SRC" ls-tree --name-only "$NEW" tools/kalyos-import.mjs) | tar -x -C "$DIR.tmp"
   # (syntaxe déjà vérifiée par l'Action : node --check sur le Celeron coûtait 3 min)
   [ -f "$DIR.tmp/server/index.mjs" ] || { echo "refus : version incomplète" >&2; rm -rf "$DIR.tmp"; echo "$NEW" > "$STATE.failed"; exit 1; }
   # Une version ne contient jamais de base de données : sinon, refus (elle ne pourrait de toute façon pas
