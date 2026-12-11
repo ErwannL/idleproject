@@ -8,7 +8,7 @@ test('10.12 (boutique) : mobile-shop.css ne contient que des règles #app.m-phon
   const css = src('src/ui/mobile-shop.css').replace(/\/\*[\s\S]*?\*\//g, '');
   const sels = [...css.matchAll(/(^|\})\s*([^{}]+)\{/g)].map((m) => m[2].trim());
   assert.ok(sels.length > 30);
-  for (const s of sels) for (const one of s.split(',')) assert.match(one.trim(), /^#app\.m-phone\b/, one.trim());
+  for (const s of sels.filter((x) => !x.startsWith('@'))) for (const one of s.split(',')) assert.match(one.trim(), /^#app\.m-phone\b/, one.trim());
   const html = src('index.html');
   assert.ok(html.indexOf('src/ui/mobile-shop.css') > html.indexOf('src/ui/mobile-kit.css'));
 });

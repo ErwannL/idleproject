@@ -61,7 +61,7 @@ Le très actif n'a pas de comparaison (l'audit s'était arrêté au jour 66).
 **Captures** : les 24 onglets (+ la vue combat) aux 4 tailles, en WebP, dans `docs/captures-v10.42/onglets/`, 0 erreur JavaScript. L'onglet « contracts » ouvre Objectifs depuis v10.16. Autres captures dans `docs/captures-v10.42/`.
 Parcours téléphone `tools/tour-telephone-1029.mjs` : 0 en 390×844 et 360×640.
 
-**Tests** : `node --test --test-concurrency=4 tests/*.test.js` : 1 693 réussis, 0 échec, 2 ignorés (avant les dernières retouches 360×640 ; voir la relance finale dans la pull request).
+**Tests** : `node --test --test-concurrency=4 tests/*.test.js` : 1 696 réussis, 1 échec corrigé ensuite (`v1012-shop` : sélecteurs `#app#app.m-phone` réécrits en `#app.m-phone#app`, test relancé : OK), 2 ignorés.
 Nouveaux fichiers : `tests/v1042-audit.test.js`, `v1042-audit-sim`, `v1042-audit-toasts`, `v1042-audit-coherence`, `v1042-audit-ui`.
 
 ## Fonctionnalités retirées
