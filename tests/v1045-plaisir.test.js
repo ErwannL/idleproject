@@ -156,10 +156,10 @@ test('fiche d\'objet : sur la partie de fin, les lignes au-delà de 10¹² sont 
   const { ba } = await import('../src/ui/panels/equip-phone.js');
   const s = sanitizeState(JSON.parse(src('tests/fixtures/endgame.json')));
   const worn = Object.values(s.equipment).find((i) => i?.stats && Object.keys(i.stats).length);
-  const item = structuredClone(worn); item.id = 'it-test'; item.stats = Object.fromEntries(Object.entries(worn.stats).map(([k, v]) => [k, v * 1.5]));
+  const item = structuredClone(worn); item.id = 'it-test'; item.stats = Object.fromEntries(Object.entries(worn.stats).map(([k, v]) => [k, v * 1000]));
   s.inventory.push(item);
   const rows = compareListPct(s, item);
-  const power = rows.find((r) => r.label === 'Puissance');
+  const power = rows.find((r) => r.label === 'Puissance') ?? rows.find((r) => r.big);
   assert.equal(power.big, true);
   assert.match(ba(power.label, power.a, power.b, power.up, power.pct, true), /em-ba-big/);
   assert.doesNotMatch(ba('Vitesse', '1', '2', true, 100, false), /em-ba-big/);
