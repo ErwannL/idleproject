@@ -53,7 +53,7 @@ for (const cfg of configs) {
     await p.evaluate(() => { __idle.state.ui.speed = 1; });
     let note = null;
     if (fn) note = await fn(p);
-    await p.waitForTimeout(1500);
+    await p.waitForTimeout(Number(process.env.WARM ?? 1500)); // v10.44 : WARM=15000 laisse la qualité automatique de la scène se régler
     const m0 = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
     const s0 = await p.evaluate(() => { const st = __idle.state; return { play: st.playSeconds, kills: st.records.kills, gold: st.gold }; });
     await p.evaluate(resetPm);
@@ -67,7 +67,7 @@ for (const cfg of configs) {
     const t = await framesP;
     const real = (Date.now() - t0) / 1000;
     const m1 = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
-    const s1 = await p.evaluate(() => { const st = __idle.state; return { play: st.playSeconds, kills: st.records.kills, gold: st.gold, heap: performance.memory.usedJSHeapSize, pm: { ...window.__pm }, nodes: document.getElementsByTagName('*').length, scene: (() => { const c = document.getElementById('scene'); return c ? `${c.width}x${c.height}` : null; })(), tab: __idle.ui.tab }; });
+    const s1 = await p.evaluate(() => { const st = __idle.state; return { play: st.playSeconds, kills: st.records.kills, gold: st.gold, heap: performance.memory.usedJSHeapSize, pm: { ...window.__pm }, nodes: document.getElementsByTagName('*').length, scene: (() => { const c = document.getElementById('scene'); return c ? `${c.width}x${c.height}` : null; })(), tab: __idle.ui.tab, quality: window.__sceneQuality?.().level ?? null }; });
     const st = [...t].sort((a, b) => a - b);
     const avg = t.reduce((a, b) => a + b, 0) / t.length;
     const d = (k) => m1[k] - m0[k];
@@ -90,7 +90,7 @@ for (const cfg of configs) {
       fxObjAvg: pm.fxN ? Math.round(pm.fxSum / pm.fxN) : 0, fxObjMax: pm.fxMax,
       simRatio: +((s1.play - s0.play) / real).toFixed(2), // secondes de combat simulées par seconde réelle
       killsPerS: +((s1.kills - s0.kills) / real).toFixed(2),
-      heapMB: Math.round(s1.heap / 1e6), nodes: s1.nodes, listeners: m1.JSEventListeners, scene: s1.scene,
+      heapMB: Math.round(s1.heap / 1e6), nodes: s1.nodes, listeners: m1.JSEventListeners, scene: s1.scene, quality: s1.quality,
     };
     console.log(cfg, name, rep, JSON.stringify(res[`${name}#${rep}`]).slice(0, 90));
     await p.evaluate(() => __idle.ui.closePanel());

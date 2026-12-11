@@ -99,6 +99,7 @@ const BOSS_AURAS = {
 };
 import { BEHAVIORS } from '../data/behaviors.js'; // v9.6.0
 const BIG_BOSS_GAP = 6; // v10.16 (A6) : px de jeu (≈ 18 px d'écran) entre un compagnon et le héros, contre un grand boss
+import { qualityK } from './scene-quality.js'; // v10.44 : qualité automatique (moins de pixels quand le jeu rame)
 import { BossFeel, critTrailAllowed, markHit, jitterOf, tintAlpha, impactOf, comboPose, fanOf, shouldGroup, KILL_SLOWMO, LOW_HP, bossHeightRatio, bossBoost, bossMinX } from './boss-feel.js'; // v10.16
 const HERO_X = BALANCE.world.heroX * WORLD_SCALE;
 // v9.5.1 : couleur de la barre de vie des monstres selon leur élément (lisible sur le décor).
@@ -378,7 +379,9 @@ export class SceneRenderer {
     shiftEffects(this.effects, 0, Number.isFinite(dy) ? dy : 0);
     // Rendu à la résolution de l'écran (k pixels par pixel de jeu) : les sprites restent nets mais
     // les personnages et le décor se déplacent pixel d'écran par pixel d'écran (mouvement fluide).
-    this.k = k;
+    // v10.44 : qualité de la scène (scene-quality.js) : la toile peut avoir moins de pixels que l'écran (cran 1 : ≈ ¾,
+    // cran 2 : ≈ ½ de la densité) ; sa taille à l'écran reste la même (ci-dessous, calculée avec k), le cadrage aussi.
+    this.k = qualityK(k, this.qualityLevel ?? 0);
     // v9.7.1 : la toile couvre tout le conteneur (plus de bande vide sous le sol) ; la dernière ligne est la terre.
     this.height = Math.max(this.height, Math.ceil(cssHeight / scale));
     this.width = Math.max(this.width, Math.ceil(cssWidth / scale));
