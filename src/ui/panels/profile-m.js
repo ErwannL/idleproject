@@ -2,6 +2,7 @@
 // Classement, Guilde, Statistiques et Paramètres. Rien ici ne change le PC : chaque panneau ne les appelle que si `isMPhone(ui)`.
 import { escapeHtml, fold } from '../common.js';
 import { mBar, mChip, mTitle } from '../mobile-kit.js';
+import { sceneQualityNow } from '../../render/scene-quality.js'; // v10.44
 
 const e = (v) => escapeHtml(v ?? '');
 export { e as esc };
@@ -57,12 +58,16 @@ export function kitify(html) {
 }
 
 // « Cet appareil » (Paramètres › Interface) : mêmes réglages et mêmes actions (device-pref via mp-pick) que sur PC, en puces et interrupteurs.
+// v10.44 : qualité de la scène (render/scene-quality.js) : le cran en cours, en phrases entières (traduites telles quelles).
+const SCENE_QUALITY_NOW = ['En ce moment : haute. Auto baisse la finesse si le combat rame.', 'En ce moment : allégée (moins de pixels pour rester fluide).', 'En ce moment : basse (encore moins de pixels pour rester fluide).'];
 export function interfaceExtraPhone(pref) {
   const chips = (name, label, items) => mpField(label, `<div class="m-chips mp-chips${items.length > 3 ? ' mp-scroll' : ''}" role="group" aria-label="${escapeHtml(label)}">${items.map(([v, l]) => mChip(l, { action: 'mp-pick', value: v, on: String(pref(name)) === String(v), attrs: `data-for="device-pref" data-key="${name}"` })).join('')}</div>`);
   const sw = (name, label, sub) => mpSwitch(label, 'device-pref', pref(name) === true, { attrs: `data-key="${name}"`, sub });
   return `${mpSec('Cet appareil')}
     ${chips('combat', 'Combat', [['simple', 'Simple'], ['full', 'Complet']])}
     ${chips('motion', 'Animations', [['auto', 'Auto'], ['reduce', 'Réduites'], ['full', 'Complètes']])}
+    ${mpField('Qualité de la scène', `<div class="m-chips mp-chips mp-scroll" role="group" aria-label="Qualité de la scène">${[['auto', 'Auto'], ['high', 'Haute'], ['medium', 'Allégée'], ['low', 'Basse']].map(([v, l]) => mChip(l, { action: 'mp-pick', value: v, on: String(pref('sceneQuality') ?? 'auto') === v, attrs: 'data-for="device-pref" data-key="sceneQuality"' })).join('')}</div>`,
+    SCENE_QUALITY_NOW[sceneQualityNow.level] ?? SCENE_QUALITY_NOW[0])}
     ${chips('uiScale', 'Taille de l\'interface', [['auto', 'Auto'], [100, '100 %'], [125, '125 %'], [150, '150 %'], [200, '200 %']])}
     ${sw('compact', 'Mode compact', 'Listes serrées')}${sw('qtyMenu', 'Quantité en un bouton', 'Essai · Améliorations')}${sw('skillGrid', 'Compétences en grille', 'Essai')}
     ${sw('bossFocus', 'Mode boss réduit', 'Essai · boutons estompés')}${sw('panelFold', 'Panneau à deux hauteurs', 'Essai · ▼ rétracte')}

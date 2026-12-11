@@ -1,0 +1,65 @@
+{
+ "latencyMedianMs": {
+  "inventory": 244,
+  "upgrades": 410,
+  "skills": 278,
+  "tree": 345,
+  "forge": 268,
+  "companions": 301,
+  "summon": 300,
+  "shop": 377,
+  "contracts": 527,
+  "daybook": 207,
+  "dungeons": 298,
+  "event": 31,
+  "looks": 242,
+  "expeditions": 179,
+  "camp": 237
+ },
+ "mem": [
+  {
+   "cycle": 0,
+   "heap": 107.9,
+   "nodes": 513,
+   "listeners": 115
+  },
+  {
+   "cycle": 1,
+   "heap": 108.8,
+   "nodes": 761,
+   "listeners": 127
+  },
+  {
+   "cycle": 2,
+   "heap": 109.8,
+   "nodes": 742,
+   "listeners": 126
+  },
+  {
+   "cycle": 3,
+   "heap": 109.8,
+   "nodes": 743,
+   "listeners": 127
+  }
+ ],
+ "errors": [],
+ "avgMs": 283,
+ "contentMedianMs": {
+  "inventory": 323,
+  "upgrades": 474,
+  "skills": 300,
+  "tree": 397,
+  "forge": 286,
+  "companions": 362,
+  "summon": 322,
+  "shop": 407,
+  "contracts": 649,
+  "daybook": 229,
+  "dungeons": 380,
+  "event": 47,
+  "looks": 263,
+  "expeditions": 196,
+  "camp": 265
+ },
+ "contentAvgMs": 327
+}

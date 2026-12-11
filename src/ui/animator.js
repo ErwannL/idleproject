@@ -5,6 +5,7 @@
 //   data-anim="pet:<sprite>"    un compagnon (petits bonds)
 //   data-anim="foe:<sprite>"    un ennemi ou un boss (pas de marche, si l'image _b existe)
 // data-scale : agrandissement entier ; data-fallen="1" : chevalier déchu (boss).
+import { afterPaint } from './after-paint.js'; // v10.44
 import { BOSSES } from '../data/enemies.js';
 import { activeHero, heroById } from '../core/heroes.js';
 import { HERO_SIZE, heroComposite, opaqueBounds, spriteCanvas } from '../render/pixel.js';
@@ -77,6 +78,8 @@ function drawHeroLikeScene(ctx, canvas, state, t, palette, equipment) {
 
 const FPS = 15;
 let last = 0;
+let visAt = 0; // v10.44
+const shown = new WeakMap(); // v10.44 : toile → affichée (mesuré après l'image)
 
 // Image du chevalier à l'instant t : respiration, cape au vent, et toutes les 6 s un moulinet d'épée.
 function heroFrame(t, phase) {
@@ -130,8 +133,12 @@ export function animateMenus(root, state, ms) {
   if (ms - last < 1000 / FPS) return;
   last = ms;
   const t = ms / 1000;
-  root.querySelectorAll('canvas[data-anim]').forEach((canvas, i) => {
-    if (!canvas.isConnected || canvas.offsetParent === null) return;
+  // v10.44 : « ce portrait est-il affiché ? » relu après l'image (lecture gratuite), au plus 2 fois par seconde. Avant :
+  // offsetParent à chaque passage, au milieu de l'image → recalcul complet des styles juste après chaque ouverture de menu.
+  const list = root.querySelectorAll('canvas[data-anim]');
+  if (ms - visAt > 500) { visAt = ms; afterPaint('anim-vis', () => { for (const c of root.querySelectorAll('canvas[data-anim]')) shown.set(c, c.isConnected && c.offsetParent !== null); }); }
+  list.forEach((canvas, i) => {
+    if (!canvas.isConnected || shown.get(canvas) === false) return;
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, canvas.width, canvas.height);

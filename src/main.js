@@ -76,7 +76,8 @@ import { createJournal, journalSummary, noteDrop, noteFused, noteRecycled } from
 import { SceneRenderer } from './render/scene.js';
 import { windowKey } from './render/frame-hold.js'; // v10.17 (A)
 import { UI } from './ui/ui.js';
-import { hasPref, setPref } from './ui/prefs.js';
+import { hasPref, setPref, pref as devicePref } from './ui/prefs.js';
+import { createQualityGovernor, fixedLevel, sceneQualityNow } from './render/scene-quality.js'; // v10.44 : qualité automatique de la scène
 import { animateMenus } from './ui/animator.js';
 import { bandHeight } from './ui/page.js'; // v10.43 : zone de la bande du téléphone (scène voilée)
 import { createGameAudio } from './audio/game-audio.js';
@@ -1888,10 +1889,11 @@ function killCoinsFx(event) {
   if (now - killFlyAt < 320 || ui.calm || document.hidden) return;
   const d = renderer.deaths?.get(event.enemyId);
   const target = document.querySelector('#topbar [data-currency="gold"]');
-  if (!d || !target?.offsetWidth) return;
   // v10.19 (7.3) : les pièces passent derrière les fenêtres : rien ne vole par-dessus une fenêtre ouverte (modale, ou panneau
   // sur téléphone, qui couvre le chemin de la scène au compteur d'or ; ex. « Niv. 32 » dans Équipement).
+  // v10.44 : ce test (sans lecture de taille) passe avant offsetWidth, qui forçait un recalcul des styles sous un menu.
   if (document.querySelector('#modal:not(.hidden)') || (ui.root.classList.contains('m-phone') && ui.root.classList.contains('panel-open'))) return;
+  if (!d || !target?.offsetWidth) return;
   killFlyAt = now;
   const r = renderer.canvas.getBoundingClientRect();
   flyTo('gold', [r.left + (d.x * r.width) / renderer.width, r.top + (d.y * r.height) / renderer.height], target, event.boss ? 8 : 2);
@@ -2031,7 +2033,8 @@ setInterval(() => {
   if (state.records.rebirths > 0) highlight('first-rebirth', 'Première Renaissance !', 'Tu repars plus fort : tes compagnons, tes talents et tes ensembles restent.');
   for (const b of activeBonds(state)) highlightBond(b); // v9.7.1 (lot 6) : liens entre compagnons
   // v9.9 (K12) : Veillée automatique après 5 minutes sans toucher (réglable dans Paramètres).
-  if (vigilAllowed(state) && !ui.sleeping && !document.hidden && performance.now() - (ui.userAt ?? 0) > 300000 && performance.now() > 300000
+  // v10.44 : vigilAllowed (matchMedia, taille de l'écran : recalcul des styles forcé) n'est évalué qu'en dernier, quand le reste est vrai.
+  if (!ui.sleeping && !document.hidden && performance.now() - (ui.userAt ?? 0) > 300000 && performance.now() > 300000 && vigilAllowed(state)
     && document.getElementById('modal').classList.contains('hidden') && !ui.tab && !navigator.webdriver && !document.querySelector('.wb-overlay, #prologue')) ui.sleepMode(true);
   // v9.9 (K8) : rencontre de route (jeu actif : fenêtre visible et une action du joueur depuis moins de 5 minutes).
   const active = !document.hidden && performance.now() - (ui.userAt ?? -1e9) < 300000 && (!navigator.webdriver || location.search.includes('road'));
@@ -2222,6 +2225,24 @@ function sceneBandClip(r) {
   return { y0: Math.floor(top - 4), y1: Math.ceil(r.groundY + 12) };
 }
 let sceneDt = 0; // v10.4 : temps à rattraper par le dessin de la scène (une image sur deux pendant une page)
+// v10.44 : qualité automatique de la scène (render/scene-quality.js). Seul l'AFFICHAGE change : la toile du combat a moins
+// de pixels quand les images/s restent sous 30 pendant 5 s en combat. tick() et la simulation n'en dépendent jamais.
+const quality = createQualityGovernor();
+let qualityToldAt = 0;
+let qualityPref = null;
+function applySceneQuality(level, auto) {
+  if ((renderer.qualityLevel ?? 0) === level) return;
+  const lower = level > (renderer.qualityLevel ?? 0);
+  renderer.qualityLevel = level;
+  sceneQualityNow.level = level;
+  renderer.frameKey = null; // la toile est refaite à la bonne densité (même taille à l'écran, même cadrage)
+  resizeScene();
+  if (auto && lower && performance.now() - qualityToldAt > 600000) { // dit au plus une fois toutes les 10 min
+    qualityToldAt = performance.now();
+    ui.toast('Scène allégée pour garder le jeu fluide (Paramètres › Interface › Qualité de la scène).', '#9fd6ff');
+  }
+}
+window.__sceneQuality = () => ({ level: renderer.qualityLevel ?? 0, auto: fixedLevel(devicePref('sceneQuality')) === null, k: renderer.k, canvas: `${renderer.canvas.width}x${renderer.canvas.height}`, changes: quality.changes }); // (outils de mesure)
 function frame(ts) {
   const gap = ts - lastFrame;
   const dt = Math.min(0.1, gap / 1000);
@@ -2280,7 +2301,20 @@ function frame(ts) {
   sceneDt = covered ? 0 : sceneDt + dt;
   // v10.43 : sous une page, au plus PAGE_SCENE_FPS dessins/s ET jamais deux images de suite : sur un téléphone lent (6 à 12 i/s),
   // le menu récupère au moins une image sur deux au lieu de partager chaque image avec le dessin du combat.
-  const sceneDue = !paged || (sceneDt >= 1 / PAGE_SCENE_FPS && !sceneDrewLast);
+  // v10.44 : l'image où le panneau va être redessiné après un geste du joueur (ouverture, achat) ne dessine pas la scène : le
+  // menu s'affiche une image plus tôt sur un téléphone lent ; la scène est dessinée à l'image suivante (temps rattrapé).
+  const panelDue = paged && ui.dirty && Boolean(ui.tab) && performance.now() - (ui.userAt ?? 0) < 400;
+  const sceneDue = !paged || (sceneDt >= 1 / PAGE_SCENE_FPS && !sceneDrewLast && !panelDue);
+  { // v10.44 : qualité de la scène, mesurée et changée en combat seulement (aucun menu ouvert, rien qui couvre la scène) :
+    // la toile n'est jamais refaite sous un menu (le cadrage du combat y est figé, voir resizeScene).
+    const inCombat = !covered && !paged && !ui.tab && !ui.sleeping && document.visibilityState === 'visible';
+    const qp = devicePref('sceneQuality') ?? 'auto';
+    if (qp !== qualityPref) { qualityPref = qp; quality.reset(); if (fixedLevel(qp) === null) quality.level = 0; } // retour en automatique : on repart de la meilleure qualité
+    const fixed = fixedLevel(qp);
+    if (fixed !== null) quality.level = fixed;
+    else { const next = quality.sample(gap, inCombat, ts); if (next !== null) quality.level = next; }
+    if (inCombat && quality.level !== (renderer.qualityLevel ?? 0)) applySceneQuality(quality.level, fixed === null);
+  }
   sceneDrewLast = false;
   if (!covered && sceneDue) { renderer.render(state, world, sceneDt); sceneDt = 0; sceneDrewLast = paged; }
   // v10.24.4 : sous un écran plein cadre, le HUD caché n'est remis à jour que 5 fois par seconde (avant : 60, une dizaine

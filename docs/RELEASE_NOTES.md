@@ -1,6 +1,17 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.43.0 — Menus plus fluides, fiches mieux cadrées
+## Ascendrya v10.44.0 — Menus plus rapides à ouvrir
+
+- **Menus plus rapides** : ouvrir un menu ne fait plus recalculer plusieurs fois tout l'écran. Sur un téléphone modeste (mesure en Chrome ralenti ×4), un menu s'affiche en environ 0,35 s au lieu de 0,53 s en moyenne (Équipement : 0,77 → 0,39 s).
+- **Qualité de la scène automatique** : si le combat rame (moins de 30 images par seconde pendant 5 s), la scène est dessinée avec moins de pixels ; elle remonte toute seule quand ça va mieux. Tu peux la choisir dans Paramètres › Interface › Qualité de la scène (Auto, Haute, Allégée, Basse).
+- **La progression continue** : rien de tout ça ne touche au combat, aux récompenses ni au gain hors ligne. Seul l'affichage change.
+
+**English** — Faster menus: opening a menu no longer makes the game recompute the whole screen several times (modest phone, Chrome slowed ×4: about 0.35 s instead of 0.53 s on average; Equipment: 0.77 → 0.39 s). Automatic scene quality: if combat stutters (under 30 frames per second for 5 s), the scene is drawn with fewer pixels and goes back up by itself; choose it in Settings › Interface › Scene quality. Your progress is never affected.
+
+**한국어** — 메뉴가 더 빨리 열려요: 메뉴를 열 때 화면 전체를 여러 번 다시 계산하지 않아요(보통 휴대폰, Chrome ×4 감속: 평균 약 0.53초 → 0.35초, 장비: 0.77초 → 0.39초). 장면 품질 자동: 전투가 끊기면(5초 동안 초당 30프레임 미만) 장면을 더 적은 픽셀로 그리고, 좋아지면 스스로 돌아와요. 설정 › 인터페이스 › 장면 품질에서 고를 수 있어요. 진행에는 전혀 영향이 없어요.
+
+<details>
+<summary>Ascendrya v10.43.0 — Menus plus fluides, fiches mieux cadrées</summary>
 
 - **Menus plus fluides** : quand un menu est ouvert, le jeu arrête de redessiner en plein ce qui est caché derrière. Sur un téléphone modeste, la fiche d'objet passe d'environ 11 à 25 images par seconde ; sur un grand écran de PC, les menus restent à 60.
 - **La progression continue** : ouvrir un menu ne ralentit jamais le combat, les récompenses ni le gain hors ligne. Seul l'affichage est allégé.
@@ -13,6 +24,8 @@
 **English** — Smoother menus: while a menu is open, the game stops fully redrawing what is hidden behind it (item sheet on a modest phone: about 11 → 25 frames per second). Your progress never stops while a menu is open. Better-fitted sheets on phones. The item sheet shows Power (damage and survival together) first, says whether an item is better overall, and only shows the gold "Equip" button when it really is. Small PC windows: the item sheet goes under the Bag, Looks names fit on 2 lines. Tall phones: bigger characters and scenery that fills the sky. World Boss: short Awakening multiplier.
 
 **한국어** — 메뉴가 더 부드러워졌어요: 메뉴를 열면 뒤에 가려진 화면을 전부 다시 그리지 않아요(보통 휴대폰의 장비 상세: 초당 약 11 → 25프레임). 메뉴를 열어도 진행은 절대 멈추지 않아요. 휴대폰에서 상세 창이 화면에 잘 맞아요. 장비 상세는 전투력(피해와 생존을 합친 값)을 먼저 보여주고, 종합적으로 더 좋은지 알려주며, 정말 더 좋을 때만 금색 "장착" 버튼이 나와요. 작은 PC 창: 장비 상세가 가방 아래로 가고, 외형 이름은 2줄로 표시돼요. 긴 휴대폰: 캐릭터가 더 커지고 배경이 하늘을 채워요. 월드 보스: 각성 배율을 짧게 표시해요.
+
+</details>
 
 <details>
 <summary>Ascendrya v10.42.0 — Plus lisible : moins de fenêtres, conseils clairs</summary>
