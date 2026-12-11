@@ -19,7 +19,12 @@ for (const tab of tabsArg.split(',')) {
   cdp.on('Tracing.dataCollected', (d) => events.push(...d.value));
   const done = new Promise((r) => cdp.once('Tracing.tracingComplete', r));
   await cdp.send('Tracing.start', { categories: 'devtools.timeline,disabled-by-default-devtools.timeline.stack', transferMode: 'ReportEvents' });
-  const ms = await p.evaluate((t) => new Promise((res) => { performance.mark('open0'); const t0 = performance.now(); __idle.ui.openTab(t); requestAnimationFrame(() => requestAnimationFrame(() => res(performance.now() - t0))); }), tab);
+  // jusqu'à l'image qui suit le premier rendu du panneau (même critère que latency.mjs « contenu affiché »)
+  const ms = await p.evaluate((t) => new Promise((res) => {
+    performance.mark('open0'); const ui = __idle.ui; const t0 = performance.now(); let n = 0; ui.userAt = t0; ui.openTab(t);
+    const f = () => { n += 1; if ((n >= 2 && (!ui.tab || (ui.lastRender >= t0 && ui.morphTab === ui.tab))) || performance.now() - t0 > 4000) requestAnimationFrame(() => res(performance.now() - t0)); else requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  }), tab);
   await p.waitForTimeout(100);
   await cdp.send('Tracing.end'); await done; cdp.removeAllListeners('Tracing.dataCollected');
   const mark = events.find((e) => e.name === 'open0');
@@ -29,7 +34,8 @@ for (const tab of tabsArg.split(',')) {
   const sum = {}; for (const e of sel) sum[e.name] = (sum[e.name] ?? 0) + e.dur / 1000;
   lines.push(`== ${cfg} ${from || 'combat'} → ${tab} : ${Math.round(ms)} ms ==`);
   lines.push(`totaux (ms) : ${Object.entries(sum).map(([k, v]) => `${k} ${Math.round(v)}`).join(' · ')}`);
-  for (const e of sel.filter((x) => x.name === 'UpdateLayoutTree' || x.name === 'Layout').sort((a, b) => a.ts - b.ts)) {
+  for (const e of sel.filter((x) => x.name === 'UpdateLayoutTree' || x.name === 'Layout' || ((x.name === 'FunctionCall' || x.name === 'ParseHTML') && x.dur > 8000)).sort((a, b) => a.ts - b.ts)) {
+    if (e.name === 'FunctionCall' || e.name === 'ParseHTML') { const d = e.args?.data ?? e.args?.beginData ?? {}; lines.push(`${String(Math.round((e.ts - t0) / 1000)).padStart(5)} ms  ${e.name.padEnd(16)} ${String(Math.round(e.dur / 1000)).padStart(4)} ms  ${d.functionName ?? ''}@${(d.url ?? '').split('/').pop()}:${d.lineNumber ?? ''}`); continue; }
     const st = e.args?.beginData?.stackTrace ?? e.args?.data?.stackTrace ?? [];
     const who = st.slice(0, 3).map((f) => `${f.functionName || '(anon)'}@${(f.url || '').split('/').pop()}:${f.lineNumber + 1}`).join(' < ');
     const n = e.args?.elementCount ?? e.args?.beginData?.dirtyObjects ?? '';

@@ -222,13 +222,13 @@ function placeTop(root) {
 // panel-open…) : 2 recalculs complets forcés par ouverture, et autant à chaque rendu du panneau. Elles ne sont faites tout
 // de suite que la première fois pour une forme d'écran donnée (taille et classes de #app) ; ensuite les valeurs déjà posées
 // restent justes, et elles sont seulement vérifiées après l'image (lecture gratuite, réécrites si elles ont changé).
-const placedShapes = new Set();
+const placedShapes = new Map(); // forme → instant de la dernière mesure
 function measurePage(root, ui) {
   if (!root.classList.contains('page-ui')) return;
   placePage(root);
   placeTop(root);
   const box = ui?.rootBox?.();
-  if (box) { if (placedShapes.size > 40) placedShapes.clear(); placedShapes.add(`${box.w}x${box.h}|${root.className}`); }
+  if (box) { if (placedShapes.size > 40) placedShapes.clear(); placedShapes.set(`${box.w}x${box.h}|${root.className}`, performance.now()); }
 }
 
 // Appelée par ui.js à chaque ouverture, fermeture, changement de disposition et rendu de panneau.
@@ -243,8 +243,9 @@ export function syncPage(ui) {
     ensureMini(root);
     if (!raf) { miniVis.on = true; miniVis.at = 0; } // v10.44 : page qui (ré)ouvre : la vignette est redessinée tout de suite
     const box = ui.rootBox?.();
-    if (!box || !placedShapes.has(`${box.w}x${box.h}|${root.className}`)) measurePage(root, ui);
-    else afterPaint('page-place', () => measurePage(root, ui));
+    const at = box ? placedShapes.get(`${box.w}x${box.h}|${root.className}`) : undefined;
+    if (at === undefined) measurePage(root, ui);
+    else if (performance.now() - at > 10000) afterPaint('page-place', () => measurePage(root, ui)); // vérification lente (10 s)
     if (!raf) raf = requestAnimationFrame(copyFrame);
   } else if (raf) { cancelAnimationFrame(raf); raf = 0; }
   return on;

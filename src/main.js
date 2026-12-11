@@ -2031,7 +2031,8 @@ setInterval(() => {
   if (state.records.rebirths > 0) highlight('first-rebirth', 'Première Renaissance !', 'Tu repars plus fort : tes compagnons, tes talents et tes ensembles restent.');
   for (const b of activeBonds(state)) highlightBond(b); // v9.7.1 (lot 6) : liens entre compagnons
   // v9.9 (K12) : Veillée automatique après 5 minutes sans toucher (réglable dans Paramètres).
-  if (vigilAllowed(state) && !ui.sleeping && !document.hidden && performance.now() - (ui.userAt ?? 0) > 300000 && performance.now() > 300000
+  // v10.44 : vigilAllowed (matchMedia, taille de l'écran : recalcul des styles forcé) n'est évalué qu'en dernier, quand le reste est vrai.
+  if (!ui.sleeping && !document.hidden && performance.now() - (ui.userAt ?? 0) > 300000 && performance.now() > 300000 && vigilAllowed(state)
     && document.getElementById('modal').classList.contains('hidden') && !ui.tab && !navigator.webdriver && !document.querySelector('.wb-overlay, #prologue')) ui.sleepMode(true);
   // v9.9 (K8) : rencontre de route (jeu actif : fenêtre visible et une action du joueur depuis moins de 5 minutes).
   const active = !document.hidden && performance.now() - (ui.userAt ?? -1e9) < 300000 && (!navigator.webdriver || location.search.includes('road'));

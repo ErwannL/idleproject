@@ -716,12 +716,16 @@ export class UI {
     if (!on) return;
     // v10.44 : bornes des fiches mesurées tout de suite la première fois seulement ; ensuite après l'image (la mise en page
     // est faite, la lecture est gratuite). Avant : 2 recalculs forcés au début de chaque ouverture de menu (≈ 35 ms ×4).
-    if (this.sheetBoundsDone) afterPaint('sheet-bounds', () => this.measureSheetBounds());
-    else this.measureSheetBounds();
+    // Même forme d'écran (taille, classes de #app et du panneau) déjà mesurée il y a moins de 10 s : rien à refaire.
+    const shape = `${this.rootBox().w}x${this.rootBox().h}|${this.root.className}|${this.$('panel')?.className ?? ''}`;
+    if (this.sheetBoundsDone && this.sheetShapes?.get(shape) > performance.now() - 10000) return;
+    if (this.sheetBoundsDone) afterPaint('sheet-bounds', () => this.measureSheetBounds(shape));
+    else this.measureSheetBounds(shape);
   }
 
-  measureSheetBounds() {
+  measureSheetBounds(shape = null) {
     if (!this.root.classList.contains('m-phone')) return;
+    if (shape) { const m = (this.sheetShapes ??= new Map()); if (m.size > 60) m.clear(); m.set(shape, performance.now()); }
     const panel = this.$('panel');
     const shown = panel && !panel.classList.contains('hidden');
     const top = shown ? parseFloat(getComputedStyle(panel).top) || 0 : 0; // `top` calculé : insensible à l'animation d'ouverture
@@ -883,7 +887,7 @@ export class UI {
       <img class="px" src="${icon(SUB_ICONS[t])}" data-icon="${SUB_ICONS[t]}" alt=""><span class="sub-long">${SUB_LABELS[t]}</span><span class="sub-short">${SUB_SHORT[t] ?? SUB_LABELS[t]}</span>${badge}</button>`;
     }).join('') + locked.map((t) => `<button class="subtab locked" data-action="locked-tab" data-value="${t}" title="${escapeHtml(this.lockReason(t))}">
       <img class="px" src="${icon(SUB_ICONS[t])}" data-icon="${SUB_ICONS[t]}" alt=""><span class="sub-long">🔒 ${SUB_LABELS[t]}</span><span class="sub-short">🔒 ${SUB_SHORT[t] ?? SUB_LABELS[t]}</span></button>`).join('') + next;
-    uiFx.syncIcons(this.root); // v9.2.6
+    afterPaint('sync-icons', () => uiFx.syncIcons(this.root)); // v9.2.6 (v10.44 : après l'image, voir ui-vfx.js)
     // v10.13.2 : téléphone — jusqu'à 5 onglets se partagent la largeur ; un nom trop long prend sa forme courte (jamais coupé au bord).
     if (this.root.classList.contains('m-phone')) {
       const all = [...el.querySelectorAll('.subtab')];
@@ -893,35 +897,55 @@ export class UI {
       const host = el.parentElement;
       if (!host.querySelector(':scope > .sub-arrow')) host.insertAdjacentHTML('beforeend', '<i class="sub-arrow l" aria-hidden="true">‹</i><i class="sub-arrow r" aria-hidden="true">›</i>');
       const arrows = host.querySelectorAll(':scope > .sub-arrow');
-      const edge = () => {
+      const [l, r] = arrows;
+      const edgeKey = () => `${key}|${this.rootBox().w}`;
+      const putEdge = (e) => {
+        l.style.top = e.top; r.style.top = e.top; l.style.left = e.left; r.style.left = e.right;
+        l.hidden = e.lh; r.hidden = e.rh;
+        el.classList.toggle('sub-more-l', !e.lh); el.classList.toggle('sub-more-r', !e.rh);
+      };
+      const edge = (store = true) => {
         const many = el.classList.contains('m-many') && el.scrollWidth > el.clientWidth + 4;
-        const [l, r] = arrows;
-        const top = `${el.offsetTop + el.offsetHeight / 2}px`;
-        l.style.top = top; r.style.top = top; l.style.left = `${el.offsetLeft}px`; r.style.left = `${el.offsetLeft + el.offsetWidth - 26}px`;
-        l.hidden = !many || el.scrollLeft <= 4; r.hidden = !many || el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
-        el.classList.toggle('sub-more-l', !l.hidden); el.classList.toggle('sub-more-r', !r.hidden);
+        const e = { top: `${el.offsetTop + el.offsetHeight / 2}px`, left: `${el.offsetLeft}px`, right: `${el.offsetLeft + el.offsetWidth - 26}px`,
+          lh: !many || el.scrollLeft <= 4, rh: !many || el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 };
+        putEdge(e);
+        if (store === true && el.clientWidth > 0) { const m = (this.subtabEdge ??= new Map()); if (m.size > 200) m.clear(); m.set(edgeKey(), e); } // v10.44 : pas pendant un défilement du joueur
       };
-      el.onscroll = edge; edge(); requestAnimationFrame(edge); setTimeout(edge, 400);
       for (const b of el.querySelectorAll('.subtab.locked span')) b.textContent = b.textContent.replace(/^🔒\s*/, ''); // le cadenas passe en pastille (CSS) : il ne mange plus la largeur du nom
+      // v10.44 : les noms courts (use-short) déjà trouvés pour cette rangée et cette largeur sont reposés sans mesurer ; la
+      // mesure (lectures de taille) est faite d'abord toutes ensemble, puis les écritures, et refaite après l'image.
+      const memoKey = `${key}|${this.rootBox().w}`;
+      const memo = (this.subtabFit ??= new Map());
       const fit = () => {
-        for (const b of all) {
-          const long = b.querySelector('.sub-long');
-          if (long && b.clientWidth > 0 && long.scrollWidth > b.clientWidth - 4) b.classList.add('use-short');
-        }
+        const wide = all.map((b) => { const long = b.querySelector('.sub-long'); return Boolean(long && b.clientWidth > 0 && long.scrollWidth > b.clientWidth - 4); });
+        all.forEach((b, i) => { if (wide[i]) b.classList.add('use-short'); });
+        if (all.every((b) => b.isConnected) && all.some((b) => b.clientWidth > 0)) { if (memo.size > 120) memo.clear(); memo.set(memoKey, all.map((b) => b.classList.contains('use-short'))); }
       };
-      fit();
-      requestAnimationFrame(fit); setTimeout(fit, 350); // le panneau peut encore s'ouvrir (largeur nulle) au premier passage
+      const known = memo.get(memoKey);
+      if (known && known.length === all.length) all.forEach((b, i) => { if (known[i]) b.classList.add('use-short'); });
+      else fit();
+      el.onscroll = () => edge(false);
+      // (la position de défilement est reposée plus bas : les flèches sont reprises après, voir `center`)
+      this.subtabEdgeFn = () => { const e = this.subtabEdge?.get(edgeKey()); if (e) putEdge(e); else edge(); };
+      afterPaint('subtabs-fit', () => { fit(); edge(); }); setTimeout(() => { fit(); edge(); }, 400); // le panneau peut encore s'ouvrir (largeur nulle) au premier passage
     }
     // v10.12 : sur téléphone la rangée défile : l'onglet choisi reste visible.
     // v10.18 (3.1) : mesuré à l'écran (offsetLeft partait du panneau, pas de la rangée), et repris quand le panneau a sa largeur.
     const act = el.querySelector('.subtab.active');
     const center = () => {
-      if (!act?.isConnected || el.scrollWidth <= el.clientWidth) return;
+      if (!act?.isConnected) return;
+      if (el.scrollWidth <= el.clientWidth) { if (el.clientWidth > 0) { (this.subtabScroll ??= new Map()).set(`${key}|${this.rootBox().w}`, el.scrollLeft); this.subtabScrollSet = el.scrollLeft; } return; } // v10.44 : « rien à centrer » aussi retenu
       const er = el.getBoundingClientRect(), ar = act.getBoundingClientRect();
       el.scrollLeft = Math.max(0, el.scrollLeft + (ar.left - er.left) - (er.width - ar.width) / 2);
+      (this.subtabScroll ??= new Map()).set(`${key}|${this.rootBox().w}`, el.scrollLeft); this.subtabScrollSet = el.scrollLeft;
     };
-    center();
-    if (act) { requestAnimationFrame(center); setTimeout(center, 350); }
+    // v10.44 : position déjà connue pour cette rangée et cette largeur → reposée sans mesurer, vérifiée après l'image.
+    const knownScroll = this.subtabScroll?.get(`${key}|${this.rootBox().w}`);
+    if (knownScroll == null) center();
+    else if (knownScroll !== this.subtabScrollSet) el.scrollLeft = knownScroll; // (écrire scrollLeft force une mise en page : seulement s'il change)
+    this.subtabScrollSet = knownScroll ?? null;
+    if (this.root.classList.contains('m-phone')) { this.subtabEdgeFn?.(); this.subtabEdgeFn = null; }
+    if (act) { afterPaint('subtabs-center', center); setTimeout(center, 350); }
   }
 
   // Aucun onglet ouvert par défaut : un clic ouvre l'onglet, un second clic le referme.
@@ -1024,7 +1048,7 @@ export class UI {
     });
     this.renderSubtabs();
     this.root.querySelectorAll('[data-open]').forEach((b) => b.classList.toggle('active', b.dataset.open === tab));
-    uiFx.syncIcons(this.root); // v9.2.6 : l'icône du menu choisi s'anime
+    afterPaint('sync-icons', () => uiFx.syncIcons(this.root)); // v9.2.6 : l'icône du menu choisi s'anime (v10.44 : après l'image)
     this.lastHud.tabs = null;
     this.updatePanelLow();
     syncPage(this); // v10.4 : Équipement, Forge… en page plein écran
@@ -1092,7 +1116,7 @@ export class UI {
     this.root.classList.remove('panel-open');
     this.updatePanelLow();
     this.root.querySelectorAll('#tabs button, [data-open]').forEach((b) => { b.classList.remove('active'); b.removeAttribute('aria-current'); });
-    uiFx.syncIcons(this.root); // v9.2.6
+    afterPaint('sync-icons', () => uiFx.syncIcons(this.root)); // v9.2.6 (v10.44 : après l'image)
     this.lastHud.tabs = null;
   }
 
@@ -2241,8 +2265,11 @@ export class UI {
       const t = performance.now();
       if (t - (this._hpFitAt ?? 0) > 1000) {
         this._hpFitAt = t;
-        const chip = this.$('hp-chip');
-        if (chip?.isConnected && chip.clientWidth) { chip.classList.remove('hp-short'); if (chip.scrollWidth > chip.clientWidth + 1) chip.classList.add('hp-short'); }
+        // v10.44 : mesuré après l'image (avant : au milieu de l'image, juste après les compteurs réécrits → recalcul forcé chaque seconde)
+        afterPaint('hp-fit', () => {
+          const chip = this.$('hp-chip');
+          if (chip?.isConnected && chip.clientWidth) { const short = chip.classList.contains('hp-short'); if (short) chip.classList.remove('hp-short'); const over = chip.scrollWidth > chip.clientWidth + 1; if (over || short) chip.classList.toggle('hp-short', over); }
+        });
       }
     }
     { const hf = this.$('hp-fill'); if (hf) { const w = `${Math.round(Math.max(0, Math.min(1, world.hero.hp / Math.max(1, stats.maxHp))) * 1000) / 10}%`; if (hf.style.width !== w) hf.style.width = w; } } // v10.13 : barre de PV de la console
@@ -3535,7 +3562,9 @@ export class UI {
     const body = this.$('panel-body');
     this.lastRender = performance.now();
     const pageOn = syncPage(this); // v10.4 : en page, pas de bannière (la scène voilée fait le fond)
-    const scroll = body.scrollTop;
+    // v10.44 : lu seulement s'il sert (même onglet redessiné). En changeant d'onglet, la position vient de pendingScroll : la
+    // lire ici forçait un recalcul complet des styles de l'ANCIEN contenu, remplacé juste après (≈ 30–50 ms sur téléphone modeste).
+    const scroll = this.pendingScroll == null ? body.scrollTop : 0;
     // v10.35 : en changeant d'onglet, les zones défilantes internes repartent en haut. Avant, elles étaient retrouvées
     // par leur classe (.m-frame, la même pour tous les écrans) : après avoir descendu la Boutique, Objectifs s'ouvrait
     // tout en bas, ses onglets cachés sous le titre (Objectifs, Statistiques, Donjons, Collections…).
