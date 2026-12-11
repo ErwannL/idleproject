@@ -131,6 +131,7 @@ test('A-2 : PC de moins de 1100 px, la fiche d\'objet passe sous le personnage e
   assert.doesNotMatch(block, /\.m-phone[^)]/, 'rien pour le téléphone');
   const ui = read('src/ui/ui.js');
   assert.match(ui, /case 'select-item': this\.deskDetPending = true;/);
+  assert.match(ui, /if \(this\.deskDetPending\) \{ this\.deskDetPending = false; showDeskDetails\(this\.root\); \}/, 'appelé après le rendu');
   assert.match(ui, /function showDeskDetails\(root\) \{\n\s*if \(!root \|\| root\.classList\?\.contains\('m-phone'\) \|\| window\.innerWidth >= 1100\) return;/);
 });
 

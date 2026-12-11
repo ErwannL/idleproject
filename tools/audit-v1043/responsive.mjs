@@ -2,8 +2,9 @@
 // textes qui se chevauchent, cibles trop petites). Usage : node responsive.mjs <label> <WxH,...> [écrans]
 import { start, page, closeAll, REPO, OUT } from './common.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-const label = process.argv[2] ?? 'avant';
-const sizes = (process.argv[3] ?? '360x640,390x844').split(',');
+// v10.43 : étiquette et formats nettoyés (ils servent de noms de dossiers sous OUT).
+const label = (process.argv[2] ?? 'avant').replace(/[^\w.-]/g, '_').replace(/^\.+/, '_');
+const sizes = (process.argv[3] ?? '360x640,390x844').split(',').filter((s) => /^\d+x\d+$/.test(s));
 const only = process.argv[4]?.split(',');
 const save = readFileSync(`${REPO}/tests/fixtures/endgame.json`, 'utf8');
 const click = (sel) => (p) => p.evaluate((s) => { const b = [...document.querySelectorAll(s)].find((e) => e.offsetParent !== null); if (b) { b.click(); return true; } return false; }, sel);
