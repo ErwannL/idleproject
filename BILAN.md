@@ -37,13 +37,22 @@ Ce qui change (téléphone et PC, même calcul) :
 
 ## Partie D : écran de combat sur téléphone
 
-Trois maquettes préparées en captures (`docs/captures-v1043/maquette-*`), **rien de livré** : c'est un choix artistique qui attend ta décision.
+Trois maquettes en captures (`docs/captures-v1043/maquette-*`, planches `maquettes-412x915-planche.png` et `maquettes-360x640-planche.png`).
+Elles sont faites en modifiant le jeu à la volée dans le navigateur ; **rien n'est livré** : c'est un choix artistique qui attend ta décision.
+
+- **a) Personnages plus grands** (zoom ×1,25, arrondi à ×1,2 par l'échelle nette) : le combat se lit mieux, mais le ciel reste vide.
+- **b) Quête et Boosts dans le ciel** : le ciel sert, la console du bas rétrécit, mais des boutons couvrent la scène et, en 360 × 640, la quête tombe sur « Moment fort ».
+- **c) Décor agrandi** (montagnes, arbres, château ×1,7) : le ciel se remplit sans rien cacher. Dans la maquette l'agrandissement n'est pas entier, d'où des pixels inégaux ; la vraie version demanderait ×2 ou des calques plus hauts.
+- En 360 × 640 le ciel n'est pas vide : le problème concerne les téléphones hauts (390 × 844, 412 × 915).
+
+Ma recommandation : **c + a, seulement sur les téléphones hauts** (décor ×2 et personnages ×1,25 si l'écran fait plus de 800 px de haut), et rien sur les écrans courts. b fait de la scène un panneau de boutons.
 
 ## Tests
 
 - Nouveau : `tests/v1043-cadrage.test.js` (version, Puissance ⇔ verdict sur 3 × 60 objets, phrase « au total », bouton doré, règles PC étroit, Android, anglais et coréen).
 - Tests sans navigateur : **1 604 réussis, 0 échec** (1 ignoré, déjà ignoré sur `main`).
-- Tests navigateur (22 fichiers Playwright, 2 en parallèle) : voir la PR.
+- Tests navigateur (22 fichiers Playwright, 2 en parallèle) : **119 réussis, 1 échec** (`v1041-cartes-badges`, 1366 × 768 : 9 cartes vues sur 11, à cause de la lenteur du conteneur). Relancé seul, il réussit, aussi sur l'état d'avant. 1 ignoré (déjà ignoré sur `main`).
+- PC 1366 × 768 et 1920 × 1080 : captures Équipement et Apparences avant et après identiques (`docs/captures-v1043/pc-*`). Seul le contenu change : objets du sac tirés au hasard, animations.
 - Aucune erreur JavaScript dans les captures.
 
 ## Sauvegardes
