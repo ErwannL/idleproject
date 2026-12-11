@@ -312,7 +312,9 @@ test('Kalyos : compte du jeu effacé sans que Kalyos ait retiré le lien -> la c
   const { db, fake, base, logs } = await setup(t);
   const p = fake.addPlayer({ username: 'Ghost', email: 'ghost@example.com', password: 'mdpkalyos99' });
   assert.equal((await call(base, 'POST', '/api/login', { pseudo: 'Ghost', password: 'mdpkalyos99' })).status, 200);
-  assert.ok(local(db, "Ghost"));
+  assert.ok(local(db, 'Ghost'));
+  // Un autre compte créé ensuite : le compte recréé n'aura pas le même identifiant (sinon l'ancien lien resterait valable).
+  db.prepare("INSERT INTO accounts (pseudo, password_hash, created_at) VALUES ('Filler', '', 0)").run();
   // Effacement côté jeu seulement (ex. player-deleted reçu, puis échec de la suppression chez Kalyos).
   const del = await call(base, 'POST', '/api/internal/kalyos/player-deleted', { playerId: p.id }, FAKE_SECRET);
   assert.equal(del.status, 200);
