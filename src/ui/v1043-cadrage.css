@@ -38,3 +38,56 @@
       (texte sur une ligne, débordement visible, cadre limité à 52 % de la largeur). Le texte passe sur 2 lignes dans le cadre. */
 #app#app#app#app#app#app#app#app.m-phone #combat-console #env-chip { height: auto !important; min-height: 30px; max-width: 60% !important; padding-top: 3px; padding-bottom: 3px; overflow: hidden !important; }
 #app#app#app#app#app#app#app#app.m-phone #combat-console #env-chip, #app#app#app#app#app#app#app#app.m-phone #combat-console #env-chip span { white-space: normal !important; overflow-wrap: anywhere; line-height: 1.15; overflow: hidden !important; }
+
+/* 7. PC de moins de 1100 px de large (1024 × 600, fenêtre réduite, 700 × 900) : la fiche d'objet était serrée dans une 3e colonne
+      (« Amél / Refor / Équip » tronqués, « Réserve » qui chevauchait son voisin). Elle passe SOUS le personnage et le Sac, sur toute
+      la largeur ; le cadre défile. Au-dessus de 1100 px, rien ne change. */
+@media (max-width: 1099px) {
+  #app#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .m-frame.de > .de-cols {
+    grid-template-columns: minmax(190px, .8fr) minmax(0, 1.2fr) !important; grid-template-rows: max-content max-content !important; grid-auto-rows: max-content !important;
+    overflow-y: auto !important; overflow-x: hidden; align-content: start; gap: 10px !important; scrollbar-width: thin; }
+  #app#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .m-frame.de > .de-cols > .de-who { grid-column: 1 !important; grid-row: 1 !important; height: auto !important; min-height: min-content !important; max-height: none !important; }
+  #app#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .m-frame.de > .de-cols > .de-bag { grid-column: 2 !important; grid-row: 1 !important; min-height: 380px; }
+  #app#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .m-frame.de > .de-cols > .de-det { grid-column: 1 / -1 !important; grid-row: 2 !important; height: 360px; }
+  #app#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .m-frame.de .de-bag .m-grid { grid-template-columns: repeat(auto-fill, 56px) !important; gap: 10px 6px !important; }
+  #app#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .m-frame.de .de-bag .m-tile.s64 { --m-s: 56px; }
+  /* en-tête du Sac : « Sac » et « Réserve » sur leur propre ligne, tri et filtre dessous, jamais l'un sur l'autre */
+  #app#app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .m-frame.de .de-bag :is(.em-bag-tabs, .de-baghead) { flex-wrap: wrap; row-gap: 6px; }
+}
+
+/* 8. Apparences, PC de moins de 1100 px (1024 × 600, 768 × 1024, 700 × 900) : 5 colonnes de 45 px forcées, les noms
+      (« Chevalier de fortune », « Sorcière Morgaline ») se chevauchaient. Colonnes d'au moins 64 px, nom sur 2 lignes au plus. */
+@media (max-width: 1099px) {
+  #app#app#app:not(.m-phone) #panel .d-looks .d-cols2 .m-grid { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)) !important; gap: 12px 6px !important; }
+  #app#app#app:not(.m-phone) #panel .d-looks .d-look-main { min-width: 0; }
+  #app#app#app:not(.m-phone) #panel .d-looks .d-look-main :is(b, strong, h3) { font-size: clamp(14px, 2vw, 24px); overflow-wrap: normal; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  #app#app#app:not(.m-phone) #panel .d-looks .m-tilewrap { min-width: 0; }
+  #app#app#app:not(.m-phone) #panel .d-looks .m-tilewrap > small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    max-width: 100%; font-size: 12px; line-height: 1.15; text-align: center; overflow-wrap: normal; word-break: normal; hyphens: none; white-space: normal; }
+}
+@media (max-width: 900px) {
+  #app#app#app:not(.m-phone) #panel .d-looks .d-look-head { flex-wrap: wrap; justify-content: center; gap: 6px 10px; }
+  #app#app#app:not(.m-phone) #panel .d-looks .d-look-head .d-look-main { flex: 1 1 110px; text-align: center; }
+}
+
+/* 9. Fenêtre PC étroite (700 × 900) : le titre « Compagnons » était coupé (« Compagnot ») et les boutons « + Enregistrer »
+      débordaient de leur case. Titre à taille souple (clamp), et sous 120 px par bouton il ne reste que « + » (le titre
+      du bouton garde « Enregistrer l'équipe »). */
+@container mframe (max-width: 700px) {
+  #app#app#app:not(.m-phone) .m-frame > .m-title .m-title-in b { font-size: clamp(16px, 5.4cqi, 25px) !important; }
+}
+#app#app#app:not(.m-phone) .dc-frame .dc-presets { container-type: inline-size; }
+@container (max-width: 380px) {
+  #app#app#app:not(.m-phone) .dc-frame .dc-presets button.dc-save span { font-size: 0 !important; }
+  #app#app#app:not(.m-phone) .dc-frame .dc-presets button.dc-save span::before { content: '+'; font-size: 22px; font-weight: 900; }
+}
+
+/* 10. Tablette et PC étroit (moins de 1100 px) : dans la rangée de l'équipe, la pastille « ! » d'un portrait (−8 px hors du
+       cadre) mordait sur le portrait voisin. Elle se range dans le coin, à l'intérieur du portrait. */
+@media (max-width: 1099px) {
+  #app#app#app:not(.m-phone) .dc-frame .dc-u-btn > .dc-bang { top: 2px !important; right: 2px !important; min-width: 18px; height: 18px; font-size: 11px; line-height: 14px; }
+}
+
+/* 11. Fiche d'objet (D-2) : la phrase qui tranche quand Dégâts/s et Survie vont en sens contraire (« Plus solide, moins de
+       dégâts : meilleur au total. »), juste au-dessus des lignes, compacte, PC et téléphone. */
+#app .em-verdict.em-mixed { margin: 2px 0 6px; font-size: 14px; font-weight: 800; line-height: 1.2; text-align: left; }

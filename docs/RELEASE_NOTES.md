@@ -1,6 +1,20 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.42.0 — Plus lisible : moins de fenêtres, conseils clairs
+## Ascendrya v10.43.0 — Menus plus fluides, fiches mieux cadrées
+
+- **Menus plus fluides** : quand un menu est ouvert, le jeu arrête de redessiner en plein ce qui est caché derrière. Sur un téléphone modeste, la fiche d'objet passe d'environ 11 à 25 images par seconde ; sur un grand écran de PC, les menus restent à 60.
+- **La progression continue** : ouvrir un menu ne ralentit jamais le combat, les récompenses ni le gain hors ligne. Seul l'affichage est allégé.
+- **Fiches mieux cadrées sur téléphone** : la fiche d'objet ne passe plus sur les onglets, un seul titre à la fois, « Froid mordant » tient dans son cadre, le ✕ du Bastion ne cache plus « Ouvriers », et les petits écrans (360×640) gagnent de la place.
+- **Fiche d'objet claire** : la Puissance (dégâts et survie ensemble) vient en premier. Si un objet donne plus de vie mais moins de dégâts, une phrase dit s'il est meilleur au total. Le bouton doré « Équiper » n'apparaît que s'il l'est vraiment.
+- **Petit écran de PC (1024×600, fenêtre réduite)** : la fiche d'objet passe sous le Sac, ses boutons ne sont plus coupés ; Apparences écrit les noms sur 2 lignes ; « Compagnons » tient dans son titre.
+- **World Boss** : le multiplicateur d'Éveil s'écrit en court (×1,9×10⁶⁴) au lieu d'un nombre sans fin.
+
+**English** — Smoother menus: while a menu is open, the game stops fully redrawing what is hidden behind it (item sheet on a modest phone: about 11 → 25 frames per second). Your progress never stops while a menu is open. Better-fitted sheets on phones. The item sheet shows Power (damage and survival together) first, says whether an item is better overall, and only shows the gold "Equip" button when it really is. Small PC windows: the item sheet goes under the Bag, Looks names fit on 2 lines. World Boss: short Awakening multiplier.
+
+**한국어** — 메뉴가 더 부드러워졌어요: 메뉴를 열면 뒤에 가려진 화면을 전부 다시 그리지 않아요(보통 휴대폰의 장비 상세: 초당 약 11 → 25프레임). 메뉴를 열어도 진행은 절대 멈추지 않아요. 휴대폰에서 상세 창이 화면에 잘 맞아요. 장비 상세는 전투력(피해와 생존을 합친 값)을 먼저 보여주고, 종합적으로 더 좋은지 알려주며, 정말 더 좋을 때만 금색 "장착" 버튼이 나와요. 작은 PC 창: 장비 상세가 가방 아래로 가고, 외형 이름은 2줄로 표시돼요. 월드 보스: 각성 배율을 짧게 표시해요.
+
+<details>
+<summary>Ascendrya v10.42.0 — Plus lisible : moins de fenêtres, conseils clairs</summary>
 
 - **Récompenses** : « Tout récupérer » montre une petite notification dans le coin (3 au plus) ; une vraie fenêtre seulement pour un nouveau héros ou compagnon, un objet Légendaire ou mieux, un nouveau monde ou un palier de piste. Une partie neuve de 12 min passe de 27 fenêtres à 3.
 - **Boss trop fort** : après 2 défaites contre le même boss, le Sceau donne un seul conseil chiffré (« Monte Dégâts de 5 niveaux : +18 % » ou « Farme l'étape 2-19 pendant 3 min ») ; « Retenter » revient quand le conseil est suivi ou après 3 min.
@@ -11,6 +25,8 @@
 - **Armes Mythiques, Astrales et Ascendantes** : chacune son effet (traînée, aura, éclat au critique).
 - **Petit téléphone (360×640)** : Compagnons et Invocation tiennent à l'écran (boutons visibles, plus de chevauchement).
 - **Outil de mesure** : `tools/sim-audit.mjs` simule 3 profils de joueurs sur 180 jours (aucun chiffre du jeu n'a changé).
+
+</details>
 
 <details>
 <summary>Ascendrya v10.41.0 — Corrections du test d'un débutant</summary>

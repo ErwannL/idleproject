@@ -1140,7 +1140,7 @@ export class UI {
       case 'upgrade-cat': local(() => { v.upgradeCat = value; }); break;
       case 'inv-tab': if (value === 'stash') markInvUsed(this.state, 'stash'); local(() => { v.invTab = value; }); break;
       case 'craft-tier': local(() => { v.craftTier = value; }); break;
-      case 'select-item': local(() => { v.selectedItemId = id; v.sheetOpen = 'item'; v.eqSlot = null; v.eqChange = false; v.eqQuick = null; v.itemTab = null; v.itemMore = null; v.itemPop = el.closest('.eq-bag-grid') ? id : null; }); break; // v10.3 (8) ; v10.6 (4) : fenêtre de l'objet à côté de lui
+      case 'select-item': this.deskDetPending = true; local(() => { v.selectedItemId = id; v.sheetOpen = 'item'; v.eqSlot = null; v.eqChange = false; v.eqQuick = null; v.itemTab = null; v.itemMore = null; v.itemPop = el.closest('.eq-bag-grid') ? id : null; }); break; // v10.3 (8) ; v10.6 (4) : fenêtre de l'objet à côté de lui
       case 'find-better': this.findBetter(value); break; // v10.13 (§ 2) : « Trouver mieux » d'un objet dépassé
       case 'open-better': this.openBetterItem(); break; // v10.9 (7 ter)
       case 'item-pop-close': local(() => { v.itemPop = null; }); break;
@@ -3607,6 +3607,7 @@ export class UI {
     uiFx.decorate(body, this.tab); // v9.2.6 : auras, cadres et reflets des fiches, fond de la Tour
     this.phoneAction(body);
     if (this.itemDockPending) { this.itemDockPending = false; showItemDock(this.root); } // v10.36 : fiche d'objet téléphone, onglets en vue
+    if (this.deskDetPending) { this.deskDetPending = false; showDeskDetails(this.root); } // v10.43 : PC < 1100 px, la fiche passe sous le Sac
     this.lastHud.extra = panel.extra ? panel.extra(this, state) : '';
     this.$('panel-extra').innerHTML = this.lastHud.extra;
     this.lastHud.live = this.liveKey(state);
@@ -4398,6 +4399,17 @@ const CHIP_ROWS = '.m-chips, .mp-chips, .m-tabs, .m-modes, .sc-chips, .eq-tabs, 
 
 // v10.36 : téléphone, fiche « Détails de l'équipement » (toute la fiche défile) : après Améliorer / Reforger / Changer,
 // la fiche remonte juste assez pour montrer les onglets et le haut du panneau (sinon le changement se faisait sous le bas de l'écran).
+// v10.43 (A-2) : PC de moins de 1100 px de large, la fiche d'objet est SOUS le personnage et le Sac (v1043-cadrage.css, n° 7).
+// Quand on touche un objet, le cadre défile jusqu'à elle si elle est hors de vue (une seule lecture de taille, après le rendu).
+function showDeskDetails(root) {
+  if (!root || root.classList?.contains('m-phone') || window.innerWidth >= 1100) return;
+  const cols = root.querySelector('#panel .m-frame.de > .de-cols');
+  const det = cols?.querySelector(':scope > .de-det');
+  if (!det || cols.scrollHeight <= cols.clientHeight) return;
+  const c = cols.getBoundingClientRect(), d = det.getBoundingClientRect();
+  if (d.top > c.bottom - 120 || d.top < c.top) cols.scrollTo({ top: cols.scrollTop + d.top - c.top - 6, behavior: 'smooth' });
+}
+
 function showItemDock(root) {
   if (!root?.classList?.contains('m-phone')) return;
   const body = root.querySelector('#eq-sheet > .m-sheet-body');
