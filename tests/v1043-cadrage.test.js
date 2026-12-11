@@ -133,6 +133,7 @@ test('A-2 : PC de moins de 1100 px, la fiche d\'objet passe sous le personnage e
   assert.doesNotMatch(block, /\.m-phone[^)]/, 'rien pour le téléphone');
   const ui = read('src/ui/ui.js');
   assert.match(ui, /case 'select-item': this\.deskDetPending = true;/);
+  assert.match(ui, /if \(this\.deskDetPending\) \{ this\.deskDetPending = false; showDeskDetails\(this\.root\); \}/, 'appelé après le rendu');
   assert.match(ui, /function showDeskDetails\(root\) \{\n\s*if \(!root \|\| root\.classList\?\.contains\('m-phone'\) \|\| window\.innerWidth >= 1100\) return;/);
 });
 
@@ -168,4 +169,16 @@ test('textes ajoutés : anglais et coréen', async () => {
   }
   assert.match(read('src/i18n/en.js'), /import \{ EXACT_1043 \} from '\.\/en-1043\.js';/);
   assert.match(read('src/i18n/ko.js'), /import \{ EXACT_1043 \} from '\.\/ko-1043\.js';/);
+});
+
+test('P1 combat téléphone (maquette « c + a ») : décor ×2 et personnages ×1,25 seulement sur la scène principale d\'un téléphone haut', async () => {
+  const sc = await import('../src/render/scene.js');
+  assert.equal(sc.TALL_PHONE_MIN_H, 800);
+  assert.equal(sc.TALL_PHONE_ZOOM, 1.25);
+  assert.ok(Number.isInteger(sc.TALL_PHONE_DECOR) && sc.TALL_PHONE_DECOR === 2, 'facteur entier : pixels nets');
+  const src = read('src/render/scene.js');
+  assert.match(src, /this\.tallPhone = tall && Boolean\(this\.mainScene\) && typeof innerHeight !== 'undefined' && innerHeight > TALL_PHONE_MIN_H;/);
+  // `tall` n'est vrai que pour une fenêtre de moins de 700 px de large : le PC ne change pas
+  assert.match(src, /const tall = cssWidth < 560 && cssHeight > cssWidth \* 1\.1 && \(typeof innerWidth === 'undefined' \|\| innerWidth < 700\);/);
+  assert.match(src, /const big = this\.tallPhone && !front && l\.anchor !== 'top'/);
 });

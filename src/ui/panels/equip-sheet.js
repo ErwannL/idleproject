@@ -185,7 +185,7 @@ function compareRows(state, item) {
   const next = statsWithItem(state, withInherited(state, item));
   const row = (label, a, b, fmt, unit = '') => {
     const diff = b - a;
-    if (Math.abs(diff) < 0.001) return '';
+    if (Math.abs(diff) < 0.001 || (['Puissance', 'Dégâts/s', 'Survie'].includes(label) && Math.abs(diff) <= Math.abs(a) * 1e-4)) return ''; // v10.43 : zone d'égalité
     return `<div class="eq-row chg"><span>${label}</span><span class="num muted">${fmt(a)}${unit}</span><i>→</i><b class="num ${diff > 0 ? 'good' : 'bad'}">${fmt(b)}${unit}</b></div>`;
   };
   const int = (v) => formatNumber(Math.round(v));
@@ -218,7 +218,10 @@ export function compareListPct(state, item) {
   // elle racontait la même chose que Survie sans l'armure, et c'est la Survie que compte le verdict.
   const defs = [['Puissance', 'combatPower', int, ''], ['Dégâts/s', 'dps', int, ''], ['Survie', 'effectiveHp', int, ''], ['Vitesse', 'attacksPerSecond', (v) => formatDecimal(v, 2), '/s'],
     ['Armure', 'armor', (v) => formatDecimal(v), ' %'], ['Critique', 'critChance', (v) => formatDecimal(v), ' %'], ['Or', 'goldPct', (v) => formatDecimal(v), ' %']];
-  return defs.filter(([, k]) => Number.isFinite(cur[k]) && Number.isFinite(next[k]) && Math.abs(next[k] - cur[k]) >= 0.001)
+  // v10.43 : un écart de moins de 0,01 % sur un grand nombre (Puissance, Dégâts/s, Survie) est caché : c'est la zone d'égalité du
+  // verdict (départagée par les bonus secondaires), où une ligne « −0,00 % » en rouge contredirait un bouton doré.
+  const tiny = (k) => ['combatPower', 'dps', 'effectiveHp'].includes(k) && Math.abs(next[k] - cur[k]) <= Math.abs(cur[k]) * 1e-4;
+  return defs.filter(([, k]) => Number.isFinite(cur[k]) && Number.isFinite(next[k]) && Math.abs(next[k] - cur[k]) >= 0.001 && !tiny(k))
     .map(([label, k, fmt, unit]) => ({ label, a: `${fmt(cur[k])}${unit}`, b: `${fmt(next[k])}${unit}`, up: next[k] > cur[k], pct: cur[k] > 0 ? ((next[k] - cur[k]) / cur[k]) * 100 : null }));
 }
 

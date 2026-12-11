@@ -4459,7 +4459,7 @@ function showDeskDetails(root) {
   const det = cols?.querySelector(':scope > .de-det');
   if (!det || cols.scrollHeight <= cols.clientHeight) return;
   const c = cols.getBoundingClientRect(), d = det.getBoundingClientRect();
-  if (d.top > c.bottom - 120 || d.top < c.top) cols.scrollTo({ top: cols.scrollTop + d.top - c.top - 6, behavior: 'smooth' });
+  if (d.top > c.bottom - 120 || d.top < c.top || d.bottom > c.bottom + 1) cols.scrollTo({ top: cols.scrollTop + d.top - c.top - 6, behavior: 'smooth' });
 }
 
 function showItemDock(root) {

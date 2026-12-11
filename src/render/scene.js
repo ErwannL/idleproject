@@ -60,6 +60,9 @@ const GROUND_DEPTH = 18; // hauteur du sol sous la ligne des pieds
 // au-dessus du sol) doivent toucher le haut de la scène. Au-delà, on zoome au lieu de montrer leur bord
 // coupé net (arbres « tranchés » dans une fenêtre haute, v9.1.3).
 export const MAX_VIEW_HEIGHT = 320 + GROUND_DEPTH;
+export const TALL_PHONE_MIN_H = 800; // v10.43 : au-delà, le ciel du téléphone est rempli (personnages et décor plus grands)
+export const TALL_PHONE_ZOOM = 1.25;
+export const TALL_PHONE_DECOR = 2; // facteur entier : pixels nets
 const TALL_VIEW_WIDTH = 240; // v9.7.1 : largeur logique d'une scène haute de téléphone (150 → 240)
 // v9.7.1 : cadrage par la taille du héros : le chevalier (≈ 66 px) fait ≈ 15 % de la hauteur de scène.
 const HERO_PX = 66; // silhouette mesurée (casque et panache compris)
@@ -313,9 +316,12 @@ export class SceneRenderer {
     const tall = cssWidth < 560 && cssHeight > cssWidth * 1.1 && (typeof innerWidth === 'undefined' || innerWidth < 700);
     const wide = !tall && cssWidth >= 470 && cssHeight >= 360; // v9.8.1 : 470 (à 1100 px de fenêtre, la grande barre du boss reste affichée) // v9.8 (B4) : 560 → 520 (panneau plus large : la barre du boss reste en grand)
     let scale;
+    // v10.43 (P1, maquette « c + a » choisie) : combat principal d'un téléphone HAUT (fenêtre de plus de 800 px) : environ
+    // 40 % de ciel vide. Personnages ×1,25 et décor lointain ×2 (montagnes, arbres, château). Écrans courts, menus et PC : inchangés.
+    this.tallPhone = tall && Boolean(this.mainScene) && typeof innerHeight !== 'undefined' && innerHeight > TALL_PHONE_MIN_H;
     if (tall) {
       // Téléphone portrait : ≈ 240 px logiques de large (au lieu de 150) pour voir arriver les ennemis.
-      scale = cssWidth / (TALL_VIEW_WIDTH / pref);
+      scale = cssWidth / (TALL_VIEW_WIDTH / (pref * (this.tallPhone ? TALL_PHONE_ZOOM : 1)));
     } else {
       // Héros ≈ 15 % de la hauteur, largeur logique ≥ 380 px en 16:9 (480 px en 21:9), plafond 4.
       // v9.8 (0.8) : scène presque carrée (fenêtre haute) : moins de ciel, héros plus grand (260 px logiques de large).
@@ -336,7 +342,8 @@ export class SceneRenderer {
     const room = cssHeight - hud; // place sous le HUD pour le héros et le sol
     if (!tall && room > 0) scale = Math.min(scale, room / (HERO_PX + GROUND_DEPTH + 4));
     // Échelle nette : nombre entier de pixels d'écran par pixel du jeu (minimum 1).
-    let k = Math.max(1, Math.round(scale * dpr), Math.round((cssHeight / (tall || wide ? 490 : MAX_VIEW_HEIGHT)) * dpr));
+    // v10.43 : téléphone haut, arrondi au-dessus pour que le ×1,25 se voie aussi en 390 × 844 (sinon il retombait sur l'échelle d'avant)
+    let k = Math.max(1, (this.tallPhone ? Math.ceil(scale * dpr - 0.15) : Math.round(scale * dpr)), Math.round((cssHeight / (tall || wide ? 490 : MAX_VIEW_HEIGHT)) * dpr));
     // v10.17 (A) : fenêtre (onglet, feuille) ouverte ou fermée sans que la fenêtre du navigateur change : zoom gardé.
     const held = this.holdFrame && this.frame && this.frame.dpr === dpr ? this.frame : null;
     if (held) k = held.k;
@@ -1235,7 +1242,11 @@ export class SceneRenderer {
       // Avant le sol : particules lointaines, entre le décor et les personnages.
       if (!front && l === bg.layers[bg.layers.length - 1 - bg.layers.filter((x) => x.front).length]) this.drawAmbient(ctx, zone, scroll, false);
       const y = l.anchor === 'top' ? l.y : G + l.y;
-      this.drawLayer(ctx, layer(l.file), scroll * l.factor + this.time * (l.drift ?? 0), y);
+      const img = layer(l.file);
+      // v10.43 : téléphone haut, décor lointain ×2 posé sur sa ligne d'origine (le bas du calque ne bouge pas) ; le sol, les
+      // calques du premier plan et ceux accrochés en haut gardent leur taille.
+      const big = this.tallPhone && !front && l.anchor !== 'top' && img && y < G - 60 && y + img.height <= G + 40 ? TALL_PHONE_DECOR : 1;
+      this.drawLayer(ctx, img, scroll * l.factor + this.time * (l.drift ?? 0), y, big);
     }
     if (!front) this.fillEarth(ctx, bg, scroll); // v9.7.1 : la terre du monde sous le sol (plus de bande sombre vide)
     if (!front && zone.underwater) drawOceanBack(this, ctx, scroll); // v9.2.0 : rayons, poissons de fond, kelp
@@ -1502,8 +1513,15 @@ export class SceneRenderer {
   }
 
   // Calque répété horizontalement, décalé de `offset` pixels.
-  drawLayer(ctx, img, offset, y) {
+  drawLayer(ctx, img, offset, y, k = 1) {
     if (!img) return;
+    if (k !== 1) { // v10.43 : calque agrandi (téléphone haut), bas du calque à la même hauteur
+      const w = img.width * k, h = img.height * k, top = Math.round(y + img.height - h);
+      let x = -(this.snap(offset * k) % w);
+      if (x > 0) x -= w;
+      for (; x < this.width; x += w) ctx.drawImage(img, x, top, w, h);
+      return;
+    }
     const w = img.width;
     let x = -(this.snap(offset) % w);
     if (x > 0) x -= w;

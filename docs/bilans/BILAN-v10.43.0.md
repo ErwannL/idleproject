@@ -35,15 +35,22 @@ Ce qui change (téléphone et PC, même calcul) :
 
 **Retiré :** la ligne « Vie » de la comparaison. Elle est remplacée par « Survie », qui est ce que le verdict compte (la vie avec l'armure). La vie seule reste affichée dans la colonne du personnage.
 
-## Partie D : écran de combat sur téléphone
+## Partie D : écran de combat sur téléphone (P1)
 
-Trois maquettes préparées en captures (`docs/captures-v1043/maquette-*`), **rien de livré** : c'est un choix artistique qui attend ta décision.
+Trois maquettes ont été montrées (`docs/captures-v1043/maquettes-*-planche.png`). **Choix retenu : « c + a » sur les téléphones hauts.**
+
+- **Combat principal d'un téléphone de plus de 800 px de haut** (390 × 844, 412 × 915…) : personnages **×1,25** (échelle arrondie au-dessus pour rester nette, d'où ×1,2 environ selon l'écran) et décor lointain **×2** (montagnes, arbres, château). Le facteur est entier, donc les pixels restent nets. Le bas de chaque calque reste à sa place. Le sol, les calques de premier plan et ceux accrochés en haut ne changent pas (`src/render/scene.js`, `tallPhone`).
+- **Inchangé** : téléphone court (360 × 640, le ciel n'y est pas vide), PC (le mode « téléphone » n'existe que sous 700 px de large), autres scènes (vitrine, World Boss). La simulation n'est pas touchée.
+- **Bande des menus** (`#page-mini`) : elle garde le zoom du combat et montre toujours les personnages (capture `combat-412x915-menu-bande.png`).
+- Captures : `combat-<format>-avant.png` / `-apres.png` en 360 × 640, 390 × 844, 412 × 915 et 1366 × 768 (PC identique).
+- Revers : en 390 × 844, la scène montre environ 170 px logiques de large au lieu de 205, donc les ennemis arrivent un peu plus tard dans le champ.
 
 ## Tests
 
 - Nouveau : `tests/v1043-cadrage.test.js` (version, Puissance ⇔ verdict sur 3 × 60 objets, phrase « au total », bouton doré, règles PC étroit, Android, anglais et coréen).
 - Tests sans navigateur : **1 604 réussis, 0 échec** (1 ignoré, déjà ignoré sur `main`).
-- Tests navigateur (22 fichiers Playwright, 2 en parallèle) : voir la PR.
+- Tests navigateur (22 fichiers Playwright, 2 en parallèle) : **118 réussis, 1 échec** à chacune des 2 passes, dû à la lenteur du conteneur et chaque fois sur un test différent (`v1041-cartes-badges` puis `pc-guard`, 1920 × 1080 Arène : 745 px pour 739). Relancés seuls, les deux réussissent. 1 ignoré (déjà ignoré sur `main`).
+- PC 1366 × 768 et 1920 × 1080 : captures Équipement et Apparences avant et après identiques (`docs/captures-v1043/pc-*`). Seul le contenu change : objets du sac tirés au hasard, animations.
 - Aucune erreur JavaScript dans les captures.
 
 ## Sauvegardes
