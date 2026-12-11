@@ -4,10 +4,13 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { GAME_VERSION } from '../src/version.js';
 
-test('version 10.42.0 partout', () => {
-  assert.equal(GAME_VERSION, '10.42.0');
-  assert.equal(JSON.parse(readFileSync('package.json', 'utf8')).version, '10.42.0');
-  assert.match(readFileSync('docs/RELEASE_NOTES.md', 'utf8'), /^<!--[^\n]*-->\n\n## Ascendrya v10\.42\.0/);
+// v10.43 : la version a avancé ; la 10.42.0 reste dans les notes (repliée), la version courante est en tête partout.
+test('version 10.42.0 publiée, version courante partout', () => {
+  assert.equal(JSON.parse(readFileSync('package.json', 'utf8')).version, GAME_VERSION);
+  assert.ok(GAME_VERSION.localeCompare('10.42.0', undefined, { numeric: true }) >= 0, GAME_VERSION);
+  const notes = readFileSync('docs/RELEASE_NOTES.md', 'utf8');
+  assert.match(notes, new RegExp(`^<!--[^\\n]*-->\\n\\n## Ascendrya v${GAME_VERSION.replaceAll('.', '\\.')}`));
+  assert.match(notes, /Ascendrya v10\.42\.0 — Plus lisible/);
 });
 
 test('livrables du prompt 1 présents', () => {

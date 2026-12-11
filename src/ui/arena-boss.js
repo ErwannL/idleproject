@@ -77,7 +77,7 @@ export function openBossArena(ui, actions) {
     q('.am-time b').textContent = `${Math.ceil(fight.timeLeft)} s`;
     q('.am-time').classList.toggle('low', fight.timeLeft <= 10);
     q('.am-wb-dmg b').textContent = formatNumber(fight.damage);
-    q('.am-wb-phase').textContent = `${fight.phase}/${cfg.phases.length}${p.layer > 0 ? ` · Éveil ×${p.layer + 1}` : ''}`;
+    q('.am-wb-phase').textContent = `${fight.phase}/${cfg.phases.length}${p.layer > 0 ? ` · Éveil ×${formatNumber(p.layer + 1)}` : ''}`;
     if (fight.phase > ctx.shownPhase && fight.phase > 0) banner(`<small><span>Phase</span> <b class="num">${fight.phase}</b></small><b>${escapeHtml(cfg.phases[fight.phase - 1].name)}</b>`, PHASE_COLORS[fight.phase]);
     ctx.shownPhase = fight.phase;
     if (p.layer > ctx.shownLayer) { banner('<small>Éveil</small><b>Le boss se relève !</b>', '#ffd23f'); ctx.shownLayer = p.layer; ctx.shownPhase = fight.phase; }

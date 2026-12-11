@@ -180,7 +180,7 @@ export function deskCompanions(ui, state, ctx) {
   const best = adv && !adv.same && adv.gain >= 0.03;
   const gold = selWantsGold ? 'sheet' : best ? 'best' : 'summon';
   const ls = (state.loadouts ?? []).slice(0, 3);
-  const presets = ls.map((l, i) => (l.team ? mBtn(l.name, { action: 'apply-build', value: i, cls: 'dc-preset' }) : mBtn('+ Enregistrer', { action: 'save-loadout', value: i, cls: 'dc-preset' }))).join('');
+  const presets = ls.map((l, i) => (l.team ? mBtn(l.name, { action: 'apply-build', value: i, cls: 'dc-preset' }) : mBtn('+ Enregistrer', { action: 'save-loadout', value: i, cls: 'dc-preset dc-save', attrs: 'title="Enregistrer l\'équipe"' }))).join('');
   const bestBtn = adv ? (best ? (gold === 'best' ? mBtnGold : mBtn)(`Équiper la meilleure équipe (+${Math.round(adv.gain * 100)} %)`, { action: 'apply-team', icon: 'icon_upgrade', cls: 'dc-best' })
     : mBtn('Meilleure équipe en place', { disabled: true, cls: 'dc-best' })) : '';
   const nAllies = Object.keys(state.companions.owned).filter((id) => ctx.allies.some((c) => c.id === id)).length;

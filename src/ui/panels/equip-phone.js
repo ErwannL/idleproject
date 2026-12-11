@@ -31,7 +31,7 @@ import { animCanvas } from '../animator.js';
 import { affixText, effectText, escapeHtml, formatDecimal, formatNumber, hdArt, img, itemGaugeHtml, rarityLabel } from '../common.js';
 import { awakeArtUrl } from '../../data/hd-px.js'; // v10.39
 import { mBar, mBtn, mBtnGold, mChip, mCost, mEmpty, mGrid, mModes, mSheet, mStat, mTile, mTitle } from '../mobile-kit.js';
-import { compareListPct, majorLine, pctText, unitTodo } from './equip-sheet.js';
+import { compareListPct, majorLine, mixedNote, pctText, unitTodo } from './equip-sheet.js';
 import { companionPortrait, companionStill } from './expeditions.js';
 import { uselessPreview } from './forge.js';
 import { skillBubble, skillIcons } from './unit-popup.js';
@@ -645,17 +645,19 @@ export function equipPanel(ui, state, ctx, item, f) {
   if (!heroWorn && !wearUnit) { // objet du sac : ce qui change, puis Équiper
     const adv = equipAdvice(state, item); // v10.42 (B-6) : même verdict que le Sceau
     const target = unit && unitCanEquip(state, unit.id, item).ok ? unit : (!forHero || adv.who === 'unit') ? companionById(teamUpgradeFor(state, item)) : null;
-    const worse = forHero && !target && (ctx.gains?.get(item.id)?.pct ?? 0) < -5;
     const cmp = forHero && !target ? compareListPct(state, item) : [];
     const rows = cmp.map((r) => ba(r.label, r.a, r.b, r.up, r.pct)).join('');
+    const better = forHero && !target && adv.who === 'hero'; // v10.43 (D-2) : le bouton doré suit le même verdict que la ligne Puissance
+    const note = cmp.length ? mixedNote(state, item, better) : '';
+    const noteLine = note ? `<p class="em-verdict em-mixed ${better ? 'good' : 'bad'}">${e(note)}</p>` : '';
     const place = state.equipment[hslot] ? `<small class="em-note">à la place de ${e(state.equipment[hslot].name)}</small>` : '';
     const btn = target ? mBtnGold(`Équiper sur ${target.name}`, { action: 'gear-equip', value: `${target.id}|${item.id}` })
-      : forHero ? (worse ? mBtn('Équiper', { action: 'equip', id: item.id }) : mBtnGold('Équiper', { action: 'equip', id: item.id, cls: f.better ? 'em-better-equip' : '' }))
+      : forHero ? (better ? mBtnGold('Équiper', { action: 'equip', id: item.id, cls: f.better ? 'em-better-equip' : '' }) : mBtn('Équiper', { action: 'equip', id: item.id }))
         : mBtn(`Pour : ${item.cls ? classLabel(item.cls) : weaponClass(item.baseId)?.name ?? ''}`, { disabled: true });
     // v10.33 (A.4) : ce que l'objet fait BAISSER est écrit en rouge juste sous « Équiper » (« Critique 4 % → 0 % »), pour qu'on le voie avant d'appuyer.
     const loss = cmp.filter((r) => !r.up).map((r) => `${e(r.label)} ${e(r.a)} → ${e(r.b)}`);
     const lossLine = loss.length ? `<p class="em-loss" role="note">${loss.map((t) => `<span>${t}</span>`).join('')}</p>` : '';
-    return `${rows ? `${place}${rows}` : target ? '' : adv.who === 'hero' && !state.equipment[hslot] ? '<p class="em-note">Place libre : équipe-le.</p>' : '<p class="em-note">Rien ne change pour ton héros.</p>'}${btn}${lossLine}`;
+    return `${rows ? `${place}${noteLine}${rows}` : target ? '' : adv.who === 'hero' && !state.equipment[hslot] ? '<p class="em-note">Place libre : équipe-le.</p>' : '<p class="em-note">Rien ne change pour ton héros.</p>'}${btn}${lossLine}`;
   }
   // objet porté : les objets du sac qui vont à cette place, du meilleur au moins bon ; Retirer
   const hs = heroWorn ? hslot : null;

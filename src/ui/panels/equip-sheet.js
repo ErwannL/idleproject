@@ -185,11 +185,12 @@ function compareRows(state, item) {
   const next = statsWithItem(state, withInherited(state, item));
   const row = (label, a, b, fmt, unit = '') => {
     const diff = b - a;
-    if (Math.abs(diff) < 0.001) return '';
+    if (Math.abs(diff) < 0.001 || (['Puissance', 'Dégâts/s', 'Survie'].includes(label) && Math.abs(diff) <= Math.abs(a) * 1e-4)) return ''; // v10.43 : zone d'égalité
     return `<div class="eq-row chg"><span>${label}</span><span class="num muted">${fmt(a)}${unit}</span><i>→</i><b class="num ${diff > 0 ? 'good' : 'bad'}">${fmt(b)}${unit}</b></div>`;
   };
   const int = (v) => formatNumber(Math.round(v));
-  return [row('Dégâts/s', cur.dps, next.dps, int), row('Vie', cur.maxHp, next.maxHp, int),
+  // v10.43 (D-2) : Puissance (le bilan du verdict) d'abord, puis Dégâts/s et Survie, comme sur téléphone.
+  return [row('Puissance', cur.combatPower, next.combatPower, int), row('Dégâts/s', cur.dps, next.dps, int), row('Survie', cur.effectiveHp, next.effectiveHp, int),
     row('Vitesse', cur.attacksPerSecond, next.attacksPerSecond, (v) => formatDecimal(v, 2), '/s'),
     row('Armure', cur.armor, next.armor, (v) => formatDecimal(v), ' %'),
     row('Critique', cur.critChance, next.critChance, (v) => formatDecimal(v), ' %'),
@@ -212,10 +213,28 @@ export function compareListPct(state, item) {
   const cur = computeHeroStats(state);
   const next = statsWithItem(state, withInherited(state, item));
   const int = (v) => formatNumber(Math.round(v));
-  const defs = [['Puissance', 'combatPower', int, ''], ['Dégâts/s', 'dps', int, ''], ['Vie', 'maxHp', int, ''], ['Vitesse', 'attacksPerSecond', (v) => formatDecimal(v, 2), '/s'],
+  // v10.43 (D-2) : UNE vérité en premier. La Puissance (√(dégâts/s × survie), le même bilan qu'isUpgrade et le Sceau) ouvre la liste,
+  // puis ses deux moitiés (Dégâts/s et Survie = PV effectifs, vie et armure comprises), puis le reste. « Vie » seule disparaît :
+  // elle racontait la même chose que Survie sans l'armure, et c'est la Survie que compte le verdict.
+  const defs = [['Puissance', 'combatPower', int, ''], ['Dégâts/s', 'dps', int, ''], ['Survie', 'effectiveHp', int, ''], ['Vitesse', 'attacksPerSecond', (v) => formatDecimal(v, 2), '/s'],
     ['Armure', 'armor', (v) => formatDecimal(v), ' %'], ['Critique', 'critChance', (v) => formatDecimal(v), ' %'], ['Or', 'goldPct', (v) => formatDecimal(v), ' %']];
-  return defs.filter(([, k]) => Number.isFinite(cur[k]) && Number.isFinite(next[k]) && Math.abs(next[k] - cur[k]) >= 0.001)
+  // v10.43 : un écart de moins de 0,01 % sur un grand nombre (Puissance, Dégâts/s, Survie) est caché : c'est la zone d'égalité du
+  // verdict (départagée par les bonus secondaires), où une ligne « −0,00 % » en rouge contredirait un bouton doré.
+  const tiny = (k) => ['combatPower', 'dps', 'effectiveHp'].includes(k) && Math.abs(next[k] - cur[k]) <= Math.abs(cur[k]) * 1e-4;
+  return defs.filter(([, k]) => Number.isFinite(cur[k]) && Number.isFinite(next[k]) && Math.abs(next[k] - cur[k]) >= 0.001 && !tiny(k))
     .map(([label, k, fmt, unit]) => ({ label, a: `${fmt(cur[k])}${unit}`, b: `${fmt(next[k])}${unit}`, up: next[k] > cur[k], pct: cur[k] > 0 ? ((next[k] - cur[k]) / cur[k]) * 100 : null }));
+}
+
+// v10.43 (D-2) : quand Dégâts/s et Survie vont en sens contraire, une phrase dit lequel l'emporte, avec le même verdict
+// que le bouton doré (equipAdvice) : « Plus solide, un peu moins de dégâts : meilleur au total. »
+export function mixedNote(state, item, better = equipAdvice(state, item).who === 'hero') {
+  const cur = computeHeroStats(state);
+  const next = statsWithItem(state, withInherited(state, item));
+  const d = next.dps - cur.dps, h = next.effectiveHp - cur.effectiveHp;
+  const eps = (v) => Math.abs(v) * 1e-6;
+  if (!(Math.abs(d) > eps(cur.dps)) || !(Math.abs(h) > eps(cur.effectiveHp)) || (d > 0) === (h > 0)) return '';
+  const what = h > 0 ? 'Plus solide, moins de dégâts' : 'Plus de dégâts, moins solide';
+  return `${what} : ${better ? 'meilleur au total' : 'moins bon au total'}.`;
 }
 
 // Fiche d'un objet (porté par le héros, porté par un compagnon, ou dans le sac).
@@ -281,12 +300,14 @@ export function itemSheet(ui, state, ctx) {
     const mats = recycleMaterials(item);
     const target = unit && unitCanEquip(state, unit.id, item).ok ? unit : (!forHero || equipAdvice(state, item).who === 'unit') ? companionById(teamUpgradeFor(state, item)) : null; // v10.42 (B-6) : même verdict que le Sceau
     const worse = forHero && !target && (ctx.gains?.get(item.id)?.pct ?? 0) < -5;
+    const better = forHero && !target && equipAdvice(state, item).who === 'hero'; // v10.43 (D-2) : doré seulement si le verdict dit « meilleur »
     const equipBtn = target ? `<button class="btn btn-gold" data-action="gear-equip" data-value="${target.id}|${item.id}">Équiper sur ${escapeHtml(target.name)}</button>`
-      : forHero ? `<button class="btn${worse ? '' : ' btn-gold'}" data-action="equip" data-id="${item.id}">Équiper</button>`
+      : forHero ? `<button class="btn${better ? ' btn-gold' : ''}" data-action="equip" data-id="${item.id}">Équiper</button>`
       : `<button class="btn" disabled>Pour : ${escapeHtml(item.cls ? classLabel(item.cls) : weaponClass(item.baseId)?.name ?? '')}</button>`;
     const cmp = forHero && !target ? compareRows(state, item) : '';
     const stashFull = state.stash.length >= STASH_SIZE;
-    bagBlock = `<section class="eq-sec">${cmp ? `<h4>Si tu l'équipes${state.equipment[hslot] ? ` à la place de ${escapeHtml(state.equipment[hslot].name)}` : ''}</h4><div class="eq-rows">${cmp}</div>` : ''}
+    const note = cmp ? mixedNote(state, item, better) : '';
+    bagBlock = `<section class="eq-sec">${cmp ? `<h4>Si tu l'équipes${state.equipment[hslot] ? ` à la place de ${escapeHtml(state.equipment[hslot].name)}` : ''}</h4><div class="eq-rows">${cmp}</div>${note ? `<p class="em-verdict em-mixed ${better ? 'good' : 'bad'}">${escapeHtml(note)}</p>` : ''}` : ''}
       <div class="eq-actions col">${equipBtn}<button class="btn${worse ? ' btn-gold' : ''}" data-action="recycle" data-id="${item.id}" ${item.locked ? 'disabled' : ''}>Recycler +${formatNumber(recycleValue(item, BALANCE, recycleLevelOf(state)))} ${coin()}${mats.shards ? ` +${mats.shards} ${shard()}` : ''}</button></div>
       <div class="eq-actions minor"><button class="btn small" data-action="to-stash" data-id="${item.id}" ${stashFull ? 'disabled' : ''}>Ranger dans la Réserve</button>${base.signature ? `<button class="btn small btn-gold" data-action="to-museum" data-id="${item.id}">Exposer au Musée</button>` : ''}</div></section>`;
   }

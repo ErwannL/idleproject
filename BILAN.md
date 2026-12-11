@@ -1,73 +1,64 @@
-# BILAN v10.42.0 : outils de mesure et lisibilité (prompt 1 de l'audit v10.41)
+# BILAN v10.43.0 : menus fluides, cadrage et fiche d'objet (prompt 1 de l'audit mobile et performance v10.43)
 
-Branche `v10.42-audit-lisibilite`, base `main` @ 0acfbb1 (v10.41.0). Aucun chiffre d'économie ni de difficulté n'a changé.
-Tout a été vérifié par des tests automatiques, des parcours Playwright et des captures. Personne n'a joué de vraies journées : les chiffres sur 180 jours viennent du simulateur.
+Branche `v10.43-menus-fluides`, base `main` @ 7752b2b (v10.42.0). Les 2 premiers commits (menus fluides, cadrage téléphone,
+World Boss) viennent de l'audit ; ce bilan couvre ce qui a été ajouté pour terminer la version.
+Tout a été vérifié dans Chrome sans écran (Playwright) et par des tests. **Aucun vrai téléphone n'a été testé, aucun APK n'a été construit.**
 
-## Partie A : l'outil de mesure
+## Partie A : la version
 
-- `tools/sim-audit.mjs` (+ `tools/lib-sim-audit.mjs`) : une commande pour 3 profils × 3 graines :
-  `node tools/sim-audit.mjs --profiles occasionnel,regulier,tres-actif --seeds 1,2,3 --days 180 --fast --out docs/mesures/<nom>`
-  Occasionnel 1 × 10 min/jour, régulier 2 × 20 min, très actif 4 × 20 min. 4 processus en parallèle.
-- **Mode rapide `--fast`** : même moteur de combat, pas de combat ×2 (0,1 s), regard du joueur toutes les 5 s. Contrôle sur 30 jours, graine 1, normal → rapide :
-  occasionnel −1,3 % invocations / −2,8 % gemmes / +2,3 % étape ; régulier −1,1 / −2,1 / 0,0 ; très actif +3,3 / +3,6 / +2,0. Tous dans ±5 %.
-  Réserve : sur la graine 2, l'occasionnel est à +6,9 % d'invocations (bruit d'une seule graine ; moyenne des 3 graines +1,8 %). Les petits nombres (Légendaires, Renaissances) bougent plus que 5 %.
-- Sorties : `docs/mesures/v10.42-avant.json` et `docs/mesures/v10.42-avant.md` (tableaux jours 30/90/180, part de chaque source de gemmes). Sans `--out`, l'outil écrit dans `docs/mesures/essai-<date>/` pour ne jamais écraser la référence.
-- `tools/sim-economy.mjs` lit les gemmes par mois dans ce JSON (repli sur les anciennes estimations si le fichier manque).
-- B-10 : `pullsOf` (`src/core/store.js`) utilise `GEMS_PER_PULL` (150) au lieu de 100.
+- Version **10.43.0** : `package.json`, `package-lock.json`, `src/version.js` (la version Android en est tirée).
+- `tests/v1042-audit.test.js` ne fige plus « 10.42.0 » : il vérifie que la version courante est partout et que la note 10.42.0 existe toujours.
+- Note de version `docs/RELEASE_NOTES.md` en français, avec un résumé en anglais et en coréen ; la 10.42.0 est repliée.
 
-### Tableau AVANT (moyenne des graines 1, 2, 3, mode rapide)
+## Partie B : cadrage restant (A-2)
 
-| Profil | Invocations héros J30 / J90 / J180 | Familiers J30 / J90 / J180 | Légendaires héros J30 / J90 / J180 | Étape J180 | Renaissances J180 |
-|---|---|---|---|---|---|
-| Occasionnel | 798 / 2 605 / 5 559 | 72 / 217 / 422 | 19 / 65 / 134 | 187 | ≈ 3 |
-| Régulier | 868 / 2 951 / 6 501 | 79 / 231 / 442 | 20 / 69 / 161 | 447 | 12 (11 rentables) |
-| Très actif | 1 357 / 4 847 / 11 594 | 81 / 223 / 435 | 37 / 119 / 282 | 789 | 17,7 (16,7 rentables) |
+| Défaut | Correction | Vérifié |
+|---|---|---|
+| **PC 1024 × 600** : fiche d'objet serrée en 3e colonne, boutons « Amél / Refor / Équip » tronqués, « Réserve » qui chevauche | Sous 1100 px de large, la fiche passe **sous** le personnage et le Sac, sur toute la largeur ; le cadre défile et, quand on touche un objet, il descend jusqu'à la fiche (`showDeskDetails`, `src/ui/ui.js`) | Captures 1024 × 600 et 700 × 900 : boutons entiers, plus de chevauchement dans le Sac (sonde : 6 boutons recouverts → 0 sur l'écran Équipement) |
+| **Apparences** (1024 × 600, 768 × 1024, 700 × 900) : 5 colonnes de 45 px forcées, noms les uns sur les autres | Sous 1100 px : colonnes d'au moins 64 px, nom sur 2 lignes au plus ; sous 900 px, l'en-tête « Apparence équipée » passe en colonne | Captures 1024 × 600 et 768 × 1024 |
+| **Fenêtre 700 × 900** : « Compagnot », « + Enregistrer » qui déborde | Titre en `clamp()` (cadre de moins de 700 px) ; sous 120 px par bouton, « + » seul (le bouton garde le titre « Enregistrer l'équipe ») | Capture 700 × 900 |
+| **Tablette 768 × 1024** : pastilles « ! » de l'équipe qui mordent sur le portrait voisin | Sous 1100 px, la pastille se range dans le coin du portrait | Capture 768 × 1024 |
+| **Android, téléphone à l'horizontale** | **Déjà fait depuis la v10.8** : `MainActivity.java` bloque le portrait sur téléphone (`SCREEN_ORIENTATION_USER_PORTRAIT` si le petit côté fait moins de 600 dp) et laisse tourner les tablettes. Le constat de l'audit venait d'un Chrome émulé et du seul manifeste. Je n'ai **pas** ajouté `sensorPortrait` au manifeste : il bloquerait aussi les tablettes, ce que la v10.8 a voulu éviter. `npx cap sync` ne réécrit ni le manifeste ni `MainActivity`. Un test garde ce verrou. | **Non testé sur un appareil** |
 
-Gemmes : les Expéditions fournissent 45 à 54 % des gemmes ; les remboursements de doublons 11 à 14 %. Gemmes par mois : environ 100 000 (occasionnel), 120 000 (régulier), 235 000 (très actif), soit 6 à 12 fois les anciennes estimations de `sim-economy` (8 000 / 14 000 / 20 000).
+Toutes les nouvelles règles CSS PC sont sous `@media (max-width: 1099px)` ou un `@container` étroit, jamais sous `.m-phone` : le téléphone et le PC large ne changent pas.
 
-**Comparaison avec l'audit § E-2** (héros + familiers) : occasionnel 870 / 2 822 / 5 981 contre 895 / 2 765 / 5 937 ; régulier 947 / 3 182 / 6 943 contre 960–1 071 / 3 212 / 7 049. Aucun écart au-dessus de 15 %. Les Légendaires du jour 180 de l'occasionnel sont à −11 % (134 contre 151) : l'audit comptait aussi les familiers. « 10 Légendaires différents » (audit) = 5 héros + 5 familiers, comptés séparément ici.
-Le très actif n'a pas de comparaison (l'audit s'était arrêté au jour 66).
+## Partie C : la fiche d'objet qui se contredisait (D-2)
 
-## Partie B : lisibilité
+D'où venait chaque chiffre [CODE] :
+- **Puissance** = `combatPower` = 10 × √(dégâts/s × PV effectifs) (`src/core/stats.js`). Le verdict « meilleur » (`isUpgrade`, utilisé par le Sceau et la fiche) compare exactement la même chose : log(dégâts/s) + log(survie). Sur la Cuirasse de la capture, la vie est ×132 et les dégâts −1,7 % : la Puissance monte de +1 104 %, et l'objet est bien meilleur. Les chiffres étaient justes, mais rien ne disait lequel compte.
+- **Le bouton doré** suivait une autre règle : doré sauf si la Puissance baisse de plus de 5 %. Un objet entre −5 % et 0 % avait donc un gros « Équiper » doré sans être meilleur. Sur 146 objets tirés au hasard (3 parties), **39 avaient un bouton doré en désaccord avec le verdict ; maintenant 0.**
 
-1. **B-7, récompenses** : « Tout récupérer » affiche une petite notification dans le ciel du combat, à droite (3 au plus, regroupées). Une vraie fenêtre seulement pour un nouveau héros ou compagnon, un objet Légendaire ou mieux (y compris celui de la Prime du jour), un nouveau monde, un palier de piste.
-   Limite : la fenêtre « nouveau monde » s'ouvre au prochain « Tout récupérer », pas à l'instant exact ; le dernier monde vu n'est pas sauvegardé.
-2. **B-5, boss** : après 2 défaites contre le même boss, le Sceau donne un seul conseil chiffré (« Monte Dégâts de N niveaux : +X % » ou « Farme l'étape S pendant 3 min »), et « Retenter » disparaît jusqu'à ce que le conseil soit suivi ou que 3 min passent. Le texte « Boss trop fort » ne revient plus tant que le boss n'est pas battu. Nouveau champ `state.bossTip`, créé seulement après une défaite (migration `src/core/migrations-v1042.js`).
-   Non touché : la carte Campagne affiche encore « Boss trop fort pour l'instant » quand « Retenter » est visible.
-3. **B-6, conseil d'équipement** : un seul calcul, `equipAdvice` (`src/core/inventory.js`), pour le Sceau, la fiche téléphone et la fiche PC. Test sur 60 objets au hasard (emplacement vide et occupé), vérifié aussi dans le vrai inventaire sur 21 objets. `itemPopup` (`equip-sheet.js`) n'est appelé nulle part : laissé en place, pas utilisé.
-4. **B-11, Donjons** : « N clé(s) » au lieu de « N/1 » (il n'y a pas de plafond de clés dans le code), carte de 50 px au lieu de 128.
-5. **B-12, pastilles du Héros** : « ✦ 152 » au-dessus du bouton, flèche verte à droite, hors de l'icône, en 390×844 et 360×640. Petit défaut restant : en 1920×1080 la flèche touche la pastille.
-6. **B-15, effets d'armes** : Mythique, Astrale et Ascendante ont leur effet (traînée, aura, éclat au critique, chacun un cran au-dessus). La Légendaire gagne un petit éclat au critique pour que l'échelle soit régulière.
-7. **Fiche d'objet sur téléphone** : à mi-écran (58 à 66 % de la hauteur selon l'objet ; le combat reste visible), lignes « avant → après » en % complets (« +13 100 % »), rouge si ça baisse, 3 boutons + « ⋯ » (Reforger, Verrouiller, Ranger, Musée, Recycler, Trouver mieux), un seul ✕. Sur PC, les mêmes lignes en %.
-   Pas exactement la moitié de l'écran : à 360×640 on ne peut pas avoir à la fois une demi-hauteur et 3 lignes de chiffres lisibles.
-   L'étiquette « ▲+1,4 K % » des cases du sac reste courte (une case de 56 px ne peut pas afficher un % complet).
-8. **« ? » et Records** : vérifié en 390×844 et 360×640, le « ? » ne cache pas Records. Rien à corriger.
+Ce qui change (téléphone et PC, même calcul) :
+1. **Une seule vérité en premier** : la ligne **Puissance** (dégâts et survie ensemble), puis ses deux moitiés **Dégâts/s** et **Survie** (PV effectifs : vie et armure), puis le reste (Vitesse, Armure, Critique, Or).
+2. Quand Dégâts/s et Survie vont en sens contraire, une phrase tranche : « Plus solide, moins de dégâts : meilleur au total. » (ou « moins bon au total »), avec le même verdict que le bouton.
+3. Le bouton « Équiper » est **doré seulement si l'objet est meilleur** selon ce verdict.
 
-### Trouvé pendant les captures (corrigé)
+**Retiré :** la ligne « Vie » de la comparaison. Elle est remplacée par « Survie », qui est ce que le verdict compte (la vie avec l'armure). La vie seule reste affichée dans la colonne du personnage.
 
-- **Compagnons à 360×640** (défaut ancien, v10.28) : bande d'équipe plus basse, « Niv. d'équipe » ne recouvre plus les « ! », boutons lisibles. Une partie de la première rangée de cartes seulement reste visible sans défiler.
-- **Invocation à 360×640** : boutons « Invoquer » au-dessus de la barre du bas, Jalons sur une ligne fine (28 px, sous la taille tactile habituelle de 44 px), fondus au lieu de coupures nettes quand le bandeau « Gagner des gemmes » est là. Quand rien n'est payable, les boutons (grisés) s'atteignent en défilant. En bas de la liste, les cartes qui sortent par le haut sont coupées comme dans toute liste qui défile.
+## Partie D : écran de combat sur téléphone (P1)
 
-## Partie C : vérification
+Trois maquettes ont été montrées (`docs/captures-v1043/maquettes-*-planche.png`). **Choix retenu : « c + a » sur les téléphones hauts.**
 
-**Partie neuve de 12 minutes** (`tools/audit/beginner.mjs`, détail dans `docs/mesures/v10.42-debutant.md`) :
+- **Combat principal d'un téléphone de plus de 800 px de haut** (390 × 844, 412 × 915…) : personnages **×1,25** (échelle arrondie au-dessus pour rester nette, d'où ×1,2 environ selon l'écran) et décor lointain **×2** (montagnes, arbres, château). Le facteur est entier, donc les pixels restent nets. Le bas de chaque calque reste à sa place. Le sol, les calques de premier plan et ceux accrochés en haut ne changent pas (`src/render/scene.js`, `tallPhone`).
+- **Inchangé** : téléphone court (360 × 640, le ciel n'y est pas vide), PC (le mode « téléphone » n'existe que sous 700 px de large), autres scènes (vitrine, World Boss). La simulation n'est pas touchée.
+- **Bande des menus** (`#page-mini`) : elle garde le zoom du combat et montre toujours les personnages (capture `combat-412x915-menu-bande.png`).
+- Captures : `combat-<format>-avant.png` / `-apres.png` en 360 × 640, 390 × 844, 412 × 915 et 1366 × 768 (PC identique).
+- Revers : en 390 × 844, la scène montre environ 170 px logiques de large au lieu de 205, donc les ennemis arrivent un peu plus tard dans le champ.
 
-| 12 min | Audit PC | v10.42 PC | Audit téléphone | v10.42 téléphone |
-|---|---|---|---|---|
-| Fenêtres bloquantes | 27 (25 au journal) | **3** | 29 (32 au journal) | **3** |
-| « Boss trop fort » | ≈ 40 (34 au journal) | **2** | 1 | **2** |
-| Erreurs JavaScript | 1 (réseau, hors jeu) | **0** | 0 | **0** |
+## Tests
 
-**Captures** : les 24 onglets (+ la vue combat) aux 4 tailles, en WebP, dans `docs/captures-v10.42/onglets/`, 0 erreur JavaScript. L'onglet « contracts » ouvre Objectifs depuis v10.16. Autres captures dans `docs/captures-v10.42/`.
-Parcours téléphone `tools/tour-telephone-1029.mjs` : 0 en 390×844 et 360×640.
-
-**Tests** : `node --test --test-concurrency=4 tests/*.test.js` : 1 696 réussis, 1 échec corrigé ensuite (`v1012-shop` : sélecteurs `#app#app.m-phone` réécrits en `#app.m-phone#app`, test relancé : OK), 2 ignorés.
-Nouveaux fichiers : `tests/v1042-audit.test.js`, `v1042-audit-sim`, `v1042-audit-toasts`, `v1042-audit-coherence`, `v1042-audit-ui`.
-
-## Fonctionnalités retirées
-
-Aucune. Dans la fiche d'objet téléphone, les onglets et le cadenas de l'en-tête sont remplacés par le menu « ⋯ » (mêmes actions).
+- Nouveau : `tests/v1043-cadrage.test.js` (version, Puissance ⇔ verdict sur 3 × 60 objets, phrase « au total », bouton doré, règles PC étroit, Android, anglais et coréen).
+- Tests sans navigateur : **1 604 réussis, 0 échec** (1 ignoré, déjà ignoré sur `main`).
+- Tests navigateur (22 fichiers Playwright, 2 en parallèle) : **118 réussis, 1 échec** à chacune des 2 passes, dû à la lenteur du conteneur et chaque fois sur un test différent (`v1041-cartes-badges` puis `pc-guard`, 1920 × 1080 Arène : 745 px pour 739). Relancés seuls, les deux réussissent. 1 ignoré (déjà ignoré sur `main`).
+- PC 1366 × 768 et 1920 × 1080 : captures Équipement et Apparences avant et après identiques (`docs/captures-v1043/pc-*`). Seul le contenu change : objets du sac tirés au hasard, animations.
+- Aucune erreur JavaScript dans les captures.
 
 ## Sauvegardes
 
-Aucune partie ne perd rien : `tests/fixtures/endgame.json` et une partie neuve chargées par `loadGame` gardent tous leurs champs. Seul nouveau champ : `bossTip`.
+Aucun champ ajouté, retiré ou renommé : pas de migration. La partie de fin de jeu (`tests/fixtures/endgame.json`) se charge et joue dans toutes les captures.
+
+## Ce que je n'ai pas pu vérifier
+
+- Aucun vrai téléphone ni tablette ; pas d'APK construit (orientation Android non testée sur appareil).
+- Pas d'Electron : le « petit PC » est une fenêtre Chrome de 1024 × 600.
+- Les gains de fluidité des 2 premiers commits sont ceux mesurés par l'audit (Chrome émulé sans GPU) ; je ne les ai pas remesurés.

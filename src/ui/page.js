@@ -115,7 +115,14 @@ function copyFrame() {
 
 // v10.18 (1) : hauteur de la bande du téléphone : sol + 90 px de jeu au zoom du combat (bornée 140–170 px d'écran : environ 150).
 export const BAND_GAME_PX = 90;
-export const bandHeight = (scale) => Math.max(140, Math.min(170, Math.round((BAND_GAME_PX + 8) * scale)));
+// v10.43 : téléphone court (700 px de haut ou moins : 360 × 640, 375 × 667…) : bande de 104 à 120 px. Avant, la bande
+// (150 px), les onglets (70) et la barre du bas (58) laissaient 276 px au menu sur 640 (43 % de l'écran).
+export const SHORT_PHONE_H = 700;
+const vp = { h: typeof innerHeight === 'number' ? innerHeight : 900 };
+if (typeof addEventListener === 'function') addEventListener('resize', () => { vp.h = innerHeight; });
+export const bandHeight = (scale, vh = vp.h) => vh <= SHORT_PHONE_H
+  ? Math.max(104, Math.min(120, Math.round((BAND_GAME_PX + 8) * scale)))
+  : Math.max(140, Math.min(170, Math.round((BAND_GAME_PX + 8) * scale)));
 
 // v10.18 (1) : recopie 1:1 (même zoom, même x) de la scène dans la bande : le sol à 8 px de jeu du bas de la bande.
 // v10.32 (B2) : densité de recopie ≤ ×2 (avant : celle de l'écran, ×2,625 → ×3).
