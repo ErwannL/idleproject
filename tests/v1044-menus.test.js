@@ -178,7 +178,9 @@ test('vrai jeu : les menus lents s\'ouvrent, gardent défilement, onglets et pla
       if (other.scroll !== 0 && other.max > 0) problems.push(`${w} Apparences ne s'ouvre pas en haut (${other.scroll})`);
       // réglage « Qualité de la scène » : basse → toile ≈ 2 fois moins dense, même taille à l'écran ; la partie avance pareil
       await page.evaluate(() => __idle.ui.closePanel());
-      await page.waitForTimeout(400);
+      // v10.44 : départ en « Haute » (fixe) : en auto, une machine lente (CI) a déjà pu baisser la qualité toute seule.
+      await page.evaluate(() => { __idle.ui.setDevicePref('sceneQuality', 'high'); });
+      await page.waitForTimeout(800);
       const before = await page.evaluate(() => { const c = document.getElementById('scene'); return { w: c.width, cssW: c.getBoundingClientRect().width, play: __idle.state.playSeconds }; });
       await page.evaluate(() => { __idle.ui.setDevicePref('sceneQuality', 'low'); });
       await page.waitForTimeout(1500);
@@ -194,7 +196,10 @@ test('vrai jeu : les menus lents s\'ouvrent, gardent défilement, onglets et pla
       await page.evaluate(() => { __idle.ui.setDevicePref('sceneQuality', 'auto'); __idle.ui.closePanel(); });
       await page.waitForTimeout(800);
       const auto = await page.evaluate(() => ({ w: document.getElementById('scene').width, q: window.__sceneQuality() }));
-      if (auto.w !== before.w) problems.push(`${w} retour en auto : toile ${auto.w} au lieu de ${before.w}`);
+      // en auto, le cran est celui du régulateur (selon la vitesse de la machine) : la toile suit ce cran.
+      const want = auto.q.level === 0 ? before.w : null;
+      if (!auto.q.auto) problems.push(`${w} retour en auto : réglage non repris`);
+      if (want != null ? auto.w !== want : !(auto.w < before.w)) problems.push(`${w} retour en auto : toile ${auto.w} (cran ${auto.q.level}, haute ${before.w})`);
       if (g.jsErrors.length) problems.push(`${w} erreurs JS : ${g.jsErrors.join(' | ')}`);
       await g.ctx.close();
     }
