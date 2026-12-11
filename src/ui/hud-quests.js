@@ -202,7 +202,7 @@ export class HudQuests {
     }, true);
   }
 
-  get phone() { return Boolean(this.ui.phone) || (this.ui.root?.clientWidth ?? 1000) < 560 || Boolean(this.ui.root?.classList.contains('hud-narrow')); } // v10.13 : scène étroite (panneau ouvert à côté) : mise en page compacte
+  get phone() { return Boolean(this.ui.phone) || (this.ui.rootBox ? this.ui.rootBox().w : (this.ui.root?.clientWidth ?? 1000)) < 560 || Boolean(this.ui.root?.classList.contains('hud-narrow')); } // v10.13 : scène étroite (panneau ouvert à côté) : mise en page compacte
   get mphone() { return Boolean(this.ui.root?.classList.contains('m-phone')); } // v10.13.1 : téléphone seulement (maquette t07) ; la scène étroite du PC garde sa mise en page
   // v10.6 (partie 7) : scène très large et basse (fenêtre large) : Carnet en puce, événements en rangée en haut à droite,
   // pour ne jamais recouvrir l'équipe ni le coffre.

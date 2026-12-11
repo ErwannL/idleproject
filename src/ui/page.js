@@ -11,6 +11,7 @@
 // 6. Tester `pageActive(ui)` dans un panneau pour adapter son rendu (ex. icônes ×3). Petite fenêtre (mini, barre) :
 //    jamais de page, le panneau latéral habituel reste.
 import { isPhone } from './prefs.js';
+import { afterPaint, setVar } from './after-paint.js'; // v10.44 : mesures après l'image
 
 // Panneaux ouverts en page (les autres gardent le volet latéral : Améliorations, Missions, Carnet, Boutique…).
 export const PAGE_TABS = new Set(['inventory', 'forge', 'camp', 'upgrades']); // v10.6 (5) : les Améliorations en page // v10.4 (6) : le Bastion
@@ -27,7 +28,7 @@ export const PAGE_WHEN = {};
 export function pageActive(ui) {
   if (!ui?.tab || (ui.layout && ui.layout !== 'tall')) return false;
   // v10.11 (6) : téléphone — tous les onglets en plein écran (le contenu commence en haut, pas à mi-hauteur).
-  if ((ui?.root?.clientWidth ?? 9999) <= 600 && !SCENE_TABS.has(ui.tab)) return true;
+  if (rootW(ui) <= 600 && !SCENE_TABS.has(ui.tab)) return true;
   // v10.17 (A) : PC — une seule façon d'ouvrir une fenêtre : colonne de combat à gauche (largeur fixe), fenêtre à droite.
   // Héros, Équipe, Forge, Bastion… ne passent plus en plein écran avec vignette (le combat ne change plus de cadrage).
   if (PC_SIDE_ONLY && !pageNarrow(ui)) return false;
@@ -35,7 +36,10 @@ export function pageActive(ui) {
 }
 
 // Téléphone ou fenêtre étroite : la page en une colonne, sans mini-fenêtre.
-export const pageNarrow = (ui) => (ui?.root?.clientWidth ?? 9999) <= 600 || isPhone();
+export const pageNarrow = (ui) => rootW(ui) <= 600 || isPhone();
+// v10.44 : largeur de #app gardée en mémoire par ui.js (ResizeObserver) : la relire ici forçait un recalcul complet des
+// styles et de la mise en page à chaque ouverture de menu (2 à 3 fois de suite, juste après des changements de classes).
+function rootW(ui) { return ui?.rootBox ? ui.rootBox().w : (ui?.root?.clientWidth ?? 9999); }
 
 // v10.11 (5) : même forme dans un menu — à partir de 1300 px, tous les onglets des menus Héros et Équipe en page.
 const WIDE_PAGES = ['skills', 'tree', 'companions', 'expeditions'];
@@ -61,6 +65,7 @@ let ctx2d = null;
 let frames = 0;
 let lastCopyKey = '';
 let miniBox = null;
+const miniVis = { el: null, on: true, at: 0 }; // v10.44
 function watchMini() {
   const el = mini; miniBox = { el, w: Math.round(el.clientWidth), h: Math.round(el.clientHeight) };
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(([e]) => { if (miniBox?.el === el) { miniBox.w = Math.round(e.contentRect.width); miniBox.h = Math.round(e.contentRect.height); } }).observe(el);
@@ -71,7 +76,12 @@ function copyFrame() {
   raf = 0;
   if (!mini?.isConnected || !document.getElementById('app')?.classList.contains('page-ui')) return;
   const src = document.getElementById('scene');
-  if (src?.width && src.height && mini.offsetParent !== null) {
+  // v10.44 : « la vignette est-elle affichée ? » relu après l'image, au plus 2 fois par seconde (avant : offsetParent à chaque
+  // image, ce qui forçait un recalcul des styles au milieu de l'image quand le menu venait de changer).
+  const nowV = performance.now();
+  if (miniVis.el !== mini) { miniVis.el = mini; miniVis.on = true; miniVis.at = 0; }
+  if (nowV - miniVis.at > 500) { miniVis.at = nowV; const el = mini; afterPaint('mini-vis', () => { if (miniVis.el === el) miniVis.on = el.isConnected && el.offsetParent !== null; }); }
+  if (src?.width && src.height && miniVis.on) {
     // v10.11 (6.1) : la bande du téléphone (pleine largeur, 120 px) a sa propre forme : le canvas suit sa boîte.
     // v10.32 : taille lue par un ResizeObserver (avant : clientWidth/clientHeight à chaque image → mise en page forcée).
     if (!miniBox || miniBox.el !== mini) watchMini();
@@ -193,8 +203,32 @@ function placePage(root) {
   const panel = document.getElementById('panel');
   const z = panel?.offsetHeight ? Math.max(1, panel.getBoundingClientRect().height / panel.offsetHeight) : 1;
   bottom /= z; left /= z;
-  root.style.setProperty('--page-bottom', `${Math.round(bottom)}px`);
-  root.style.setProperty('--page-left', `${Math.round(left)}px`);
+  setVar(root, '--page-bottom', `${Math.round(bottom)}px`);
+  setVar(root, '--page-left', `${Math.round(left)}px`);
+}
+
+// Le bandeau du haut (.pg-top) descend jusqu'au bas de la mini-fenêtre : le contenu commence dessous.
+function placeTop(root) {
+  const body = document.getElementById('panel-body');
+  const box = document.getElementById('page-mini');
+  if (body && box && box.getClientRects().length) { // (position fixe : offsetParent vaut toujours null)
+    const pad = parseFloat(getComputedStyle(body).paddingTop) || 0;
+    const need = box.getBoundingClientRect().bottom + 6 - (body.getBoundingClientRect().top + pad);
+    setVar(root, '--pg-top-h', `${Math.max(0, Math.round(need))}px`);
+  }
+}
+
+// v10.44 : les deux mesures ci-dessus lisaient des tailles juste après les changements de classes de l'ouverture (page-ui,
+// panel-open…) : 2 recalculs complets forcés par ouverture, et autant à chaque rendu du panneau. Elles ne sont faites tout
+// de suite que la première fois pour une forme d'écran donnée (taille et classes de #app) ; ensuite les valeurs déjà posées
+// restent justes, et elles sont seulement vérifiées après l'image (lecture gratuite, réécrites si elles ont changé).
+const placedShapes = new Set();
+function measurePage(root, ui) {
+  if (!root.classList.contains('page-ui')) return;
+  placePage(root);
+  placeTop(root);
+  const box = ui?.rootBox?.();
+  if (box) { if (placedShapes.size > 40) placedShapes.clear(); placedShapes.add(`${box.w}x${box.h}|${root.className}`); }
 }
 
 // Appelée par ui.js à chaque ouverture, fermeture, changement de disposition et rendu de panneau.
@@ -206,16 +240,11 @@ export function syncPage(ui) {
   root.classList.toggle('page-narrow', on && pageNarrow(ui));
   root.__ui = ui;
   if (on) {
-    placePage(root);
     ensureMini(root);
-    // Le bandeau du haut (.pg-top) descend jusqu'au bas de la mini-fenêtre : le contenu commence dessous.
-    const body = document.getElementById('panel-body');
-    const box = document.getElementById('page-mini');
-    if (body && box && box.getClientRects().length) { // (position fixe : offsetParent vaut toujours null)
-      const pad = parseFloat(getComputedStyle(body).paddingTop) || 0;
-      const need = box.getBoundingClientRect().bottom + 6 - (body.getBoundingClientRect().top + pad);
-      root.style.setProperty('--pg-top-h', `${Math.max(0, Math.round(need))}px`);
-    }
+    if (!raf) { miniVis.on = true; miniVis.at = 0; } // v10.44 : page qui (ré)ouvre : la vignette est redessinée tout de suite
+    const box = ui.rootBox?.();
+    if (!box || !placedShapes.has(`${box.w}x${box.h}|${root.className}`)) measurePage(root, ui);
+    else afterPaint('page-place', () => measurePage(root, ui));
     if (!raf) raf = requestAnimationFrame(copyFrame);
   } else if (raf) { cancelAnimationFrame(raf); raf = 0; }
   return on;

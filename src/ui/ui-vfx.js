@@ -3,6 +3,7 @@
 // catalogue ./ui-vfx-sheets.js) ; transitions en CSS (style.css, bloc « v9.2.6 : VFX »).
 // Règles : rien ne capte un clic (calque pointer-events: none), menus ≤ 400 ms, un nombre d'effets borné,
 // et rien du tout en « Réduire les animations » / prefers-reduced-motion (classe .reduce-motion posée par ui.js).
+import { afterPaint } from './after-paint.js'; // v10.44
 import { MAP_FX, SHEETS } from './ui-vfx-sheets.js';
 import { CURRENCIES, currencyAmount } from '../data/currencies.js';
 import { formatNumber, icon as iconUrl } from './common.js';
@@ -599,8 +600,8 @@ export function resourcesFx(state) {
   const now = performance.now();
   if (lastGold !== null && state.gold > lastGold && now - goldShineAt > 2600 && !calm() && !document.hidden) {
     goldShineAt = now;
-    const ic = document.querySelector('#topbar [data-currency="gold"] img');
-    if (ic?.offsetWidth) playOn('gold_shine', ic, { size: 40 });
+    // v10.44 : visibilité de l'icône lue après l'image (offsetWidth ici forçait un recalcul des styles toutes les 2,6 s).
+    afterPaint('gold-shine', () => { const ic = document.querySelector('#topbar [data-currency="gold"] img'); if (ic?.offsetWidth) playOn('gold_shine', ic, { size: 40 }); });
   }
   lastGold = state.gold;
 }

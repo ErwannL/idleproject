@@ -205,6 +205,7 @@ import { MENUS, SUB_LABELS, SUB_SHORT, TAB_LEAD, navPath, hostMenu, badgeText } 
 import { explainDisabled } from './why-off.js'; // v10.16 (B5)
 import { ELEMENTS, zoneElement } from '../core/elements.js'; // v9.3.1 : types
 import { syncPage } from './page.js'; // v10.4 (partie 1) : pages plein écran
+import { afterPaint, setVar } from './after-paint.js'; // v10.44 : mesures après l'image
 import { newsShown, otherCardOpen } from './news-line.js'; // v10.33 (B.3, B.1)
 import { withPrimary } from './primary-action.js'; // v10.31 (J) : un bouton doré d'action principale par écran
 import { dockGold, fillDock, footDock, dedupeWhy } from './gold-dock.js'; // v10.17.1 (6) : bouton doré principal en bas du cadre
@@ -471,7 +472,8 @@ export class UI {
       e.preventDefault();
       button.click();
     });
-    new ResizeObserver(() => this.updateLayout()).observe(root);
+    // v10.44 : la taille de #app est relue ici (après la mise en page : lecture gratuite) et gardée pour rootBox().
+    new ResizeObserver(() => { this._rootBox = { w: root.clientWidth, h: root.clientHeight }; this.updateLayout(); }).observe(root);
     this.updateLayout();
     this.watchSheets(); // v10.12
     setMenuCount(MENUS.length);
@@ -709,14 +711,30 @@ export class UI {
   // v10.12 : classe `m-phone` sur #app (kit mobile, src/ui/mobile-kit.css) : fenêtre de 600 px ou moins, ou téléphone tactile.
   // Pose aussi les bornes verticales des fiches plein écran (sous la bande de scène, au-dessus de la barre du bas).
   syncMPhone() {
-    const on = (this.root.clientWidth || window.innerWidth) <= 600 || isPhone();
+    const on = (this.rootBox().w || window.innerWidth) <= 600 || isPhone();
     if (on !== this.root.classList.contains('m-phone')) this.root.classList.toggle('m-phone', on);
     if (!on) return;
+    // v10.44 : bornes des fiches mesurées tout de suite la première fois seulement ; ensuite après l'image (la mise en page
+    // est faite, la lecture est gratuite). Avant : 2 recalculs forcés au début de chaque ouverture de menu (≈ 35 ms ×4).
+    if (this.sheetBoundsDone) afterPaint('sheet-bounds', () => this.measureSheetBounds());
+    else this.measureSheetBounds();
+  }
+
+  measureSheetBounds() {
+    if (!this.root.classList.contains('m-phone')) return;
     const panel = this.$('panel');
-    const top = panel && !panel.classList.contains('hidden') ? parseFloat(getComputedStyle(panel).top) || 0 : 0; // `top` calculé : insensible à l'animation d'ouverture
+    const shown = panel && !panel.classList.contains('hidden');
+    const top = shown ? parseFloat(getComputedStyle(panel).top) || 0 : 0; // `top` calculé : insensible à l'animation d'ouverture
     const tabs = this.$('tabs')?.getBoundingClientRect();
-    if (top > 0) this.root.style.setProperty('--m-sheet-top', `${Math.round(top)}px`);
-    if (tabs?.height) this.root.style.setProperty('--m-sheet-bottom', `${Math.round(window.innerHeight - tabs.top)}px`);
+    if (shown) this.sheetBoundsDone = true;
+    if (top > 0) setVar(this.root, '--m-sheet-top', `${Math.round(top)}px`);
+    if (tabs?.height) setVar(this.root, '--m-sheet-bottom', `${Math.round(window.innerHeight - tabs.top)}px`);
+  }
+
+  // v10.44 : taille de #app (relue par le ResizeObserver du constructeur). Avant : root.clientWidth/clientHeight relus
+  // pendant l'ouverture d'un menu, juste après des changements de classes → recalcul complet des styles à chaque fois.
+  rootBox() {
+    return (this._rootBox ??= { w: this.root.clientWidth, h: this.root.clientHeight });
   }
 
   // v10.12 : #panel-body est un conteneur (container-type) : un `position: fixed` y resterait prisonnier et défilerait avec lui.
@@ -1044,7 +1062,7 @@ export class UI {
     // Le Bastion aussi : sur téléphone le bouton ⤢ est caché, et la liste des bâtiments demande de la hauteur.
     if ((tab === 'inventory' || tab === 'forge' || tab === 'camp') && !this.root?.classList.contains('side-ui')) return true;
     // v9.10 (2) : fenêtre basse (moins de 800 px) → panneau grand par défaut, pour voir l'essentiel sans défiler.
-    return pref('panelTall') === true || (this.root?.clientHeight ?? 1000) < 800;
+    return pref('panelTall') === true || (this.root ? this.rootBox().h : 1000) < 800; // v10.44 : hauteur gardée en mémoire
   }
 
   togglePanelLow() {
@@ -3579,7 +3597,7 @@ export class UI {
     (this.$('panel') ?? body).querySelectorAll(CHIP_ROWS).forEach((row) => {
       const cur = row.querySelector(':scope > :is(.active, .on, [aria-selected="true"], [aria-pressed="true"])');
       const key = cur?.dataset.m ?? cur?.dataset.value ?? cur?.textContent;
-      if (!cur || row.scrollWidth <= row.clientWidth || this.tabsCentered?.get(row) === key) return;
+      if (!cur || this.tabsCentered?.get(row) === key || row.scrollWidth <= row.clientWidth) return; // v10.44 : la mémoire d'abord (pas de lecture de taille pour rien)
       (this.tabsCentered ??= new WeakMap()).set(row, key);
       row.scrollLeft = Math.max(0, cur.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft - (row.clientWidth - cur.offsetWidth) / 2);
     });
