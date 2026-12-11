@@ -111,6 +111,51 @@ export function openDatabase(file) {
   // v9.1.7 : classements de temps (0 = inconnu) ; first_zone = JSON { monde: secondes de jeu au premier passage }.
   for (const col of ['best_rebirth', 'best_transcend']) addColumnIfMissing(db, 'saves', col, 'REAL NOT NULL DEFAULT 0');
   addColumnIfMissing(db, 'saves', 'first_zone', "TEXT NOT NULL DEFAULT '{}'");
+  ensureKalyosSchema(db);
   ensureSiteStatsSchema(db);
   return db;
+}
+
+// Compte unique du studio (Kalyos) : identifiant du joueur Kalyos lié au compte, unique quand il est renseigné.
+// Aussi appelé par tools/kalyos-import.mjs (sans les autres migrations).
+export function ensureKalyosSchema(db) {
+  addColumnIfMissing(db, 'accounts', 'kalyos_player_id', 'TEXT');
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS accounts_kalyos_player_id ON accounts (kalyos_player_id) WHERE kalyos_player_id IS NOT NULL');
+}
+
+// Colonnes qui désignent un compte joueur, lues dans la base réelle (et pas dans le schéma ci-dessus) : toute clé
+// étrangère vers accounts(id), plus toute colonne « account_id » sans clé étrangère (table créée par une ancienne
+// version). admin_users n'a aucun lien avec accounts : jamais concerné.
+export function accountReferences(db) {
+  const refs = [];
+  const tables = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != 'accounts'").all();
+  for (const { name } of tables) {
+    const quoted = `"${name.replaceAll('"', '""')}"`;
+    const cols = new Set();
+    for (const fk of db.prepare(`PRAGMA foreign_key_list(${quoted})`).all()) {
+      if (String(fk.table).toLowerCase() === 'accounts' && (fk.to === null || fk.to === 'id')) cols.add(fk.from);
+    }
+    if (db.prepare(`PRAGMA table_info(${quoted})`).all().some((c) => c.name === 'account_id')) cols.add('account_id');
+    for (const column of cols) refs.push({ table: name, column });
+  }
+  return refs;
+}
+
+// Supprime un compte et tout ce qui s'y rattache, table par table, dans une transaction : le résultat ne dépend ni de
+// la présence de ON DELETE CASCADE dans la table réelle, ni de PRAGMA foreign_keys. Renvoie le nombre de comptes
+// supprimés (0 ou 1).
+export function deleteAccountCascade(db, accountId) {
+  const refs = accountReferences(db);
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    for (const { table, column } of refs) {
+      db.prepare(`DELETE FROM "${table.replaceAll('"', '""')}" WHERE "${column.replaceAll('"', '""')}" = ?`).run(accountId);
+    }
+    const n = Number(db.prepare('DELETE FROM accounts WHERE id = ?').run(accountId).changes);
+    db.exec('COMMIT');
+    return n;
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
 }

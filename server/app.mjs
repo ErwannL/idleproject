@@ -14,6 +14,8 @@ import { createLive, LiveError, LIVE_MAX_AGE_S } from './live.mjs'; // v9.3.0 : 
 import { createGuilds, GuildError } from './guilds.mjs'; // v9.3.2 : guildes et World Boss
 import { createSiteStats, SITE_LIMITS } from './sitestats.mjs'; // mesure d'audience du site (admin > Site)
 import { MAIL_LIMITS, confirmationEmail, friendJoinedEmail } from './mailer.mjs'; // emails de la préinscription (Brevo)
+import { createKalyosIdentity, KalyosUnavailable, KALYOS_TIMEOUT_MS } from './kalyos-identity.mjs'; // compte unique du studio
+import { deleteAccountCascade } from './db.mjs';
 
 const scrypt = promisify(scryptCb);
 
@@ -414,6 +416,11 @@ export function createApp({
   tools = realTools(), // ffprobe / ffmpeg (remplaçables dans les tests)
   mailer = null, // service d'envoi des emails (server/mailer.mjs) ; absent : aucun email
   siteStatsRetentionDays = SITE_LIMITS.retentionDays, // purge des événements bruts de la mesure d'audience (13 mois par défaut)
+  // Compte unique du studio : identité déléguée à Kalyos (KALYOS_IDENTITY_URL / KALYOS_IDENTITY_SECRET). Sans les deux,
+  // comptes purement locaux, comme avant.
+  kalyosIdentityUrl = '',
+  kalyosIdentitySecret = '',
+  kalyosTimeoutMs = KALYOS_TIMEOUT_MS,
 }) {
   const authLimit = createRateLimiter(LIMITS.authAttempts, now);
   const failures = createFailureLimiter(LIMITS.authAttempts, now);
@@ -442,8 +449,12 @@ export function createApp({
     ),
     deleteSession: db.prepare('DELETE FROM sessions WHERE token_hash = ?'),
     extendSession: db.prepare('UPDATE sessions SET expires_at = ? WHERE token_hash = ?'),
-    findAccount: db.prepare('SELECT id, pseudo, password_hash, guest FROM accounts WHERE pseudo = ?'),
-    findAccountById: db.prepare('SELECT id, pseudo, password_hash, guest FROM accounts WHERE id = ?'),
+    findAccount: db.prepare('SELECT id, pseudo, password_hash, guest, kalyos_player_id FROM accounts WHERE pseudo = ?'),
+    findAccountById: db.prepare('SELECT id, pseudo, password_hash, guest, kalyos_player_id FROM accounts WHERE id = ?'),
+    findAccountByKalyos: db.prepare('SELECT id, pseudo, password_hash, guest, kalyos_player_id FROM accounts WHERE kalyos_player_id = ?'),
+    findAccountsByKalyos: db.prepare('SELECT id FROM accounts WHERE kalyos_player_id = ?'),
+    setKalyos: db.prepare('UPDATE accounts SET kalyos_player_id = ? WHERE id = ?'),
+    setPassword: db.prepare('UPDATE accounts SET password_hash = ? WHERE id = ?'),
     insertGuest: db.prepare("INSERT INTO accounts (pseudo, password_hash, created_at, last_seen_at, guest, platform, game_version) VALUES (?, '', ?, ?, 1, ?, ?)"),
     claimAccount: db.prepare('UPDATE accounts SET pseudo = ?, password_hash = ?, guest = 0, claimed_at = ? WHERE id = ? AND guest = 1'),
     renameAccount: db.prepare('UPDATE accounts SET pseudo = ? WHERE id = ?'),
@@ -452,7 +463,6 @@ export function createApp({
       ON CONFLICT(account_id, day) DO UPDATE SET pings = activity.pings + 1`),
     insertAccount: db.prepare('INSERT INTO accounts (pseudo, password_hash, created_at, last_seen_at, claimed_at) VALUES (?, ?, ?, ?, ?)'),
     touchAccount: db.prepare('UPDATE accounts SET last_seen_at = ? WHERE id = ?'),
-    deleteAccount: db.prepare('DELETE FROM accounts WHERE id = ?'),
     findSave: db.prepare('SELECT data, version, updated_at, level, play_seconds FROM saves WHERE account_id = ?'),
     upsertSave: db.prepare(`INSERT INTO saves (account_id, data, version, updated_at, level, max_stage, gold, gems, kills, bosses_defeated, play_seconds, rebirths, tower_best, gold_earned, best_rebirth, best_transcend, first_zone)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -543,6 +553,169 @@ export function createApp({
     if (!limiter(key)) throw new HttpError(429, 'Trop de tentatives, réessayez plus tard');
   }
 
+  // ---- Compte unique du studio (Kalyos, fournisseur d'identité appelé de serveur à serveur) ----
+  // null sans KALYOS_IDENTITY_URL et KALYOS_IDENTITY_SECRET : toutes les routes gardent leur comportement local.
+  const kalyos = createKalyosIdentity({ url: kalyosIdentityUrl, secret: kalyosIdentitySecret, timeoutMs: kalyosTimeoutMs });
+  const KALYOS_DOWN = 'Service de comptes indisponible, réessayez dans un instant';
+  // Secret des routes internes : comparé à temps constant (empreintes SHA-256 de même longueur).
+  const internalSecretHash = kalyosIdentitySecret ? createHash('sha256').update(String(kalyosIdentitySecret)).digest() : null;
+  const kalyosIdOf = (v) => ((typeof v === 'string' && v.length > 0 && v.length <= 128) || (Number.isSafeInteger(v) && v >= 0) ? String(v) : null);
+  const errCode = (body) => (body?.error ? ` ${String(body.error).slice(0, 40)}` : '');
+
+  function checkInternalSecret(req) {
+    if (!internalSecretHash) throw new HttpError(503, 'not_configured');
+    const given = bearer(req);
+    const ok = timingSafeEqual(createHash('sha256').update(given).digest(), internalSecretHash);
+    if (!given || !ok) throw new HttpError(401, 'unauthorized');
+  }
+
+  // Kalyos « register » (inscription, ou invité qui devient compte joueur) : renvoie l'identifiant du joueur Kalyos,
+  // ou lève l'erreur à renvoyer au jeu. Le mot de passe n'apparaît dans aucun journal.
+  async function kalyosRegister(pseudo, password, accountId, what) {
+    let r;
+    try {
+      r = await kalyos.register(pseudo, password, accountId);
+    } catch (error) {
+      if (!(error instanceof KalyosUnavailable)) throw error;
+      log(`${what} : Kalyos indisponible (${error.message}), compte ${accountId} non lié`);
+      throw new HttpError(503, KALYOS_DOWN);
+    }
+    const playerId = r.status === 201 ? kalyosIdOf(r.body.playerId) : null;
+    if (playerId) return playerId;
+    if (r.status === 409 && r.body.error === 'username_taken') throw new HttpError(409, 'Ce nom est déjà pris');
+    if (r.status === 400) throw new HttpError(400, typeof r.body.message === 'string' && r.body.message ? r.body.message.slice(0, 200) : "Nom d'utilisateur ou mot de passe refusé");
+    if (r.status === 429) throw new HttpError(429, 'Trop de tentatives, réessayez plus tard');
+    log(`${what} : réponse inattendue de Kalyos (HTTP ${r.status}${errCode(r.body)}), compte ${accountId} non lié`);
+    throw new HttpError(503, KALYOS_DOWN);
+  }
+
+  // Kalyos « link » / « unlink » : true si Kalyos a confirmé ; un échec est journalisé, jamais renvoyé au joueur.
+  async function kalyosLink(playerId, accountId, what) {
+    try {
+      const r = await kalyos.link(playerId, accountId);
+      if (r.status === 204 || r.status === 200) return true;
+      log(`${what} : lien Kalyos refusé pour le compte ${accountId} (HTTP ${r.status}${errCode(r.body)})`);
+    } catch (error) {
+      if (!(error instanceof KalyosUnavailable)) throw error;
+      log(`${what} : lien Kalyos impossible pour le compte ${accountId} (${error.message})`);
+    }
+    return false;
+  }
+  async function kalyosUnlink(playerId, accountId, what) {
+    try {
+      const r = await kalyos.unlink(playerId);
+      if (r.status === 204 || r.status === 200) return true;
+      log(`${what} : unlink Kalyos refusé pour l'ancien compte ${accountId} (HTTP ${r.status}${errCode(r.body)})`);
+    } catch (error) {
+      if (!(error instanceof KalyosUnavailable)) throw error;
+      log(`${what} : unlink Kalyos impossible pour l'ancien compte ${accountId} (${error.message})`);
+    }
+    return false;
+  }
+
+  // Vérification locale (comportement historique) : scrypt du dernier mot de passe connu.
+  async function localLogin(pseudo, password) {
+    const account = q.findAccount.get(pseudo);
+    return account && (await verifyPassword(password, account.password_hash)) ? account : null;
+  }
+
+  // Connexion déléguée à Kalyos : « login » = nom d'utilisateur OU e-mail. Renvoie le compte local, ou null (401).
+  async function kalyosLogin(login, password) {
+    let r;
+    try {
+      r = await kalyos.verify(login, password);
+    } catch (error) {
+      if (!(error instanceof KalyosUnavailable)) throw error;
+      log(`connexion : Kalyos indisponible (${error.message}), vérification locale`);
+      return localLogin(login, password);
+    }
+    if (r.status === 200) {
+      const playerId = kalyosIdOf(r.body.playerId);
+      if (playerId && typeof r.body.username === 'string') return accountForKalyosPlayer(playerId, r.body.username, password);
+      log('connexion : réponse de Kalyos incomplète, vérification locale');
+      return localLogin(login, password);
+    }
+    if (r.status === 401) {
+      // Compte joueur que Kalyos ne connaît pas encore (import pas encore lancé, ou nom déjà pris sur Kalyos par un
+      // autre joueur : « skipped ») : il garde sa connexion avec son mot de passe local, comme avant.
+      const local = q.findAccount.get(login);
+      if (local && local.guest === 0 && local.kalyos_player_id == null && (await verifyPassword(password, local.password_hash))) {
+        log(`connexion : compte ${local.id} non lié à Kalyos, vérification locale`);
+        return local;
+      }
+      return null;
+    }
+    if (r.status === 429) {
+      const retryAfter = Number(r.body.retryAfter);
+      throw new HttpError(429, 'Trop de tentatives, réessayez plus tard', Number.isFinite(retryAfter) && retryAfter > 0 ? { retryAfter } : {});
+    }
+    log(`connexion : réponse inattendue de Kalyos (HTTP ${r.status}${errCode(r.body)}), vérification locale`);
+    return localLogin(login, password);
+  }
+
+  // Joueur Kalyos authentifié -> compte local : par kalyos_player_id, sinon compte joueur non lié du même nom (et du
+  // même mot de passe : un homonyme ne récupère jamais la partie d'un autre), sinon nouveau compte local au nom Kalyos.
+  // Le hash scrypt local est remis à jour (secours si Kalyos devient injoignable).
+  async function accountForKalyosPlayer(playerId, username, password) {
+    let account = q.findAccountByKalyos.get(playerId);
+    if (!account) {
+      const same = q.findAccount.get(username);
+      if (same) {
+        if (same.guest !== 0 || same.kalyos_player_id != null || !(await verifyPassword(password, same.password_hash))) {
+          log(`connexion : le nom du joueur Kalyos est déjà celui du compte local ${same.id}, non lié`);
+          throw new HttpError(409, 'Ce nom est déjà utilisé par un autre compte du jeu : contactez le support');
+        }
+        if (await kalyosLink(playerId, same.id, 'connexion')) {
+          q.setKalyos.run(playerId, same.id);
+          log(`connexion : compte ${same.id} lié à Kalyos`);
+        }
+        account = same;
+      } else {
+        if (pseudoError(username)) {
+          log('connexion : nom du joueur Kalyos refusé par les règles du jeu');
+          throw new HttpError(503, KALYOS_DOWN);
+        }
+        const id = Number(q.insertAccount.run(username, await hashPassword(password), now(), now(), now()).lastInsertRowid);
+        if (!(await kalyosLink(playerId, id, 'connexion'))) {
+          deleteAccountCascade(db, id);
+          throw new HttpError(503, KALYOS_DOWN);
+        }
+        q.setKalyos.run(playerId, id);
+        log(`connexion : compte ${id} créé pour un joueur Kalyos`);
+        return q.findAccountById.get(id);
+      }
+    }
+    // Nom changé sur Kalyos : repris ici s'il est libre.
+    if (account.pseudo !== username && !pseudoError(username)) {
+      const other = q.findAccount.get(username);
+      if (!other || other.id === account.id) {
+        q.renameAccount.run(username, account.id);
+        account = { ...account, pseudo: username };
+      }
+    }
+    q.setPassword.run(await hashPassword(password), account.id);
+    return account;
+  }
+
+  // Mot de passe d'un compte joueur (changement de nom, suppression) : hash local, sinon Kalyos (mot de passe changé
+  // sur Kalyos depuis la dernière connexion au jeu), qui doit désigner le même joueur.
+  async function passwordMatches(full, password) {
+    if (typeof password !== 'string' || !full) return false;
+    if (await verifyPassword(password, full.password_hash)) return true;
+    if (!kalyos || full.kalyos_player_id == null) return false;
+    try {
+      const r = await kalyos.verify(full.pseudo, password);
+      if (r.status === 200 && kalyosIdOf(r.body.playerId) === full.kalyos_player_id) {
+        q.setPassword.run(await hashPassword(password), full.id);
+        return true;
+      }
+    } catch (error) {
+      if (!(error instanceof KalyosUnavailable)) throw error;
+      log(`mot de passe : Kalyos indisponible (${error.message}), vérification locale seulement`);
+    }
+    return false;
+  }
+
   // Liste de joueurs : tri et recherche, pour le panneau admin.
   const SORTS = {
     recent: 'COALESCE(a.last_seen_at, a.created_at) DESC',
@@ -580,7 +753,17 @@ export function createApp({
       if (bad) throw new HttpError(400, bad);
       if (q.findAccount.get(pseudo)) throw new HttpError(409, 'Ce nom est déjà pris');
       const info = q.insertAccount.run(pseudo, await hashPassword(password), now(), now(), now());
-      return { status: 201, body: { token: issueSession(Number(info.lastInsertRowid)), pseudo, guest: false } };
+      const id = Number(info.lastInsertRowid);
+      if (kalyos) {
+        // Compte Kalyos d'abord (l'identifiant local sert d'externalId) ; tout refus annule le compte local.
+        try {
+          q.setKalyos.run(await kalyosRegister(pseudo, password, id, 'inscription'), id);
+        } catch (error) {
+          deleteAccountCascade(db, id);
+          throw error;
+        }
+      }
+      return { status: 201, body: { token: issueSession(id), pseudo, guest: false } };
     } },
 
     // Compte invité automatique (v9.1.1) : créé au premier lancement, sans mot de passe (connexion impossible
@@ -609,7 +792,24 @@ export function createApp({
       if (bad) throw new HttpError(400, bad);
       const taken = q.findAccount.get(pseudo);
       if (taken && taken.id !== account.id) throw new HttpError(409, 'Ce nom est déjà pris');
-      q.claimAccount.run(pseudo, await hashPassword(password), now(), account.id);
+      const hash = await hashPassword(password);
+      if (kalyos) {
+        const playerId = await kalyosRegister(pseudo, password, account.id, 'compte joueur');
+        let changed = 0;
+        try {
+          changed = Number(q.claimAccount.run(pseudo, hash, now(), account.id).changes);
+          if (changed) q.setKalyos.run(playerId, account.id);
+        } catch (error) {
+          await kalyosUnlink(playerId, account.id, 'compte joueur');
+          throw error;
+        }
+        if (!changed) {
+          await kalyosUnlink(playerId, account.id, 'compte joueur');
+          throw new HttpError(409, 'Ce compte a déjà un nom et un mot de passe');
+        }
+        return { body: { pseudo, guest: false } };
+      }
+      q.claimAccount.run(pseudo, hash, now(), account.id);
       return { body: { pseudo, guest: false } };
     } },
 
@@ -622,11 +822,28 @@ export function createApp({
       const bad = pseudoError(pseudo);
       if (bad) throw new HttpError(400, bad);
       const full = q.findAccountById.get(account.id);
-      if (typeof password !== 'string' || !(await verifyPassword(password, full.password_hash))) {
+      if (!(await passwordMatches(full, password))) {
         throw new HttpError(401, 'Mot de passe incorrect');
       }
       const taken = q.findAccount.get(pseudo);
       if (taken && taken.id !== account.id) throw new HttpError(409, 'Ce nom est déjà pris');
+      if (kalyos && full.kalyos_player_id != null) {
+        // Nom unique pour tous les jeux du studio : Kalyos d'abord, puis le compte local.
+        let r;
+        try {
+          r = await kalyos.rename(full.kalyos_player_id, pseudo);
+        } catch (error) {
+          if (!(error instanceof KalyosUnavailable)) throw error;
+          log(`changement de nom : Kalyos indisponible (${error.message})`);
+          throw new HttpError(503, KALYOS_DOWN);
+        }
+        if (r.status === 409) throw new HttpError(409, 'Ce nom est déjà pris');
+        if (r.status === 400) throw new HttpError(400, typeof r.body.message === 'string' && r.body.message ? r.body.message.slice(0, 200) : pseudoError('') );
+        if (r.status !== 200) {
+          log(`changement de nom : réponse inattendue de Kalyos (HTTP ${r.status}${errCode(r.body)})`);
+          throw new HttpError(503, KALYOS_DOWN);
+        }
+      }
       q.renameAccount.run(pseudo, account.id);
       return { body: { pseudo, guest: false } };
     } },
@@ -635,9 +852,12 @@ export function createApp({
       const key = `login:${clientIp(req, trustProxy)}`;
       if (failures.blocked(key)) throw new HttpError(429, 'Trop de tentatives, réessayez plus tard');
       const { pseudo, password } = await readJson(req);
-      const account = typeof pseudo === 'string' ? q.findAccount.get(pseudo) : undefined;
-      const ok = typeof password === 'string' && account ? await verifyPassword(password, account.password_hash) : false;
-      if (!ok) {
+      // Avec Kalyos, « pseudo » accepte aussi l'e-mail du compte Kalyos.
+      let account = null;
+      if (typeof pseudo === 'string' && typeof password === 'string') {
+        account = kalyos ? await kalyosLogin(pseudo, password) : await localLogin(pseudo, password);
+      }
+      if (!account) {
         failures.fail(key);
         throw new HttpError(401, "Nom d'utilisateur ou mot de passe incorrect");
       }
@@ -697,11 +917,26 @@ export function createApp({
       const account = authenticate(req);
       const { password } = await readJson(req);
       const full = q.findAccountById.get(account.id);
-      if (full?.guest !== 1 && (typeof password !== 'string' || !full || !(await verifyPassword(password, full.password_hash)))) {
+      if (full?.guest !== 1 && !(await passwordMatches(full, password))) {
         throw new HttpError(401, 'Mot de passe incorrect');
       }
-      q.deleteAccount.run(account.id);
+      deleteAccountCascade(db, account.id);
+      // Le compte Kalyos reste (il se supprime depuis Kalyos) : seul le lien avec ce jeu est retiré.
+      if (kalyos && full?.kalyos_player_id != null) await kalyosUnlink(full.kalyos_player_id, account.id, 'suppression du compte');
       return { status: 204 };
+    } },
+
+    // Kalyos -> jeu : le joueur a supprimé son compte Kalyos ; on efface le(s) compte(s) lié(s) et tout ce qui s'y
+    // rattache. Machine à machine (bloquée par Caddy côté Internet) : secret partagé, pas de contrôle d'origine.
+    { method: 'POST', path: /^\/api\/internal\/kalyos\/player-deleted$/, handler: async ({ req }) => {
+      checkInternalSecret(req);
+      const { playerId } = await readJson(req);
+      const id = kalyosIdOf(playerId);
+      if (!id) throw new HttpError(400, 'invalid');
+      let deleted = 0;
+      for (const row of q.findAccountsByKalyos.all(id)) deleted += deleteAccountCascade(db, row.id);
+      log(`Kalyos : joueur supprimé, ${deleted} compte(s) effacé(s)`);
+      return { body: { deleted } };
     } },
 
     { method: 'POST', path: /^\/api\/preregister$/, handler: async ({ req }) => {
@@ -1191,10 +1426,11 @@ export function createApp({
       return { body: player };
     } },
 
-    { method: 'DELETE', path: /^\/api\/admin\/players\/(\d+)$/, handler: ({ req, params }) => {
+    { method: 'DELETE', path: /^\/api\/admin\/players\/(\d+)$/, handler: async ({ req, params }) => {
       requireAdmin(req);
-      const info = q.deleteAccount.run(Number(params[0]));
-      if (!info.changes) throw new HttpError(404, 'Joueur introuvable');
+      const full = q.findAccountById.get(Number(params[0]));
+      if (!full || !deleteAccountCascade(db, full.id)) throw new HttpError(404, 'Joueur introuvable');
+      if (kalyos && full.kalyos_player_id != null) await kalyosUnlink(full.kalyos_player_id, full.id, 'suppression admin');
       return { status: 204 };
     } },
 
