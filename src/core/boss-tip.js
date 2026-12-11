@@ -116,6 +116,7 @@ function computeTip(state, balance) {
   if (!pick) return { kind: 'farm', farm, ratio };
   const gain = Math.max(1, Math.round((pick.dps / cur - 1) * 100));
   const out = { kind: pick.kind, gain, ratio, cost: pick.cost };
+  if (!pick.enough) Object.assign(out, { part: true, farm }); // ne suffit pas seul : « …, puis farme l'étape X »
   if (pick.kind === 'equip') Object.assign(out, { id: pick.id, name: pick.name });
   else Object.assign(out, { key: pick.key, n: pick.n, base: pick.base });
   return out;
@@ -141,15 +142,16 @@ const tipLine = (tip, state, balance) => {
   const g = gapText(tip.ratio);
   return g ? `Il te manque environ ${g} de dégâts : ${body}` : body[0].toUpperCase() + body.slice(1);
 };
+const then = (tip, balance) => (tip.part && tip.farm ? `, puis farme l'étape ${stageLabel(tip.farm, balance)}` : '');
 const tipBody = (tip, state, balance) => {
   const head = '';
   if (tip.kind === 'upgrade') {
     const left = Math.max(1, tip.base + tip.n - (state.upgrades[tip.key] ?? 0));
     const name = UPGRADE_NAMES[tip.key] ?? tip.key;
     const cost = Number.isFinite(tip.cost) && tip.cost > 0 ? `, ${formatNumber(tip.cost)} or` : '';
-    return `${head}monte ${name} de ${left} niveau${left > 1 ? 'x' : ''} (+${tip.gain} %${cost})`;
+    return `${head}monte ${name} de ${left} niveau${left > 1 ? 'x' : ''} (+${tip.gain} %${cost})${then(tip, balance)}`;
   }
-  if (tip.kind === 'equip') return `${head}équipe ${tip.name} (+${tip.gain} %)`;
+  if (tip.kind === 'equip') return `${head}équipe ${tip.name} (+${tip.gain} %)${then(tip, balance)}`;
   return `${head}farme l'étape ${stageLabel(tip.farm, balance)} pendant ${Math.round(BOSS_TIP.hideSeconds / 60)} min pour l'or`;
 };
 

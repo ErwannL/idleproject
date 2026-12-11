@@ -86,6 +86,18 @@ test('sans or ni objet : farmer l\'étape d\'avant ; pas de bouton (le héros fa
   assert.equal(bossTipAction(s), null);
 });
 
+test('un moyen qui ne suffit pas seul le dit : « …, puis farme l\'étape d\'avant »', () => {
+  const s = walled({ gold: 0, hpPct: 85 });
+  s.gold = 60; // de quoi acheter quelques niveaux, pas assez pour ×7,7
+  const t = bossTip(s);
+  if (t.kind === 'upgrade') {
+    assert.equal(t.part, true);
+    assert.match(bossTipText(s), /\(\+\d+ %, \d+ or\), puis farme l'étape 1-19$/);
+    const back = sanitizeState(JSON.parse(JSON.stringify(s)));
+    assert.deepEqual(back.bossTip, s.bossTip);
+  } else assert.equal(t.kind, 'farm');
+});
+
 test('le bouton du conseil achète exactement les niveaux restants', () => {
   const s = walled({ gold: 1e9, hpPct: 60 });
   const t = bossTip(s);
@@ -170,8 +182,34 @@ test('Améliorations et World Boss : % d\'abord, nombre exact en petit', async (
   assert.match(src('index.html'), /src\/ui\/v1045-plaisir\.css/);
 });
 
-// --- P1 n° 7 : Renaissance (rien de changé sans accord) ---
-test('Renaissance : règles du jeu inchangées par défaut (les variantes ne vivent que dans la simulation)', () => {
+// --- P1 n° 7 : Renaissance (choix du créateur : garder les portes, corriger le verdict) ---
+test('devant une porte de monde, une Renaissance ≥ ×1,25 est « rentable » ; ailleurs le verdict ne change pas', async () => {
+  const { atWorldGate, rebirthMult, rebirthWorth } = await import('../src/core/rebirth.js');
+  const s = createNewState(0, 3);
+  s.maxStage = 120; s.stage = 120; s.level = 70; s.playSeconds = 3600; s.recordAt = 3600;
+  assert.equal(atWorldGate(s), true);
+  assert.ok(rebirthMult(s) >= REBIRTH.worthMult);
+  assert.equal(rebirthWorth(s), true, 'plus de « pas rentable » devant la porte');
+  const t = structuredClone(s); t.maxStage = 119; t.stage = 119; // une étape avant : pas devant la porte
+  assert.equal(atWorldGate(t), false);
+  assert.equal(rebirthWorth(t), false, 'ailleurs : toujours 8 h sans record');
+  const b = structuredClone(s); b.records = { ...(b.records ?? {}), rebirths: 1 }; // porte déjà ouverte
+  assert.equal(atWorldGate(b), false);
+});
+
+test('la porte est annoncée 10 étapes avant, sur la Carte (PC et téléphone)', async () => {
+  const { gateAhead } = await import('../src/core/seals.js');
+  const s = createNewState(0, 3);
+  s.maxStage = 110; assert.equal(gateAhead(s), null);
+  s.maxStage = 111; assert.equal(gateAhead(s).left, 10);
+  s.maxStage = 120; assert.deepEqual([gateAhead(s).stage, gateAhead(s).left, gateAhead(s).text], [121, 1, 'Le monde 7 demande une Renaissance (ou Bastion niveau 60)']);
+  s.maxStage = 121; assert.equal(gateAhead(s), null);
+  s.maxStage = 155; assert.match(gateAhead(s).text, /^Le monde 9 demande 2 Renaissances/);
+  assert.equal((src('src/ui/panels/campaign.js').match(/\$\{gateNotice\(state(, true)?\)\}/g) ?? []).length, 2);
+  assert.match(src('src/ui/panels/upgrades.js'), /Renaître ouvre le monde/);
+});
+
+test('Renaissance : seuils des portes et attente hors porte inchangés (les variantes ne vivent que dans la simulation)', () => {
   assert.equal(WORLD_GATE_RULE.onlyWhenWorth, false);
   assert.deepEqual(WORLD_GATES, { 6: { rebirths: 1, bastion: 60 }, 8: { rebirths: 2, bastion: 120 }, 10: { rebirths: 3, bastion: 200 } });
   assert.equal(REBIRTH.stuckSeconds, 28800);
@@ -184,7 +222,9 @@ test('textes en anglais et en coréen', () => {
   const lines = ['Il te manque environ ×3,2 de dégâts : monte Dégâts de 10 niveaux (+347 %, 1,2 K or)',
     'Il te manque environ 26 % de dégâts : farme l\'étape 1-19 pendant 3 min pour l\'or',
     'Il te manque environ 40 % de dégâts : équipe Épée courte (+120 %)',
-    'Monte Points de vie de 1 niveau (+12 %)', '+10 Dégâts', '+0,01 % dégâts', '+12 % PV', 'Puissance +0,5 %', '72 % de ton record'];
+    'Il te manque environ 37 % de dégâts : monte Dégâts de 3 niveaux (+11 %, 443 or), puis farme l\'étape 1-19',
+    'Monte Points de vie de 1 niveau (+12 %)', '+10 Dégâts', 'Le monde 7 demande une Renaissance (ou Bastion niveau 60)',
+    'Le monde 9 demande 2 Renaissances (ou Bastion niveau 120)', '· dans 3 étapes', 'Voir la Renaissance', 'Renaître ouvre le monde 7 : +27 % de dégâts, PV et or pour toujours', '+0,01 % dégâts', '+12 % PV', 'Puissance +0,5 %', '72 % de ton record'];
   for (const t of lines) {
     assert.ok(!FR.test(en(t)), `anglais : ${t} → ${en(t)}`);
     assert.ok(!FR.test(ko(t)), `coréen : ${t} → ${ko(t)}`);

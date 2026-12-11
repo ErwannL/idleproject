@@ -11,6 +11,7 @@ import { BOSSES } from '../../data/enemies.js';
 const TIER_LABELS = { mini: 'Mini-boss', mid: 'Boss', hard: 'Boss redoutable', mega: 'MÉGA BOSS' };
 import { bossForecast, escapeHtml, forecastHtml, progressBar } from '../common.js';
 import { bossRetryPct } from '../../core/guide.js';
+import { gateAhead } from '../../core/seals.js'; // v10.45 (P1 n° 7) : porte de monde annoncée 10 étapes avant
 import { bossTipAction, bossTipText, retryHidden } from '../../core/boss-tip.js'; // v10.42 (B-5) ; v10.45 : bouton qui mène au conseil
 import { envLine, environmentFor } from '../../core/environment.js'; // v9.2.1
 import { elementBadge, elementWheel, zoneElement, wheelShown } from '../../core/elements.js'; // v9.5.1
@@ -41,6 +42,7 @@ function summary(ui, state) {
       ${progressBar(pos / len, `${pos} / ${len}`)}
       ${forecastHtml(bossForecast(state, () => ui.invalidate()), state)}
       ${retryBox(state)}
+      ${gateNotice(state)}
     </div>`;
 }
 
@@ -60,6 +62,14 @@ function tipButton(state) {
   if (!a) return '';
   return a.action === 'buy' ? `<button class="btn btn-gold small" data-action="buy" data-key="${escapeHtml(a.key)}" data-amount="${escapeHtml(a.amount)}">${escapeHtml(a.label)}</button>`
     : `<button class="btn btn-gold small" data-action="equip" data-id="${escapeHtml(a.id)}">${escapeHtml(a.label)}</button>`;
+}
+
+// v10.45 (P1 n° 7) : « Le monde 7 demande une Renaissance (ou Bastion niveau 60) », dès 10 étapes avant la porte.
+function gateNotice(state, phone = false) {
+  const g = gateAhead(state);
+  if (!g) return '';
+  const btn = `<button class="btn small" data-action="open-tab" data-value="tree" data-view='{"treeSeg":"rebirth"}'>Voir la Renaissance</button>`;
+  return `<div class="${phone ? 'm-card ' : ''}gate-ahead"><span><b>${escapeHtml(g.text)}</b> · dans ${g.left} étape${g.left > 1 ? 's' : ''}</span>${btn}</div>`;
 }
 
 // Boss trop fort (v9.1.0) : c'est normal, et on le dit ; le bouton pour le retenter reste ici aussi.
@@ -215,7 +225,7 @@ function phoneView(ui, state, c) {
     ${rv ? mBtn('Face-à-face', { action: 'revenge' }) : '<span class="cb-mini-r" title="Le face-à-face avec le Colosse a lieu à la fin du monde.">fin du monde</span>'}</div>`;
   const arena = arenaUnlocked(state) ? `<button type="button" class="m-card cb-mini cb-arena" data-action="open-tab" data-value="arena"><span class="cb-mini-t"><b>Arène à cartes</b><span class="cb-mini-s">Étage ${cardArena(state).best + 1} · ${totalStars(state)} ★</span></span><span class="cb-mini-r">›</span></button>` : '';
   const cycles = maxCycle > 0 ? `<div class="m-chips">${Array.from({ length: maxCycle + 1 }, (_, i) => mChip(`×${i + 1}`, { action: 'cycle-pick', value: i, on: i === cycle })).join('')}</div>` : '';
-  return `<div class="m-frame cb-frame">${mTitle('icon_map', 'Carte', true)}${head}${retry === null ? forecastHtml(bossForecast(state, () => ui.invalidate()), state) : ''}${main}
+  return `<div class="m-frame cb-frame">${mTitle('icon_map', 'Carte', true)}${head}${retry === null ? forecastHtml(bossForecast(state, () => ui.invalidate()), state) : ''}${main}${gateNotice(state, true)}
     <div class="cb-mapbox"><div class="mini-map"><img class="px" src="assets/ui/worldmap.png" alt="">${markers}</div></div>
     <div class="world-picker cb-picker"><button type="button" class="m-btn" data-action="zone-sel" data-value="${sel - 1}" ${sel > 0 ? '' : 'disabled'} aria-label="Monde précédent"><span>◀</span></button>
       <b class="world-name">${sel + 1}. ${escapeHtml(ZONES[sel].name)}</b>

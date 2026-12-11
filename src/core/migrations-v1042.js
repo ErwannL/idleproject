@@ -21,6 +21,7 @@ export function sanitizeLisibilite1042(state, raw = {}) {
   // v10.45 (P1 n° 5) : écart chiffré (ratio de puissance qui manque) et coût en or du conseil.
   if (out.kind && Number.isFinite(t.ratio) && t.ratio >= 1) out.ratio = Math.min(t.ratio, 1e6);
   if (out.kind && Number.isFinite(t.cost) && t.cost >= 0) out.cost = t.cost;
+  if ((out.kind === 'upgrade' || out.kind === 'equip') && t.part === true && Number.isInteger(t.farm) && t.farm >= 1) Object.assign(out, { part: true, farm: t.farm }); // v10.45 : ne suffit pas seul
   state.bossTip = out;
   return state;
 }

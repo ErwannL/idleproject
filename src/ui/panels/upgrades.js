@@ -2,7 +2,8 @@ import { animCanvas } from '../animator.js'; // v10.2 (P3)
 // Améliorations achetées avec l'or.
 import { PRESTIGE } from '../../data/prestige.js';
 import { REBIRTH } from '../../data/rebirth.js';
-import { canRebirth, rebirthBlocked, rebirthGain, rebirthWorth } from '../../core/rebirth.js';
+import { atWorldGate, canRebirth, rebirthBlocked, rebirthGain, rebirthWorth } from '../../core/rebirth.js';
+import { zoneIndexForStage } from '../../core/combat.js';
 import { stageLabel } from '../../core/combat.js';
 import { BALANCE } from '../../data/balance.js';
 import { bulkPlan, upgradeCost, upgradeMilestones } from '../../core/economy.js';
@@ -80,7 +81,7 @@ function rebirthRow(state, gold = true) {
     : rebirthBlocked(state) ?? (rebirthWorth(state) ? '' : 'Rentable un peu plus loin : avance encore');
   // v9.11 (6) : le texte sur toute la largeur, le bouton dessous (plus de colonne de 2 mots).
   return `<div class="card upg-rebirth upg-rebirth-v">
-    <div class="upg-rb-head">${img('icon_star')}<div><div class="upg-name">Renaissance</div><div class="muted">Recommence plus fort : +${gainPct} % de dégâts, PV et or pour toujours</div></div></div>
+    <div class="upg-rb-head">${img('icon_star')}<div><div class="upg-name">Renaissance</div><div class="muted">${atWorldGate(state) ? `Renaître ouvre le monde ${zoneIndexForStage(state.maxStage + 1) + 1} : +${gainPct} % de dégâts, PV et or pour toujours` : `Recommence plus fort : +${gainPct} % de dégâts, PV et or pour toujours`}</div></div></div>
     ${ok ? `<button class="btn ${gold ? 'btn-gold' : 'btn-rebirth'}" data-action="rebirth">Renaître · +${gainPct} %</button>` : `<button class="btn" disabled>${escapeHtml(why)}</button>`}</div>`;
 }
 

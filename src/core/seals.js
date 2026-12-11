@@ -62,6 +62,12 @@ export const WORLD_GATES = { 6: { rebirths: 1, bastion: 60 }, 8: { rebirths: 2, 
 // la porte ne se ferme que si la Renaissance est rentable selon le jeu (rebirthWorth). Défaut inchangé (false).
 export const WORLD_GATE_RULE = { onlyWhenWorth: false };
 export function worldGate(state, stage, balance = BALANCE) {
+  const g = worldGateRaw(state, stage, balance);
+  if (g && WORLD_GATE_RULE.onlyWhenWorth && !rebirthWorth(state)) return null;
+  return g;
+}
+// La porte telle que le jeu la règle (sans la règle à l'essai de la simulation).
+export function worldGateRaw(state, stage, balance = BALANCE) {
   if (state?.pace !== 108 || cycleForStage(stage, balance) > 0 || stageInZone(stage, balance) !== 1) return null;
   const z = zoneIndexForStage(stage, balance);
   const g = WORLD_GATES[z];
@@ -69,6 +75,21 @@ export function worldGate(state, stage, balance = BALANCE) {
   const reb = state.records?.rebirths ?? 0;
   const bastion = Object.values(state.bastion?.buildings ?? {}).reduce((t, b) => t + Math.max(0, Math.floor(b?.level ?? 0)), 0);
   if (reb >= g.rebirths || bastion >= g.bastion) return null;
-  if (WORLD_GATE_RULE.onlyWhenWorth && !rebirthWorth(state)) return null;
   return { zone: z, rebirths: g.rebirths, bastion: g.bastion, text: `Monde ${z + 1} scellé : ${g.rebirths > 1 ? `${g.rebirths} Renaissances` : 'une Renaissance'} ou Bastion niveau ${g.bastion}` };
+}
+
+// v10.45 (P1 n° 7, choix du créateur : garder les portes, corriger le verdict) : la porte est annoncée 10 étapes avant.
+// { zone, stage (1re étape du monde scellé), left (étapes avant elle), rebirths, bastion, text } ou null.
+export const GATE_NOTICE_STAGES = 10;
+export function gateAhead(state, balance = BALANCE) {
+  const per = balance.stages.stagesPerZone;
+  const max = state?.maxStage ?? 1;
+  for (const z of Object.keys(WORLD_GATES).map(Number).sort((a, b) => a - b)) {
+    const stage = z * per + 1;
+    const left = stage - max;
+    if (left < 1 || left > GATE_NOTICE_STAGES) continue;
+    const g = worldGateRaw(state, stage, balance);
+    if (g) return { ...g, stage, left, text: `Le monde ${z + 1} demande ${g.rebirths > 1 ? `${g.rebirths} Renaissances` : 'une Renaissance'} (ou Bastion niveau ${g.bastion})` };
+  }
+  return null;
 }
