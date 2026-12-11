@@ -5,6 +5,7 @@
 // plus nette que le lissage (essayé : à 44 et 66 %, le lissage rend flou) ; agrandie, elle reste toujours en pixels nets.
 // Beaucoup d'images sont déjà agrandies au plus proche voisin (icônes de sprite ×2 à ×4, illustrations HD ×3) : ce qui compte
 // est la taille d'un pixel du dessin, pas celle du fichier. `blockSize` la retrouve (une fois par image).
+import { afterPaint } from './after-paint.js'; // v10.44
 export const SHRINK_LIMIT = 0.4;
 
 // Échelle réelle du dessin dans sa case, selon object-fit. `dpr` : pixels de l'écran par pixel CSS.
@@ -73,7 +74,7 @@ export function startIconSharp(doc = globalThis.document) {
   const schedule = () => {
     if (queued) return; queued = true;
     const wait = Math.max(0, 120 - (performance.now() - last)); // au plus ~8 passes par seconde, même si le DOM bouge sans arrêt
-    setTimeout(() => requestAnimationFrame(run), wait);
+    setTimeout(() => afterPaint('icon-sharp', run), wait); // v10.44 : après l'image (tailles déjà calculées : lecture gratuite)
   };
   new MutationObserver(schedule).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'class', 'style'] });
   doc.addEventListener('load', (e) => { if (e.target?.tagName === 'IMG') schedule(); }, true);

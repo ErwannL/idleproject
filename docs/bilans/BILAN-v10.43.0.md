@@ -1,4 +1,3 @@
-<!-- v10.45 : bilan du prompt 1 (v10.43), gardé ici ; le BILAN.md de la racine est celui de la dernière version. -->
 # BILAN v10.43.0 : menus fluides, cadrage et fiche d'objet (prompt 1 de l'audit mobile et performance v10.43)
 
 Branche `v10.43-menus-fluides`, base `main` @ 7752b2b (v10.42.0). Les 2 premiers commits (menus fluides, cadrage téléphone,

@@ -3,6 +3,7 @@
 // catalogue ./ui-vfx-sheets.js) ; transitions en CSS (style.css, bloc « v9.2.6 : VFX »).
 // Règles : rien ne capte un clic (calque pointer-events: none), menus ≤ 400 ms, un nombre d'effets borné,
 // et rien du tout en « Réduire les animations » / prefers-reduced-motion (classe .reduce-motion posée par ui.js).
+import { afterPaint } from './after-paint.js'; // v10.44
 import { MAP_FX, SHEETS } from './ui-vfx-sheets.js';
 import { CURRENCIES, currencyAmount } from '../data/currencies.js';
 import { formatNumber, icon as iconUrl } from './common.js';
@@ -84,8 +85,9 @@ export function playOn(name, el, opts = {}) {
 // Éclat bref sur un élément (classe CSS retirée après coup, relancée si déjà posée).
 export function pulse(el, cls = 'vfx-bump', ms = 450) {
   if (!el || calm()) return;
-  el.classList.remove(cls);
-  void el.offsetWidth;
+  // v10.44 : la relecture (offsetWidth) qui relance l'animation n'est faite que si elle tourne encore. Avant, à chaque
+  // ouverture de menu, elle forçait un recalcul complet des styles alors que la classe était déjà retirée.
+  if (el.classList.contains(cls)) { el.classList.remove(cls); void el.offsetWidth; }
   el.classList.add(cls);
   clearTimeout(el._vfxT);
   el._vfxT = setTimeout(() => el.classList.remove(cls), ms);
@@ -553,25 +555,30 @@ export function attachLoop(host, name, { size, cls = '', back = true, inset = nu
 }
 
 // --- Icônes animées des menus et sous-onglets (PixelLab) : au survol, et en boucle sur l'onglet choisi ---
-function iconLayer(img) {
+// v10.44 : `box` = tailles de l'icône déjà lues (syncIcons les lit toutes d'abord, puis écrit : une seule mise en page).
+function iconLayer(img, box = null) {
   const name = img?.dataset.icon;
   if (!name || !SHEETS[`ic_${name}`]) return null;
+  const b = box ?? { l: img.offsetLeft, t: img.offsetTop, w: img.offsetWidth, h: img.offsetHeight };
   let el = img.previousElementSibling;
   if (!el?.classList.contains('ic-anim')) {
-    el = sprite(`ic_${name}`, { size: img.offsetWidth || 16, loops: Infinity, parent: img.parentElement, cls: 'ic-anim' });
+    el = sprite(`ic_${name}`, { size: b.w || 16, loops: Infinity, parent: img.parentElement, cls: 'ic-anim' });
     if (!el) return null;
     img.before(el);
     el.getAnimations()[0]?.pause();
   }
-  Object.assign(el.style, { left: `${img.offsetLeft}px`, top: `${img.offsetTop}px`, width: `${img.offsetWidth}px`, height: `${img.offsetHeight}px` });
+  Object.assign(el.style, { left: `${b.l}px`, top: `${b.t}px`, width: `${b.w}px`, height: `${b.h}px` });
   return el;
 }
 
-function setIcon(btn, on) {
+function setIcon(btn, on, box = null) {
   const img = btn?.querySelector('img[data-icon]');
   if (!img) return;
   if (calm()) { img.previousElementSibling?.classList.contains('ic-anim') && img.previousElementSibling.remove(); return; }
-  const el = iconLayer(img);
+  // v10.44 : icône éteinte déjà posée : on l'arrête sans la replacer (elle est invisible ; le survol la replace).
+  const prev = img.previousElementSibling;
+  if (!on && !box && prev?.classList.contains('ic-anim')) { prev.classList.remove('on'); prev.getAnimations()[0]?.pause(); return; }
+  const el = iconLayer(img, box);
   if (!el) return;
   const a = el.getAnimations()[0];
   el.classList.toggle('on', on);
@@ -587,8 +594,17 @@ export function initIcons(root) {
   });
 }
 
+// v10.44 : lectures d'abord (seulement pour les icônes à créer ou à allumer), écritures ensuite, et le tout après l'image
+// (ui.js) : avant, chaque bouton lisait puis écrivait, soit 2 à 3 recalculs complets des styles à chaque ouverture de menu.
 export function syncIcons(root) {
-  root?.querySelectorAll('#tabs button, #panel-subtabs .subtab').forEach((b) => setIcon(b, b.classList.contains('active')));
+  if (!root) return;
+  const list = [...root.querySelectorAll('#tabs button, #panel-subtabs .subtab')].map((b) => {
+    const on = b.classList.contains('active');
+    const img = b.querySelector('img[data-icon]');
+    const need = img && !calm() && (on || !img.previousElementSibling?.classList.contains('ic-anim')) && SHEETS[`ic_${img.dataset.icon}`];
+    return [b, on, need ? { l: img.offsetLeft, t: img.offsetTop, w: img.offsetWidth, h: img.offsetHeight } : null];
+  });
+  for (const [b, on, box] of list) setIcon(b, on, box);
 }
 
 // --- Ressources du haut : la gemme scintille de temps en temps, l'or brille quand il augmente ---
@@ -599,8 +615,8 @@ export function resourcesFx(state) {
   const now = performance.now();
   if (lastGold !== null && state.gold > lastGold && now - goldShineAt > 2600 && !calm() && !document.hidden) {
     goldShineAt = now;
-    const ic = document.querySelector('#topbar [data-currency="gold"] img');
-    if (ic?.offsetWidth) playOn('gold_shine', ic, { size: 40 });
+    // v10.44 : visibilité de l'icône lue après l'image (offsetWidth ici forçait un recalcul des styles toutes les 2,6 s).
+    afterPaint('gold-shine', () => { const ic = document.querySelector('#topbar [data-currency="gold"] img'); if (ic?.offsetWidth) playOn('gold_shine', ic, { size: 40 }); });
   }
   lastGold = state.gold;
 }

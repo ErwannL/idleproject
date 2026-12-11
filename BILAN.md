@@ -51,7 +51,7 @@ Les pastilles (« moins de pastilles ») n'ont pas été touchées : reste à fa
 
 ## 3. Renaissance (P1 n° 7) : simulée, arrêt, puis ton choix
 
-Simulations [SIMULÉ] et tableau complet : `docs/mesures/v10.45/renaissance-simulations.md` (bilan de la v10.43 : `docs/BILAN-v10.43.md`). Résultat : la Renaissance imposée à la
+Simulations [SIMULÉ] et tableau complet : `docs/mesures/v10.45/renaissance-simulations.md` (bilans précédents : `docs/bilans/BILAN-v10.43.0.md`, `docs/bilans/BILAN-v10.44.0.md`). Résultat : la Renaissance imposée à la
 porte du monde 7 (×1,27) **fait progresser plus vite** que de la retirer (sans elle : étape plus basse au jour 60, plateaux de 11 à
 14 jours au lieu de 6 à 8). C'était le **verdict** « pas rentable » qui trompait : il attendait 8 h de jeu sans record, ce qu'un joueur
 de 10 min par jour n'atteint jamais ; et devant la porte, le bouton disait « avance encore ».
