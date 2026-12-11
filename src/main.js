@@ -78,6 +78,7 @@ import { windowKey } from './render/frame-hold.js'; // v10.17 (A)
 import { UI } from './ui/ui.js';
 import { hasPref, setPref } from './ui/prefs.js';
 import { animateMenus } from './ui/animator.js';
+import { bandHeight } from './ui/page.js'; // v10.43 : zone de la bande du téléphone (scène voilée)
 import { createGameAudio } from './audio/game-audio.js';
 import { flyTo } from './ui/ui-vfx.js'; // v9.3.9
 import { bestTeam, teamAdvice, tickTeamAdvice } from './core/team-advisor.js'; // v9.5.0
@@ -2213,6 +2214,13 @@ let coveredAt = 0; // v10.24.4 : dernière mise à jour du HUD sous un écran pl
 // v10.34.0 : 12 dessins/s faisaient « ramer » le combat visible au-dessus des menus (Compagnons, Améliorations…) :
 // 30 dessins/s, la bande recopie chaque image neuve (ui/page.js), et les lectures de mise en page par image sont retirées.
 const PAGE_SCENE_FPS = 30;
+const PAGE_HUD_MS = 200; // v10.43 : HUD caché sous une page, remis à jour 5 fois par seconde
+let sceneDrewLast = false; // v10.43 : la scène a été dessinée à l'image précédente (sous une page)
+// v10.43 : zone de la scène recopiée dans la bande du téléphone (ui/page.js, copyBand), en pixels du jeu, avec 4 px de marge.
+function sceneBandClip(r) {
+  const top = r.groundY + 8 - bandHeight(r.scale) / r.scale;
+  return { y0: Math.floor(top - 4), y1: Math.ceil(r.groundY + 12) };
+}
 let sceneDt = 0; // v10.4 : temps à rattraper par le dessin de la scène (une image sur deux pendant une page)
 function frame(ts) {
   const gap = ts - lastFrame;
@@ -2261,17 +2269,34 @@ function frame(ts) {
   // v10.28 (A) : le combat de World Boss est posé dans <body>, hors de #app : `ui.root.querySelector` ne le trouvait
   // jamais, et la scène de campagne continuait d'être dessinée derrière lui.
   const covered = ui.arenaOpen || Boolean(ui.festHub || ui.events || document.querySelector('.wb-overlay'));
+  // v10.43 : menu ouvert en page (#app.page-ui) — seule la vignette (PC) ou la bande (téléphone) montre le combat.
+  // La SIMULATION ne change pas (tick() plus haut, chaque image) : seul l'affichage est allégé.
+  const paged = !covered && ui.root.classList.contains('page-ui');
+  const band = paged && ui.root.classList.contains('page-narrow');
+  // Mode « scène voilée » : pas de chiffres de dégâts ni de particules décoratives (même chemin que « Réduire les animations ») ;
+  // téléphone : la scène n'est dessinée que dans la bande recopiée (le reste est sous un fond opaque).
+  renderer.veiled = paged;
+  renderer.viewClip = band && renderer.scale ? sceneBandClip(renderer) : null;
   sceneDt = covered ? 0 : sceneDt + dt;
-  if (!covered && (sceneDt >= 1 / PAGE_SCENE_FPS || !ui.root.classList.contains('page-ui'))) { renderer.render(state, world, sceneDt); sceneDt = 0; }
+  // v10.43 : sous une page, au plus PAGE_SCENE_FPS dessins/s ET jamais deux images de suite : sur un téléphone lent (6 à 12 i/s),
+  // le menu récupère au moins une image sur deux au lieu de partager chaque image avec le dessin du combat.
+  const sceneDue = !paged || (sceneDt >= 1 / PAGE_SCENE_FPS && !sceneDrewLast);
+  sceneDrewLast = false;
+  if (!covered && sceneDue) { renderer.render(state, world, sceneDt); sceneDt = 0; sceneDrewLast = paged; }
   // v10.24.4 : sous un écran plein cadre, le HUD caché n'est remis à jour que 5 fois par seconde (avant : 60, une dizaine
   // d'éléments réécrits à chaque image) ; l'écran de la fête, lui, garde sa propre cadence (ui.update).
   // v10.24.4 (contrôle) : 1 fois par seconde au repos, 150 ms après un changement (ui.dirty) pour que l'écran réponde vite.
-  if (!covered || ts - coveredAt >= (ui.dirty ? 150 : 1000)) {
+  // v10.43 : idem sous une page (le HUD du combat y est caché) : 5 fois par seconde, mais tout de suite après un geste du
+  // joueur (appui, achat maintenu) pour que le menu réponde à l'image près. Avant : 60 fois par seconde, avec des lectures
+  // de mise en page qui recalculaient tout le menu ouvert à chaque image (1re cause des saccades dans les menus sur PC).
+  const userNow = (ui.dirty && performance.now() - (ui.userAt ?? 0) < 400) || document.body.classList.contains('hold-repeating') || Boolean(ui.pointerDown || ui.dragSkill);
+  const hudGap = covered ? (ui.dirty ? 150 : 1000) : paged && !userNow ? PAGE_HUD_MS : 0;
+  if (ts - coveredAt >= hudGap) {
     coveredAt = ts;
-    if (!covered) placeWeakSpot(); // v9.7.1 (lot 2)
+    if (!covered && !paged) placeWeakSpot(); // v9.7.1 (lot 2)
     ui.update(state, world);
-    if (!covered) animateMenus(document.body, state, ts);
   }
+  if (!covered) animateMenus(document.body, state, ts); // portraits animés des menus : leur propre cadence (animator.js)
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

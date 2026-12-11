@@ -303,6 +303,9 @@ function boostText(b, word = false) {
 }
 
 const RENDER_THROTTLE_MS = 1000;
+// v10.43 : taille de la fenêtre lue au redimensionnement seulement (lire innerWidth à chaque image peut forcer une mise en page).
+const viewSize = { w: typeof innerWidth === 'number' ? innerWidth : 0, h: typeof innerHeight === 'number' ? innerHeight : 0 };
+if (typeof addEventListener === 'function') addEventListener('resize', () => { viewSize.w = innerWidth; viewSize.h = innerHeight; });
 const SIDE_PANEL_W = 440; // largeur du menu sur le côté (petite fenêtre)
 const SIDE_MIN_WIDTH = 760; // navigateur : menu sur le côté à partir de cette largeur (étape 3 : 900 → 760, la scène reste visible en 820×380)
 const RAIL_W = 80; // barre des menus verticale (petite fenêtre)
@@ -2903,7 +2906,11 @@ export class UI {
       || this.calmStart(st).busy; // v10.1 : le Sceau reste caché tant qu'une bulle de tutoriel est ouverte
     btn.classList.toggle('hidden', useless);
     this.sealWhy = { n: n?.id, useless, busy: this.calmStart(st).busy }; // diagnostic (tests)
-    this.layoutColumn();
+    // v10.43 : la colonne sous le sol n'est rangée que si quelque chose a changé (Sceau, texte, disposition, taille de la
+    // fenêtre), sinon 4 fois par seconde au plus. Avant : à chaque image, avec une mise en page forcée (clientHeight après
+    // des écritures de style) : 6 % du processeur en combat sur téléphone, davantage avec un menu ouvert.
+    { const lk = `${useless}|${n?.id}|${n?.text}|${this.root?.className}|${viewSize.w}x${viewSize.h}`, tl = performance.now();
+      if (lk !== this.colKey || tl - (this.colAt ?? 0) >= 250) { this.colKey = lk; this.colAt = tl; this.layoutColumn(); } }
     if (useless) { this.sealIgnored(null); return; }
     // v9.11 (3) : une proposition = une sorte d'action (« Tout récupérer (4) » puis « (5) » : la même) ; le texte se met
     // à jour sans compter de nouveau.
@@ -2949,7 +2956,7 @@ export class UI {
   // un mot court (« Conseil ») et le texte entier passe dans l'infobulle / le « ? » (title, aria-label).
   fitSeal(btn, n) {
     const t = this.$('next-action-text');
-    if (!t || btn.classList.contains('hidden')) return;
+    if (!t || btn.classList.contains('hidden') || this.root?.classList.contains('page-ui')) return; // v10.43 : Sceau caché sous une page : rien à mesurer
     const now = performance.now();
     // v10.34.0 : la largeur du bouton n'est lue qu'après le délai de 400 ms (avant : à chaque image → mise en page forcée).
     if (now - (this.sealFit?.at ?? 0) < 400) return;
@@ -3007,7 +3014,8 @@ export class UI {
     if (!area || !play || typeof getComputedStyle === 'undefined') return;
     // v10.32 : une page couvre le combat (téléphone) : rien à ranger sous le sol. Avant : relu à chaque image (clientHeight,
     // getComputedStyle) → mise en page forcée à chaque image, la 1re cause des saccades dans les menus du téléphone.
-    if (this.root?.classList.contains('page-ui') && this.root.classList.contains('m-phone')) { this.columnDirty = true; return; }
+    // v10.43 : idem sur PC (la page cache aussi la console et le Sceau : #stage-area > :not(#scene) invisible).
+    if (this.root?.classList.contains('page-ui')) { this.columnDirty = true; return; }
     this.columnDirty = false;
     placeBoostGroup(this); // v10.13.1 : téléphone seulement (« Boosts » dans la console)
     const bar = this.$('skill-bar'), seal = this.$('next-action'), hud = this.$('hud'), boost = this.$('boost-group');

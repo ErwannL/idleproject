@@ -688,6 +688,7 @@ export class SceneRenderer {
   }
 
   addText(text, x, y, color, light = '#ffffff', big = false, value = null, src = null, scale = 1) {
+    if (this.veiled) return; // v10.43 : chiffres flottants invisibles sous un menu (vignette ou bande) : ni créés ni dessinés
     const texts = this.effects.filter((e) => e.kind === 'text');
     // v9.11 (2) : coups rapprochés sur la même cible → un seul chiffre qui s'additionne et rejaillit.
     // v10.16 (A5) : seulement pour une même source (héros, un compagnon) qui dépasse 6 chiffres par seconde ; sinon
@@ -1080,7 +1081,9 @@ export class SceneRenderer {
     const ctx = this.ctx;
     // Réduire les animations (v9.1.0, réglage de l'appareil ou préférence du système ; ancien « mode concentration ») :
     // pas de secousses ni de particules d'ambiance, effets allégés.
-    this.focus = Boolean(state.ui?.focus) || Boolean(this.calm);
+    // v10.43 : scène voilée par un menu (main.js) : mêmes allègements que « Réduire les animations » (pas de particules
+    // d'ambiance ni de secousses) — purement visuel, la simulation n'en sait rien.
+    this.focus = Boolean(state.ui?.focus) || Boolean(this.calm) || Boolean(this.veiled);
     this.skillKey = heroAnimKey(activeHero(state).palette); // v9.2.5 : gestes de compétence du héros
     this.skillClass = state.heroClass ?? 'knight'; // v10.4 (3) : effet propre à la classe (data/skill-vfx.js)
     if (this.focus || state.ui?.shake === false) this.shake = 0; // v9.3.9 : réglage « Tremblement de l'écran »
@@ -1103,6 +1106,10 @@ export class SceneRenderer {
 
     ctx.setTransform(this.k, 0, 0, this.k, 0, 0);
     ctx.imageSmoothingEnabled = false;
+    // v10.43 : téléphone, menu ouvert : seule la bande recopiée (ui/page.js) est visible : on ne peint que cette bande
+    // (≈ 4 fois moins de pixels sur un 1024 × 1920). Le prochain dessin sans menu repeint tout l'écran.
+    const clip = this.viewClip;
+    if (clip) { ctx.save(); ctx.beginPath(); ctx.rect(0, clip.y0, this.width, clip.y1 - clip.y0); ctx.clip(); }
     ctx.save();
     if (this.shake > 0) {
       // v9.8 (B1) : secousse réservée aux événements de boss, plafonnée à 1,5 px, qui retombe vite.
@@ -1162,6 +1169,7 @@ export class SceneRenderer {
       ctx.fillRect(0, 0, this.width, this.height);
       this.zoneFade = Math.max(0, this.zoneFade - dt * 1.5);
     }
+    if (clip) ctx.restore();
   }
 
   // v10.13.1 (téléphone) : la mini-scène des onglets (bande de 120 px, pleine largeur) est une vraie petite caméra sur le combat :

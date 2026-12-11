@@ -1,0 +1,40 @@
+/* v10.43 : cadrage téléphone (audit du 11 décembre, 23 écrans × 6 formats). Rien ne change sur PC (tout est sous .m-phone). */
+
+/* 1. Fiches plein écran (.m-sheet : fiche d'un compagnon, d'un familier…) : elles partaient à 120 px du haut alors que la bande
+      du combat en fait 150 : le haut de la fiche (nom, ‹ et ✕) passait sous la bande. Elles commencent sous la bande. */
+#app#app#app#app#app#app#app#app.m-phone.page-narrow #panel > .m-sheet { top: var(--pg-band-h, 150px) !important; }
+
+/* 2. Fiche d'objet : sa plaque de titre (« Détails de l'équipement ») passait sur la rangée d'onglets en 360 × 640 (le ✕ de la
+      fiche tombait sur l'onglet Forge), et sur le titre « Équipement » de la page en 390 × 844 (deux plaques l'une sur l'autre).
+      La fiche commence sous les onglets (bande + 70 px d'onglets + 56 px de plaque qui dépasse), et le titre de la page dessous
+      est masqué tant qu'elle est ouverte (la fiche a son propre ✕). */
+#app#app#app#app#app#app#app#app.m-phone #panel > #eq-sheet,
+#app#app#app#app#app#app#app#app.m-phone #panel > #eq-sheet:has(.em-slotnav) { top: max(clamp(200px, 33dvh, 480px), calc(var(--pg-band-h, 150px) + 126px)) !important; }
+#app#app#app#app#app#app#app#app.m-phone #panel:has(> #eq-sheet) #panel-body > .m-frame > .m-title { visibility: hidden !important; }
+
+/* 3. Bastion : la page s'ouvre descendue sur la carte (titre caché, voulu) ; le ✕ tombait alors sur l'onglet « Ouvriers ».
+      La rangée Carte / Recherches / Ouvriers garde 48 px libres à droite pour le ✕. */
+#app#app#app#app#app#app#app#app.m-phone #panel #panel-body .m-frame.mt-bastion > .m-modes { padding-right: 50px !important; box-sizing: border-box; }
+
+/* 4. Téléphone court (700 px de haut ou moins) : le menu « Plus » (7 onglets) passe de 2 rangées (142 px) à une rangée qui
+      défile (70 px), comme les autres menus de plus de 5 onglets. En 360 × 640, la zone utile d'Objectifs passait de 202 px à 272. */
+@media (max-height: 700px) {
+  #app#app#app#app#app#app#app#app.m-phone #panel > #panel-subtabs.m-many:has(.subtab) {
+    display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden !important;
+    grid-auto-rows: auto !important; row-gap: 0 !important; scrollbar-width: none; }
+  #app#app#app#app#app#app#app#app.m-phone #panel > #panel-subtabs.m-many .subtab { flex: 0 0 76px !important; min-width: 76px !important; }
+  #app#app#app#app#app#app#app#app.m-phone #panel:has(> #panel-subtabs.m-many:not(.hidden)) > header { top: 90px !important; }
+}
+
+/* 5. PC, petite fenêtre (1024 × 600, cadre de moins de 860 px) : la page Équipement gardait ses minimums (270 + 290 px) et la
+      colonne du Sac tombait à 0 px de large : plus aucun objet visible. Trois colonnes plus étroites, le Sac garde 170 px. */
+@container mframe (max-width: 859px) {
+  #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .m-frame.de > .de-cols { grid-template-columns: minmax(190px, .85fr) minmax(170px, 1fr) minmax(220px, 1fr) !important; gap: 8px !important; }
+  #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .m-frame.de .de-bag .m-grid { grid-template-columns: repeat(auto-fill, 50px) !important; }
+  #app#app.page-ui:not(.m-phone):not(.page-narrow) #panel .m-frame.de .de-bag .m-tile.s64 { --m-s: 50px; }
+}
+
+/* 6. Console du combat, téléphone : l'étiquette du malus de zone (« Froid mordant : −36 % PV max ») débordait de son cadre
+      (texte sur une ligne, débordement visible, cadre limité à 52 % de la largeur). Le texte passe sur 2 lignes dans le cadre. */
+#app#app#app#app#app#app#app#app.m-phone #combat-console #env-chip { height: auto !important; min-height: 30px; max-width: 60% !important; padding-top: 3px; padding-bottom: 3px; overflow: hidden !important; }
+#app#app#app#app#app#app#app#app.m-phone #combat-console #env-chip, #app#app#app#app#app#app#app#app.m-phone #combat-console #env-chip span { white-space: normal !important; overflow-wrap: anywhere; line-height: 1.15; overflow: hidden !important; }
