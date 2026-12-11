@@ -51,7 +51,7 @@ Ma recommandation : **c + a, seulement sur les téléphones hauts** (décor ×2 
 
 - Nouveau : `tests/v1043-cadrage.test.js` (version, Puissance ⇔ verdict sur 3 × 60 objets, phrase « au total », bouton doré, règles PC étroit, Android, anglais et coréen).
 - Tests sans navigateur : **1 604 réussis, 0 échec** (1 ignoré, déjà ignoré sur `main`).
-- Tests navigateur (22 fichiers Playwright, 2 en parallèle) : **119 réussis, 1 échec** (`v1041-cartes-badges`, 1366 × 768 : 9 cartes vues sur 11, à cause de la lenteur du conteneur). Relancé seul, il réussit, aussi sur l'état d'avant. 1 ignoré (déjà ignoré sur `main`).
+- Tests navigateur (22 fichiers Playwright, 2 en parallèle) : **118 réussis, 1 échec** (`v1041-cartes-badges`, 1366 × 768 : 9 cartes vues sur 11, à cause de la lenteur du conteneur). Relancé seul, il réussit, aussi sur l'état d'avant. 1 ignoré (déjà ignoré sur `main`).
 - PC 1366 × 768 et 1920 × 1080 : captures Équipement et Apparences avant et après identiques (`docs/captures-v1043/pc-*`). Seul le contenu change : objets du sac tirés au hasard, animations.
 - Aucune erreur JavaScript dans les captures.
 
