@@ -1,8 +1,9 @@
 [Unit]
-Description=Idle RPG : mise à jour depuis la branche principale
+Description=Idle RPG : mise à jour depuis la branche de déploiement (GitHub Actions)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=oneshot
+EnvironmentFile=-/etc/idle-rpg-update.env
 ExecStart=/usr/local/sbin/idle-rpg-update
