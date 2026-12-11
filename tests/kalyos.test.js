@@ -307,3 +307,21 @@ test('sans Kalyos : aucune requête sortante, routes inchangées', async (t) => 
   assert.equal(fake.calls.length, 0);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM accounts WHERE kalyos_player_id IS NOT NULL').get().n, 0);
 });
+
+test('Kalyos : compte du jeu effacé sans que Kalyos ait retiré le lien -> la connexion recrée un compte et refait le lien', async (t) => {
+  const { db, fake, base, logs } = await setup(t);
+  const p = fake.addPlayer({ username: 'Ghost', email: 'ghost@example.com', password: 'mdpkalyos99' });
+  assert.equal((await call(base, 'POST', '/api/login', { pseudo: 'Ghost', password: 'mdpkalyos99' })).status, 200);
+  assert.ok(local(db, "Ghost"));
+  // Effacement côté jeu seulement (ex. player-deleted reçu, puis échec de la suppression chez Kalyos).
+  const del = await call(base, 'POST', '/api/internal/kalyos/player-deleted', { playerId: p.id }, FAKE_SECRET);
+  assert.equal(del.status, 200);
+  assert.equal(local(db, 'Ghost'), undefined);
+  const again = await call(base, 'POST', '/api/login', { pseudo: 'Ghost', password: 'mdpkalyos99' });
+  assert.equal(again.status, 200);
+  const row = local(db, 'Ghost');
+  assert.equal(row.kalyos_player_id, p.id);
+  assert.deepEqual(fake.links.filter((l) => l.playerId === p.id).map((l) => l.externalId), [String(row.id)]);
+  assert.ok(logs.some((l) => /ancien lien Kalyos périmé retiré/.test(l)));
+  noPasswordIn(logs);
+});

@@ -592,7 +592,16 @@ export function createApp({
   // Kalyos « link » / « unlink » : true si Kalyos a confirmé ; un échec est journalisé, jamais renvoyé au joueur.
   async function kalyosLink(playerId, accountId, what) {
     try {
-      const r = await kalyos.link(playerId, accountId);
+      let r = await kalyos.link(playerId, accountId);
+      // Lien périmé : Kalyos rattache encore ce joueur à un compte du jeu qui n'existe plus ici (supprimé côté jeu sans que
+      // Kalyos ait été prévenu). Aucun compte local ne porte ce joueur : on retire l'ancien lien, puis on relie.
+      if (r.status === 409 && !db.prepare('SELECT 1 FROM accounts WHERE kalyos_player_id = ? AND id <> ?').get(playerId, accountId)) {
+        const u = await kalyos.unlink(playerId);
+        if (u.status === 204 || u.status === 200) {
+          log(`${what} : ancien lien Kalyos périmé retiré pour le compte ${accountId}`);
+          r = await kalyos.link(playerId, accountId);
+        }
+      }
       if (r.status === 204 || r.status === 200) return true;
       log(`${what} : lien Kalyos refusé pour le compte ${accountId} (HTTP ${r.status}${errCode(r.body)})`);
     } catch (error) {

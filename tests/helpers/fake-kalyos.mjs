@@ -36,6 +36,8 @@ export async function startFakeKalyos({ secret = FAKE_SECRET } = {}) {
       if (!players.some((p) => p.id === playerId && !p.deleted)) return [404, { error: 'not_found' }];
       const other = links.find((l) => l.game === game && l.externalId === externalId);
       if (other && other.playerId !== playerId) return [409, { error: 'already_linked' }];
+      // Comme Kalyos : un joueur n'a qu'un compte par jeu.
+      if (!other && links.some((l) => l.playerId === playerId && l.game === game)) return [409, { error: 'already_linked' }];
       if (!other) links.push({ playerId, game, externalId });
       return [204, null];
     },
