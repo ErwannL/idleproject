@@ -1,14 +1,27 @@
 # Mise à jour automatique du serveur « games »
 
-Toutes les 5 minutes, `idle-rpg-update.timer` lance `/usr/local/sbin/idle-rpg-update`, qui compare
-la branche principale du dépôt (`main`) à la dernière version déployée.
-Si elle a changé : sauvegarde dans `/var/backups/idle-rpg/<date>/` (server, site, base), copie de
-`server/` et `site/` dans `/srv/idle-rpg/`, redémarrage d'`idle-rpg`, vérification de `/` et de l'API.
-En cas d'échec, l'ancienne version est remise en place (le commit refusé est noté dans
-`/var/lib/idle-rpg-src/deployed.failed`, il n'est pas réessayé).
+À chaque push sur `main`, GitHub Actions (`.github/workflows/deploy-games.yml`) assemble la version serveur
+(`server/`, `site/`, `src/`, `tools/deploy/`), vérifie la syntaxe, la démarre à l'essai sur une base jetable
+(`/`, `/api/health`, `/api/preregister/count`) et la publie sur la branche **`deploy-games`** (réécrite à chaque
+build : ne pas y travailler ; un push sur `test/deploy-games` publie sur `deploy-games-test`).
+
+Sur le serveur, `idle-rpg-update.timer` lance `/usr/local/sbin/idle-rpg-update` toutes les 2 minutes (et le webhook
+ci-dessous tout de suite). Si `deploy-games` a changé : extraction dans `/srv/idle-rpg-releases/<commit>`, sauvegarde
+de la base des joueurs dans `/var/backups/idle-rpg/<date>/games.sqlite` (15 gardées), **échange atomique** de ce
+dossier avec `/srv/idle-rpg` (`mv -T --exchange` : `/srv/idle-rpg` reste un vrai dossier, `server/index.mjs` ne
+démarre pas derrière un lien symbolique), redémarrage d'`idle-rpg`, vérification de `/` et de l'API. En cas d'échec,
+nouvel échange vers la version précédente, vérifiée à son tour ; le commit refusé est noté dans
+`/var/lib/idle-rpg-src/deployed.failed` (pas réessayé, sauf `--force`). L'ancienne version reste dans
+`/srv/idle-rpg-releases/previous-*` (2 gardées).
+
+**Données des joueurs** : la base (`DB_FILE`) et les envois (`UPLOADS_DIR`) sont dans `/var/lib/idle-rpg`, jamais dans
+une version : le script refuse de tourner si `/etc/idle-rpg.env` les place ailleurs, et refuse toute version qui
+contiendrait un fichier `*.sqlite*` ou `*.db`. Une copie de la base est faite avant chaque bascule, en plus de la
+sauvegarde nocturne (`idle-rpg-backup.timer`).
 
 Accès au dépôt privé : clé de déploiement en lecture seule `/root/.ssh/idle-rpg-deploy`
 (GitHub → Settings → Deploy keys : « games (mise à jour auto, lecture seule) »).
+Essai d'une branche de test : `DEPLOY_BRANCH=deploy-games-test` dans `/etc/idle-rpg-update.env`.
 
 Installation (sur le serveur, depuis ce dossier) :
 
@@ -18,12 +31,7 @@ sudo install -m 644 idle-rpg-update.service idle-rpg-update.timer /etc/systemd/s
 sudo systemctl daemon-reload && sudo systemctl enable --now idle-rpg-update.timer
 ```
 
-Depuis la 10.8.2, après chaque déploiement réussi, le script se remplace lui-même par la version du dépôt
-(`tools/deploy/idle-rpg-update`). **Une seule fois**, il faut donc réinstaller la nouvelle version à la main
-(la copie installée avant ne sait pas encore se mettre à jour ; elle suivait l'ancienne branche
-`claude/new-session-9noo7b`, supprimée de GitHub, et ne déployait plus rien).
-
-Suivi : `journalctl -u idle-rpg-update`. Forcer une vérification : `sudo systemctl start idle-rpg-update`.
+Suivi : `journalctl -u idle-rpg-update -u idle-rpg-hook`. Forcer une vérification : `sudo systemctl start idle-rpg-update`.
 
 ## Déploiement immédiat (webhook GitHub)
 
