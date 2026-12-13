@@ -74,7 +74,8 @@ test('après 2 défaites : un seul conseil chiffré, calculé par le jeu', () =>
   const s = walled(2);
   const text = bossTipText(s);
   // v10.45 (P1 n° 5) : le conseil dit d'abord combien il manque, puis le moyen (niveaux et leur prix, objet du Sac, ou farmer).
-  assert.match(text, /^Il te manque environ (\d+ %|×[\d,]+) de dégâts : (monte Dégâts de \d+ niveaux? \(\+\d+ %, .+ or\)|farme l'étape \d+-\d+ pendant 3 min pour l'or)$/);
+  // v10.46 (audit v10.45, B-6) : « de puissance » (dégâts et survie contre ce boss), le levier le moins cher qui suffit.
+  assert.match(text, /^Il te manque environ (\d+ %|×[\d,]+) de puissance : (monte (Dégâts|Points de vie|Régénération) de \d+ niveaux? \(\+\d+ %, .+ or\)|farme l'étape \d+-\d+ pendant 3 min pour l'or)$/);
   assert.equal(bossTipText(s), text, 'le conseil ne change pas à chaque lecture');
   assert.equal(retryHidden(s), true);
   const ids = [...actionCandidates(s)].filter((a) => a.id === 'retry');
@@ -85,18 +86,18 @@ test('après 2 défaites : un seul conseil chiffré, calculé par le jeu', () =>
   assert.ok(!/Boss trop fort/.test(ids[0].text));
 });
 
-test('sans or, le conseil est « farmer l\'étape d\'avant » ; avec de l\'or, c\'est des niveaux de Dégâts', () => {
+test('sans or, le conseil est « farmer l\'étape d\'avant » ; avec de l\'or, c\'est des niveaux (Dégâts, PV ou Régénération)', () => {
   const poor = walled(2, 0);
   assert.match(bossTipText(poor), /: farme l'étape/);
   const rich = walled(2, 1e9);
-  assert.match(bossTipText(rich), /: monte Dégâts de/);
+  assert.match(bossTipText(rich), /: monte (Dégâts|Points de vie|Régénération) de/);
 });
 
 test('« Retenter » revient quand le conseil est suivi', () => {
   const s = walled(2, 1e9);
   bossTipText(s);
   assert.equal(retryHidden(s), true);
-  s.upgrades.damage += s.bossTip.n; // le joueur a suivi le conseil
+  s.upgrades[s.bossTip.key] = (s.upgrades[s.bossTip.key] ?? 0) + s.bossTip.n; // le joueur a suivi le conseil
   assert.equal(retryHidden(s), false);
   const acts = [...actionCandidates(s)].filter((a) => a.id === 'retry');
   assert.equal(acts[0].action, 'retry-boss');

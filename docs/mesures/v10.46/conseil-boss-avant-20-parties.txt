@@ -1,0 +1,183 @@
+[
+ {
+  "seed": 1,
+  "min": 45,
+  "stage": 20,
+  "text": "Il te manque environ 29 % de dégâts : monte Dégâts de 2 niveaux (+43 %, 652 or)",
+  "kind": "upgrade",
+  "arriveMin": 69,
+  "asIs": 0,
+  "followed": 6,
+  "halfText": "Il te manque environ 29 % de dégâts : monte Dégâts de 1 niveau (+43 %, 652 or)"
+ },
+ {
+  "seed": 2,
+  "wall": null,
+  "bossLosses": 0,
+  "arriveMin": 47
+ },
+ {
+  "seed": 3,
+  "wall": null,
+  "bossLosses": 0,
+  "arriveMin": 32
+ },
+ {
+  "seed": 4,
+  "wall": null,
+  "bossLosses": 0,
+  "arriveMin": 86
+ },
+ {
+  "seed": 5,
+  "min": 27,
+  "stage": 15,
+  "text": "Il te manque environ ×3,2 de dégâts : monte Dégâts de 10 niveaux (+225 %, 1,6 K or)",
+  "kind": "upgrade",
+  "arriveMin": 3,
+  "asIs": 6,
+  "followed": 6,
+  "halfText": "Il te manque environ ×3,2 de dégâts : monte Dégâts de 5 niveaux (+225 %, 1,6 K or)"
+ },
+ {
+  "seed": 6,
+  "min": 31,
+  "stage": 15,
+  "text": "Il te manque environ 47 % de dégâts : monte Dégâts de 5 niveaux (+103 %, 745 or)",
+  "kind": "upgrade",
+  "arriveMin": 16,
+  "asIs": 6,
+  "followed": 6,
+  "halfText": "Il te manque environ 47 % de dégâts : monte Dégâts de 3 niveaux (+103 %, 745 or)"
+ },
+ {
+  "seed": 7,
+  "wall": null,
+  "bossLosses": 0,
+  "arriveMin": 33
+ },
+ {
+  "seed": 8,
+  "min": 44,
+  "stage": 20,
+  "text": "Il te manque environ ×2,4 de dégâts : monte Dégâts de 13 niveaux (+158 %, 8,1 K or)",
+  "kind": "upgrade",
+  "arriveMin": 24,
+  "asIs": 6,
+  "followed": 6,
+  "halfText": "Il te manque environ ×2,4 de dégâts : monte Dégâts de 7 niveaux (+158 %, 8,1 K or)"
+ },
+ {
+  "seed": 9,
+  "wall": null,
+  "bossLosses": 0,
+  "arriveMin": 73
+ },
+ {
+  "seed": 10,
+  "min": 31,
+  "stage": 15,
+  "text": "Il te manque environ 35 % de dégâts : monte Dégâts de 5 niveaux (+103 %, 745 or)",
+  "kind": "upgrade",
+  "arriveMin": 23,
+  "asIs": 6,
+  "followed": 6,
+  "halfText": "Il te manque environ 35 % de dégâts : monte Dégâts de 3 niveaux (+103 %, 745 or)"
+ },
+ {
+  "seed": 11,
+  "min": 78,
+  "stage": 35,
+  "text": "Il te manque environ 31 % de dégâts : monte Dégâts de 10 niveaux (+184 %, 24,4 K or)",
+  "kind": "upgrade",
+  "arriveMin": 20,
+  "asIs": 0,
+  "followed": 6,
+  "halfText": "Il te manque environ 31 % de dégâts : monte Dégâts de 5 niveaux (+184 %, 24,4 K or)"
+ },
+ {
+  "seed": 12,
+  "wall": null,
+  "bossLosses": 1,
+  "arriveMin": 20
+ },
+ {
+  "seed": 13,
+  "min": 73,
+  "stage": 35,
+  "text": "Il te manque environ ×4 de dégâts : monte Dégâts de 13 niveaux (+304 %, 27,5 K or)",
+  "kind": "upgrade",
+  "arriveMin": 19,
+  "asIs": 0,
+  "followed": 6,
+  "halfText": "Il te manque environ ×4 de dégâts : monte Dégâts de 7 niveaux (+304 %, 27,5 K or)"
+ },
+ {
+  "seed": 14,
+  "min": 29,
+  "stage": 15,
+  "text": "Il te manque environ 24 % de dégâts : monte Dégâts de 5 niveaux (+107 %, 745 or)",
+  "kind": "upgrade",
+  "arriveMin": 12,
+  "asIs": 6,
+  "followed": 6,
+  "halfText": "Il te manque environ 24 % de dégâts : monte Dégâts de 3 niveaux (+107 %, 745 or)"
+ },
+ {
+  "seed": 15,
+  "min": 45,
+  "stage": 20,
+  "text": "Il te manque environ 60 % de dégâts : monte Dégâts de 7 niveaux (+61 %, 2,8 K or)",
+  "kind": "upgrade",
+  "arriveMin": 14,
+  "asIs": 0,
+  "followed": 6,
+  "halfText": "Il te manque environ 60 % de dégâts : monte Dégâts de 4 niveaux (+61 %, 2,8 K or)"
+ },
+ {
+  "seed": 16,
+  "min": 27,
+  "stage": 15,
+  "text": "Il te manque environ 74 % de dégâts : monte Dégâts de 5 niveaux (+111 %, 745 or)",
+  "kind": "upgrade",
+  "arriveMin": 8,
+  "asIs": 6,
+  "followed": 6,
+  "halfText": "Il te manque environ 74 % de dégâts : monte Dégâts de 3 niveaux (+111 %, 745 or)"
+ },
+ {
+  "seed": 17,
+  "wall": null,
+  "bossLosses": 0,
+  "arriveMin": 21
+ },
+ {
+  "seed": 18,
+  "min": 83,
+  "stage": 35,
+  "text": "Il te manque environ ×2,6 de dégâts : monte Dégâts de 10 niveaux (+178 %, 24,4 K or)",
+  "kind": "upgrade",
+  "arriveMin": 18,
+  "asIs": 0,
+  "followed": 6,
+  "halfText": "Il te manque environ ×2,6 de dégâts : monte Dégâts de 5 niveaux (+178 %, 24,4 K or)"
+ },
+ {
+  "seed": 19,
+  "min": 27,
+  "stage": 15,
+  "text": "Il te manque environ ×2,1 de dégâts : monte Dégâts de 6 niveaux (+118 %, 957 or)",
+  "kind": "upgrade",
+  "arriveMin": 8,
+  "asIs": 6,
+  "followed": 6,
+  "halfText": "Il te manque environ ×2,1 de dégâts : monte Dégâts de 3 niveaux (+118 %, 957 or)"
+ },
+ {
+  "seed": 20,
+  "wall": null,
+  "bossLosses": 0,
+  "arriveMin": 31
+ }
+]
+Murs : 12/20 · conseils pour un boss battable tel quel (≥ 3/6) : 7 · conseil suivi gagnant (≥ 3/6) : 12/12

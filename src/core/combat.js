@@ -445,7 +445,21 @@ export function changeStage(state, world, stage, balance = BALANCE) {
   state.stage = target;
   state.kills = 0;
   resetWave(world, balance);
-  emit(world, 'stage', { stage: target, zoneChanged, boss: isBossStage(target, balance) });
+  const breath = recordBossBreath(state, world, target, balance);
+  emit(world, 'stage', { stage: target, zoneChanged, boss: isBossStage(target, balance), ...(breath ? { breath: true } : {}) });
+}
+
+// v10.46 (audit v10.45, B-4) : le héros reprend son souffle avant le boss de son record (campagne). Il arrivait souvent au
+// boss avec 6 à 30 % de ses PV, usé par les vagues d'avant : il perdait contre un boss qu'il bat en pleine forme, et le
+// conseil chiffré prenait cette défaite pour un manque de dégâts. Rend true si les PV ont été remis au maximum.
+export function recordBossBreath(state, world, stage, balance = BALANCE) {
+  const hero = world?.hero;
+  if (!hero || hero.dead || !isBossStage(stage, balance) || stage !== state.maxStage) return false;
+  if (state.dungeon || state.tower || state.challenge || state.worldRun || state.worldBossRun) return false;
+  const maxHp = world.heroStats?.maxHp ?? applyEnvironment(computeHeroStats(state, balance), currentEnvironment(state, balance)).maxHp;
+  if (!(maxHp > 0) || !(hero.hp < maxHp)) return false;
+  hero.hp = maxHp;
+  return true;
 }
 
 // Les ennemis restants quittent la scène (nouvelle étape, entrée ou sortie de donjon).
@@ -993,7 +1007,7 @@ function heroDies(state, world, balance) {
     emit(world, 'dungeonFailed', { earned, id: run.id, difficulty: run.difficulty, room: run.room, bossHpPct });
     return;
   }
-  if (isBossStage(from, balance)) { state.bossRetry = { stage: from, power: heroPower(state, balance), ...(Number.isFinite(bossHpPct) ? { hpPct: Math.round(bossHpPct) } : {}), ...(Number.isFinite(bossLeft) ? { left: bossLeft } : {}) }; recordBossLoss(state, from); } // v9.3.5 : vie restante du boss ; v10.42 : défaites d'affilée
+  if (isBossStage(from, balance)) { state.bossRetry = { stage: from, power: heroPower(state, balance), ...(Number.isFinite(bossHpPct) ? { hpPct: Math.round(bossHpPct) } : {}), ...(Number.isFinite(bossLeft) ? { left: bossLeft } : {}) }; recordBossLoss(state, from, balance); } // v9.3.5 : vie restante du boss ; v10.42 : défaites d'affilée
   if (state.stage > 1) state.stage -= 1;
   state.kills = 0;
   emit(world, 'heroDeath', { from, to: state.stage, boss: isBossStage(from, balance) });

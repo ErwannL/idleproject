@@ -26,7 +26,7 @@ import { SEALS, needsSeal, worldGate } from './seals.js'; // v9.6.2
 import { BANNERS } from '../data/economy.js';
 import { BOSSES } from '../data/enemies.js';
 import { claimables } from './claimables.js';
-import { bossTipTextNow, retryHidden } from './boss-tip.js'; // v10.42 (B-5)
+import { bossTipTextNow, retryHidden, retryInText } from './boss-tip.js'; // v10.42 (B-5) ; v10.46 : minuteur
 import { computeHeroStats, statsWithItem } from './stats.js';
 import { bastionSeal } from './bastion-base.js'; // v10.3 (10.6)
 
@@ -131,7 +131,7 @@ function whyOf(n, state, balance) {
       case 'fusion': return 'Un objet de rareté supérieure';
       case 'keys': return `${state.keys} donjon${state.keys > 1 ? 's' : ''} gratuit${state.keys > 1 ? 's' : ''} : objets et grimoires`;
       case 'rebirth': return 'Recommencer plus fort, pour toujours';
-      case 'retry': return 'Ce boss bloque la suite';
+      case 'retry': return (n.tip && retryInText(state, balance)) || 'Ce boss bloque la suite'; // v10.46 : « Retenter dans 2:40 »
       case 'claim': return n.reward ?? 'Des récompenses t\'attendent';
       case 'goal': return 'Bats-le pour débloquer la suite';
       case 'advance': return 'Ton héros reprend sa route';
@@ -154,6 +154,9 @@ export function* actionCandidates(state, ctx = {}, balance = BALANCE) {
     && (tab !== 'forge' || !state.unlocks || state.unlocks.legacy || Math.max(state.maxStage ?? 1, state.records?.bestStage ?? 1) >= 10); // « Prochain : Forge à l'étape 1-10 »
   // v10.1 : une récompense avec un objet attend tant que le sac est plein (« Tout récupérer » ne la prendrait pas).
   const bagFull = (state.inventory?.length ?? 0) >= (balance.loot?.inventorySize ?? Infinity);
+  // v10.46 (audit v10.45, B-5) : le conseil du boss passe en tête du Sceau tant que « Retenter » est caché (3 min au plus) :
+  // en 10.45, « Tout récupérer », « Trier le coffre » ou « Équiper » l'occupaient et le conseil ne se voyait que sur la Carte.
+  if (state.bossRetry && state.stage === state.bossRetry.stage - 1 && retryHidden(state, balance)) { const tt = bossTipTextNow(state, balance); if (tt) yield bossTipCandidate(state, tt); }
   const claims = (ctx.claims ?? claimables(state, Date.now(), balance)).filter((c) => !c.blocked && !(c.item && bagFull));
   if (claims.length) yield claimAction(claims);
   // v10.3 (10.6) : au retour, le Bastion annonce ce qu'il a fini — une seule fois (« Commande prête : Arme Épique »).
@@ -240,16 +243,20 @@ export function* actionCandidates(state, ctx = {}, balance = BALANCE) {
   if (blocked) {
     const pct = bossRetryPct(state, balance);
     const tipText = bossTipTextNow(state, balance); // v10.42 (B-5) : après 2 défaites, toujours un conseil chiffré (jamais « Boss trop fort ») ; « Retenter » caché 3 min
-    if (tipText && retryHidden(state, balance)) {
-      const t = state.bossTip;
-      yield t.kind === 'upgrade' ? { id: 'retry', text: tipText, action: 'buy', value: t.key, amount: String(Math.max(1, t.base + t.n - (state.upgrades[t.key] ?? 0))), tip: true }
-        : t.kind === 'equip' ? { id: 'retry', text: tipText, action: 'equip-tip', value: t.id, tip: true } // v10.45 : l'objet du Sac qui suffit
-        : { id: 'retry', text: tipText, tab: 'campaign', tip: true };
-    } else
+    if (tipText && retryHidden(state, balance)) { /* v10.46 : déjà en tête du Sceau */ } else
     yield { id: 'retry', text: tipText ?? (blocking !== null ? `Boss : ${blocking} % de vie restante` : pct >= 100 ? 'Retenter le boss (prêt)' : `Boss trop fort : améliore-toi (${pct} %)`), action: 'retry-boss' };
   }
   if (!state.autoAdvance && !state.farmBoss && state.smartHunt?.phase !== 'farm') yield { id: 'advance', text: 'Reprendre l\'avance', action: 'advance' }; // v10.39 : pas pendant la Chasse intelligente
   yield goalAction(state, balance);
+}
+
+// Le conseil du boss, en action du Sceau (même action que le bouton de la Carte).
+function bossTipCandidate(state, text) {
+  const t = state.bossTip;
+  return t.kind === 'upgrade' ? { id: 'retry', text, action: 'buy', value: t.key, amount: String(Math.max(1, t.base + t.n - (state.upgrades[t.key] ?? 0))), tip: true }
+    : t.kind === 'equip' ? { id: 'retry', text, action: 'equip-tip', value: t.id, tip: true } // v10.45 : l'objet du Sac qui suffit
+    : t.kind === 'late' ? { id: 'retry', text, tab: 'tree', view: { treeSeg: 'rebirth' }, tip: true } // v10.46 : fin de partie
+    : { id: 'retry', text, tab: 'campaign', tip: true };
 }
 
 // Amélioration la plus rentable parmi les lignes ouvertes (dégâts/s par or ; PV quand aucune ligne de dégâts n'est abordable).

@@ -30,7 +30,7 @@ import { ZONES } from '../data/zones.js';
 import { currentEncounter } from '../core/combat.js';
 import { companionById, equippedCompanions } from '../core/companions.js';
 import { COMPANION_RULES } from '../data/companions.js';
-import { formatNumber } from '../core/format.js';
+import { formatCombatNumber, formatNumber } from '../core/format.js'; // v10.46 : chiffres de dégâts sans exposants
 import { activeHero } from '../core/heroes.js';
 import { activeClass } from '../core/classes.js';
 import { BG } from './bg.js';
@@ -485,7 +485,7 @@ export class SceneRenderer {
         if (event.source === 'skill' || event.source === 'companion') {
           const [c0, c1] = DAMAGE_COLORS[event.source];
           if (!(event.boss && this.feel?.absorb(this.time, event.damage, event.x))) // v10.16 (A4) : garde brisée
-            this.addText(formatNumber(event.damage), event.x, this.groundY - (event.boss ? 64 : 42), c0, c1, false, event.damage, event.companionId ?? event.source);
+            this.addText(formatCombatNumber(event.damage), event.x, this.groundY - (event.boss ? 64 : 42), c0, c1, false, event.damage, event.companionId ?? event.source);
         }
         // v9.3.1 : types : coup efficace (avantage d'élément) ou peu efficace, signalé au-dessus de l'ennemi.
         // v9.3.2 : AVANTAGE / DÉSAVANTAGE (au plus une fois toutes les 0,7 s par ennemi, pour rester lisible).
@@ -594,12 +594,17 @@ export class SceneRenderer {
           efx.wound = false;
         }
         vfx(this, 'hit_blunt', heroX + 8, this.groundY - 20, { size: event.boss ? 1 : 0.7, flip: true }); // v9.2.6 : coup reçu
-        this.addText(formatNumber(Math.max(1, Math.round(event.damage))), heroX - 4, this.groundY - 48, ...DAMAGE_COLORS.hurt);
+        this.addText(formatCombatNumber(Math.max(1, Math.round(event.damage))), heroX - 4, this.groundY - 48, ...DAMAGE_COLORS.hurt);
         if (event.boss) this.shake = Math.max(this.shake, 3.5); // v9.3.9 : coup de boss
         break;
       // v9.3.8 : vagues groupées — annonce de la vague ; à la dernière, pluie d'or (visuelle) à la fin de l'étape.
       case 'waveStart': break; // v9.3.8 : la vague est écrite dans la barre (« Vague 2/5 ») ; la police des dégâts n'a pas de lettres
       case 'stage':
+        // v10.46 (audit v10.45, B-4) : le héros reprend son souffle avant le boss du record (PV remis au maximum).
+        if (event.breath) {
+          this.effects.push({ kind: 'callout', text: 'Souffle repris !', x: heroX + 10, y: this.groundY - 54, color: '#8af0a0', life: 1.4, max: 1.4 });
+          this.burst(heroX + 10, this.groundY - 16, '#8af0a0', 8, 34);
+        }
         if (!event.boss && !this.focus) for (let i = 0; i < 14; i++) {
           this.effects.push({ kind: 'coin', x: 30 + Math.random() * (this.width - 60), y: 10 + Math.random() * 20, vx: Math.random() * 20 - 10, vy: 20 + Math.random() * 30, life: 1.1, max: 1.1, seed: i });
         }
@@ -708,7 +713,7 @@ export class SceneRenderer {
     if (Number.isFinite(value) && (!src || shouldGroup(times, this.time))) {
       const m = texts.find((e) => Number.isFinite(e.value) && (e.src ?? null) === src && e.max - e.life < 0.6 && Math.abs((e.baseX ?? e.cx) - x) < 34);
       if (m) {
-        m.value += value; m.text = formatNumber(Math.round(m.value)); m.life = m.max; m.pop = true;
+        m.value += value; m.text = formatCombatNumber(Math.round(m.value)); m.life = m.max; m.pop = true;
         if (big) { m.color = color; m.light = light; }
         delete m.cache; m.x = m.cx - textWidth(m.text, FONT_BIG) / 2;
         return;

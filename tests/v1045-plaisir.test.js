@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createNewState, sanitizeState } from '../src/core/state.js';
 import { heroPower } from '../src/core/combat.js';
-import { bossGap, bossTip, bossTipAction, bossTipText, gapText, recordBossLoss, retryHidden } from '../src/core/boss-tip.js';
+import { bossFightPower, bossGap, bossTip, bossTipAction, bossTipText, gapText, recordBossLoss, retryHidden } from '../src/core/boss-tip.js';
 import { actionCandidates } from '../src/core/guide.js';
 import { computeHeroStats } from '../src/core/stats.js';
 import { deltaPctText, isBigNumber, BIG_NUMBER } from '../src/core/format.js';
@@ -42,7 +42,7 @@ test('l\'écart vient du combat perdu : boss à 60 % de vie → environ ×2,9 de
   assert.ok(Math.abs(bossGap(s3).ratio - 2.3) < 1e-6, 'bossRetry.left (boss d\'étape) est lu');
   assert.equal(gapText(1.26), '26 %');
   assert.equal(gapText(1), null);
-  assert.match(bossTipText(s), /^Il te manque environ ×2,9 de dégâts : monte (Dégâts) de \d+ niveaux? \(\+\d+ %, .+ or\)$/);
+  assert.match(bossTipText(s), /^Il te manque environ ×2,9 de puissance : monte (Dégâts|Points de vie|Régénération) de \d+ niveaux? \(\+\d+ %, .+ or\)$/); // v10.46 : « de puissance »
 });
 
 test('sans vie restante connue : la marge du « Retenter » automatique (+15 %)', () => {
@@ -56,8 +56,9 @@ test('le conseil chiffré est atteignable : les niveaux proposés suffisent et l
     const t = bossTip(s);
     assert.equal(t.kind, 'upgrade');
     const after = { ...s, upgrades: { ...s.upgrades, [t.key]: t.base + t.n } };
-    assert.equal(t.key, 'damage', 'des dégâts, pas des PV (vérifié au moteur)');
-    assert.ok(computeHeroStats(after).dps >= bossGap(s).need, `hpPct ${hpPct}`);
+    // v10.46 (audit v10.45, B-6) : Dégâts, PV ou Régénération, mesurés avec la même puissance contre le boss.
+    assert.ok(['damage', 'vitality', 'regen'].includes(t.key), t.key);
+    assert.ok(bossFightPower(after, 20) >= bossGap(s).need, `hpPct ${hpPct}`);
     assert.ok(t.cost > 0 && t.cost <= s.gold);
   }
 });
@@ -70,7 +71,7 @@ test('un objet du Sac qui suffit passe avant l\'or (gratuit) ; le bouton l\'équ
   const t = bossTip(s);
   assert.equal(t.kind, 'equip');
   assert.equal(t.id, 'it999');
-  assert.match(bossTipText(s), /^Il te manque environ \d+ % de dégâts : équipe Épée du test \(\+\d+ %\)$/);
+  assert.match(bossTipText(s), /^Il te manque environ \d+ % de puissance : équipe Épée du test \(\+\d+ %\)$/);
   assert.deepEqual(bossTipAction(s), { action: 'equip', id: 'it999', label: 'Équiper' });
   const seal = [...actionCandidates(s)].find((a) => a.id === 'retry');
   assert.equal(seal.action, 'equip-tip');

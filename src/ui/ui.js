@@ -2147,7 +2147,7 @@ export class UI {
         this.banner(`Vaincu… retour à l'étape ${stageLabel(event.to)}`, 'lose');
         // v9.9 (K4) : défaite contre un boss d'étape → Conseil du mentor (au plus une fois toutes les 3 minutes).
         // v10.45 (P1 n° 6) : une seule fenêtre par boss (la 1re défaite) ; ensuite le conseil chiffré du Sceau et de la Carte prend le relais.
-        if (event.boss && (state.bossTip?.losses ?? 1) <= 1 && performance.now() - (this.mentorAt ?? -1e9) > 180000) { this.mentorAt = performance.now(); setTimeout(() => this.mentorScreen('Défaite', `Record : étape ${stageLabel(state.maxStage)}`), 1500); }
+        if (event.boss && (state.bossTip?.losses ?? 1) <= 1 && performance.now() - (this.mentorAt ?? -1e9) > 180000) { this.mentorAt = performance.now(); setTimeout(() => this.mentorScreen('Défaite', `Record : étape ${stageLabel(state.maxStage)}`, { boss: true }), 1500); } // v10.46 : le conseil du boss
         if (smartHuntView(state)) break; // v10.39 (F) : pendant la Chasse intelligente, le bandeau de la scène explique ; pas de message « Le héros reste… » ni « refait l'étape précédente »
         this.news(state?.autoAdvance === false ? 'Le héros reste sur l\'étape : améliore-le puis appuie sur « Avancer ».'
           : event.boss ? 'Normal : le héros s\'entraîne à l\'étape d\'avant et retentera le boss quand il sera 15 % plus fort. Pour aller plus vite : améliore tes dégâts.'
@@ -3239,8 +3239,11 @@ export class UI {
     if (!n) return;
     this.sealClicked = true; // v9.10 (3)
     if (this.state?.ui) delete this.state.ui.sealMiniUntil;
-    if (n.action === 'equip-unit') { // v10.13 (9) : Équipement, ce compagnon choisi, la fiche de l'objet ouverte (bouton Équiper du compagnon)
-      this.userAt = performance.now(); this.openGearFor(n.value);
+    if (n.action === 'equip-unit') { // v10.13 (9) : Équipement, ce compagnon choisi ; v10.46 (audit v10.45, B-11) : un clic = l'action
+      // Avant : la fiche de l'objet s'ouvrait et le Sceau proposait 14 fois la même pièce quand le bouton final n'était pas touché.
+      this.userAt = performance.now();
+      if (n.itemId && (this.state?.inventory ?? []).some((i) => i.id === n.itemId)) { this.actions.gearDo('equip', n.value, n.itemId); this.invalidate?.(); return; }
+      this.openGearFor(n.value);
       Object.assign(this.view ?? {}, { selectedItemId: n.itemId, sheetOpen: 'item', itemPop: null, itemTab: 'equip' }); this.invalidate?.(); return;
     }
     if (n.action === 'equip-best') { // v10.9 (7 ter) : ouvre la fenêtre de l'objet, le joueur équipe
