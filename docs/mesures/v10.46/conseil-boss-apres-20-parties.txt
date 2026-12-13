@@ -1,0 +1,172 @@
+[
+ {
+  "seed": 1,
+  "min": 44,
+  "stage": 20,
+  "text": "Il te manque environ 34 % de puissance : monte Points de vie de 6 niveaux (+53 %, 122 or)",
+  "kind": "upgrade",
+  "arriveMin": 100,
+  "asIs": 0,
+  "followed": 6,
+  "halfText": "Il te manque environ 34 % de puissance : monte Points de vie de 3 niveaux (+33 %, 72 or)"
+ },
+ {
+  "seed": 2,
+  "wall": null,
+  "bossLosses": 0,
+  "arriveMin": 100
+ },
+ {
+  "seed": 3,
+  "wall": null,
+  "bossLosses": 0,
+  "arriveMin": 100
+ },
+ {
+  "seed": 4,
+  "wall": null,
+  "bossLosses": 0,
+  "arriveMin": 100
+ },
+ {
+  "seed": 5,
+  "min": 45,
+  "stage": 20,
+  "text": "Il te manque environ 21 % de puissance : monte Points de vie de 4 niveaux (+34 %, 71 or)",
+  "kind": "upgrade",
+  "arriveMin": 100,
+  "asIs": 2,
+  "followed": 6,
+  "halfText": "Il te manque environ 21 % de puissance : monte Points de vie de 2 niveaux (+40 %, 40 or)"
+ },
+ {
+  "seed": 6,
+  "min": 51,
+  "stage": 20,
+  "text": "Il te manque environ 25 % de puissance : monte Points de vie de 1 niveau (+31 %, 15 or)",
+  "kind": "upgrade",
+  "arriveMin": 100,
+  "asIs": 0,
+  "followed": 6
+ },
+ {
+  "seed": 7,
+  "wall": null,
+  "bossLosses": 0,
+  "arriveMin": 100
+ },
+ {
+  "seed": 8,
+  "min": 75,
+  "stage": 35,
+  "text": "Il te manque environ 51 % de puissance : monte Régénération de 6 niveaux (+76 %, 395 or)",
+  "kind": "upgrade",
+  "arriveMin": 100,
+  "asIs": 0,
+  "followed": 0,
+  "halfText": "Il te manque environ 51 % de puissance : monte Régénération de 3 niveaux (+32 %, 250 or)"
+ },
+ {
+  "seed": 9,
+  "wall": null,
+  "bossLosses": 0,
+  "arriveMin": 100
+ },
+ {
+  "seed": 10,
+  "min": 46,
+  "stage": 20,
+  "text": "Il te manque environ 42 % de puissance : monte Points de vie de 5 niveaux (+50 %, 95 or)",
+  "kind": "upgrade",
+  "arriveMin": 100,
+  "asIs": 0,
+  "followed": 6,
+  "halfText": "Il te manque environ 42 % de puissance : monte Points de vie de 3 niveaux (+15 %, 64 or)"
+ },
+ {
+  "seed": 11,
+  "min": 89,
+  "stage": 35,
+  "text": "Il te manque environ 31 % de puissance : monte Régénération de 6 niveaux (+47 %, 395 or)",
+  "kind": "upgrade",
+  "arriveMin": 30,
+  "asIs": 2,
+  "followed": 6,
+  "halfText": "Il te manque environ 31 % de puissance : monte Régénération de 3 niveaux (+22 %, 250 or)"
+ },
+ {
+  "seed": 12,
+  "wall": null,
+  "bossLosses": 0,
+  "arriveMin": 100
+ },
+ {
+  "seed": 13,
+  "min": 72,
+  "stage": 30,
+  "text": "Il te manque environ 58 % de puissance : monte Points de vie de 21 niveaux (+75 %, 1,3 K or)",
+  "kind": "upgrade",
+  "arriveMin": 100,
+  "asIs": 5,
+  "followed": 6,
+  "halfText": "Il te manque environ 58 % de puissance : monte Points de vie de 11 niveaux (+75 %, 1,1 K or)"
+ },
+ {
+  "seed": 14,
+  "min": 45,
+  "stage": 20,
+  "text": "Il te manque environ 53 % de puissance : monte Points de vie de 7 niveaux (+75 %, 153 or)",
+  "kind": "upgrade",
+  "arriveMin": 100,
+  "asIs": 0,
+  "followed": 6,
+  "halfText": "Il te manque environ 53 % de puissance : monte Points de vie de 4 niveaux (+34 %, 103 or)"
+ },
+ {
+  "seed": 15,
+  "min": 45,
+  "stage": 20,
+  "text": "Il te manque environ 60 % de puissance : monte Points de vie de 6 niveaux (+81 %, 122 or)",
+  "kind": "upgrade",
+  "arriveMin": 100,
+  "asIs": 0,
+  "followed": 6,
+  "halfText": "Il te manque environ 60 % de puissance : monte Points de vie de 3 niveaux (+38 %, 72 or)"
+ },
+ {
+  "seed": 16,
+  "wall": null,
+  "bossLosses": 4,
+  "arriveMin": 32
+ },
+ {
+  "seed": 17,
+  "wall": null,
+  "bossLosses": 0,
+  "arriveMin": 100
+ },
+ {
+  "seed": 18,
+  "min": 81,
+  "stage": 35,
+  "text": "Il te manque environ 25 % de puissance : monte Régénération de 8 niveaux (+38 %, 657 or)",
+  "kind": "upgrade",
+  "arriveMin": 100,
+  "asIs": 0,
+  "followed": 5,
+  "halfText": "Il te manque environ 25 % de puissance : monte Régénération de 4 niveaux (+47 %, 443 or)"
+ },
+ {
+  "seed": 19,
+  "wall": null,
+  "bossLosses": 5,
+  "arriveMin": 46
+ },
+ {
+  "seed": 20,
+  "wall": null,
+  "bossLosses": 0,
+  "arriveMin": 100
+ }
+]
+Murs : 10/20 · conseils pour un boss battable tel quel (≥ 3/6) : 1 · conseil suivi gagnant (≥ 3/6) : 9/10

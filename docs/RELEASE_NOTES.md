@@ -1,6 +1,19 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.45.0 — Un boss qui bloque ? Le jeu te dit quoi faire
+## Ascendrya v10.46.0 — Le premier mur, enfin expliqué
+
+- **Souffle avant le boss** : le héros reprend tout son souffle (PV au maximum) avant le boss de son record. Avant, il y arrivait souvent épuisé par les vagues et perdait contre un boss qu'il bat en pleine forme.
+- **Un conseil juste** : après 2 défaites, le jeu compare Dégâts, Points de vie et Régénération contre CE boss et propose le moins cher qui suffit : « Il te manque environ 42 % de puissance : monte Points de vie de 5 niveaux (+50 %, 95 or) ». Il part de ton meilleur essai, et le prix se met à jour si tu en achètes une partie. En fin de partie, quand un niveau ne rapporte presque plus rien, il t'envoie vers la Renaissance, la Forge ou tes compagnons au lieu de « farmer 3 min ».
+- **Le conseil se voit** : il passe en tête du Sceau sur l'écran de combat, avec « Retenter dans 2:40 ». La fenêtre « Défaite » donne la même phrase.
+- **Petites fenêtres PC** : en 800×600, les Améliorations passent sur une colonne (noms lisibles, « Tout acheter » dans le cadre) ; en 1024×600, les noms ne sont plus coupés.
+- **Finitions** : le Sceau équipe un compagnon en un clic ; les chiffres de dégâts géants s'écrivent « 7,2e103 » (plus de petits exposants illisibles) ; noms des compagnons plus lisibles sur téléphone.
+
+**English** — Second breath: your hero is back to full health before the boss of their record (they used to arrive worn out by the waves). After 2 defeats, the tip compares Damage, Health and Regeneration against that boss and suggests the cheapest fix that is enough; it starts from your best try and updates the price if you buy part of it. Late game, it points to Rebirth, the Forge or your companions. The tip now leads the Seal on the combat screen, with "Retry in 2:40", and the Defeat window says the same. Small PC windows (800×600, 1024×600): Upgrades fit. The Seal equips a companion in one click; huge damage numbers read "7.2e103".
+
+**한국어** — 숨 고르기: 기록 보스 앞에서 영웅의 체력이 가득 차요(예전엔 웨이브에 지쳐서 도착했어요). 2번 패배하면 그 보스를 상대로 공격력, 체력, 재생을 비교해 충분한 가장 싼 방법을 알려줘요. 가장 좋았던 시도를 기준으로 하고, 일부만 사면 가격이 바뀌어요. 후반에는 환생, 대장간, 동료를 권해요. 조언은 전투 화면의 인장 맨 위에 "2:40 후 재도전"과 함께 나오고, 패배 창도 같은 말을 해요. 작은 PC 창(800×600, 1024×600)에서 강화 화면이 잘 맞아요. 인장이 동료 장비를 한 번에 장착하고, 아주 큰 피해 숫자는 "7.2e103"으로 보여요.
+
+<details>
+<summary>Ascendrya v10.45.0 — Un boss qui bloque ? Le jeu te dit quoi faire</summary>
 
 - **Boss trop fort** : après 2 défaites, le jeu dit combien il te manque et le moyen le plus simple : « Il te manque environ ×3 de dégâts : monte Dégâts de 10 niveaux (+225 %, 1,6 K or) », ou l'objet de ton Sac qui suffit. Un bouton sur la Carte achète ces niveaux ou équipe l'objet. Si ça ne suffit pas seul, il le dit (« …, puis farme l'étape 2-19 »).
 - **Moins d'interruptions** : la fenêtre « Défaite » ne s'ouvre qu'une fois par boss ; ensuite, le conseil prend le relais.
@@ -10,6 +23,8 @@
 **English** — Stuck on a boss? After 2 defeats the game tells you how much you are missing and the easiest fix ("You need about ×3 more damage: raise Damage by 10 levels…", or an item from your Bag), with a button on the Map. The "Defeat" window shows only once per boss. Rebirth at a world gate is now shown as worth it, and the gate is announced 10 stages early. Huge numbers: the gain in % comes first, the exact number below.
 
 **한국어** — 보스가 너무 강한가요? 2번 패배하면 얼마나 부족한지와 가장 쉬운 방법을 알려줘요("공격력이 약 ×3 부족해요: 공격력을 10레벨 올리세요…" 또는 가방의 장비). 지도에 바로 가는 버튼도 있어요. "패배" 창은 보스마다 한 번만 떠요. 세계의 문 앞에서는 환생이 이득이라고 알려주고, 문은 10단계 전에 미리 알려줘요. 아주 큰 숫자는 % 증가량을 먼저, 정확한 숫자는 아래에 작게 보여줘요.
+
+</details>
 
 <details>
 <summary>Ascendrya v10.44.0 — Menus plus rapides à ouvrir</summary>
