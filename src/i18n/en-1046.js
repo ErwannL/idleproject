@@ -6,5 +6,6 @@ export const EXACT_1046 = {
 };
 export const patterns1046 = () => [
   [/^[Ll]es améliorations n'y suffisent plus, passe par la Renaissance, la Forge ou tes compagnons$/, () => 'Upgrades are no longer enough, go through Rebirth, the Forge or your companions'],
+  [/^(\d+) déjà faites?$/, (m) => `${m[1]} done`], // Renaissance (PC et téléphone)
   [/^Retenter dans (\d+):(\d\d)$/, (m) => `Retry in ${m[1]}:${m[2]}`],
 ];

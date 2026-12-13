@@ -56,6 +56,18 @@ export function formatNumber(value, mode = numberFormat) {
   return `${text} ${unitSuffix(i)}`;
 }
 
+// v10.46 (audit v10.45, E) : chiffres de dégâts sur la scène. Les exposants (« 7,2×10¹⁰³ ») y sont minuscules et illisibles en
+// mouvement : au-delà des suffixes, « 7,2e103 » (même hauteur que les chiffres). Ailleurs, formatNumber ne change pas.
+export function formatCombatNumber(value) {
+  const t = formatNumber(value);
+  if (!t.includes('×10')) return t;
+  const abs = Math.abs(value);
+  const e = Math.floor(Math.log10(abs));
+  let m = (Math.floor((value / 10 ** e) * 10 + 1e-9) / 10).toFixed(1).replace('.', ',');
+  if (m.endsWith(',0')) m = m.slice(0, -2);
+  return `${m}e${e}`;
+}
+
 // v10.16 (B4) : multiplicateurs (« ×1,5 », « ×3,2×10⁴⁰ ») : deux décimales sous 1 000, puis le format commun.
 export function formatMult(n) {
   if (!Number.isFinite(n)) return '0';

@@ -3239,8 +3239,11 @@ export class UI {
     if (!n) return;
     this.sealClicked = true; // v9.10 (3)
     if (this.state?.ui) delete this.state.ui.sealMiniUntil;
-    if (n.action === 'equip-unit') { // v10.13 (9) : Équipement, ce compagnon choisi, la fiche de l'objet ouverte (bouton Équiper du compagnon)
-      this.userAt = performance.now(); this.openGearFor(n.value);
+    if (n.action === 'equip-unit') { // v10.13 (9) : Équipement, ce compagnon choisi ; v10.46 (audit v10.45, B-11) : un clic = l'action
+      // Avant : la fiche de l'objet s'ouvrait et le Sceau proposait 14 fois la même pièce quand le bouton final n'était pas touché.
+      this.userAt = performance.now();
+      if (n.itemId && (this.state?.inventory ?? []).some((i) => i.id === n.itemId)) { this.actions.gearDo('equip', n.value, n.itemId); this.invalidate?.(); return; }
+      this.openGearFor(n.value);
       Object.assign(this.view ?? {}, { selectedItemId: n.itemId, sheetOpen: 'item', itemPop: null, itemTab: 'equip' }); this.invalidate?.(); return;
     }
     if (n.action === 'equip-best') { // v10.9 (7 ter) : ouvre la fenêtre de l'objet, le joueur équipe

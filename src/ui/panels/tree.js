@@ -529,7 +529,7 @@ function deskRebirth(ui, state) {
   const n = state.records.rebirths;
   const tile = (cls, icon, value, label) => `<div class="rb-tile"><span class="d-rb-ico ${cls}">${img(icon)}</span><div><b>${value}</b><span>${label}</span></div></div>`;
   const art = `<div class="d-phx"><img class="px" src="assets/ui/art98/phoenix_rebirth.png" alt="" aria-hidden="true"><b class="d-phx-n">Renaissance</b>
-      <span class="d-phx-s">${n} effectuée${n > 1 ? 's' : ''}</span>
+      <span class="d-phx-s">${n} déjà faite${n > 1 ? 's' : ''}</span><!-- v10.46 : même mot que le téléphone -->
       ${f.total > 1 ? `<div class="rb-total"><span class="muted">Prestige actuel</span> <b class="good">×${mult(f.total)}</b> <span class="muted">dégâts, PV et or</span></div>` : ''}</div>`;
   let body;
   if (can) {

@@ -6,5 +6,6 @@ export const EXACT_1046 = {
 };
 export const patterns1046 = () => [
   [/^[Ll]es améliorations n'y suffisent plus, passe par la Renaissance, la Forge ou tes compagnons$/, () => '강화만으로는 부족해요. 환생, 대장간, 동료로 강해지세요'],
+  [/^(\d+) déjà faites?$/, (m) => `${m[1]}회 완료`], // Renaissance (PC et téléphone)
   [/^Retenter dans (\d+):(\d\d)$/, (m) => `${m[1]}:${m[2]} 후 재도전`],
 ];
