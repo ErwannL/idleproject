@@ -13,6 +13,7 @@ import { COMPANIONS } from '../data/companions.js';
 import { currentEncounter } from './combat.js';
 import { formatNumber } from './format.js';
 import { canSummonNow } from './menu-gates.js'; // v10.19 (6.2)
+import { bossTipPreview } from './boss-tip.js'; // v10.46
 
 const BEATS = { red: 'green', green: 'blue', blue: 'red', light: 'dark', dark: 'light' };
 const beaterOf = (el) => Object.keys(BEATS).find((k) => BEATS[k] === el) ?? null;
@@ -21,7 +22,21 @@ const beaterOf = (el) => Object.keys(BEATS).find((k) => BEATS[k] === el) ?? null
 // « Un compagnon de Feu ferait +50 % de dégâts » vers le niveau 9 et ouvrait l'Invocation alors que le joueur n'en avait aucun).
 export const companionQuestDone = (state) => !state?.unlocks || Boolean(state.unlocks.legacy) || (state.unlocks.done ?? []).includes('companion');
 
-export function mentorTips(state, { element = null, wall = false } = {}, balance = BALANCE) {
+// v10.46 (audit v10.45, § 1.3 n° 7) : défaite contre un boss de la Carte (boss: true) : une seule carte, le conseil du boss
+// (même phrase que la Carte et le Sceau). En 10.45, la fenêtre proposait un compagnon de Feu pendant que la Carte disait
+// « monte Dégâts de 10 niveaux » : deux systèmes, deux conseils pour le même boss.
+const TIP_SCREEN = { upgrade: 'upgrades', equip: 'inventory', late: 'tree', farm: 'campaign' };
+function bossCard(state, balance) {
+  const p = bossTipPreview(state, balance);
+  if (!p) return null;
+  const t = p.tip;
+  return { id: 'boss', icon: 'icon_upgrade', title: 'Contre ce boss', text: p.text[0].toUpperCase() + p.text.slice(1), tab: TIP_SCREEN[t.kind] ?? 'campaign',
+    ...(t.kind === 'late' ? { view: { treeSeg: 'rebirth' } } : {}),
+    ...(t.kind === 'upgrade' ? { point: `[data-action="buy"][data-key="${t.key}"]` } : t.kind === 'equip' ? { point: '[data-action="eq-quick"], [data-action="equip"]' } : {}) };
+}
+
+export function mentorTips(state, { element = null, wall = false, boss = false } = {}, balance = BALANCE) {
+  if (boss) { const card = bossCard(state, balance); if (card) return [card]; }
   const out = [];
   const foe = element ?? zoneElement(currentEncounter(state).zoneIndex);
   const strong = beaterOf(foe);

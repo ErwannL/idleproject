@@ -2263,3 +2263,7 @@ for (const [k, v] of Object.entries(EXACT_1044)) if (!Object.hasOwn(EXACT, k)) E
 import { EXACT_1045, patterns1045 } from './en-1045.js';
 for (const [k, v] of Object.entries(EXACT_1045)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
 PATTERNS.unshift(...patterns1045(tr));
+// v10.46 (audit v10.45) : souffle avant le boss, conseil du boss (./en-1046.js).
+import { EXACT_1046, patterns1046 } from './en-1046.js';
+for (const [k, v] of Object.entries(EXACT_1046)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+PATTERNS.unshift(...patterns1046());

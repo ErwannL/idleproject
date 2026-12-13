@@ -12,7 +12,7 @@ const TIER_LABELS = { mini: 'Mini-boss', mid: 'Boss', hard: 'Boss redoutable', m
 import { bossForecast, escapeHtml, forecastHtml, progressBar } from '../common.js';
 import { bossRetryPct } from '../../core/guide.js';
 import { gateAhead } from '../../core/seals.js'; // v10.45 (P1 n° 7) : porte de monde annoncée 10 étapes avant
-import { bossTipAction, bossTipText, retryHidden } from '../../core/boss-tip.js'; // v10.42 (B-5) ; v10.45 : bouton qui mène au conseil
+import { bossTipAction, bossTipText, retryHidden, retryInText } from '../../core/boss-tip.js'; // v10.42 (B-5) ; v10.45 : bouton qui mène au conseil
 import { envLine, environmentFor } from '../../core/environment.js'; // v9.2.1
 import { elementBadge, elementWheel, zoneElement, wheelShown } from '../../core/elements.js'; // v9.5.1
 import { attachMap, pulse } from '../ui-vfx.js'; // v9.2.6
@@ -64,6 +64,12 @@ function tipButton(state) {
     : `<button class="btn btn-gold small" data-action="equip" data-id="${escapeHtml(a.id)}">${escapeHtml(a.label)}</button>`;
 }
 
+// v10.46 (audit v10.45, § 1.3 n° 5) : « Retenter dans 2:40 » sous le conseil.
+function retryIn(state) {
+  const t = retryInText(state);
+  return t ? ` <span class="muted retry-in">${escapeHtml(t)}</span>` : '';
+}
+
 // v10.45 (P1 n° 7) : « Le monde 7 demande une Renaissance (ou Bastion niveau 60) », dès 10 étapes avant la porte.
 function gateNotice(state, phone = false) {
   const g = gateAhead(state);
@@ -78,7 +84,7 @@ function retryBox(state) {
   if (!r || state.stage !== r.stage - 1) return '';
   const pct = bossRetryPct(state);
   // v10.42 (B-5) : après 2 défaites, un seul conseil chiffré à la place du bouton, jusqu'à ce qu'il soit suivi (ou 3 min).
-  if (retryHidden(state)) return `<div class="retry-box retry-tip"><div><b>Conseil :</b> <span>${escapeHtml(bossTipText(state))}</span></div>${tipButton(state)}</div>`;
+  if (retryHidden(state)) return `<div class="retry-box retry-tip"><div><b>Conseil :</b> <span>${escapeHtml(bossTipText(state))}</span>${retryIn(state)}</div>${tipButton(state)}</div>`;
   return `<div class="retry-box"><div><b>Boss trop fort pour l'instant.</b> Normal : le héros s'entraîne à l'étape d'avant et retentera seul.
       Pour aller plus vite : améliore tes dégâts.</div>
     <button class="btn btn-gold small" data-action="retry-boss">Retenter le boss (${pct >= 100 ? 'prêt' : `${pct} %`})</button></div>`;
@@ -217,7 +223,7 @@ function phoneView(ui, state, c) {
   const r = state.bossRetry;
   const retry = r && state.stage === r.stage - 1 ? bossRetryPct(state) : null;
   const tipOnly = retry !== null && retryHidden(state); // v10.42 (B-5)
-  const main = tipOnly ? `<div class="m-card retry-tip"><b>Conseil :</b> <span>${escapeHtml(bossTipText(state))}</span>${tipButton(state)}</div>` : retry !== null ? mBtnGold(`Retenter le boss (${retry >= 100 ? 'prêt' : `${retry} %`})`, { action: 'retry-boss' })
+  const main = tipOnly ? `<div class="m-card retry-tip"><b>Conseil :</b> <span>${escapeHtml(bossTipText(state))}</span>${retryIn(state)}${tipButton(state)}</div>` : retry !== null ? mBtnGold(`Retenter le boss (${retry >= 100 ? 'prêt' : `${retry} %`})`, { action: 'retry-boss' })
     : !state.autoAdvance && !busy ? mBtnGold('Avancer', { action: 'advance' }) : '';
   const rv = revengePending(state);
   const dots = Array.from({ length: REVENGE_STEPS }, (_, i) => `<i class="rv-dot${i < revengeLevel(state) ? ' on' : ''}"></i>`).join('');

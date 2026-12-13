@@ -600,6 +600,11 @@ export class SceneRenderer {
       // v9.3.8 : vagues groupées — annonce de la vague ; à la dernière, pluie d'or (visuelle) à la fin de l'étape.
       case 'waveStart': break; // v9.3.8 : la vague est écrite dans la barre (« Vague 2/5 ») ; la police des dégâts n'a pas de lettres
       case 'stage':
+        // v10.46 (audit v10.45, B-4) : le héros reprend son souffle avant le boss du record (PV remis au maximum).
+        if (event.breath) {
+          this.effects.push({ kind: 'callout', text: 'Souffle repris !', x: heroX + 10, y: this.groundY - 54, color: '#8af0a0', life: 1.4, max: 1.4 });
+          this.burst(heroX + 10, this.groundY - 16, '#8af0a0', 8, 34);
+        }
         if (!event.boss && !this.focus) for (let i = 0; i < 14; i++) {
           this.effects.push({ kind: 'coin', x: 30 + Math.random() * (this.width - 60), y: 10 + Math.random() * 20, vx: Math.random() * 20 - 10, vy: 20 + Math.random() * 30, life: 1.1, max: 1.1, seed: i });
         }
