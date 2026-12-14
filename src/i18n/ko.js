@@ -606,3 +606,7 @@ PATTERNS.unshift(...patterns1045(trOr));
 import { EXACT_1046, patterns1046 } from './ko-1046.js';
 for (const [k, v] of Object.entries(EXACT_1046)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
 PATTERNS.unshift(...patterns1046());
+// v10.47 (refonte de l'écran de combat) : emplacements libres de la barre de sorts (./ko-1047.js).
+import { EXACT_1047, patterns1047 } from './ko-1047.js';
+for (const [k, v] of Object.entries(EXACT_1047)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+PATTERNS.unshift(...patterns1047());

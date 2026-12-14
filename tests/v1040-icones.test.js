@@ -76,7 +76,7 @@ test('v10.40 : feuille chargée juste avant v10381-menus.css ; tel1029-lisible.c
   assert.ok(i >= 0);
   // v10.41 : la feuille v1041-test-debutant.css se glisse entre les deux (plus récente, donc après)
   // v10.42 : v1042-audit.css vient juste après v1041-test-debutant.css
-  const skip = (l) => /^src\/ui\/v104[1-6]-/.test(l); // v10.45 : v1045-plaisir.css aussi ; v10.46 : v1046-formats.css // v1041-test-debutant, v1042-lisibilite, v1042-audit… se glissent entre les deux
+  const skip = (l) => /^src\/ui\/v104[1-7]-/.test(l); // v10.45 : v1045-plaisir.css aussi ; v10.46 : v1046-formats.css ; v10.47 : v1047-combat.css et v1047-menus.css // v1041-test-debutant, v1042-lisibilite, v1042-audit… se glissent entre les deux
   let j = i + 1;
   while (skip(links[j])) j += 1;
   const next = links[j];

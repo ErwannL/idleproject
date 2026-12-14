@@ -61,7 +61,8 @@ test('téléphone 360 et 390 : carte de zone sans « … », « Moment fort » s
         return { clipped: t.scrollHeight > t.clientHeight + 1, name: t.textContent, xTop: x ? x.getBoundingClientRect().top : null, cardTop: document.querySelector('#zone-card').getBoundingClientRect().top, pathBottom: path?.bottom ?? 0, tiny: [...document.querySelectorAll('.hq-ev-timer, .pb-line, .bw-sub')].filter((e) => e.getBoundingClientRect().width > 0 && parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.className) };
       });
       assert.equal(r.clipped, false, `${w} : nom de zone coupé « ${r.name} »`);
-      if (r.xTop !== null) assert.ok(r.xTop <= r.cardTop + 4, `${w} : pastille ×n sur le bord haut de la carte`);
+      // v10.47 : la pastille ×n est rangée DANS la carte (en bas à droite, à côté des étapes), plus à cheval sur le bord haut.
+      if (r.xTop !== null) assert.ok(r.xTop >= r.cardTop, `${w} : pastille ×n dans la carte`);
       assert.deepEqual(r.tiny, [], `${w} : textes < 12 px`);
       const banner = await g.page.evaluate(() => { const b = document.createElement('div'); b.className = 'cinematic banner'; document.querySelector('#app').appendChild(b); const top = parseFloat(getComputedStyle(b).top); b.remove(); return top; });
       const pb = r.pathBottom; assert.ok(banner >= pb - 2, `${w} : bandeau Moment fort à ${banner} px, sous le Chemin du héros (${pb} px)`);

@@ -62,6 +62,8 @@ const GROUND_DEPTH = 18; // hauteur du sol sous la ligne des pieds
 export const MAX_VIEW_HEIGHT = 320 + GROUND_DEPTH;
 export const TALL_PHONE_MIN_H = 800; // v10.43 : au-delà, le ciel du téléphone est rempli (personnages et décor plus grands)
 export const TALL_PHONE_ZOOM = 1.25;
+export const TALL_MAIN_LIFT = 0.8; // v10.47 : combat principal du téléphone : le sol descend jusqu'à la console (plafonné par ui.layoutColumn → liftCap), plus de mur de briques vide
+export const TALL_MIN_VIEW = 180; // v10.47 : largeur logique minimale de la scène d'un téléphone haut (le héros et les ennemis restent à l'écran)
 export const TALL_PHONE_DECOR = 2; // facteur entier : pixels nets
 const TALL_VIEW_WIDTH = 240; // v9.7.1 : largeur logique d'une scène haute de téléphone (150 → 240)
 // v9.7.1 : cadrage par la taille du héros : le chevalier (≈ 66 px) fait ≈ 15 % de la hauteur de scène.
@@ -343,7 +345,10 @@ export class SceneRenderer {
     if (!tall && room > 0) scale = Math.min(scale, room / (HERO_PX + GROUND_DEPTH + 4));
     // Échelle nette : nombre entier de pixels d'écran par pixel du jeu (minimum 1).
     // v10.43 : téléphone haut, arrondi au-dessus pour que le ×1,25 se voie aussi en 390 × 844 (sinon il retombait sur l'échelle d'avant)
-    let k = Math.max(1, (this.tallPhone ? Math.ceil(scale * dpr - 0.15) : Math.round(scale * dpr)), Math.round((cssHeight / (tall || wide ? 490 : MAX_VIEW_HEIGHT)) * dpr));
+    // v10.47 : sans plafond, l'arrondi au-dessus sautait d'un cran sur certains téléphones (412 × 915 : 164 px logiques de
+    // large, ennemis coupés au bord droit). Le téléphone haut garde au moins TALL_MIN_VIEW px logiques de large.
+    const tallCap = this.tallPhone ? Math.max(1, Math.floor((cssWidth * dpr) / TALL_MIN_VIEW)) : Infinity;
+    let k = Math.max(1, (this.tallPhone ? Math.min(tallCap, Math.ceil(scale * dpr - 0.15)) : Math.round(scale * dpr)), Math.round((cssHeight / (tall || wide ? 490 : MAX_VIEW_HEIGHT)) * dpr));
     // v10.17 (A) : fenêtre (onglet, feuille) ouverte ou fermée sans que la fenêtre du navigateur change : zoom gardé.
     const held = this.holdFrame && this.frame && this.frame.dpr === dpr ? this.frame : null;
     if (held) k = held.k;
@@ -352,7 +357,7 @@ export class SceneRenderer {
     this.width = Math.max(120, Math.floor(cssWidth / scale));
     this.height = Math.max(MIN_VIEW_HEIGHT, Math.floor(cssHeight / scale));
     const prevGround = this.groundY;
-    const lift0 = this.groundLift ?? (tall ? 0.68 : wide ? (cssWidth / cssHeight > 2.1 ? 0.86 : 0.74) : 0); // v10.7 (6) : fenêtre très large : le combat descend jusqu'à la barre de vague (plus de mur de briques vide) // v9.11 (2, 6) : grands boss plus bas ; scène PC moins de briques vides
+    const lift0 = this.groundLift ?? (tall ? (this.mainScene ? TALL_MAIN_LIFT : 0.68) : wide ? (cssWidth / cssHeight > 2.1 ? 0.86 : 0.74) : 0); // v10.7 (6) : fenêtre très large : le combat descend jusqu'à la barre de vague (plus de mur de briques vide) // v9.11 (2, 6) : grands boss plus bas ; scène PC moins de briques vides
     // v10.0 (1) : la colonne sous le sol (vague, compétences, Sceau) doit tenir : sinon c'est la scène qui rétrécit.
     const lift = this.groundLift == null && this.liftCap && lift0 ? Math.min(lift0, this.liftCap) : lift0;
     this.groundY = lift ? Math.max(MIN_VIEW_HEIGHT - GROUND_DEPTH, Math.min(this.height - GROUND_DEPTH, Math.round(this.height * lift))) : this.height - GROUND_DEPTH;

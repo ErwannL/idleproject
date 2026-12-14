@@ -1,74 +1,71 @@
-# BILAN v10.46.0 : audit v10.45, lots 1 à 3 (premier mur honnête, formats, finitions)
+# BILAN v10.47.0 : refonte de l'écran de combat et des menus
 
-Branche `v10.46-audit`, partie de `main` (v10.45.0, PR #19). L'audit v10.45 (13 décembre 2026) proposait 5 lots ; cette version
-fait les lots 1 à 3. **Pas touchés ici** : le lot 4 (économie : gemmes d'expédition, doublons, 2e cycle de mondes, à simuler et à
-valider avant d'appliquer) et le lot 5 (serveur d'autorité, paiements), chantiers à part.
+Branche `v10.47-refonte-combat`, partie de `main` (v10.46.0, PR #20). Source : le dossier « Refonte_combat_v10.47 » (2 prompts :
+combat, puis menus). Choix du créateur : **combat et menus dans la même version**.
 
-Étiquettes : **[MOTEUR]** vrai moteur en Node, sans affichage ; **[SCRIPT]** vrai jeu dans Chrome sans écran (Playwright) ;
-**[AVIS]** jugement. Aucun vrai téléphone, aucun exe Windows, aucun APK.
+Étiquettes : **[SCRIPT]** vrai jeu dans Chrome sans écran (Playwright) ; **[AVIS]** jugement. Aucun vrai téléphone, aucun exe
+Windows, aucun APK. Rien ne touche aux mécaniques de combat, aux récompenses ni aux prix : seul l'affichage change.
 
-## Lot 1 : premier mur honnête (B-4 à B-7, § 1.3 de l'audit)
+## 1. Écran de combat (patch du dossier, appliqué tel quel)
 
-Choix du créateur : **souffle avant le boss + bon diagnostic**.
+`git am refonte-combat-v10.47.patch` s'applique sans conflit sur la v10.46.0 (commit d'origine conservé).
 
-- **Souffle avant le boss** (`src/core/combat.js`, `recordBossBreath`) : en campagne, en arrivant sur l'étape du boss de son record,
-  le héros revient à 100 % de ses PV (« Souffle repris ! » sur la scène). Pas dans les donjons, la Tour, les défis ni les mondes.
-- **Conseil en puissance contre CE boss** (`src/core/boss-tip.js`, `bossFightPower`) : dégâts/s × secondes de survie. La survie
-  rejoue les coups du boss un par un comme le combat : coup lourd ×2,5 toutes les 8 s, plafonds en % des PV (30 %, lourd 40 %),
-  Régénération entre deux coups, Second souffle, rage à partir du monde 3. Un premier calcul « en continu » surestimait la
-  Régénération (3 niveaux annoncés +62 % pour un coup de plus en vrai) [MOTEUR].
-- **Dégâts, Points de vie et Régénération** comparés avec cette mesure ; le moins cher qui suffit est proposé ; le texte dit
-  « de puissance » et nomme le levier. Un objet du Sac qui suffit passe toujours en premier.
-- **Meilleur des combats perdus** (`bossTip.left`, `bossTip.fp`, relus par `migrations-v1042.js`), pas le dernier.
-- **Achat partiel** : prix et gain des niveaux qui restent.
-- **Fin de partie** : quand un niveau rapporte moins de 1 %, plus de « farme 3 min » mais « les améliorations n'y suffisent plus,
-  passe par la Renaissance, la Forge ou tes compagnons » (le Sceau ouvre la Renaissance).
-- **Visible** : en tête du Sceau tant que « Retenter » est caché (avant « Tout récupérer »), avec « Retenter dans 2:40 » (Sceau et
-  Carte). La fenêtre « Défaite » (1re défaite) n'a plus qu'une carte, la même phrase que le conseil.
-- Recherche des niveaux par moitiés : 14 ms pour le 1er calcul sur la partie de fin, 0,35 ms par lecture ensuite [MOTEUR].
+- `src/ui/v1047-combat.css` (nouveau, 9 `#app`) : console du bas du téléphone sur 2 rangées (3 sorts | Tout récupérer | coffre ;
+  vague + Boosts ; 3e rangée seulement pour Avancer, le malus du monde ou Quitter), tailles fluides, format serré sous 700 px de haut ;
+  coffre `overflow: visible` (pastilles entières) ; carte de zone à bordure dorée fine, badge ×n dans la carte ; Chemin du héros plus
+  bas ; rencontres compactes ; avance auto masquée pendant une rencontre ; PC : « Moment fort » sous les cadres si le passage est étroit.
+- `src/ui/ui.js` : `emptySkillSlots()`, 3 emplacements toujours visibles (cadenas + niveau requis, ou « + » qui ouvre Héros › Compétences).
+- `src/render/scene.js` : `TALL_MIN_VIEW = 180`, `TALL_MAIN_LIFT = 0.8` (sol posé sur la console, ennemis entiers en 412×915).
+- `src/ui/hud-quests.js` (`--free-below`, `.free-narrow`), `src/core/road.js` (prix de la clé du Marchand nain via `formatNumber`).
+- Textes des emplacements libres en EN et KO (`src/i18n/en-1047.js`, `ko-1047.js`).
 
-Vérification [MOTEUR], `node tools/audit-v1046/tip-calib.mjs 20 90` (20 parties neuves, joueur prudent, 6 combats par essai),
-journaux dans `docs/mesures/v10.46/` :
+Vérification [SCRIPT] `node tools/audit-v1047/captures.mjs --tag avant|apres` (partie de fin, 360×740, 390×844, 412×915, 1366×768,
+1920×1080 ; « avant » lancé depuis une copie de la v10.46.0) : 0 erreur JS, rendu conforme aux captures du dossier.
+Planches : `docs/screenshots/v10.47/combat-telephone-avant-apres.jpg`, `combat-pc-avant-apres.jpg`.
 
-| | v10.45.0 | v10.46.0 |
-|---|---|---|
-| Parties avec un mur (2 défaites contre le même boss) | 12 / 20 | 10 / 20 |
-| Moment du premier conseil | 27 à 83 min | 44 à 89 min |
-| PV du héros à l'arrivée du boss (le plus bas) | 3 à 69 % | 100 % (boss du record) |
-| Conseils donnés pour un boss battable tel quel (≥ 3/6) | **7 / 12** | **1 / 10** |
-| Conseil suivi → boss battu (≥ 3/6) | 12 / 12 | 9 / 10 |
+## 2. Menus (2e prompt)
 
-Lecture : en 10.45, le conseil « marchait » toujours parce que n'importe quel achat suffisait (7 boss sur 12 étaient battables sans
-rien changer). En 10.46, presque tous les conseils visent un vrai mur, et 9 sur 10 le font tomber. Le raté (graine 8, boss 2-15) :
-« monte Régénération de 6 niveaux » laisse le boss à 4-12 % de vie ; la Régénération reste le levier le moins bien prédit.
+Audit [SCRIPT] `node tools/audit-v1047/menus-audit.mjs` (13 menus × 5 tailles) et captures `tools/audit-v1047/menus.mjs`
+(15 écrans : Équipement, Améliorations, Compétences, Talents, Forge, Compagnons, Bastion, Expéditions, Invocation, Boutique,
+Événement, Objectifs, Missions, coffre, fiche d'objet).
 
-## Lot 2 : formats (B-9, B-10)
+Constaté (v10.46.0 + combat) :
 
-- **PC 800×600 et 1024×600, Améliorations** (`src/ui/v1046-formats.css`, requêtes sur la largeur du cadre `mframe`) : sous 620 px de
-  cadre, une colonne, « Meilleur achat » et « Tout acheter » sur toute la largeur ; sous 780 px, prix de 120 px et noms entiers.
-  Vérifié [SCRIPT] par `tests/v1046-formats.test.js` (noms ≥ 100 px, rien hors du cadre, prix qui ne recouvre pas le nom). 1366 et
-  1920 inchangés.
-- **Téléphone à l'horizontale** : l'APK verrouille déjà le portrait sur téléphone depuis la v10.8 (`MainActivity.java`, petit côté
-  < 600 dp ; les tablettes tournent). Le 844×390 cassé de l'audit n'existe que dans un navigateur de téléphone (version web). Pas
-  de mise en page paysage dans cette version.
-- **Pas fait** : taille mini de la fenêtre Electron (260×110, voulue pour la fenêtre compacte), « Atteins l'étap » coupé sur le
-  Chemin du héros et roue ⚙ sous le panneau d'Invocation en 1024×600, onglets du haut coupés en 800×600.
+| Problème | Mesure |
+|---|---|
+| Onglets du menu Héros de tailles différentes (téléphone) | 390×844 : 79 / 89 / 85 / 58 / 55 px (Talents et Forge plus petits) ; Équipe : 136 / 110 / 130 |
+| ✕ du menu hors du cadre (téléphone) | 4 px dehors partout, 12 px sur Équipement et Événement |
+| Contours noirs épais (style « Autocollant » v10.38) | bordure 3 px `#1a1020` + ombre noire sur onglets, plaques de titre, ✕, boutons dorés, tuiles ; icônes détourées en noir (4 ombres de 1,5 px) |
+| Tailles incohérentes dans une rangée | « Préréglages ▾ » en 15 px à côté de « Compagnons 9 » et « Familiers 11 » en 12 px |
+| Textes coupés, débordements hors des cartes | aucun mesuré (0 sur 65 écrans) ; « Invocation » est entier dans la barre du bas aux 3 tailles |
 
-## Lot 3 : petites finitions (P2)
+Corrigé dans **une seule nouvelle feuille** `src/ui/v1047-menus.css` (10 `#app`, liée juste après `v1047-combat.css`), sans réécrire
+les anciennes :
 
-- **Sceau « Équiper [compagnon] : objet »** : un clic équipe (avant : la fiche s'ouvrait, et le Sceau proposait 14 fois la même pièce).
-- **Chiffres de dégâts** au-delà des suffixes : « 7,2e103 » dans la police pixel (lettre « e » ajoutée) au lieu de « 7,2×10¹⁰³ » en
-  petite police de secours.
-- **Compagnons (téléphone)** : noms détourés et étoiles vides plus visibles sous le fondu de la liste (le fondu de 56 px reste : il
-  dit qu'il y a une suite).
-- **Renaissance** : « N déjà faite » sur PC comme sur téléphone.
-- **Pas fait** : fiche d'objet sur la ligne des ressources (B-12, pas reproduit), icônes de cristaux de la Boutique (dessin),
-  bulles de compétences superposées, nettoyage des sélecteurs `#app×7` de `v1045-plaisir.css` (B-13 : à faire en réordonnant les
-  feuilles, risqué sans revue visuelle de tous les écrans).
+- **Jetons adoucis dans les menus seulement** (`#panel`, `#modal`, fiches) : `--c-contour` devient une ombre bleu nuit à 50 %,
+  les icônes ont une ombre douce au lieu du détourage noir, le texte blanc une ombre légère. La barre du bas et l'écran de combat
+  ne changent pas. Sur le panneau crème (Équipement, fiche d'objet), le texte blanc garde un contour, mais brun doux.
+- **Bordures 1,5 px** de la couleur de la lèvre du bouton (bleu, or, rouge) au lieu de 3 px noires ; pastilles 1 px.
+- **Texte brun foncé sur l'or** (plaques de titre, gros boutons dorés, onglet actif) : lisible sans détourage.
+- **Téléphone** : onglets d'un menu à largeur égale (`flex: 1 1 0`) ; ✕ ramené dans le cadre (38 px) ; en-tête du cadre avec la
+  même marge à gauche et à droite (plaque centrée entre « ? » et ✕) ; « Préréglages » en 12 px comme sa rangée.
 
-## Tests
+Après [SCRIPT] : téléphone 360/390/412, onglets égaux (± 1 px), ✕ dans le cadre sur les 13 menus, 0 texte coupé, 0 débordement,
+0 contour noir ≥ 2 px autour d'une image. Sur PC, le ✕ reste à droite de la rangée d'onglets (choix de mise en page PC inchangé).
+Planches : `docs/screenshots/v10.47/menus-<taille>-avant-apres.jpg` (5 tailles).
 
-- Nouveaux : `tests/v1046-premier-mur.test.js` (10), `tests/v1046-formats.test.js` (3, dont 1 navigateur), `tests/v1046-finitions.test.js` (4).
-- Mis à jour : `tests/v1042-audit-toasts.test.js`, `tests/v1045-plaisir.test.js` (« de puissance », levier Dégâts / PV / Régénération),
-  `tests/v1040-icones.test.js` (feuilles v1046 dans l'ordre).
-- Suite complète : voir la description de la PR.
+**Pas fait ici** [AVIS] : le panneau crème de l'Équipement (v10.38) reste crème ; le passer en bleu nuit comme les autres menus
+serait plus cohérent, mais c'est un changement de direction artistique à valider d'abord. Aucun nouveau texte : rien à traduire
+pour les menus (les textes du combat sont dans `en-1047.js` / `ko-1047.js`).
+
+## 3. Tests
+
+- Nouveaux : `tests/v1047-combat.test.js` (du dossier) ; `tests/v1047-menus.test.js` (ordre des feuilles, 10 `#app`, aucune
+  animation, jetons adoucis, et vrai jeu 360/390/412 : onglets égaux, ✕ dans le cadre, libellés entiers).
+- Mis à jour : `v1033-tour` (badge ×n dans la carte), `v1040-icones` (feuilles v1047 ignorées dans l'ordre), `v1047-combat`
+  (la feuille des menus suit celle du combat).
+- `npm test` (`node --test`, ~25 min) : **1774 / 1783**. Les 7 échecs sont les 4 connus de l'événement de décembre, qui existaient
+  avant (traductions EN « Ysolde… » en 1920 et 412 ; barre de la fête en 360/390 ; page Événement en 405×896, comptée 2 fois ;
+  Récompenses de l'événement), plus `v1041-cartes-badges` (1366×768, « 9 cartes vues, 11 attendues » : le clic sur Familiers
+  n'avait pas encore rafraîchi la liste), qui passe seul 2 fois sur 2 avec la v10.47 : test instable sous charge.
+- Avec le combat seul (avant la feuille des menus) : 1771 / 1779, mêmes 4 échecs connus.
