@@ -1,0 +1,74 @@
+/* v10.47.0 : refonte des menus (Héros, Équipe, Invocation, Boutique, Événements, Missions, fiche d'objet, pop-ups).
+   Même direction que v1047-combat.css : pixel art fantasy, panneaux bleu nuit, bordures dorées, boutons en relief, mais épuré.
+   - Plus de contour noir épais (style « Autocollant » de v10.38) : les jetons --c-contour, --c-detoure et --c-icone-contour sont
+     redéfinis DANS les menus (#panel, #modal, fiches) en ombre douce ; les bordures de 3 px passent à 1,5 px.
+   - Texte sombre sur les surfaces dorées (plaques de titre, gros boutons dorés, onglet actif) : lisible sans détourage.
+   - Téléphone : les onglets d'un menu (Équipement, Améliorations, Compétences, Talents, Forge…) ont tous la même largeur ;
+     le ✕ reste dans le cadre ; « Préréglages » a la taille des autres boutons de sa rangée.
+   Uniquement de l'habillage : aucune valeur de jeu, aucune logique, aucune animation (le jeu redessine les fiches chaque seconde).
+   Sélecteurs préfixés par 10 #app pour passer devant v1047-combat.css (9) et les feuilles chargées après (v1042-audit, v10381…). */
+
+/* 1. Jetons adoucis dans les menus (la barre du bas et l'écran de combat ne changent pas) */
+#app #panel, #app #modal, #app .m-sheet, #app #eq-sheet {
+  --c-contour: rgba(6, 10, 28, 0.5);
+  --c-icone-contour: drop-shadow(0 1px 1px rgba(4, 8, 22, 0.55));
+  --c-detoure: 0 2px 0 rgba(6, 10, 28, 0.7), 0 0 3px rgba(6, 10, 28, 0.55);
+  --c-detoure-fin: 0 1px 0 rgba(6, 10, 28, 0.75), 0 0 2px rgba(6, 10, 28, 0.5);
+  --v47-or-fin: rgba(243, 210, 122, 0.55);
+  --v47-brun: #4a2c06;
+}
+
+/* Sur le panneau crème (Équipement, fiche d'objet), le texte blanc garde un contour, mais brun doux au lieu de noir. */
+#app #panel #panel-body > .m-frame.em, #app #eq-sheet {
+  --c-contour: rgba(74, 44, 6, 0.55);
+  --c-detoure: 1.5px 0 0 #6b4512, -1.5px 0 0 #6b4512, 0 1.5px 0 #6b4512, 0 -1.5px 0 #6b4512, 0 2px 1px rgba(74, 44, 6, 0.6);
+  --c-detoure-fin: 1px 0 0 #6b4512, -1px 0 0 #6b4512, 0 1px 0 #6b4512, 0 -1px 0 #6b4512, 0 1.5px 1px rgba(74, 44, 6, 0.5);
+}
+
+/* 2. Bordures fines (1,5 px) à la place des contours de 3 px */
+#app#app#app#app#app#app#app#app#app#app #panel #panel-subtabs .subtab,
+#app#app#app#app#app#app#app#app#app#app #panel #panel-close,
+#app#app#app#app#app#app#app#app#app#app #panel .m-title .m-title-in,
+#app#app#app#app#app#app#app#app#app#app .m-sheet > .m-title .m-title-in,
+#app#app#app#app#app#app#app#app#app#app #panel .m-title :is(.m-help, .m-back, .m-close),
+#app#app#app#app#app#app#app#app#app#app #eq-sheet > .m-title .m-close,
+#app#app#app#app#app#app#app#app#app#app :is(#panel, #modal, .m-sheet) :is(.m-btn-gold, .btn-gold),
+#app#app#app#app#app#app#app#app#app#app #panel #panel-body > .m-frame.em,
+#app#app#app#app#app#app#app#app#app#app #panel #panel-body > .m-frame.em :is(.em-res .m-chip, .em-mini, .em-who, .m-tile),
+#app#app#app#app#app#app#app#app#app#app #eq-sheet :is(.em-pill, .em-hact .m-btn, .m-tile) {
+  border-width: 1.5px !important;
+}
+#app#app#app#app#app#app#app#app#app#app :is(#panel, #modal, .m-sheet, #eq-sheet) :is(.m-dot, .m-bang, .badge:not(.hidden)) { border-width: 1px !important; }
+
+/* Onglets du menu : filet doré doux au lieu du contour noir */
+#app#app#app#app#app#app#app#app#app#app #panel #panel-subtabs .subtab { border-color: var(--c-bleu-levre) !important; }
+#app#app#app#app#app#app#app#app#app#app #panel #panel-subtabs .subtab.active { border-color: var(--c-jaune-levre) !important; }
+#app#app#app#app#app#app#app#app#app#app #panel #panel-subtabs .subtab img { filter: var(--c-icone-contour) !important; }
+
+/* 3. Texte sombre sur l'or (plaque de titre, gros boutons dorés, onglet actif) */
+#app#app#app#app#app#app#app#app#app#app :is(#panel .m-title, .m-sheet > .m-title) .m-title-in { border-color: var(--c-jaune-levre) !important; }
+#app#app#app#app#app#app#app#app#app#app :is(#panel .m-title, .m-sheet > .m-title) .m-title-in b {
+  color: var(--v47-brun) !important; -webkit-text-fill-color: var(--v47-brun) !important; text-shadow: 0 1px 0 rgba(255, 246, 214, 0.65) !important; }
+#app#app#app#app#app#app#app#app#app#app :is(#panel, #modal, .m-sheet) :is(.m-btn-gold, .btn-gold):not(:disabled):not(.disabled) { border-color: var(--c-jaune-levre) !important; }
+#app#app#app#app#app#app#app#app#app#app :is(#panel, #modal, .m-sheet) :is(.m-btn-gold, .btn-gold):not(:disabled):not(.disabled),
+#app#app#app#app#app#app#app#app#app#app :is(#panel, #modal, .m-sheet) :is(.m-btn-gold, .btn-gold):not(:disabled):not(.disabled) :is(span, b, small) {
+  color: var(--v47-brun) !important; -webkit-text-fill-color: var(--v47-brun) !important; text-shadow: 0 1px 0 rgba(255, 246, 214, 0.6) !important; }
+#app#app#app#app#app#app#app#app#app#app #panel #panel-subtabs .subtab.active :is(.sub-long, .sub-short) { color: var(--v47-brun) !important; text-shadow: 0 1px 0 rgba(255, 246, 214, 0.6) !important; }
+#app#app#app#app#app#app#app#app#app#app #panel #panel-close { border-color: var(--c-rouge-levre) !important; }
+
+/* ═════════════════════════════ TÉLÉPHONE ═════════════════════════════ */
+
+/* 4. Rangée d'onglets d'un menu (≤ 5) : cases identiques, icône et libellé entiers */
+#app#app#app#app#app#app#app#app#app#app.m-phone #panel > #panel-subtabs:not(.m-many) .subtab {
+  flex: 1 1 0 !important; min-width: 0 !important; max-width: none !important; width: auto !important; }
+
+/* 5. ✕ : dans le coin du cadre (avant : 4 à 12 px dehors), un peu plus petit */
+#app#app#app#app#app#app#app#app#app#app.m-phone #panel:has(> #panel-subtabs .subtab) > header,
+#app#app#app#app#app#app#app#app#app#app.m-phone #panel > header:has(#panel-close) { right: 18px !important; }
+#app#app#app#app#app#app#app#app#app#app.m-phone #panel #panel-close { width: 38px !important; height: 38px !important; min-width: 38px !important; margin-top: 6px !important; font-size: 20px !important; }
+/* L'en-tête du cadre laisse la place du ✕ à droite, autant à gauche pour garder la plaque centrée. */
+#app#app#app#app#app#app#app#app#app#app.m-phone #panel #panel-body > .m-frame:not(.em) > .m-title { padding-left: 40px !important; padding-right: 40px !important; }
+
+/* 6. Une rangée = une taille : « Préréglages ▾ » comme « Compagnons » et « Familiers » */
+#app#app#app#app#app#app#app#app#app#app.m-phone #panel .mt-filter[data-key="mPresets"] { font-size: 12px !important; }
+#app#app#app#app#app#app#app#app#app#app.m-phone #panel .mt-filter[data-key="mPresets"] > span { font-size: inherit !important; }

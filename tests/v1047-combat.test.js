@@ -17,7 +17,8 @@ test('v10.47 : feuille chargée juste avant le bloc final (v1042-audit … tel10
   const i = links.indexOf('src/ui/v1047-combat.css');
   assert.ok(i > 0);
   assert.equal(links[i - 1], 'src/ui/v1046-finitions.css');
-  assert.equal(links[i + 1], 'src/ui/v1042-audit.css');
+  assert.equal(links[i + 1], 'src/ui/v1047-menus.css'); // v10.47 : la feuille des menus suit celle du combat
+  assert.equal(links[i + 2], 'src/ui/v1042-audit.css');
   assert.equal(links.at(-1), 'src/ui/tel1029-lisible.css');
   const css = read('src/ui/v1047-combat.css');
   assert.match(css, /#combat-console #loot-bag \{[^}]*overflow: visible !important/, 'coffre : pastilles plus rognées');
