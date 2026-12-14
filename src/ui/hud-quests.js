@@ -418,7 +418,11 @@ export class HudQuests {
       '--col-b': `${Math.round(colB)}px`, '--col-w': `${Math.round(Math.max(150, colR - 12))}px`,
       // ligne d'info en position fixe (fenêtre ouverte) : coordonnées de la fenêtre
       '--col-b-vp': `${Math.round(A.top / k + colB + 8)}px`, '--col-l-vp': `${Math.round(A.left / k + 12)}px`,
+      '--free-below': `${Math.round(Math.max(colB, rightB) + 10)}px`, // v10.47 : sous les cadres du haut
     };
+    // v10.47 : passage trop étroit entre les cadres de gauche et de droite (moins de 320 px, fenêtre de 1116 px) : le « Moment
+    // fort » ne s'y tasse plus en colonne d'un mot par ligne, il passe sous les cadres (v1047-combat.css).
+    area.classList.toggle('free-narrow', topR - colR - 24 < 320);
     for (const [n, x] of Object.entries(v)) if (area.style.getPropertyValue(n) !== x) area.style.setProperty(n, x);
   }
 }

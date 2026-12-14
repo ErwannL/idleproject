@@ -1,0 +1,124 @@
+/* v10.47 : refonte de l'écran de combat (téléphone d'abord, PC propre).
+   Quatre zones : barre du haut, progression de l'aventure (carte de zone, événements, Chemin du héros), scène, console du bas.
+   Cette feuille est chargée juste avant le bloc final (v1042-audit … tel1029-lisible, index.html), avec des préfixes plus forts : elle ne fait que ranger et alléger ce qui existe, sans rien retirer.
+   - Console du bas (téléphone) : rangée 1 = 3 emplacements de compétences | Tout récupérer | coffre ; rangée 2 = vague + Boosts ;
+     rangée 3 seulement si besoin = Avancer, effet du monde (malus), Quitter. La place gagnée revient à la scène.
+   - Coffre : jamais coupé (pastilles comprises : le cadre ne rogne plus ses badges), même taille que les sorts.
+   - Emplacements libres de la barre de sorts (ui.js emptySkillSlots) : cadenas + niveau, ou « + » ; appui = Compétences.
+   - Cartes du haut : bordure dorée fine au lieu du contour noir, badge « ×3 » rangé dans la carte, Chemin du héros plus bas.
+   - Rencontre sur la route (Compagnon blessé…) : carte compacte qui masque moins le combat.
+   Préfixes à 9 identifiants : ils passent après les règles des versions précédentes (jusqu'à 8), sans toucher au reste. */
+
+:root { --c47-gold: #c9a14a; --c47-gold2: #ffd76a; --c47-edge: #3b4670; --c47-card: linear-gradient(180deg, #1b2240f5, #11162cf5); }
+
+/* ============================================================ Téléphone ============================================================ */
+
+/* ---------- A. Barre du haut : pastilles de même hauteur, alignées ---------- */
+#app#app#app#app#app#app#app#app#app.m-phone #topbar { align-items: center; gap: 6px; }
+#app#app#app#app#app#app#app#app#app.m-phone #topbar :is(.chip-gold, .chip-gem) { height: 40px; box-sizing: border-box; }
+
+/* ---------- B. Progression de l'aventure ---------- */
+/* Carte de zone : bordure dorée fine (plus de contour noir épais) ; le badge « ×3 🍃 » est rangé dans la carte, en haut à droite. */
+#app#app#app#app#app#app#app#app#app.m-phone #zone-card { border: 2px solid var(--c47-gold) !important; box-shadow: 0 4px 12px #0007 !important; border-radius: 14px !important; background: var(--c47-card) !important; }
+#app#app#app#app#app#app#app#app#app.m-phone #zone-card .zn-x { position: absolute !important; top: auto !important; bottom: 10px !important; right: 8px !important; left: auto !important; transform: none !important; height: 18px; line-height: 16px; padding: 0 5px; font-size: 11px; box-sizing: border-box; }
+#app#app#app#app#app#app#app#app#app.m-phone #zone-card:has(.zn-x) #stage-pips { padding-right: 52px; box-sizing: border-box; }
+
+/* Chemin du héros : une carte plus basse (48 px au lieu de 60), bouton « Récupérer » plus discret mais toujours ≥ 44 px au doigt. */
+#app#app#app#app#app#app#app#app#app.m-phone #hud106 #hq-left > #hq-path { padding: 4px 8px !important; border-radius: 12px; column-gap: 8px; row-gap: 2px; min-height: 48px; box-shadow: 0 3px 10px #0007; }
+#app#app#app#app#app#app#app#app#app.m-phone #hq-path .hq-world { width: 28px !important; height: 28px !important; border-width: 1px; }
+#app#app#app#app#app#app#app#app#app.m-phone #hud106 #hq-left > #hq-path { grid-template-columns: 28px minmax(0, 1fr); }
+#app#app#app#app#app#app#app#app#app.m-phone #hud106 #hq-left > #hq-path.ready { grid-template-columns: 28px minmax(0, 1fr) auto; }
+#app#app#app#app#app#app#app#app#app.m-phone #hq-path .hq-title { font-size: 13px !important; line-height: 16px; }
+#app#app#app#app#app#app#app#app#app.m-phone #hq-path .hq-bar { height: 6px; }
+#app#app#app#app#app#app#app#app#app.m-phone #hq-path.ready .hq-btn { position: relative; min-height: 34px !important; height: 34px; padding: 0 12px !important; border-radius: 10px; font-size: 13px !important; box-shadow: 0 2px 0 #0008; }
+#app#app#app#app#app#app#app#app#app.m-phone #hq-path.ready .hq-btn::before { content: ""; position: absolute; inset: -6px -4px; }
+#app#app#app#app#app#app#app#app#app.m-phone #stage-area #auto-toggle { height: 48px !important; border-radius: 12px; }
+
+/* Événements : cadre fin, un seul chiffre rouge (le plus urgent) ; les autres restent des points discrets. */
+#app#app#app#app#app#app#app#app#app.m-phone #hq-events { border-radius: 12px; box-shadow: 0 3px 10px #0007; }
+
+/* ---------- C. Scène : les cartes d'info masquent moins le combat ---------- */
+/* Pendant une rencontre, la carte du Chemin du héros est déjà masquée (v1033-b) : le bouton d'avance auto à côté l'est aussi
+   (il se voyait à travers la carte). Il revient dès que la carte part. */
+#app#app#app#app#app#app#app#app#app.m-phone #stage-area:has(.road-bubble) #auto-toggle { visibility: hidden; }
+/* Rencontre sur la route (« Compagnon blessé », « Marchand nain »…) : carte compacte, deux boutons bas, textes sur 2 lignes au plus. */
+#app#app#app#app#app#app#app#app#app.m-phone .road-bubble { z-index: 9 !important; padding: 6px 8px 8px !important; border-radius: 12px; border-width: 2px; }
+#app#app#app#app#app#app#app#app#app.m-phone .road-bubble .rb-head img { width: 28px; height: 28px; }
+#app#app#app#app#app#app#app#app#app.m-phone .road-bubble .rb-head b { font-size: 14px; }
+#app#app#app#app#app#app#app#app#app.m-phone .road-bubble .rb-head span { font-size: 12px; line-height: 1.2; }
+#app#app#app#app#app#app#app#app#app.m-phone .road-bubble .rb-btns { margin-top: 6px; gap: 6px; align-items: stretch; }
+#app#app#app#app#app#app#app#app#app.m-phone .road-bubble .rb-btns .btn { min-height: 44px; padding: 3px 6px !important; display: flex; flex-direction: column; justify-content: center; gap: 1px; }
+#app#app#app#app#app#app#app#app#app.m-phone .road-bubble .rb-btns .btn b { font-size: 13px; line-height: 1.1; }
+#app#app#app#app#app#app#app#app#app.m-phone .road-bubble .rb-btns .btn small { font-size: 11px; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+/* ---------- D. Console du bas ---------- */
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console {
+  --sb: clamp(40px, 11.6vw, 50px);
+  grid-template-columns: max-content minmax(0, 1fr) var(--sb) !important;
+  grid-template-areas: "atk seal chest" "wave wave wave" !important;
+  gap: 8px 8px !important; padding: 9px 10px 9px !important; border-radius: 14px;
+}
+/* Sorts : trois cases de même taille, numéro sous la case, recharge en cadran. */
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console #skill-bar { --sb: inherit; gap: 6px; padding: 0 0 7px; }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console #skill-bar:has(> :nth-child(4)) { --sb: clamp(36px, 10vw, 44px); gap: 4px; }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console #skill-bar .skill-btn.big { border-radius: 11px; }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console #skill-bar .skill-btn.big .cd::after { bottom: -10px; }
+/* Emplacement libre (cadenas ou « + ») : même taille que les sorts, sans relief ni lueur. */
+#app #skill-bar .skill-empty { flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; box-sizing: border-box;
+  border: 2px dashed #6c76a0; border-radius: 12px; background: #0b1124b3; color: #aeb7d8; cursor: pointer; box-shadow: none; }
+#app #skill-bar .skill-empty i { font-style: normal; font-size: 16px; line-height: 1; opacity: .85; }
+#app #skill-bar .skill-empty:not(.locked) i { font-size: 22px; font-weight: 900; color: var(--c47-gold2); }
+#app #skill-bar .skill-empty small { font-size: 10px; font-weight: 800; line-height: 1; white-space: nowrap; }
+#app #skill-bar .skill-empty:hover, #app #skill-bar .skill-empty:focus-visible { border-color: var(--c47-gold); color: #fff; }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console #skill-bar .skill-empty { width: var(--sb); height: var(--sb); border-radius: 11px; }
+
+/* « Tout récupérer » / Sceau : même hauteur que les sorts, ne déborde jamais. */
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console #next-action { height: calc(var(--sb) + 4px) !important; min-height: 0 !important; align-self: start; padding: 0 10px !important; border-radius: 12px; }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console #next-action #next-action-text { font-size: clamp(13px, 3.8vw, 15px) !important; line-height: 1.12 !important; }
+
+/* Coffre : entier, pastilles dans le cadre de la console (plus rognées), même hauteur que le Sceau. */
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console #loot-bag { width: var(--sb) !important; height: calc(var(--sb) + 4px) !important; align-self: start; overflow: visible !important; border-radius: 12px; }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console #loot-bag > .lb-art { inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: contain; border-radius: 9px; }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console #loot-bag > .lb-count { top: -7px !important; right: -6px !important; z-index: 2; }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console #loot-bag > .lb-up:not(.hidden) { top: -7px !important; left: -6px !important; z-index: 2; }
+
+/* Rangée 2 : vague (barre) + Boosts sur la même ligne ; rangée 3 seulement si Avancer, l'effet du monde ou Quitter sont là. */
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console .cc-wave { display: grid !important; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 6px; align-items: center; align-content: start; }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console .cc-wave > * { order: 0 !important; margin: 0 !important; }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console #progress { grid-row: 1; grid-column: 1 / 4; height: 30px; border-radius: 9px; }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console .cc-wave:has(#boost-toggle.hidden) #progress { grid-column: 1 / -1; }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console #progress-text { line-height: 28px; font-size: clamp(12px, 3.5vw, 14px); }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console #boost-group { grid-row: 1; grid-column: 4; }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console #boost-group #boost-toggle { height: 30px; min-height: 30px; }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console #advance-btn { grid-row: 2; grid-column: 1; height: 34px; min-height: 34px; padding: 0 14px; border-radius: 10px; font-size: 14px; font-weight: 900; white-space: nowrap; }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console #env-chip { grid-row: 2; grid-column: 2 / 4; max-width: none !important; min-height: 34px; justify-content: center; }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console .cc-wave:has(#advance-btn.hidden) #env-chip { grid-column: 1 / 4; }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console .cc-wave:has(#leave-mode.hidden) #env-chip { grid-column-end: -1; }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console .cc-wave:has(#advance-btn.hidden):has(#leave-mode.hidden) #env-chip { grid-column: 1 / -1; }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console #leave-mode { grid-row: 2; grid-column: 4; height: 34px; min-height: 34px; white-space: nowrap; }
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console .cc-wave:has(#env-chip.hidden) #leave-mode,
+#app#app#app#app#app#app#app#app#app.m-phone #combat-console .cc-wave:not(:has(#env-chip)) #leave-mode { grid-column: 2 / -1; justify-self: end; }
+
+/* Écran bas (≤ 700 px de haut) : console plus serrée, la scène garde sa place. */
+@media (max-height: 700px) {
+  #app#app#app#app#app#app#app#app#app.m-phone #combat-console { --sb: 40px; gap: 6px 6px !important; padding: 7px 8px 7px !important; }
+  #app#app#app#app#app#app#app#app#app.m-phone #combat-console #progress { height: 26px; }
+  #app#app#app#app#app#app#app#app#app.m-phone #combat-console #progress-text { line-height: 24px; }
+  #app#app#app#app#app#app#app#app#app.m-phone #combat-console #boost-group #boost-toggle { height: 26px; min-height: 26px; }
+}
+
+/* ================================================================ PC ================================================================ */
+/* Carte de zone : même bordure dorée fine que les autres cadres (plus de contour noir). */
+#app#app#app#app#app#app#app#app#app:not(.m-phone) #zone-card { border-color: var(--c47-gold) !important; box-shadow: 0 4px 12px #0007 !important; }
+/* Coffre : pastilles visibles en entier (le cadre ne les rogne plus). */
+#app#app#app#app#app#app#app#app#app:not(.m-phone) #combat-console #loot-bag { overflow: visible !important; }
+#app#app#app#app#app#app#app#app#app:not(.m-phone) #combat-console #loot-bag > .lb-count { z-index: 2; }
+/* Emplacements libres : même taille que les cases de sort du PC. */
+#app#app#app#app#app#app#app#app#app:not(.m-phone) #combat-console #skill-bar .skill-empty { width: 71px; height: 71px; border-radius: 14px; }
+#app#app#app#app#app#app#app#app#app:not(.m-phone).hud-narrow #combat-console #skill-bar .skill-empty { width: 52px; height: 52px; border-radius: 12px; }
+#app#app#app#app#app#app#app#app#app:not(.m-phone) #skill-bar .skill-empty small { font-size: 11px; }
+/* « Moment fort » : quand le passage entre les cadres du haut est trop étroit (hud-quests.js placeFree → .free-narrow), le bandeau
+   passe sous les cadres, centré, au lieu de s'écrire en colonne d'un mot par ligne. */
+#app#app#app#app#app#app#app#app#app:not(.m-phone) #stage-area.free-narrow .cinematic.banner { top: var(--free-below, 260px) !important; padding-left: 12px; padding-right: 12px; }
+/* Barre du bas PC : la flèche « mieux équipé » et le compteur « ✦ 152 » de l'onglet Héros ne se superposent plus : la flèche passe à gauche de l'icône, le compteur reste à droite. */
+#app#app#app#app#app#app#app#app#app:not(.m-phone) #tabs button:has(#pts-hero:not(.hidden)) #better-hero { left: auto !important; right: calc(50% + 18px) !important; }

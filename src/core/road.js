@@ -5,6 +5,7 @@ import { ELEMENTS, zoneElement } from './elements.js';
 import { companionById } from './companions.js';
 import { currentEncounter, referenceKillGold, levelForStage } from './combat.js';
 import { grantReward } from './rewards.js';
+import { formatNumber } from './format.js'; // v10.47 : prix de la clé lisible (« −6,7 Qa or » au lieu de 16 chiffres)
 
 const MIN = 60;
 export const ROAD = { every: [180, 300], answer: 30 };
@@ -48,7 +49,7 @@ export function encounterView(state) {
   const e = o && ENCOUNTERS.find((x) => x.id === o.id);
   if (!e) return null;
   const fill = (t) => t.replace('{name}', o.name).replace('{element}', o.element);
-  return { ...e, text: fill(e.text), options: e.options.map((op) => ({ ...op, cost: op.do === 'key' ? `−${Math.round(killGold(state) * op.needGold)} or` : op.cost })) };
+  return { ...e, text: fill(e.text), options: e.options.map((op) => ({ ...op, cost: op.do === 'key' ? `−${formatNumber(Math.round(killGold(state) * op.needGold))} or` : op.cost })) };
 }
 // Résout le choix (index, ou l'option sans coût) ; renvoie un court texte de résultat.
 export function resolveEncounter(state, index, rng) {

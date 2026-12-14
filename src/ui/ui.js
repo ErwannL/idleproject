@@ -18,7 +18,7 @@ import { GLOSSARY, GLOSSARY_TERMS, RESOURCES } from '../data/glossary.js'; // v9
 import { rageFree } from '../core/combat.js'; // v9.7.1 (lot 3)
 import { isUnlocked } from '../core/unlock-quests.js'; // v9.7.1 (lot 3)
 import { COMBO_STEP_PCT, interactiveCooldown, skillQueued } from '../core/combat.js'; // v9.7.1 (lot 2)
-import { activeSkills } from '../core/skills.js'; // v9.7.1 (lot 2)
+import { activeSkills, classSkills } from '../core/skills.js'; // v9.7.1 (lot 2) ; v10.47 : classSkills (emplacements libres)
 import { LootBag } from './loot-bag.js'; // v9.7.1
 import { worldOpensAt } from '../core/seals.js'; // v9.6.5
 import { sessionGoalsHtml, sessionGoalsPill } from './session-goals.js';
@@ -2627,6 +2627,17 @@ export class UI {
     });
   }
 
+  // v10.47 : places libres de la barre (jusqu'à 3) : 0 = un sort appris attend d'être placé, sinon le niveau du prochain sort.
+  emptySkillSlots(state, list) {
+    const free = Math.max(0, 3 - list.length);
+    if (!free) return [];
+    const used = new Set(list.map((sk) => sk.id));
+    const rest = classSkills(state).filter((sk) => !used.has(sk.id));
+    const ready = rest.filter((sk) => state.level >= sk.unlockLevel).length;
+    const locked = rest.filter((sk) => state.level < sk.unlockLevel).map((sk) => sk.unlockLevel).sort((a, b) => a - b);
+    return Array.from({ length: free }, (_, i) => (i < ready ? 0 : locked[i - ready] ?? 0));
+  }
+
   updateSkillBar(state, world) {
     const now = performance.now();
     if (now - (this.lastHud.skillTime ?? 0) < 100) return;
@@ -2644,11 +2655,16 @@ export class UI {
     // v10.17 (B) : la barre n'est plus reconstruite en entier (innerHTML) quand un Ultime est prêt ou que « Parer » apparaît :
     // un appui pendant la reconstruction était perdu. Les touches d'attaque restent les mêmes éléments ; seuls les boutons
     // Ultime et Parer sont ajoutés ou retirés.
-    const skillKey = list.map((sk) => sk.id).join();
+    // v10.47 : les trois emplacements restent toujours visibles. Une place libre montre le niveau du prochain sort (cadenas)
+    // ou « + » (sort à apprendre ou à placer) ; un appui ouvre Héros › Compétences. Elle n'a pas la classe .skill-btn :
+    // les touches 1, 2, 3 et le tutoriel (« lance un sort ») ne visent que les vrais sorts.
+    const empties = list.length ? this.emptySkillSlots(state, list) : [];
+    const skillKey = list.map((sk) => sk.id).join() + '|' + empties.join();
     if (bar.dataset.skills !== skillKey) {
       bar.dataset.skills = skillKey;
-      for (const old of bar.querySelectorAll('.skill-btn')) old.remove();
-      bar.insertAdjacentHTML('afterbegin', list.map((sk, i) => `<button class="skill-btn big" style="--sc:${skillColor(sk)}" data-action="cast-skill" data-skill="${sk.id}" title="${escapeHtml(sk.name)} (${i + 1})" aria-label="${escapeHtml(sk.name)}">${img(sk.icon)}<i class="cd"></i>${this.phone ? '' : `<kbd>${i + 1}</kbd>`}<b class="sk-queued" aria-hidden="true">✓</b></button>`).join(''));
+      for (const old of bar.querySelectorAll('.skill-btn, .skill-empty')) old.remove();
+      bar.insertAdjacentHTML('afterbegin', list.map((sk, i) => `<button class="skill-btn big" style="--sc:${skillColor(sk)}" data-action="cast-skill" data-skill="${sk.id}" title="${escapeHtml(sk.name)} (${i + 1})" aria-label="${escapeHtml(sk.name)}">${img(sk.icon)}<i class="cd"></i>${this.phone ? '' : `<kbd>${i + 1}</kbd>`}<b class="sk-queued" aria-hidden="true">✓</b></button>`).join('')
+        + empties.map((lv) => `<button class="skill-empty${lv ? ' locked' : ''}" type="button" data-action="open-tab" data-value="skills" title="${lv ? `Emplacement libre : prochain sort au niveau ${lv}` : 'Emplacement libre : choisir un sort'}" aria-label="${lv ? `Emplacement libre, prochain sort au niveau ${lv}` : 'Emplacement libre, choisir un sort'}">${lv ? `<i aria-hidden="true">🔒</i><small>Niv. ${lv}</small>` : '<i aria-hidden="true">+</i>'}</button>`).join(''));
       this.bindSkillPress?.(bar);
     }
     // v9.8 (E5) : un seul bouton Ultime (portraits empilés, compteur) ; un appui lance la première prête.
@@ -3095,7 +3111,8 @@ export class UI {
       let H0 = area.clientHeight;
       const tb = this.$('tabs');
       if (tb?.offsetParent) { const t = (tb.getBoundingClientRect().top - A0.top) / kz; if (t > 0 && t < H0) H0 = t; }
-      const bottomPad = 8;
+      // v10.47 : téléphone, 14 px au-dessus de la barre d'onglets : le compteur « ✦ n » posé au-dessus de l'onglet Héros ne touche plus la console.
+      const bottomPad = this.root.classList.contains('m-phone') ? 14 : 8;
       cc.style.bottom = `${Math.round(area.clientHeight - H0 + bottomPad)}px`;
       const r0 = this.renderer;
       if (r0 && this.resizeScene && !r0.liftShrinking && area.clientHeight > 0 && ground && cc.offsetHeight > 0) { // console cachée (page plein écran) : le sol ne bouge pas
