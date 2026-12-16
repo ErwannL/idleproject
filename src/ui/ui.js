@@ -699,6 +699,18 @@ export class UI {
         <button class="btn" data-action="close-modal">Fermer</button></div>`);
   }
 
+  // v10.48 (audit v10.47, n° 15) : sauvegarde illisible (principale et secours) : une phrase simple, sans nom technique, et un
+  // bouton pour importer une sauvegarde exportée. La copie illisible reste gardée à part (save.js, BROKEN_KEY).
+  showBrokenSave() {
+    // Le prologue d'une partie neuve passe devant tout : la fenêtre attend qu'il soit fini.
+    if (typeof document !== 'undefined' && document.querySelector('.prologue2:not(.out)')) { setTimeout(() => this.showBrokenSave(), 1000); return; }
+    this.openModal(`<h2>Sauvegarde illisible</h2>
+      <p>Ta sauvegarde n'a pas pu être lue. Une copie est gardée.</p>
+      <p class="muted">Une nouvelle partie commence en attendant. Si tu as exporté ta partie (fichier ou code), importe-la ici.</p>
+      <div class="detail-actions"><button class="btn btn-gold" data-action="broken-import">Importer une sauvegarde</button>
+        <button class="btn" data-action="close-modal">Continuer</button></div>`);
+  }
+
   // Import depuis l'onglet Général : fichier choisi, sinon le texte collé.
   importFromPanel() {
     const file = this.$('import-file')?.files?.[0];
@@ -1807,6 +1819,7 @@ export class UI {
       case 'export-save': a.exportSave(value); break;
       case 'import-open': local(() => { v.importOpen = !v.importOpen; }); break;
       case 'import-save': this.importFromPanel(); break;
+      case 'broken-import': this.closeModal(); v.optTab = 'general'; v.importOpen = true; this.openTab('options'); this.invalidate(); break; // v10.48 (n° 15)
       case 'close-modal': this.closeModal(); break;
       case 'm-help': this.$('panel-help').click(); break; // v10.12 : « ? » du cartouche du kit mobile = l'aide du panneau
       case 'm-set': if (/^(m[A-Z]\w*|upgradeSort)$/.test(key ?? '')) local(() => { v[key] = value === undefined || value === '' ? null : value; }); break; // v10.12 (hero) : état de vue d'un mode / d'une fiche (data-key = nom commençant par « m », ou upgradeSort)

@@ -4,5 +4,11 @@ export const EXACT_1048 = {
   // n° 12 : affiche du Festival des Aurores
   'Ysolde danse sous les aurores ; Nouki t\'attend dans la forêt de givre.': 'Ysolde dances beneath the auroras; Nouki awaits you in the Frost Forest.',
   'Vedette · Ysolde · héros gratuit : Nouki': 'Featured · Ysolde · free hero: Nouki',
+  // n° 15 : sauvegarde illisible
+  'Sauvegarde illisible': 'Unreadable save',
+  'Ta sauvegarde n\'a pas pu être lue. Une copie est gardée.': 'Your save could not be read. A copy has been kept.',
+  'Une nouvelle partie commence en attendant. Si tu as exporté ta partie (fichier ou code), importe-la ici.': 'A new game starts in the meantime. If you exported your game (file or code), import it here.',
+  'Importer une sauvegarde': 'Import a save',
+  'Continuer': 'Continue',
 };
 export const patterns1048 = () => [];

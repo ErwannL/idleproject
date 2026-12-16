@@ -30,3 +30,31 @@ test('n° 14 : deux chiffres simultanés au même endroit ne se chevauchent pas 
     assert.ok(Math.abs(t[i].y - t[j].y) >= h, `${t[i].text} / ${t[j].text} : ${t[i].y} vs ${t[j].y}`);
   }
 });
+
+test('n° 15 : sauvegarde illisible — secours d\'abord, copie gardée, phrase simple sans nom technique, bouton Importer (FR, EN, KO)', async () => {
+  const { loadGame, SAVE_KEY, BACKUP_KEY, BROKEN_KEY, saveGame } = await import('../src/core/save.js');
+  const { createNewState } = await import('../src/core/state.js');
+  const mem = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m }; };
+  // Principale illisible, secours sain : la partie reprend sur le secours.
+  const a = mem(); const st = createNewState(1000); st.maxStage = 77; saveGame(st, a, 2000); saveGame(st, a, 3000);
+  a.setItem(SAVE_KEY, '{cassé');
+  const ra = loadGame(a, undefined, 4000);
+  assert.equal(ra.source, 'backup'); assert.equal(ra.state.maxStage, 77); assert.equal(a.getItem(BROKEN_KEY), '{cassé');
+  // Les deux illisibles : nouvelle partie, copie gardée, signalée.
+  const b = mem(); b.setItem(SAVE_KEY, '{x'); b.setItem(BACKUP_KEY, 'zz');
+  const rb = loadGame(b, undefined, 4000);
+  assert.equal(rb.source, 'new'); assert.equal(rb.damaged, true); assert.equal(b.getItem(BROKEN_KEY), '{x');
+  // Message : plus de nom technique, fenêtre avec « Importer une sauvegarde ».
+  const main = read('src/main.js'); const ui = read('src/ui/ui.js');
+  assert.doesNotMatch(main, /toast\([^)]*idle-rpg\.save\.broken/);
+  assert.match(main, /loaded\.damaged\) setTimeout\(\(\) => ui\.showBrokenSave\(\)/);
+  assert.match(ui, /Ta sauvegarde n'a pas pu être lue\. Une copie est gardée\./);
+  assert.match(ui, /data-action="broken-import">Importer une sauvegarde/);
+  assert.match(ui, /case 'broken-import': [^\n]*importOpen = true; this\.openTab\('options'\)/);
+  const { t, setLang } = await import('../src/i18n/i18n.js');
+  for (const lang of ['en', 'ko']) {
+    setLang(lang);
+    for (const fr of ['Ta sauvegarde n\'a pas pu être lue. Une copie est gardée.', 'Importer une sauvegarde', 'Sauvegarde illisible']) assert.notEqual(t(fr), fr, `${lang} : ${fr}`);
+  }
+  setLang('fr');
+});

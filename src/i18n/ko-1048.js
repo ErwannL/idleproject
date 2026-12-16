@@ -4,5 +4,11 @@ export const EXACT_1048 = {
   // n° 12 : affiche du Festival des Aurores
   'Ysolde danse sous les aurores ; Nouki t\'attend dans la forêt de givre.': '이솔드가 오로라 아래에서 춤추고, 누키가 서리 숲에서 너를 기다려.',
   'Vedette · Ysolde · héros gratuit : Nouki': '픽업 · 이솔드 · 무료 영웅: 누키',
+  // n° 15 : sauvegarde illisible
+  'Sauvegarde illisible': '세이브를 읽을 수 없음',
+  'Ta sauvegarde n\'a pas pu être lue. Une copie est gardée.': '세이브를 읽을 수 없었어요. 사본은 따로 보관했어요.',
+  'Une nouvelle partie commence en attendant. Si tu as exporté ta partie (fichier ou code), importe-la ici.': '그동안 새 게임이 시작돼요. 게임을 내보낸 적이 있다면(파일 또는 코드) 여기서 가져와요.',
+  'Importer une sauvegarde': '세이브 가져오기',
+  'Continuer': '계속',
 };
 export const patterns1048 = () => [];
