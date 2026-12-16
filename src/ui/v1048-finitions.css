@@ -35,3 +35,9 @@
   #app#app#app:not(.m-phone).hud-narrow #stage-area .cinematic.banner { top: 110px !important; left: 290px !important; right: 124px !important; width: auto !important;
     transform: none !important; padding: 4px 12px; max-height: 64px; overflow: hidden; }
 }
+
+/* ---------- n° 18 : petites finitions ---------- */
+/* Pastille « ✦ 139 » (points de compétence) de l'onglet Héros, téléphone : à cheval sur le bord de la barre du bas (top −16 px pour
+   18 px de haut). Elle passe entièrement au-dessus de la barre (le bouton commence 7 px sous son bord), 3 px avant ce bord ; la console garde 14 px au-dessus (v10.47). */
+#app#app#app#app#app#app#app.m-phone #tabs > button > .nav-pts:not(.hidden) { top: -28px !important; }
+#app#app#app#app#app#app#app.m-phone #tabs > button > .badge-count:has(~ .nav-pts:not(.hidden)) { top: -28px !important; }

@@ -73,3 +73,7 @@ test('n° 11 : fenêtre PC de moins de 700 px de haut → mise en page compacte 
   assert.match(read('src/ui/ui.js'), /const narrow = !this\.root\.classList\.contains\('m-phone'\) && \(area\.clientWidth < 820 \|\| window\.innerHeight < 700\);/);
   assert.match(read('src/ui/v1048-finitions.css'), /@media \(max-height: 699px\) \{\s*#app#app#app:not\(\.m-phone\)\.hud-narrow #stage-area \.cinematic\.banner \{ top: 110px/);
 });
+
+test('n° 18 : pastille « ✦ n » de l\'onglet Héros (téléphone) entièrement au-dessus de la barre du bas', () => {
+  assert.match(read('src/ui/v1048-finitions.css'), /\.m-phone #tabs > button > \.nav-pts:not\(\.hidden\) \{ top: -28px !important; \}/);
+});
