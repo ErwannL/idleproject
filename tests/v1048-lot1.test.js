@@ -91,3 +91,12 @@ test('n° 17 : icônes de gemmes toutes différentes, transparentes, du plus pet
   }
   assert.equal(hashes.size, 12, 'aucune icône en double');
 });
+
+test('n° 16 : Équipement bleu nuit = essai désactivé par défaut (classe equip-nuit seulement si idle-rpg.equip-nuit = 1)', () => {
+  const css = read('src/ui/v1048-equipement-nuit.css');
+  for (const rule of css.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map((r) => r.trim()).filter(Boolean)) {
+    const sel = rule.split('{')[0];
+    for (const part of sel.split(',')) assert.match(part, /\.equip-nuit/, `règle hors essai : ${part.trim()}`);
+  }
+  assert.match(read('src/ui/ui.js'), /this\.equipNight = localStorage\.getItem\('idle-rpg\.equip-nuit'\) === '1'/);
+});

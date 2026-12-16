@@ -726,6 +726,8 @@ export class UI {
   // v10.12 : classe `m-phone` sur #app (kit mobile, src/ui/mobile-kit.css) : fenêtre de 600 px ou moins, ou téléphone tactile.
   // Pose aussi les bornes verticales des fiches plein écran (sous la bande de scène, au-dessus de la barre du bas).
   syncMPhone() {
+    // v10.48 (n° 16) : essai du panneau Équipement bleu nuit, désactivé par défaut (v1048-equipement-nuit.css).
+    if (this.equipNight === undefined) { try { this.equipNight = localStorage.getItem('idle-rpg.equip-nuit') === '1'; } catch { this.equipNight = false; } this.root.classList.toggle('equip-nuit', this.equipNight); }
     const on = (this.rootBox().w || window.innerWidth) <= 600 || isPhone();
     if (on !== this.root.classList.contains('m-phone')) this.root.classList.toggle('m-phone', on);
     if (!on) return;
