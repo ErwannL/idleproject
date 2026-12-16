@@ -77,3 +77,17 @@ test('n° 11 : fenêtre PC de moins de 700 px de haut → mise en page compacte 
 test('n° 18 : pastille « ✦ n » de l\'onglet Héros (téléphone) entièrement au-dessus de la barre du bas', () => {
   assert.match(read('src/ui/v1048-finitions.css'), /\.m-phone #tabs > button > \.nav-pts:not\(\.hidden\) \{ top: -28px !important; \}/);
 });
+
+test('n° 17 : icônes de gemmes toutes différentes, transparentes, du plus petit lot au plus grand ; anciennes gardées dans _variantes', async () => {
+  const { createHash } = await import('node:crypto');
+  const { existsSync } = await import('node:fs');
+  const ids = ['mini', 'discovery', 'small', 'medium', 'large', 'premium'];
+  const hashes = new Set();
+  for (const id of ids) for (const suf of ['', '_s']) {
+    const buf = readFileSync(new URL(`../assets/ui/shop/crystal_${id}${suf}.png`, import.meta.url));
+    assert.equal(buf.readUInt32BE(12), 0x49484452); assert.equal(buf[25], 6, `${id}${suf} : PNG RGBA (transparence)`);
+    hashes.add(createHash('sha1').update(buf).digest('hex'));
+    assert.ok(existsSync(new URL(`../assets/ui/shop/_variantes/crystal_${id}${suf}-v10.47.png`, import.meta.url)), `${id}${suf} v10.47 gardé`);
+  }
+  assert.equal(hashes.size, 12, 'aucune icône en double');
+});
