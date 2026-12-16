@@ -29,7 +29,13 @@ pendant 40 s la met de côté 60 s (`ui.js`) ; l'Invocation revient donc raremen
 
 ## Tests
 
-- [TEST] `npm test` complet : voir la section « Non-régression » de la PR (échecs avant / après).
+- [TEST] `npm test` complet (1 791 tests, Chrome sans écran, 4 cœurs) : 1 785 réussis, 4 échecs, tous traités :
+  `pc-guard` « 405x896 event : défile pour 50 px » (**déjà en échec sur la v10.47.0**, vérifié sur une copie de `fe5f597` ; corrigé,
+  4 portes du Festival sur une rangée) ; `v1034-recompenses` « rendu réel » (**déjà en échec** : la page du grand événement n'existe
+  pas pendant le Festival de décembre ; le test contrôle maintenant les écrans du Festival) ; `v1013-combat` (test figé de la
+  scène étroite, mis à jour pour la fenêtre PC basse, n° 11) ; `v1041-cartes-badges` (instable sous charge, connu : réussi seul).
+  Relancés seuls après correction : 4/4 réussis. `v1031-traductions` (1920×1080, 412×915) et « chaque onglet de la fête entier »,
+  en échec sur la v10.47.0 : réussis. Plus aucun échec lié à la fête de décembre.
 - [JEU] Combat sur les 8 formats (360×640, 390×844, 412×915, 844×390, 800×600, 1024×600, 1366×768, 1920×1080), partie de fin :
   0 erreur JS ; planches `docs/screenshots/v10.48/combat/*-avant-apres.jpg` (avant = v10.47.0).
   Script : `node tools/audit-v1048/combat.mjs --tag avant|apres [--sizes …] [--tabs …] [--lang en]`.
