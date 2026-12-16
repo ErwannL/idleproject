@@ -41,3 +41,12 @@
    18 px de haut). Elle passe entièrement au-dessus de la barre (le bouton commence 7 px sous son bord), 3 px avant ce bord ; la console garde 14 px au-dessus (v10.47). */
 #app#app#app#app#app#app#app.m-phone #tabs > button > .nav-pts:not(.hidden) { top: -28px !important; }
 #app#app#app#app#app#app#app.m-phone #tabs > button > .badge-count:has(~ .nav-pts:not(.hidden)) { top: -28px !important; }
+
+/* n° 12 (suite) : page Événement du Festival des Aurores sur téléphone : 4 portes (Carte, World Boss, Boutique, Calendrier) sur une
+   seule rangée au lieu de 3 + 1 ; la 4e passait sous « Entrer dans le Festival » et le panneau défilait de 50 px pour elle seule. */
+@media (min-width: 380px) { /* 360 : les 4 tiennent mal (noms sur 2 lignes) ; le panneau y défile assez pour qu'on le voie */
+  #app#app#app.m-phone .fest-page .fest-doors:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  #app#app#app.m-phone .fest-page .fest-doors:has(> :nth-child(4):last-child) > * { min-width: 0; padding-left: 3px; padding-right: 3px; }
+  #app#app#app.m-phone .fest-page .fest-doors:has(> :nth-child(4):last-child) :is(b, small) { overflow-wrap: normal; hyphens: none; }
+  #app#app#app.m-phone .fest-page .fest-doors:has(> :nth-child(4):last-child) small { font-size: 11px; line-height: 1.2; }
+}

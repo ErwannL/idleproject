@@ -94,7 +94,7 @@ test('10.13 (8) : scène étroite sur PC (panneau ouvert à côté) — mise en 
   assert.ok(block.length > 2000, 'bloc hud-narrow présent');
   const expected = mob.replace(/^\/\*[\s\S]*?\*\/\n/, '').replace(/#app#app\.m-phone/g, '#app#app.hud-narrow').replace(/#app\.m-phone/g, '#app#app.hud-narrow').trimEnd();
   assert.ok(block.includes(expected), 'desk-hud.css est à jour : relancer node tools/sync-hud-narrow.mjs');
-  assert.match(src('src/ui/ui.js'), /const narrow = !this\.root\.classList\.contains\('m-phone'\) && area\.clientWidth < 820;/);
+  assert.match(src('src/ui/ui.js'), /const narrow = !this\.root\.classList\.contains\('m-phone'\) && \(area\.clientWidth < 820 \|\| window\.innerHeight < 700\);/); // v10.48 (n° 11) : aussi une fenêtre PC basse
 });
 
 test('10.13.1 (téléphone, t07) : mobile-hud.css n\'a plus à suivre la scène étroite du PC ; le bloc figé reste celui de 10.13.0', () => {
