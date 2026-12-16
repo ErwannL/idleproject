@@ -736,11 +736,14 @@ export class SceneRenderer {
     }
     // v9.10 (8) : plus jamais deux chiffres au même endroit — tant qu'un chiffre vivant recouvre la place, on monte
     // d'une ligne (au plus 5).
-    const w = textWidth(text, FONT_BIG);
+    // v10.48 (audit v10.47, n° 14) : l'écart tient compte de la taille réelle des chiffres (coups finaux ×1,4, garde ×1,7) :
+    // deux chiffres simultanés ne se chevauchent plus à moitié (avant : 8 px d'écart pour des chiffres de 12 à 20 px de haut).
+    const w = textWidth(text, FONT_BIG) * scale;
+    const lineH = (e) => 11 * Math.max(scale, e.scale ?? 1);
     for (let k = 0; k < 5; k++) {
-      const hit = texts.some((e) => e.life > 0.1 && Math.abs(e.y - y) < 8 && Math.abs(e.cx - x) < (w + textWidth(e.text, FONT_BIG)) / 2);
+      const hit = texts.some((e) => e.life > 0.1 && Math.abs(e.y - y) < lineH(e) && Math.abs(e.cx - x) < (w + textWidth(e.text, FONT_BIG) * (e.scale ?? 1)) / 2);
       if (!hit) break;
-      y -= 9;
+      y -= lineH({ scale }) + 1;
       x += k % 2 ? -4 : 4;
     }
     this.effects.push({ baseX, kind: 'text', text, value, x: x - w / 2, y, cx: x, y0: y, color, light, life: big ? 0.95 : 0.8, max: big ? 0.95 : 0.8, pop: big,
@@ -835,7 +838,7 @@ export class SceneRenderer {
     // v9.2.6 : couleur du chiffre selon le coup (critique doré, élément, coup simple blanc).
     const [c0, c1] = DAMAGE_COLORS[crit ? 'crit' : el ?? 'hit'] ?? DAMAGE_COLORS.hit;
     if (damage && !(boss && this.feel?.absorb(this.time, damage, x))) // v10.16 (A4) : garde brisée → un seul gros chiffre
-      this.addText(formatNumber(damage), x, G - (boss ? 58 : 36), c0, c1, crit || finisher, damage, ally ? 'ally' : 'hero', finisher ? 1.4 : 1);
+      this.addText(formatCombatNumber(damage), x, G - (boss ? 58 : 36), c0, c1, crit || finisher, damage, ally ? 'ally' : 'hero', finisher ? 1.4 : 1);
   }
 
   // v10.0 (9.1) : file de gestes par compagnon — chaque action attend la fin de la précédente (0,45 s au moins entre
@@ -886,7 +889,7 @@ export class SceneRenderer {
         }
       } else if (ev.type === 'guardEnd' && ev.sum > 0) {
         const [c0, c1] = DAMAGE_COLORS.crit;
-        this.addText(formatNumber(ev.sum), ev.x || HERO_X + 60, G - 76, c0, c1, true, null, 'guard', 1.7);
+        this.addText(formatCombatNumber(ev.sum), ev.x || HERO_X + 60, G - 76, c0, c1, true, null, 'guard', 1.7);
       }
     }
     this.drawComboCounter();
