@@ -18,7 +18,7 @@ test('v10.47 menus : feuille chargée juste après v1047-combat.css, avant le bl
   const i = links.indexOf('src/ui/v1047-menus.css');
   assert.ok(i > 0);
   assert.equal(links[i - 1], 'src/ui/v1047-combat.css');
-  assert.equal(links[i + 1], 'src/ui/v1042-audit.css');
+  assert.equal(links[i + 1] === 'src/ui/v1048-finitions.css' ? links[i + 2] : links[i + 1], 'src/ui/v1042-audit.css'); // v10.48 : v1048-finitions.css se glisse juste après
   assert.equal(links.at(-1), 'src/ui/tel1029-lisible.css');
 });
 

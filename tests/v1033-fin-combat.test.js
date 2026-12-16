@@ -50,6 +50,27 @@ test('téléphone 360/390 : chaque onglet de la fête entier dans la vue sans d�
     for (const [w, h] of [[360, 800], [390, 844]]) {
       const g = await openGame(app, 'endgame', w, h); const p = g.page;
       await p.evaluate(() => __idle.ui.openTab('event', { eventDoors: true })); await p.waitForTimeout(900);
+      // v10.48 (audit v10.47, n° 12) : en décembre, la fête du mois est le Festival des Aurores (pas de page de grand événement ni de
+      // barre d'onglets .fh-nav) : on contrôle alors chacun de ses écrans (aucun défilement de côté, titre entier, fondu au ras du bas).
+      if (await p.evaluate(() => Boolean(document.querySelector('#panel .fest-aurora')))) {
+        await p.evaluate(() => document.querySelector('#panel [data-action="fest-hub-open"]')?.click()); await p.waitForTimeout(1200);
+        await p.evaluate(() => document.querySelector('.fh-aurora [data-action="aurora-tab"][data-value="home"]')?.click()); await p.waitForTimeout(700);
+        const tabs = await p.evaluate(() => [...new Set([...document.querySelectorAll('.fh-aurora .fh-main [data-action="aurora-tab"]')].map((e) => e.dataset.value))].filter((v) => v !== 'home'));
+        assert.ok(tabs.length >= 4, `${w} écrans du Festival : ${tabs}`);
+        for (const t of ['home', ...tabs]) {
+          await p.evaluate(() => document.querySelector('.fh-aurora [data-action="aurora-tab"][data-value="home"]')?.click()); await p.waitForTimeout(400);
+          if (t !== 'home') { await p.evaluate((v) => document.querySelector(`.fh-aurora .fh-main [data-action="aurora-tab"][data-value="${v}"]`)?.click(), t); await p.waitForTimeout(800); }
+          const bad = await p.evaluate(() => { const m = document.querySelector('.fh-aurora .fh-main'); if (!m) return ['pas de page'];
+            const out = []; if (m.scrollWidth > m.clientWidth + 1) out.push(`la page défile de côté (${m.scrollWidth} > ${m.clientWidth})`);
+            const ti = document.querySelector('.fh-aurora .au-title'); if (ti && ti.scrollHeight > ti.clientHeight + 1) out.push(`titre coupé : ${ti.textContent}`);
+            const a = getComputedStyle(m, '::after'); const pb = parseFloat(getComputedStyle(m).paddingBottom);
+            if (a.position !== 'sticky' || Math.abs(parseFloat(a.bottom) + pb) >= 1) out.push('fondu décollé du bas');
+            return out; });
+          assert.deepEqual(bad, [], `${w} Festival, écran ${t}`);
+        }
+        await g.ctx.close();
+        continue;
+      }
       await p.evaluate(() => document.querySelector('[data-action="event-page-open"]')?.click()); await p.waitForTimeout(1100);
       await p.evaluate(() => document.querySelector('.ev-tile.t-adventure')?.click()); await p.waitForTimeout(1100);
       for (const t of ['adventure', 'boss', 'rift', 'survival', 'missions', 'shop']) {

@@ -1,0 +1,10 @@
+/* v10.48 : corrections de l'audit global v10.47 (lot 1, finitions de sortie). Aucune mécanique touchée.
+   Chargée juste après v1047-menus.css (index.html) ; préfixes forts pour passer devant le bloc final sans y toucher. */
+
+/* ---------- n° 12 : Festival des Aurores (téléphone 360/390) ---------- */
+/* Le fondu du bas (v1033-fin-combat) suppose 14 px de marge (grande fête) ; la page des Aurores n'en a que 10 sur téléphone :
+   le fondu dépassait de 4 px et la page défilait de côté. Il reprend la marge réelle, collé au bas du cadre. */
+#app#app#app.m-phone .fest-hub.fh-aurora .fh-main::after { margin: 0 -10px; bottom: -10px; }
+/* Titre de la Carte (« Festival des Aurores · Les Terres boréales ») : coupé net sur téléphone ; il passe sur 2 lignes. */
+#app#app#app.m-phone .fh-aurora .au-title { white-space: normal; text-overflow: clip; line-height: 1.12; font-size: clamp(15px, 4.4vw, 18px);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: normal; }
