@@ -38,6 +38,10 @@ export function expeditionPower(state, companionId) {
     * (1 + 0.05 * (unitLevel(state, companionId) - 1)); // v9.5.0 : niveau d'équipe
 }
 
+// v10.48 (audit v10.47, lot 4 étape A) : réglage des gemmes d'expédition, pour les simulations seulement (tools/sim-audit.mjs,
+// variables EXP_GEMS_*). Valeurs par défaut = règle du jeu inchangée : 3 gemmes par heure × puissance, ticket bonus, affinité.
+export const EXPEDITION_GEMS = { perHour: 3, power: true, ticket: true, affinity: true };
+
 // Récompense prévue (fixée au départ) : elle grandit avec la durée, la puissance et l'étape max.
 export function expeditionReward(state, companionId, typeId, balance = BALANCE) {
   const type = expeditionType(typeId);
@@ -49,13 +53,13 @@ export function expeditionReward(state, companionId, typeId, balance = BALANCE) 
     gold: Math.floor(referenceKillGold(stage, balance) * 40 * h * p),
     shards: Math.round(15 * h * p) + Math.round(1.5 * h * p) * ESSENCE_SHARDS,
     // v9.1.3 : les 1,5 essence/h × p deviennent 15 éclats/h × p
-    gems: h >= 4 ? Math.round(3 * h * p) : 0,
+    gems: h >= 4 ? Math.round(EXPEDITION_GEMS.perHour * h * (EXPEDITION_GEMS.power ? p : 1)) : 0,
     keys: h >= 12 ? 1 + (p >= 3 ? 1 : 0) : h >= 4 && p >= 2 ? 1 : 0,
     fragments: h >= 12 ? Math.round((2 + stage / 60) * p) : h >= 4 ? Math.round((stage / 150) * p) : 0,
   };
-  if (h >= 12 && p >= 3.5) reward.gems += TICKET_GEMS; // v9.1.3 : ancien ticket
+  if (h >= 12 && p >= 3.5 && EXPEDITION_GEMS.ticket) reward.gems += TICKET_GEMS; // v9.1.3 : ancien ticket
   const k = expeditionAffinity(state, companionId, typeId).mult * (1 + (researchEffects(state).expeditionPct ?? 0) / 100); // v9.6.2 : rôle et élément adaptés · v10.3 : recherche « Éclaireurs »
-  if (k !== 1) for (const key of ['gold', 'shards', 'gems', 'fragments']) if (reward[key]) reward[key] = Math.round(reward[key] * k);
+  if (k !== 1) for (const key of ['gold', 'shards', 'gems', 'fragments']) if (reward[key] && (key !== 'gems' || EXPEDITION_GEMS.affinity)) reward[key] = Math.round(reward[key] * k);
   return Object.fromEntries(Object.entries(reward).filter(([, v]) => v > 0));
 }
 

@@ -27,7 +27,8 @@ export function groupGemSources(raw) {
     const frames = key.split(' < ');
     const first = /rewards\.js/.test(frames[0]) ? frames[1] ?? frames[0] : frames[0];
     let label;
-    if (/Object\.missionBonus/.test(key)) label = 'Bonus de missions';
+    if (/payerGrant/.test(key)) label = 'Achats (boutique)'; // v10.48 : profils payants (PAYER)
+    else if (/Object\.missionBonus/.test(key)) label = 'Bonus de missions';
     else if (/Object\.mission\b/.test(key)) label = 'Missions';
     else if (/Object\.track/.test(key)) label = 'Piste du mois';
     else if (/Object\.login/.test(key)) label = 'Connexion quotidienne';

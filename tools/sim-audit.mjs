@@ -52,6 +52,46 @@ if (process.env.EARLY_START) BALANCE.enemyScaling.campaign.early = { until: Numb
 if (process.env.GATES) { const { WORLD_GATES } = await import('../src/core/seals.js'); for (const k of Object.keys(WORLD_GATES)) delete WORLD_GATES[k]; Object.assign(WORLD_GATES, JSON.parse(process.env.GATES)); }
 if (process.env.STUCK_MIN) { const { REBIRTH } = await import('../src/data/rebirth.js'); REBIRTH.stuckSeconds = REBIRTH.stuckSecondsNext = Number(process.env.STUCK_MIN) * 60; } // v10.45 : « rentable » après N min de jeu sans record (au lieu de 8 h puis 4 h)
 if (process.env.GATE_RULE === 'worth') { const { WORLD_GATE_RULE } = await import('../src/core/seals.js'); WORLD_GATE_RULE.onlyWhenWorth = true; } // v10.45 : porte fermée seulement si la Renaissance est rentable
+// v10.48 (audit v10.47, lot 4 étape A) : variantes d'économie à l'essai, sans toucher aux données du jeu (objets modifiés en mémoire) :
+//   EXP_GEMS_PER_HOUR=3 EXP_GEMS_POWER=0 EXP_GEMS_TICKET=0 EXP_GEMS_AFFINITY=0 : gemmes d'expédition fixes par heure ;
+//   DUP_REFUND=0.5 : gemmes des héros en double (au-delà de 6 exemplaires) × 0,5 (0 = plus de gemmes : V3, utilité hors gemmes) ;
+//   LOGIN_TICKETS=0.5 / MISSION_TICKETS=0.5 : tickets de héros (limités et permanents) de connexion et de missions × facteur
+//   (par jour, plafonds et paliers du mois ; les tickets de familier ne changent pas) ; BOSS_TICKETS=… pareil pour le boss du jour.
+{
+  const env = process.env, num = (k) => (env[k] === undefined || env[k] === '' ? null : Number(env[k]));
+  if (['EXP_GEMS_PER_HOUR', 'EXP_GEMS_POWER', 'EXP_GEMS_TICKET', 'EXP_GEMS_AFFINITY'].some((k) => env[k] !== undefined)) {
+    const { EXPEDITION_GEMS } = await import('../src/core/expeditions.js');
+    if (num('EXP_GEMS_PER_HOUR') !== null) EXPEDITION_GEMS.perHour = num('EXP_GEMS_PER_HOUR');
+    for (const [k, key] of [['EXP_GEMS_POWER', 'power'], ['EXP_GEMS_TICKET', 'ticket'], ['EXP_GEMS_AFFINITY', 'affinity']]) if (env[k] !== undefined) EXPEDITION_GEMS[key] = env[k] !== '0';
+  }
+  if (num('DUP_REFUND') !== null) { const { COPIES } = await import('../src/data/economy.js'); for (const r of Object.values(COPIES.overflow.hero)) if (r.gems) r.gems = Math.round(r.gems * num('DUP_REFUND')); }
+  const HERO_TICKETS = ['ticketLimited', 'ticketPermanent'];
+  const scaleIncome = (ids, f) => import('../src/data/economy.js').then(({ INCOME }) => {
+    for (const id of ids) { const src = INCOME[id]; if (!src) continue;
+      for (const part of [src.each, src.cap]) if (part) for (const t of HERO_TICKETS) if (part[t]) part[t] = Math.round(part[t] * f);
+      for (const st of src.steps ?? []) for (const t of HERO_TICKETS) if (st.give?.[t]) st.give[t] = Math.round(st.give[t] * f);
+      if (src.alternate && src.cap) for (const t of HERO_TICKETS) if (src.cap[t]) src.cap[t] = Math.round(src.cap[t] * f); }
+  });
+  if (num('LOGIN_TICKETS') !== null) await scaleIncome(['loginDaily', 'loginMilestones'], num('LOGIN_TICKETS'));
+  if (num('MISSION_TICKETS') !== null) await scaleIncome(['missionsDaily', 'missionsMilestones'], num('MISSION_TICKETS'));
+  if (num('BOSS_TICKETS') !== null) await scaleIncome(['bossDaily'], num('BOSS_TICKETS'));
+}
+// v10.48 (lot 4 étape A, n° 5) : profils payants. PAYER=petit : Pass mensuel + Bénédiction (≈ 15 €/mois) ;
+// PAYER=gros : tout ce que les limites mensuelles permettent + 1 « Gemmes Premium » (≈ 470 €/mois), sans bonus de 1er achat.
+// Achat au 1er jour de la phase 2 puis tous les 30 jours ; gains quotidiens (Bénédiction) à la 1re connexion du jour.
+const PAYER = process.env.PAYER ?? '';
+const { PRODUCTS: SHOP_PRODUCTS } = await import('../src/data/economy.js');
+const PAYER_BUYS = PAYER === 'petit' ? [['sub_pass', 1], ['sub_blessing', 1]]
+  : PAYER === 'gros' ? [...SHOP_PRODUCTS.filter((p) => p.limit).map((p) => [p.id, p.limit]), ['crystal_premium', 1]] : [];
+export const PAYER_EUROS = PAYER_BUYS.reduce((a, [id, n]) => a + (SHOP_PRODUCTS.find((p) => p.id === id)?.price ?? 0) * n, 0) / 100;
+const { grantReward: payerGrantReward } = await import('../src/core/rewards.js');
+let payerSubDays = 0, payerDay0 = null;
+function payerGrant(state, day) { // nom gardé : GEMTRACE range ces gemmes dans « Achats (boutique) »
+  if (!PAYER_BUYS.length) return;
+  payerDay0 ??= day;
+  if ((day - payerDay0) % 30 === 0) { for (const [id, n] of PAYER_BUYS) { const p = SHOP_PRODUCTS.find((x) => x.id === id); for (let i = 0; i < n; i++) payerGrantReward(state, p.give); if (p.daily) payerSubDays = p.days ?? 30; } }
+  if (payerSubDays > 0) { for (const [id] of PAYER_BUYS) { const p = SHOP_PRODUCTS.find((x) => x.id === id); if (p?.daily) payerGrantReward(state, p.daily); } payerSubDays -= 1; }
+}
 const args = process.argv.slice(2);
 if (args.includes('--profiles')) { const { runAudit } = await import('./lib-sim-audit.mjs'); await runAudit(args); process.exit(0); }
 if (args.includes('--audit-json')) { process.env.SPEND ??= '1'; process.env.GEMTRACE ??= '1'; }
@@ -253,10 +293,12 @@ const startDay = Math.ceil((HOURS * 3600000) / 86400000);
 for (let d = startDay; d < startDay + DAYS; d++) {
   const sess = [];
   dayNow = d + 1; simLike.day = d + 1;
+  let paidToday = false;
   for (const h of hours) {
     const now = MIDNIGHT + (d * 24 + h) * 3600000;
     if (now <= last) continue;
     simClock.set(now);
+    if (!paidToday) { payerGrant(state, d + 1); paidToday = true; } // v10.48 : profils payants (PAYER)
     refreshMissions(state, now); // comme le jeu (v10.37) : les missions passent au jour du retour avant les gains hors ligne
     const off = computeOfflineRewards(state, last, now, rng);
     const offR = applyOfflineRewards(state, off);
