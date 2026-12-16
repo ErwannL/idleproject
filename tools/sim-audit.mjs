@@ -143,7 +143,14 @@ if (process.env.SMART_HUNT === '0') state.ui.smartHunt = false;
 if (process.env.GEMTRACE) {
   globalThis.__GEM = {};
   let g = state.gems;
-  Object.defineProperty(state, 'gems', { enumerable: true, configurable: true, get() { return g; }, set(v) { const d = v - g; if (d > 0) { const st = new Error().stack.split('\n').slice(2, 5).map((l) => l.trim().replace(/^at /, '').replace(/\(?.*\/src\//, '').replace(/\)$/, '')).join(' < '); __GEM[st] = (__GEM[st] ?? 0) + d; } g = v; } });
+  // v10.48 (lot 4 étape A), essai seulement : GEM_FLAT=0.4 → gemmes « fixes » × 0,4 (piste du mois, missions et leurs bonus,
+  // connexion, succès : missions.js, achievements.js) ; GEM_PLAY=0.6 → gemmes « au temps de jeu » × 0,6 (combat, boss, donjons,
+  // hors ligne…). Jamais les expéditions ni les doublons (EXP_GEMS_*, DUP_REFUND), ni les achats (PAYER).
+  const GEM_FLAT = Number(process.env.GEM_FLAT ?? 1), GEM_PLAY = Number(process.env.GEM_PLAY ?? 1);
+  Object.defineProperty(state, 'gems', { enumerable: true, configurable: true, get() { return g; }, set(v) { let d = v - g;
+    if (d > 0 && (GEM_FLAT !== 1 || GEM_PLAY !== 1)) { const stk = new Error().stack;
+      if (!/payerGrant|expeditions\.js|gacha\.js/.test(stk)) { d = Math.round(d * (/missions\.js|achievements\.js/.test(stk) ? GEM_FLAT : GEM_PLAY)); v = g + d; } }
+    if (d > 0) { const st = new Error().stack.split('\n').slice(2, 5).map((l) => l.trim().replace(/^at /, '').replace(/\(?.*\/src\//, '').replace(/\)$/, '')).join(' < '); __GEM[st] = (__GEM[st] ?? 0) + d; } g = v; } });
 }
 
 state.unlocks = { done: [], base: { ...state.records } };
