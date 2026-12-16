@@ -38,6 +38,22 @@ test('rendu réel : en bas de chaque zone, dernier élément entier, hors du fon
       const page = async () => { await close(); await p.evaluate(() => __idle.ui.openTab('event', { eventDoors: true })); await p.waitForTimeout(900); await p.evaluate(() => document.querySelector('[data-action="event-page-open"]')?.click()); await p.waitForTimeout(1100); };
       const act = async (s) => { const ok = await p.evaluate((q) => { const e = document.querySelector(q); if (!e) return false; e.click(); return true; }, s); await p.waitForTimeout(1200); return ok; };
       const check = async (n) => { const m = await p.evaluate(measure); if (m.err || m.lb > m.fadeTop + 0.5 || m.lb > m.barTop) bad.push(`${w}x${h} ${n} ${JSON.stringify(m)}`); };
+      // v10.48 (audit v10.47, n° 12) : en décembre, la fête du mois est le Festival des Aurores (pas de page de grand événement :
+      // ni « Récompenses » ni onglets .fh-nav) ; on contrôle alors le bas de chacun de ses écrans de la même façon.
+      await close(); await p.evaluate(() => __idle.ui.openTab('event', { eventDoors: true })); await p.waitForTimeout(900);
+      if (await p.evaluate(() => Boolean(document.querySelector('#panel .fest-aurora')))) {
+        await act('#panel [data-action="fest-hub-open"]');
+        await act('.fh-aurora [data-action="aurora-tab"][data-value="home"]');
+        const tabs = await p.evaluate(() => [...new Set([...document.querySelectorAll('.fh-aurora .fh-main [data-action="aurora-tab"]')].map((e) => e.dataset.value))].filter((v) => v !== 'home'));
+        assert.ok(tabs.length >= 4, `${w}x${h} écrans du Festival : ${tabs}`);
+        for (const t of ['home', ...tabs]) {
+          await act('.fh-aurora [data-action="aurora-tab"][data-value="home"]');
+          if (t !== 'home') await act(`.fh-aurora .fh-main [data-action="aurora-tab"][data-value="${t}"]`);
+          await check(`Festival ${t}`);
+        }
+        await g.ctx.close();
+        continue;
+      }
       await page(); assert.ok(await act('[data-action="event-page-rewards"]')); await check('Récompenses');
       for (const t of ['adventure', 'boss', 'rift', 'survival', 'missions', 'shop', 'challenges']) {
         await page(); await act('.ev-tile.t-adventure');
