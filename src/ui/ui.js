@@ -3112,7 +3112,9 @@ export class UI {
     const cc = this.console;
     if (cc?.isConnected) {
       // Scène étroite sur PC (panneau ouvert à côté, moins de 820 px) : même mise en page compacte que le téléphone (classe hud-narrow).
-      const narrow = !this.root.classList.contains('m-phone') && area.clientWidth < 820;
+      // v10.48 (audit v10.47, n° 11) : fenêtre PC basse (moins de 700 px de haut, 1024×600…) : même logique compacte (cartes du haut
+      // réduites, console plus basse) ; la scène gardait à peine 60 px entre les cartes et la console. 1366×768 et plus : rien ne change.
+      const narrow = !this.root.classList.contains('m-phone') && (area.clientWidth < 820 || window.innerHeight < 700);
       if (narrow !== this.root.classList.contains('hud-narrow')) { this.root.classList.toggle('hud-narrow', narrow); this.hudQuests?.update(this.state, true); }
       const phoneMode = (area.clientWidth < 560 && area.clientHeight > area.clientWidth) || narrow;
       play.classList.toggle('phone-band', phoneMode); play.classList.toggle('band109', !phoneMode);

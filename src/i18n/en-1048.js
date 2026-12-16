@@ -10,5 +10,8 @@ export const EXACT_1048 = {
   'Une nouvelle partie commence en attendant. Si tu as exporté ta partie (fichier ou code), importe-la ici.': 'A new game starts in the meantime. If you exported your game (file or code), import it here.',
   'Importer une sauvegarde': 'Import a save',
   'Continuer': 'Continue',
+  // n° 4 : téléphone couché (navigateur)
+  'Tourne ton téléphone': 'Turn your phone',
+  'Ascendrya se joue en vertical, d\'une main.': 'Ascendrya is played upright, with one hand.',
 };
 export const patterns1048 = () => [];

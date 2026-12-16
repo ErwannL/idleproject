@@ -10,5 +10,8 @@ export const EXACT_1048 = {
   'Une nouvelle partie commence en attendant. Si tu as exporté ta partie (fichier ou code), importe-la ici.': '그동안 새 게임이 시작돼요. 게임을 내보낸 적이 있다면(파일 또는 코드) 여기서 가져와요.',
   'Importer une sauvegarde': '세이브 가져오기',
   'Continuer': '계속',
+  // n° 4 : téléphone couché (navigateur)
+  'Tourne ton téléphone': '휴대폰을 세로로 돌려 줘',
+  'Ascendrya se joue en vertical, d\'une main.': '아센드리아는 세로 화면에서 한 손으로 즐겨요.',
 };
 export const patterns1048 = () => [];

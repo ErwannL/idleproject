@@ -58,3 +58,18 @@ test('n° 15 : sauvegarde illisible — secours d\'abord, copie gardée, phrase 
   }
   setLang('fr');
 });
+
+test('n° 4 : téléphone couché dans le navigateur → « Tourne ton téléphone » (FR, EN, KO) ; l\'appli Android reste verrouillée en vertical', async () => {
+  const html = read('index.html'); const css = read('src/ui/v1048-finitions.css');
+  assert.match(html, /<div id="rotate-hint"[^>]*>.*<b>Tourne ton téléphone<\/b>/);
+  assert.match(css, /@media \(orientation: landscape\) and \(max-height: 500px\) and \(pointer: coarse\) \{\s*#rotate-hint \{ display: flex;/);
+  assert.match(read('android/app/src/main/java/com/ascendrya/app/MainActivity.java'), /SCREEN_ORIENTATION_USER_PORTRAIT/);
+  const { t, setLang } = await import('../src/i18n/i18n.js');
+  for (const lang of ['en', 'ko']) { setLang(lang); assert.notEqual(t('Tourne ton téléphone'), 'Tourne ton téléphone'); assert.notEqual(t('Ascendrya se joue en vertical, d\'une main.'), 'Ascendrya se joue en vertical, d\'une main.'); }
+  setLang('fr');
+});
+
+test('n° 11 : fenêtre PC de moins de 700 px de haut → mise en page compacte (hud-narrow), bandeau « Moment fort » sous les événements', () => {
+  assert.match(read('src/ui/ui.js'), /const narrow = !this\.root\.classList\.contains\('m-phone'\) && \(area\.clientWidth < 820 \|\| window\.innerHeight < 700\);/);
+  assert.match(read('src/ui/v1048-finitions.css'), /@media \(max-height: 699px\) \{\s*#app#app#app:not\(\.m-phone\)\.hud-narrow #stage-area \.cinematic\.banner \{ top: 110px/);
+});
