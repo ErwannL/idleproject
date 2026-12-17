@@ -8,7 +8,7 @@ test('10.11 (1) : Améliorations — une ligne ne quitte jamais sa colonne, « p
   const up = src('src/ui/panels/upgrades.js');
   assert.doesNotMatch(up, /weakCards\.push/);
   assert.doesNotMatch(up, /Peu utiles maintenant/);
-  assert.match(up, /\[key\]: level \+ 1/, 'gain d\'un seul niveau');
+  assert.match(up, /\[key\]: level \+ 1|statsAt\(key, level \+ 1\)/, 'gain d\'un seul niveau'); // v10.48 : statistiques mémorisées par niveau
   assert.match(up, /Tout est au maximum ✓/);
   assert.match(up, /Il manque \$\{coin\(\)\}/);
   assert.match(src('src/ui/layout109.css'), /grid-template-areas: "strike endure" "strike earn"/);
