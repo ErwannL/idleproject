@@ -185,15 +185,20 @@ export const WALLET_KEYS = Object.keys(WALLET);
 // Boutique (DOC 11 à 17). Prix en centimes d'euro. AUCUN paiement réel : core/store.js refuse tout achat tant
 // qu'aucun fournisseur n'est branché. `limit` = achats par mois civil (null = sans limite) ; `firstBonus` = bonus de
 // première acquisition (part en plus, une seule fois par produit).
+// v10.48 (audit v10.47, lot 5, n° 5) : offre recentrée sur le Pass, les cosmétiques et le confort. La Boutique s'ouvre sur
+// les abonnements (Pass mensuel, Bénédiction), puis apparences, thèmes et packs ; gemmes et tickets passent après. Avec
+// l'économie du lot 4 (gemmes de jeu ÷ 2 à ÷ 4 selon les sources), un pack de gemmes vaut plus de temps de jeu qu'avant :
+// il n'est plus mis en avant. Contenus et prix inchangés.
 export const SHOP_CATEGORIES = [
-  { id: 'crystals', name: 'Gemmes' },
-  { id: 'heroTickets', name: 'Tickets de compagnon' }, // v9.11 (9) : même nom partout
-  { id: 'petTickets', name: 'Tickets de familier' },
   { id: 'subs', name: 'Abonnements' },
   { id: 'skins', name: 'Skins' },
   { id: 'themes', name: 'Thèmes' },
   { id: 'packs', name: 'Packs' },
+  { id: 'crystals', name: 'Gemmes' },
+  { id: 'heroTickets', name: 'Tickets de compagnon' }, // v9.11 (9) : même nom partout
+  { id: 'petTickets', name: 'Tickets de familier' },
 ];
+export const SHOP_DEFAULT_CAT = 'subs';
 
 const crystal = (id, name, price, docQty) => ({ id: `crystal_${id}`, cat: 'crystals', name, price, icon: `crystal_${id}`, give: { gems: gems(docQty) }, docQty, firstBonus: 1, limit: null });
 // Tickets limités : le DOC donne 6 / 20 / 45 / 110 / 230 (2 à 2,3 invocations par euro, contre 1 à 1,4 pour les
