@@ -1,0 +1,22 @@
+/* v10.33.0 (B.1) : PC — aucun cadre ne se pose sur un autre sur la scène. Variables posées par HudQuests.placeFree()
+   (src/ui/hud-quests.js) : --free-l / --free-r (place libre entre la colonne de gauche et les cadres de droite),
+   --free-top (sous les cadres de droite), --col-b / --col-w (bas et largeur de la colonne de gauche). Téléphone : rien ici. */
+
+/* Fenêtre ouverte à droite (ev-under) : carte de zone + Chemin du héros dans UN seul cadre, les événements dessous. */
+#app#app.ev-under:not(.m-phone) #hud106 #hq-left { top: var(--hq-top, 90px) !important; left: var(--ev-left, 12px) !important; right: auto !important; width: var(--ev-w, 360px) !important; }
+#app#app.ev-under:not(.m-phone) #hud106 #hq-left > #hq-path { width: 100%; box-sizing: border-box; border-radius: 0 0 14px 14px; border-top: 1px solid var(--hud-edge, #ffffff30); box-shadow: 0 8px 10px -6px #000a; }
+body:has(#hq-path:not(.hidden):not(:empty)):not(:has(.beh-card, .res-bubble, .learn-card, .howto-card, #tuto-layer .tuto-bubble)) #app#app.ev-under:not(.m-phone) #zone-card::before { border-radius: 14px 14px 0 0; border-bottom-width: 0; box-shadow: none; }
+/* Scène étroite (1366 avec fenêtre) : la carte de zone prend la largeur du Chemin du héros. */
+#app#app.ev-under.hud-narrow:not(.m-phone) #stage-area #zone-card { width: min(340px, calc(100% - 150px)); }
+/* Fenêtre ouverte, scène large (1920) : boosts sous « Avance auto », à droite (ils passaient sur la carte de zone). */
+#app#app#app.ev-under:not(.hud-narrow):not(.m-phone) #play.band109 #boost-group { top: 60px !important; right: 12px !important; left: auto !important; }
+
+/* Bandeau « Moment fort » : entre la carte de zone et les icônes du haut, sur 2 lignes s'il le faut. */
+#app:not(.m-phone) #stage-area .cinematic.banner { padding-left: var(--free-l, 8px); padding-right: var(--free-r, 8px); box-sizing: border-box; }
+#app:not(.m-phone) #stage-area .cinematic.banner .cine-text { max-width: 100%; box-sizing: border-box; }
+
+/* Titre « Monde n — … » : à droite de la colonne de gauche, sous les cadres de droite ; jamais derrière une carte. */
+#app:not(.m-phone) #stage-area #banner { left: var(--free-l, 0px); right: 12px; top: max(36%, var(--free-top, 0px)); white-space: normal; }
+
+/* Fenêtre ouverte : la ligne d'info déplacée se range sous la colonne de gauche, à sa largeur (elle passait derrière le Chemin du héros). */
+#app#app#app.panel-open:not(.m-phone) #combat-console #news:not(.empty) { top: var(--col-b-vp, 30vh); left: var(--col-l-vp, 12px); max-width: var(--col-w, 440px); box-sizing: border-box; }

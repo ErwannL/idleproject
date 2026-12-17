@@ -1,0 +1,36 @@
+/* v10.34 (listes) : Boutique, Objectifs, Forge, Encyclopédie, Statistiques, Options — aucune ligne coupée net, ni en bas ni en haut.
+   Le fondu bas de v10.33.1 (28 px, sombre sur sombre) ne se voyait pas : une carte ou un champ coupé au bord lisait comme une coupe nette.
+   Chaque zone qui défile a maintenant :
+   - en bas, un fondu de 56 px bien visible tant qu'il reste de la suite ; il s'efface sur les 48 derniers px de défilement (en bas de la
+     liste, le dernier élément est net et entier) ;
+   - en haut, un fondu qui apparaît dès qu'on a défilé (0 → 40 px sur les 48 premiers px, ou la 1re moitié d'un petit défilement) : rien n'est coupé net sous l'en-tête.
+   Les deux longueurs suivent le défilement (animation-timeline: scroll(self)) ; sans cette prise en charge : fondu bas fixe, pas de fondu haut. */
+@property --v1034-ft { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --v1034-fb { syntax: '<length>'; inherits: false; initial-value: 56px; }
+@keyframes v1034-ft { from { --v1034-ft: 0px; } to { --v1034-ft: 40px; } }
+@keyframes v1034-fb { from { --v1034-fb: 56px; } to { --v1034-fb: 0px; } }
+
+:is(
+  #app #panel #panel-body:has(> :is(.d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame)):not(:has(> :is(.d-bs, .mt-bs, .cb-frame, .rs-frame))),
+  #app:not(.m-phone) #panel .mp-frame,
+  #app #panel .st-scroll, #app #panel .obj-folds, #app #panel .fg-side, #app #panel .de-scroll
+) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
+  padding-bottom: 32px !important;
+  animation-name: v1034-ft, v1034-fb !important;
+  animation-duration: auto !important;
+  animation-timing-function: linear !important;
+  animation-fill-mode: both !important;
+  animation-timeline: scroll(self), scroll(self) !important;
+  animation-range: 0 min(48px, 50%), max(calc(100% - 48px), 50%) 100% !important;
+}
+/* changement d'onglet : l'entrée du corps du panneau (menu-tab, style.css) est gardée en plus des deux fondus */
+#app #panel.vfx-tab #panel-body:has(> :is(.d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame)):not(:has(> :is(.d-bs, .mt-bs, .cb-frame, .rs-frame))) {
+  animation-name: v1034-ft, v1034-fb, menu-tab !important;
+  animation-duration: auto, auto, 0.18s !important;
+  animation-timing-function: linear, linear, ease-out !important;
+  animation-fill-mode: both, both, none !important;
+  animation-timeline: scroll(self), scroll(self), auto !important;
+  animation-range: 0 min(48px, 50%), max(calc(100% - 48px), 50%) 100%, normal !important;
+}

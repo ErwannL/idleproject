@@ -1,0 +1,120 @@
+/* v10.12 : Invocation et Boutique, version téléphone (kit mobile-kit.css). Toutes les règles sont sous `#app.m-phone` : le PC ne change pas. */
+
+/* ---------- Invocation ---------- */
+#app.m-phone .m-summon .m-title b { font-size: 20px; }
+#app.m-phone .m-sum-card { padding: 8px; }
+#app.m-phone .m-sum-head {
+  display: flex; align-items: center; gap: 8px; height: 64px; box-sizing: border-box; padding: 0 8px 0 12px; margin: 0 0 8px; border-radius: 10px;
+  background-size: cover; background-position: center; border: 1px solid var(--m-card-line); overflow: hidden;
+}
+#app.m-phone .m-sum-head > b { font-size: 16px; font-weight: 900; white-space: nowrap; text-shadow: 0 2px 0 #000; }
+#app.m-phone .m-sum-head .grow { flex: 1 1 auto; }
+#app.m-phone .m-sum-head .eco-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 12px; background: rgba(0, 0, 0, .45); font-size: 13px; }
+#app.m-phone .m-sum-head .m-q {
+  width: 44px; height: 44px; border-radius: 12px; padding: 0; font: 900 18px/1 system-ui, sans-serif; color: var(--m-gold-hi); background: linear-gradient(180deg, #243158, #121a33); border: 1.5px solid var(--m-gold); cursor: pointer;
+}
+#app.m-phone .m-sum-head .m-q.on { background: linear-gradient(180deg, #ffe08a, #f0b93f); color: #2a1a05; }
+#app.m-phone .m-sum-body { min-height: 150px; margin: 0 0 8px; }
+#app.m-phone .m-sum-none { padding: 24px 8px; text-align: center; color: var(--m-soft); font-size: 14px; }
+#app.m-phone .m-sum-fav { display: flex; gap: 8px; align-items: baseline; margin: 0 0 6px; font-size: 14px; color: var(--m-soft); }
+#app.m-phone .m-sum-body .m-grid { gap: 10px 8px; }
+#app.m-phone .m-sum-body .m-tile .m-plus { font-size: 16px; }
+#app.m-phone .m-sum-body .m-tilewrap > small { font-size: 12px; }
+#app.m-phone .m-sum-feature { min-height: 150px; margin: 0; }
+#app.m-phone .m-sum-gauge { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+#app.m-phone .m-sum-gauge .vt-bar { flex: 1 1 auto; }
+#app.m-phone .m-sum-gauge img { width: 28px; height: 28px; image-rendering: pixelated; }
+#app.m-phone .m-sum-gauge b { font-size: 16px; min-width: 32px; }
+#app.m-phone .m-sum-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 8px; }
+#app.m-phone .m-sum-row > button { min-width: 0; padding: 0 8px; gap: 6px; flex-wrap: nowrap; white-space: nowrap; }
+#app.m-phone .m-sum-row.main > button { height: 56px; min-height: 56px; font-size: 18px; }
+#app.m-phone .m-sum-row > button img { width: 22px; height: 22px; margin: 0; flex: none; object-fit: contain; }
+#app.m-phone .m-sum-row > button .m-sum-x { font-size: 18px; font-weight: 900; }
+#app.m-phone .m-sum-row > button .m-sum-n { font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; }
+#app.m-phone .m-sum-card .summon-results { margin-top: 8px; }
+#app.m-phone .m-sum-card .odds-unit { min-height: 32px; }
+
+/* ---------- Boutique ---------- */
+#app.m-phone .m-shop .m-tabs { margin-bottom: 8px; }
+#app.m-phone .m-shop .m-tab { flex: 0 0 auto; min-width: 84px; padding: 4px 8px; }
+#app.m-phone .m-shop .m-tab img { width: 28px; height: 28px; object-fit: contain; image-rendering: auto; }
+#app.m-phone .m-soon { margin: 0 0 8px; padding: 6px 10px; text-align: center; border-radius: 10px; background: rgba(255, 255, 255, .06); border: 1px solid var(--m-card-line); color: var(--m-soft); font-size: 12px; font-weight: 800; }
+#app.m-phone .m-prevbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+#app.m-phone .m-prevbar .m-btn { width: auto; flex: none; }
+#app.m-phone .m-offers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 8px; }
+#app.m-phone .m-offer { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; padding: 8px; min-width: 0; text-align: center; }
+#app.m-phone .m-offer.owned { opacity: .8; }
+#app.m-phone .m-offer-art { display: flex; align-items: center; justify-content: center; width: 100%; height: 88px; }
+#app.m-phone .m-offer-art img { max-width: 100%; max-height: 88px; width: auto; height: auto; margin: 0; object-fit: contain; filter: drop-shadow(0 3px 4px #0008); }
+#app.m-phone .m-offer-name { font-size: 14px; font-weight: 900; line-height: 1.15; min-height: 32px; display: flex; align-items: center; justify-content: center; overflow-wrap: normal; hyphens: none; }
+#app.m-phone .m-offer-tier { font-size: 12px; color: var(--m-soft); }
+#app.m-phone .m-offer-give { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 8px; font-size: 12px; color: var(--m-soft); }
+#app.m-phone .m-offer-give .shop-give { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+#app.m-phone .m-offer-give .shop-ico { width: 18px; height: 18px; }
+#app.m-phone .m-offer-give .shop-give b { color: var(--m-text); font-size: 13px; }
+#app.m-phone .m-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+#app.m-phone .m-badge { padding: 2px 7px; border-radius: 9px; font-size: 11px; font-weight: 900; background: #1f6b34; color: #d8ffe0; border: 1px solid var(--m-ok); }
+#app.m-phone .m-badge.daily { background: #5a3d0c; color: #ffe9b0; border-color: var(--m-gold); }
+#app.m-phone .m-badge.free { background: #1f6b34; }
+#app.m-phone .m-offer .theme-swatches { display: inline-flex; gap: 3px; }
+#app.m-phone .m-offer-act { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: auto; padding-top: 4px; }
+#app.m-phone .m-offer-act .m-btn { padding: 0 6px; font-size: 14px; }
+#app.m-phone .m-offer-act .m-price { font-size: 15px; }
+#app.m-phone .m-owned { display: flex; align-items: center; justify-content: center; min-height: 44px; font-weight: 900; color: var(--m-ok); }
+#app.m-phone .m-shop .inc-row { min-height: 32px; }
+
+/* Le corps du panneau a déjà 8 px de marge de chaque côté : le cadre n'en rajoute pas (sinon il déborde de 16 px). */
+#app.m-phone .m-frame.m-summon, #app.m-phone .m-frame.m-shop { margin-left: 0; margin-right: 0; }
+#app.m-phone .m-offer-give { flex-direction: column; align-items: center; gap: 3px; width: 100%; }
+#app.m-phone .m-offer-give .shop-give { white-space: normal; text-align: left; line-height: 1.15; max-width: 100%; }
+#app.m-phone .m-offer-give img { width: 18px; height: 18px; margin: 0; flex: none; object-fit: contain; }
+#app.m-phone .m-offer-give.daily { flex-direction: row; justify-content: center; }
+
+/* v10.14.2 (B5) Marchands : état vide illustré (chariot au crépuscule) au lieu d'un petit cadre pointillé. */
+#app.m-phone .m-merch-empty { padding: 12px 12px 16px; gap: 8px; }
+#app.m-phone .m-merch-empty .m-empty-art { width: 100%; max-width: 320px; height: auto; aspect-ratio: 5 / 2; object-fit: cover; border-radius: 12px; border: 1.5px solid var(--m-btn-line); image-rendering: pixelated; opacity: .95; }
+#app.m-phone .m-merch-empty p b { font-size: 17px; color: var(--m-text); }
+#app.m-phone .m-merch-empty .m-empty-sub { font-size: 13px; max-width: 300px; }
+
+/* v10.14.2 (B9) Invocation : Taux en pastilles de rareté et pitié en barre, sous les boutons de tirage. */
+#app.m-phone .m-sum-rates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 2px 0 8px; }
+#app.m-phone .m-sum-rates > b { grid-column: 1 / -1; font-size: 13px; font-weight: 900; color: var(--m-soft); }
+#app.m-phone .m-sum-rate { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 44px; box-sizing: border-box; padding: 4px 4px 4px 14px; border-radius: 12px; background: #101830; border: 1.5px solid var(--m-rc, var(--m-btn-line)); font-size: 12px; font-weight: 800; color: var(--m-soft); white-space: nowrap; }
+#app.m-phone .m-sum-rate .num { font-size: 15px; color: var(--m-text); }
+#app.m-phone .m-sum-rate i { position: absolute; left: 7px; top: 50%; margin-top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--m-rc); }
+#app.m-phone .m-sum-rate.r-legendary { --m-rc: var(--m-r-legendary); } #app.m-phone .m-sum-rate.r-epic { --m-rc: var(--m-r-epic); } #app.m-phone .m-sum-rate.r-rare { --m-rc: var(--m-r-rare); }
+#app.m-phone .m-sum-pity { margin: 0 0 6px; padding: 8px 10px; border-radius: 12px; background: #0e1630; border: 1.5px solid var(--m-btn-line); }
+#app.m-phone .m-sum-pity-t { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 8px; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--m-text); }
+#app.m-phone .m-sum-pity-t .num { color: var(--m-gold-hi); font-size: 15px; }
+#app.m-phone .m-sum-pity-t .eco-soft { font-size: 12px; color: #7df0a0; }
+
+/* v10.31 (C) : aperçu du vrai skin (Boutique › Skins), ou case « Dessin à faire ». Téléphone. */
+#app.m-phone .m-offer-art:has(.shop-skin-art) { height: 104px; }
+#app.m-phone .shop-skin-art { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+#app.m-phone .m-offer-art .shop-skin-art img.shop-skin-hd { position: static; transform: none; width: auto; height: 100px; max-width: 100%; max-height: 100px; object-fit: contain; opacity: 1; }
+#app.m-phone .shop-skin-todo { flex-direction: column; gap: 3px; border: 2px dashed var(--m-card-line, #46537f); border-radius: 8px; box-sizing: border-box; padding: 4px; text-align: center; }
+#app.m-phone .shop-skin-todo span { font-size: 12px; font-weight: 800; }
+#app.m-phone .shop-skin-todo b { font-size: 13px; color: #fff; }
+
+/* v10.42 (audit v10.41, C) : téléphone à faible hauteur (360×640) : « Invoquer ×1 / ×10 » étaient coupés sous la barre du bas à l'ouverture.
+   Tout est tassé pour tenir sans défiler (puces 52, bannière 36, vedette 70, Jalons sur une ligne de 28, rangée de boutons dans le flux) :
+   plus de rangée collante, donc plus rien de recouvert. Quand le bandeau « Gagner des gemmes » prend le bas (rien n'est payable), la zone
+   défilante garde une marge basse pour que le dernier élément ne soit pas coupé net par le bandeau. */
+@media (max-height: 700px) {
+  #app.m-phone#app .m-summon .m-tab { height: 48px; min-height: 0; padding-block: 2px; }
+  #app.m-phone#app .m-summon .m-tab img { width: 24px; height: 24px; }
+  #app.m-phone#app .m-summon .m-sum-head { height: 36px; margin-bottom: 3px; }
+  #app.m-phone#app .m-summon .m-sum-head .m-q { width: 32px; height: 32px; min-height: 0; }
+  #app.m-phone#app#app#app .m-summon .m-sum-feature { min-height: 70px !important; height: 70px !important; padding-block: 2px; }
+  #app.m-phone#app#app#app .m-summon .m-sum-feature img, #app.m-phone#app#app#app .m-summon .m-sum-feature canvas { max-height: 68px; }
+  #app.m-phone#app#app .m-summon .sum-fest-line { min-height: 28px; height: 28px; margin-top: 3px; padding: 2px 10px; font-size: 13px; }
+  #app.m-phone#app .m-sum-row.main { margin: 4px 0 6px; }
+  /* Permanente et Familiers : une grille de cartes dépasse l'écran ; la rangée « Invoquer » reste collée au bas de la zone, et la marge basse laisse la dernière rangée de cartes défiler entièrement au-dessus. */
+  #app.m-phone#app .m-summon:has(.m-sum-body .m-grid) .m-sum-row.main { position: sticky; bottom: 0; z-index: 3; margin: 0; padding: 8px 0 6px; background: linear-gradient(180deg, rgba(10, 18, 38, 0), #0a1226 22%); }
+  #app.m-phone#app #panel-body:has(.m-summon) { padding-bottom: 12px; }
+  /* Fondu au-dessus de la rangée collante (pas de coupure nette des cartes qui passent dessous). */
+  #app.m-phone#app .m-summon:has(.m-sum-body .m-grid) .m-sum-row.main::before { content: ''; position: absolute; left: 0; right: 0; top: -24px; height: 24px; background: linear-gradient(180deg, rgba(10, 18, 38, 0), #0a1226); pointer-events: none; }
+  /* Rien n'est payable : fondu de 32 px en bas de la zone qui défile, au lieu d'une coupure nette contre le bandeau. */
+  #app.m-phone#app #panel:has(#panel-foot .gold-dock) #panel-body:has(.m-summon) { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 32px), transparent); }
+  #app.m-phone#app #panel:has(#panel-foot .gold-dock) .m-sum-row.main { position: static; padding: 0; background: none; margin: 4px 0 6px; }
+}

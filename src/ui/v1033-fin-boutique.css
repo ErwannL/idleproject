@@ -1,0 +1,32 @@
+/* v10.33.1 (fin Boutique / Objectifs / Forge) : rien ne reste caché sous le pied doré épinglé.
+   Objectifs (PC) : le cadre qui défile porte le pied doré collé en bas (« Tout récupérer » + « Voir », 86 px). Un saut vers une section
+   (« Ça dort », lien d'un objectif, scrollIntoView) la posait au ras du bas, donc dessous. La marge de défilement basse = hauteur du pied. */
+#app#app#app:not(.m-phone) #panel :is(.m-frame, .mp-frame):has(> .gold-dock) { scroll-padding-bottom: 96px; }
+#app#app#app:not(.m-phone) #panel #panel-body:has(> :is(.m-frame, .mp-frame) > .gold-dock) { scroll-padding-bottom: 96px; }
+#app#app#app:not(.m-phone) #panel .obj-sec > .mp-sleep { scroll-margin-bottom: 12px; }
+/* Objectifs (PC), suite : au repos, un pied collé en bas coupe toujours une ligne en deux (« Plus tard » à moitié sous « Tout récupérer »).
+   Le pied se pose en tête de la liste, dans le flux (comme prévu par pc1025-layout.css quand « Ça dort » existe) : il ne recouvre plus rien.
+   Chaque titre de section garde une marge de défilement (saut vers une section : titre entier, jamais sous un bord). */
+#app#app#app#app:not(.m-phone) #panel .mp-frame:has(> .obj-sec) > .gold-dock { position: static !important; order: -1; margin: 0 0 8px !important; bottom: auto; }
+#app#app#app:not(.m-phone) #panel .mp-frame:has(> .obj-sec) { scroll-padding-top: 8px; }
+#app#app#app:not(.m-phone) #panel .obj-sec, #app#app#app:not(.m-phone) #panel .obj-sec > .mp-sub { scroll-margin: 8px 0 12px; }
+/* Forge › Fusionner (PC) : la règle « 5 objets de la même place et de la même rareté » est dite une fois, dans le détail de l'atelier ouvert :
+   la carte 3 n'en garde pas une 2e copie quand elle est choisie (à 1366 elle est déjà cachée par la hauteur). */
+#app#app#app#app:not(.m-phone) .d-forge .fg-step.on[data-value="fuse"] .fg-rule { display: none; }
+
+/* v10.33.1 (fin, essai 3) : au repos, rien de lisible coupé net par un pied, un bouton ou le bord. Chaque zone qui défile de ces écrans
+   (Boutique, Objectifs, Équipement, Forge, Encyclopédie, Statistiques, Options) finit par un fondu de 28 px qui dit « la suite est dessous » ;
+   une marge basse de 32 px fait qu'en bas de la liste le dernier élément est au-dessus du fondu, donc entier et net. */
+:is(
+  #app #panel #panel-body:has(> :is(.d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame)):not(:has(> :is(.d-bs, .mt-bs, .cb-frame, .rs-frame))),
+  #app:not(.m-phone) #panel .mp-frame,
+  #app #panel .st-scroll, #app #panel .obj-folds, #app #panel .fg-side, #app #panel .de-scroll
+) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  padding-bottom: 32px !important;
+}
+/* la flèche dorée d'aide (téléphone, ▼ au-dessus d'un bouton du bas) se posait sur le pied doré : cachée tant qu'un pied doré est affiché. */
+body:has(#app.m-phone #panel:not(.hidden) #panel-foot .gold-dock) .gold-arrow.down { display: none; }
+/* Options (PC) : le pied doré « Voir mes récompenses » collé en bas coupait des lignes (« Compte en ligne », version). Il se pose à la fin du contenu. */
+#app#app#app#app:not(.m-phone) #panel-body .mp-frame:has([data-action="opt-tab"]) > .gold-dock { position: static !important; margin: auto 0 0 !important; padding-top: 14px; bottom: auto; }

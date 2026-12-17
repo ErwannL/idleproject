@@ -1,0 +1,71 @@
+/* v10.28 (D) : Équipe › Compagnons sur téléphone — on voit enfin les personnages.
+   Avant (412×915) : la liste n'avait que 183 px de haut (une demi-rangée de cartes, coupée sous les têtes), sous le titre,
+   l'équipe, les filtres, un bandeau de 2 lignes, et au-dessus de 2 gros boutons empilés (114 px). Téléphone seulement. */
+/* 1. Toute la fenêtre défile (l'équipe part vers le haut), la liste n'a plus sa petite boîte à elle. */
+#app#app.m-phone #panel-body > .m-frame.mt-comp:has(> .mt-scroll) { overflow-y: auto; overscroll-behavior: contain; }
+#app#app.m-phone #panel-body > .m-frame.mt-comp > .mt-scroll { flex: none; overflow: visible; min-height: auto; }
+/* 2. Titre plus bas (l'onglet dit déjà « Compagnons »). */
+#app.m-phone .mt-comp > .m-title { min-height: 0; padding-block: 2px; }
+#app.m-phone .mt-comp > .m-title .m-title-in { padding-block: 4px; }
+#app.m-phone .mt-comp > .m-title b { font-size: 18px; }
+/* 3. Bandeau du niveau d'équipe : remplacé par une pastille « Niv. d'équipe 20/20 » dans l'en-tête (partie D du prompt). */
+#app#app.m-phone .mt-tlv:not(.open) { display: none; }
+#app#app.m-phone .mt-tlv.open { margin: 4px 0 8px; padding: 6px 10px; border-radius: 10px; background: rgba(80, 200, 120, .1); border: 1px solid rgba(80, 200, 120, .35); font-size: 12px; line-height: 1.35; color: #c8f5d4; }
+/* 4. Les 2 boutons du bas plus bas (84 px au lieu de 96 + marges). */
+#app#app#app.m-phone .gold-dock .mt-actions { gap: 6px; margin-bottom: 4px; }
+#app#app#app.m-phone .gold-dock .mt-actions > .m-btn-gold { min-height: 44px; }
+#app#app#app.m-phone .gold-dock .mt-actions > .m-btn:not(.m-btn-gold) { min-height: 34px; }
+/* 5. Cartes : personnage 1,4× plus grand. */
+#app.m-phone .mt-ucard .mt-art { height: 96px; }
+#app.m-phone .mt-ucard .mt-art img { max-height: 92px; max-width: 92px; width: 92px; height: 92px; }
+/* 6. Équipe : personnages plus grands. */
+#app.m-phone .mt-team .mt-bu-btn :is(img, canvas) { transform: scale(1.18); transform-origin: 50% 100%; }
+
+/* v10.28.0 D (fin) : pastille « Niv. d'équipe 20/20 » dans l'en-tête de « Ton équipe » ; le « ? » ouvre l'explication. */
+#app.m-phone .mt-team .mt-tlv-pill { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); z-index: 2; display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 2px 4px 2px 9px;
+  border: 1px solid rgba(143, 240, 164, .6); border-radius: 999px; background: rgba(8, 24, 16, .82); color: #b9f5c8; font-size: 12px; font-weight: 800; white-space: nowrap; }
+#app.m-phone .mt-team .mt-tlv-pill i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: rgba(143, 240, 164, .25); font-style: normal; font-size: 11px; }
+#app.m-phone .mt-team .mt-tlv-pill[aria-expanded="true"] { background: rgba(30, 80, 45, .92); }
+/* Portrait HD dans les cartes, cadré sur le buste (au lieu du petit sprite de combat agrandi). */
+#app.m-phone .mt-ucard .mt-art:has(> .mt-hd) { overflow: hidden; border-radius: 8px; }
+#app.m-phone .mt-ucard .mt-art:has(> .mt-hd) { position: relative; display: block; }
+#app#app.m-phone .mt-ucard .mt-art > img.mt-hd { position: absolute; left: 50%; top: -2%; transform: translateX(-50%); width: auto; max-width: none; height: 165%; max-height: none; image-rendering: pixelated; }
+/* « Meilleure équipe +N % » (une seule action en haut). */
+#app#app#app.m-phone .mt-comp > .mt-actions:has(> :nth-child(2)) { display: grid; grid-template-columns: 1.15fr 1fr; gap: 6px; }
+#app#app#app.m-phone .mt-comp > .mt-actions > * { min-width: 0; min-height: 44px; margin: 0; padding-inline: 4px; white-space: nowrap; font-size: 13px; gap: 4px; }
+#app#app#app.m-phone .mt-actions:has(> :nth-child(2)) > * img { width: 20px; height: 20px; }
+#app#app#app.m-phone .gold-dock .mt-actions:has(> :nth-child(2)) { display: grid; grid-template-columns: 1.15fr 1fr; gap: 6px; }
+#app#app#app.m-phone .gold-dock .mt-actions > * { min-width: 0; min-height: 44px; margin: 0; padding-inline: 4px; white-space: nowrap; font-size: 13px; gap: 4px; }
+#app#app#app.m-phone .mt-actions:has(> :nth-child(2)) > * :is(span, b) { overflow: visible; letter-spacing: -.01em; }
+/* 360 px : 2 cartes par rangée, plus grandes. */
+@media (max-width: 370px) {
+  #app.m-phone .mt-team .mt-tlv-pill { top: 34px; left: auto; right: 8px; transform: none; }
+  #app#app#app.m-phone .mt-actions:has(> :nth-child(2)) > * img { display: none; }
+  #app.m-phone .mt-comp .mt-grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #app.m-phone .mt-ucard .mt-art { height: 120px; }
+  #app#app.m-phone .mt-ucard .mt-art > img.mt-hd { height: 125%; }
+  #app.m-phone .mt-ucard .mt-art img:not(.mt-hd) { width: 112px; height: 112px; max-width: 112px; max-height: 112px; }
+}
+/* Le bouton doré a sa propre taille de texte (18 px) : on la ramène quand les 2 boutons sont côte à côte. */
+#app#app#app.m-phone .mt-actions:has(> :nth-child(2)) > :is(.m-btn, .m-btn-gold), #app#app#app.m-phone .mt-actions:has(> :nth-child(2)) > :is(.m-btn, .m-btn-gold) > span { font-size: 14px !important; }
+@media (max-width: 370px) { #app#app#app.m-phone .mt-actions:has(> :nth-child(2)) > :is(.m-btn, .m-btn-gold), #app#app#app.m-phone .mt-actions:has(> :nth-child(2)) > :is(.m-btn, .m-btn-gold) > span { font-size: 13px !important; } }
+
+/* v10.42 (audit v10.41, C) : téléphone à faible hauteur (360×640) : la bande « Ton équipe » (150 px) + titre + filtres remplissaient la
+   fenêtre (276 px) ; aucune carte n'était visible et les puces du bas étaient estompées par le bord. Bande compacte : pastille du niveau
+   d'équipe et puissance sur une seule rangée en haut (plus de chevauchement avec les « ! »), personnages plus petits, filtres de 38 px. */
+@media (max-height: 700px) {
+  #app#app.m-phone .mt-team { height: 96px; margin-bottom: 6px; }
+  #app#app.m-phone .mt-team .mt-bu-btn :is(img, canvas) { transform: none; }
+  #app#app.m-phone .mt-team .mt-team-lbl { display: none; }
+  #app#app.m-phone .mt-team .mt-tlv-pill, #app#app.m-phone .mt-team .mt-tlv-pill.pet { top: 5px; left: 8px; right: auto; transform: none; }
+  #app#app.m-phone .mt-team .mt-team-pw { top: 5px; right: 8px; }
+  #app#app.m-phone .mt-team .mt-units { top: 40px; bottom: 1px; }
+  #app#app.m-phone .mt-team .mt-bu-btn { height: 42px; }
+  #app#app.m-phone .mt-team .mt-bu.empty .mt-bu-btn { width: 32px; height: 32px; margin-bottom: 2px; font-size: 20px; }
+  #app#app.m-phone .mt-team .mt-rank { font-size: 10px; }
+  #app#app.m-phone .mt-comp > .m-title { margin-bottom: 4px; }
+  #app#app.m-phone .mt-comp > .m-title .m-title-in { padding-block: 0; }
+  #app#app.m-phone .mt-comp > .m-title b { font-size: 16px; }
+  #app#app.m-phone .mt-filters { margin-bottom: 6px; }
+  #app#app.m-phone .mt-filters .m-mode, #app#app.m-phone .mt-filters .m-btn { height: 34px; min-height: 34px; }
+}

@@ -1,0 +1,92 @@
+/* v10.40 : détourage et netteté des icônes (retour du joueur : « les illustrations dans les icônes ne rendent pas jolies, ça fait
+   mal détouré »). Feuille chargée juste avant v10381-menus.css ; sélecteurs en 7 × #app (et !important où une feuille suivante en met) pour passer devant.
+
+   1. Icône affichée à moins de 40 % de son dessin : réduite avec lissage (classe .px-down posée par src/ui/icon-sharp.js).
+      Avant : réduction « au plus proche voisin » (image-rendering: pixelated), qui saute des lignes et des colonnes de pixels :
+      contours en pointillés, bords en escalier (talents 128 → 30 px, boss 256 → 52 px, Bastion 128 → 46 px…).
+      Une icône affichée à sa taille ou plus grande reste en pixels nets. */
+#app#app#app#app#app#app#app img.px-down { image-rendering: auto !important; }
+
+/* 2. Cartes Compagnons et Familiers : portrait carré déjà cadré (assets/hd/px/card), montré en entier. */
+/* Téléphone : avant, vignette agrandie à 160 % et coupée par la case. */
+#app#app#app#app#app#app#app.m-phone .mt-ucard .mt-art:has(> img.hd-card) { display: flex !important; align-items: flex-end; justify-content: center; overflow: hidden; }
+#app#app#app#app#app#app#app.m-phone .mt-ucard .mt-art > img.hd-card { position: static !important; transform: none !important; inset: auto !important;
+  width: auto !important; height: 100% !important; max-width: 100% !important; max-height: 100% !important; aspect-ratio: 1;
+  object-fit: contain !important; object-position: 50% 100%; image-rendering: pixelated; }
+/* PC (v10.41) : règle v10.35 « le nom n'est jamais écrit sur le dessin » et aucun badge sur le dessin. Carte = bande des badges
+   (« Niv. » à gauche ; « Équipe » à cheval sur le bord haut ; « ! » dans le coin), puis la case du portrait, puis le nom
+   (2 lignes au plus, 12 px, 4 px de marge), puis les étoiles. */
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card:not(.locked) { padding: 22px 3px 4px; gap: 2px; }
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card:not(.locked) > .dc-lv { left: 4px; top: 4px; line-height: 15px; z-index: 2; }
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card:not(.locked) > .dc-in { top: -13px; line-height: 16px; z-index: 2; }
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card > .dc-bang { z-index: 2; }
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card:not(.locked) > .dc-pic { flex: 1 1 0; min-height: 36px; margin: 0; z-index: 0; border-radius: 9px; background: rgba(0, 0, 0, .24); }
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card:not(.locked) > .dc-name { flex: none; display: flex; align-items: center; justify-content: center; position: static; margin: 0; box-sizing: border-box; padding: 0 4px;
+  min-height: 26px; width: 100%; font: 800 12px/13px system-ui, sans-serif; letter-spacing: -.2px; text-shadow: none; white-space: normal; text-wrap: balance; hyphens: manual; }
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card:not(.locked) > .dc-name.long { letter-spacing: -.3px; font-weight: 800; }
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card:not(.locked) > .dc-stars { flex: none; }
+/* dessin entier dans sa case, avec une marge de 3 px : rien n'est coupé net par le cadre */
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card > .dc-pic > img.hd-card { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px);
+  max-width: none; max-height: none; object-fit: contain; object-position: 50% 50%; image-rendering: pixelated; }
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-grid > .dc-card > .dc-pic > img.hd-card.bust { object-position: 50% 100%; }
+/* Deux rangées dans la hauteur de la grille (le pourcentage se compte hors remplissage). */
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:not(:has(> :nth-child(15 of .dc-card))) { grid-auto-rows: minmax(108px, calc((100% - 8px) / 2)); }
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:has(> .dc-locks):not(:has(> :nth-child(15 of .dc-card))) { grid-template-rows: repeat(2, minmax(104px, calc((100% - 62px) / 2))) 46px; }
+/* Écran haut : le bandeau « Ton équipe » rend de la hauteur à la grille pour que les portraits restent grands. */
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid { padding-top: 10px; padding-bottom: 4px; }
+@media (min-height: 801px) { #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-team { height: clamp(90px, 8.5vh, 130px); } }
+/* Écran bas (1366 x 768) : le bloc « Conseils » (une ligne repliée) laisse sa place à la grille, les boutons d'équipes enregistrées et les espaces
+   se resserrent : les dessins des cartes font au moins 52 px (36 px avant). La bannière « Ton équipe » garde 68 px, personnages lisibles. */
+@media (max-height: 800px) {
+  #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-tips { display: none; }
+  #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-team { height: 68px; }
+  #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main { gap: 4px; }
+  #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-presets button.m-btn { height: 34px; min-height: 34px; }
+  #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid { padding-top: 8px; padding-bottom: 2px; }
+}
+/* Buste : le bas du dessin s'efface au lieu d'être coupé net. Familier : entier, rien à effacer. */
+/* Les côtés aussi : une arme qui dépasse du portrait s'estompe au lieu d'être coupée net. */
+#app#app#app#app#app#app#app img.hd-card.bust { -webkit-mask-image: linear-gradient(#000 80%, transparent 100%), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(#000 80%, transparent 100%), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+
+/* v10.41 : écran bas (PC 1366 x 768) : la fiche tenait 16 px de trop et rognait « Objets portés » / « Histoire » ; elle se resserre
+   (l'illustration, qui prend le reste, rétrécit d'abord). */
+@media (max-height: 800px) {
+  #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-sheet { gap: 5px; padding: 8px 10px; }
+  #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-sheet > .dc-art { flex: 1 1 120px; min-height: 40px; }
+}
+/* Grille qui défile (fenêtre étroite à 3 rangées, ou plus de 14 cartes) : fondu bas de 56 px comme v1034-listes, jamais une rangée coupée à plat. */
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:has(> :nth-child(15 of .dc-card)) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; animation-name: v1034-ft, v1034-fb; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both;
+  animation-timeline: scroll(self), scroll(self); animation-range: 0 min(48px, 50%), max(calc(100% - 48px), 50%) 100%; }
+@container mframe (max-width: 779px) { #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:has(> :nth-child(9 of .dc-card)) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; animation-name: v1034-ft, v1034-fb; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both;
+  animation-timeline: scroll(self), scroll(self); animation-range: 0 min(48px, 50%), max(calc(100% - 48px), 50%) 100%; } }
+/* Fenêtre étroite (4 colonnes, la grille défile avec fondu) : cartes plus hautes, dessins lisibles. */
+@container mframe (max-width: 779px) { #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-main > .dc-grid:not(:has(> :nth-child(15 of .dc-card))) { grid-template-rows: none; grid-auto-rows: 136px; } }
+
+/* Fenêtre étroite (≈ 1116 px) : le bouton doré « Équiper la meilleure équipe » se réduisait sous son texte et recouvrait « Ton équipe ».
+   Il garde la largeur de son texte (12 px au moins) et passe à la ligne s'il n'y a pas la place. */
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-team-head > .dc-team-best { min-width: max-content; }
+#app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-team-head > .dc-team-best > .m-btn-gold { white-space: nowrap; }
+@container mframe (max-width: 779px) { #app#app#app#app#app#app#app:not(.m-phone) #panel .dc-frame .dc-team-head { flex-wrap: wrap; } }
+
+/* 1116 : « Voir en action » (en haut à gauche de l'illustration) était recouvert par la chevelure du sprite : le sprite commence sous le lien. */
+@container mframe (max-width: 779px) { #app#app#app#app#app#app#app:not(.m-phone) .dc-frame .dc-sheet .dc-art-in { padding-top: 44px; } }
+
+/* Téléphone (v10.41) : aucun badge sur le dessin. « Niv. » à gauche et « ! » à droite dans une bande au-dessus du dessin ; « Équipe » / « En route »
+   à cheval sur le bord haut de la carte, au centre. Le dessin commence sous la bande. */
+#app#app#app#app#app#app#app.m-phone .mt-comp .mt-ucard:not(.mt-grid-todo .mt-ucard) { padding-top: 27px; }
+#app#app#app#app#app#app#app.m-phone .mt-comp .mt-ucard:not(.mt-grid-todo .mt-ucard) > .mt-lvl { top: 6px; left: 4px; z-index: 3; font-size: 12px; line-height: 15px; }
+#app#app#app#app#app#app#app.m-phone .mt-comp .mt-ucard:not(.mt-grid-todo .mt-ucard) > .mt-bang { top: 4px; right: 4px; z-index: 3; }
+#app#app#app#app#app#app#app.m-phone .mt-comp .mt-ucard:not(.mt-grid-todo .mt-ucard) > .mt-in { top: -9px; left: 50%; right: auto; transform: translateX(-50%); z-index: 3; white-space: nowrap; font-size: 12px; line-height: 15px; }
+/* Les coins ornés et le filet fin du cadre défilent avec la liste (position absolue dans le cadre qui défile) et traversaient les noms : le liseré doré du panneau suffit. */
+#app#app#app#app#app#app#app.m-phone .mt-frame.mt-comp::before, #app#app#app#app#app#app#app.m-phone .mt-frame.mt-comp::after { display: none; }
+/* Téléphone : en défilant, la bande « Ton équipe » sortait par le haut avec les têtes coupées net ; elle s'estompe avant de quitter le cadre. */
+@keyframes v1041-team-out { from { opacity: 1; } to { opacity: 0; } }
+#app#app#app#app#app#app#app.m-phone .mt-frame.mt-comp .mt-team { animation: v1041-team-out linear both; animation-timeline: view(block); animation-range: exit 0% exit 55%; }

@@ -1,0 +1,735 @@
+/* v10.14 : Fêtes du mois (ui/panels/event.js festPage). Reprend le kit (m-card, ev-poster, ev-mission, ev-shop-grid) ;
+   seuls les éléments propres aux fêtes sont ici : héros/familier à gagner sur l'affiche, bandeau d'échange, jalons. */
+#app .cb-frame.fest-page .fest-poster { height: auto; min-height: 160px; background-size: cover; background-position: center; }
+#app .cb-frame.fest-page .fest-poster .ev-wallet { white-space: nowrap; }
+.fest-page .fest-kicker { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--m-gold, #f2c060); }
+.fest-page .fest-timer { font-weight: 700; }
+.fest-page .fest-prize { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 4px; text-align: center; }
+.fest-page .fest-prize small { flex-basis: 100%; font-size: 12px; color: #fff3c8; text-shadow: 0 1px 2px #000; }
+.fest-page .fest-unit-art { max-height: 110px; max-width: 100%; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
+.fest-page .fest-prize.two .fest-unit-art { max-height: 92px; max-width: 48%; }
+.fest-page .fest-unit-art.pet { max-height: 64px; }
+.fest-page .fest-unit-art.mini { max-height: 32px; max-width: 40px; }
+.fest-page .fest-pause { border-color: #7fd4ff; display: flex; flex-direction: column; gap: 4px; }
+.fest-page .fest-steps { display: flex; gap: 6px; overflow-x: auto; padding: 8px; scroll-snap-type: x proximity; }
+.fest-page .fest-step { position: relative; flex: 0 0 auto; min-width: 64px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px;
+  border-radius: 10px; border: 2px solid rgba(255,255,255,.12); background: rgba(0,0,0,.25); color: inherit; scroll-snap-align: center; }
+.fest-page .fest-step.ready { border-color: var(--m-gold, #f2c060); box-shadow: 0 0 10px rgba(242,192,96,.55); cursor: pointer; }
+.fest-page .fest-step.claimed { opacity: .55; }
+.fest-page .fest-step-gift { display: flex; align-items: center; gap: 2px; min-height: 34px; }
+.fest-page .fest-ok { position: absolute; top: 2px; right: 4px; color: #7fe0a0; font-style: normal; font-weight: 700; }
+.fest-page .fest-item b { font-size: 12px; }
+
+/* Onglet Événement : porte d'entrée (tuiles illustrées vers l'écran de la fête). */
+.fest-page .fest-doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-top: 8px; }
+.fest-page .fest-door { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; color: inherit; cursor: pointer; text-align: center; }
+.fest-page .fest-door img { width: 64px; height: 64px; object-fit: contain; image-rendering: pixelated; }
+.fest-page .fest-door b { font-size: 14px; }
+.fest-page .fest-door small { font-size: 12px; color: #9fb0d8; }
+
+/* ÉCRAN DE LA FÊTE (ui/fest-hub.js) : plein cadre dans #app, sous les fenêtres (#modal, z 10). */
+#app .fest-hub { position: absolute; inset: 0; z-index: 9; display: flex; flex-direction: column; color: #eef2ff; background: #0b1124; overflow: hidden; }
+#app .fest-hub .fh-bg { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: .55; filter: saturate(1.1); }
+#app .fest-hub .fh-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,17,36,.55), rgba(11,17,36,.88) 45%, #0b1124); }
+#app .fest-hub > * { position: relative; }
+#app .fest-hub .fh-top { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 2px solid var(--fh-accent, #c9a14a); background: linear-gradient(180deg, rgba(18,26,51,.95), rgba(11,17,36,.85)); }
+#app .fest-hub .fh-head { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+#app .fest-hub .fh-head small { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #f3d27a; }
+#app .fest-hub .fh-head b { font-size: 20px; line-height: 1.15; text-shadow: 0 2px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app .fest-hub .fh-timer { padding: 4px 10px; border: 1.5px solid var(--fh-accent, #c9a14a); border-radius: 999px; background: rgba(0,0,0,.35); font-weight: 700; white-space: nowrap; }
+#app .fest-hub .fh-wallet { display: flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.45); white-space: nowrap; }
+#app .fest-hub .fh-wallet b { font-size: 16px; }
+#app .fest-hub .fh-wallet small { font-size: 12px; color: #9fb0d8; }
+#app .fest-hub .lt-cur { width: 22px; height: 22px; image-rendering: pixelated; }
+#app .fest-hub .fh-close { width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid var(--fh-accent, #c9a14a); background: #18223f; color: #fff; font-size: 18px; cursor: pointer; flex: 0 0 auto; }
+#app .fest-hub .fh-pause { margin: 8px 14px 0; padding: 8px 12px; border: 1.5px solid #7fd4ff; border-radius: 10px; background: rgba(10,30,50,.8); font-size: 13px; }
+#app .fest-hub .fh-main { flex: 1; overflow-y: auto; padding: 12px 14px 16px; overscroll-behavior: contain; }
+#app .fest-hub .fh-nav { display: flex; gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); border-top: 2px solid var(--fh-accent, #c9a14a); background: linear-gradient(0deg, #0b1124, rgba(18,26,51,.95)); }
+#app .fest-hub .fh-tab { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; min-height: 76px; border-radius: 12px;
+  border: 1.5px solid #2c3a66; background: #18223f; color: #9fb0d8; cursor: pointer; }
+#app .fest-hub .fh-tab.on { border-color: var(--fh-accent, #f3d27a); color: #fff; background: linear-gradient(180deg, #2a2f52, #18223f); box-shadow: 0 0 12px color-mix(in srgb, var(--fh-accent, #f3d27a) 45%, transparent); }
+#app .fest-hub .fh-tab b { font-size: 13px; }
+#app .fest-hub .fh-tab-art { width: 48px; height: 48px; display: grid; place-items: center; }
+#app .fest-hub .fh-tab-art img { max-width: 48px; max-height: 48px; image-rendering: pixelated; }
+#app .fest-hub .fh-badge { position: absolute; top: 4px; right: 8px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #e2453c; color: #fff; font-size: 12px; font-style: normal; font-weight: 700; display: grid; place-items: center; }
+#app .fest-hub .fh-h { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-size: 16px; color: #f3d27a; }
+#app .fest-hub .fh-h img { width: 22px; height: 22px; }
+#app .fest-hub .fh-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 8px 0; border: 1.5px solid #2c3a66; border-radius: 12px; background: rgba(24,34,63,.92); }
+#app .fest-hub .fh-card > span:first-child { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 2px; }
+#app .fest-hub .fh-card small, #app .fest-hub .fh-help { color: #9fb0d8; font-size: 12px; }
+#app .fest-hub .fh-help { display: block; margin-top: 6px; }
+#app .fest-hub .fh-lock { justify-content: center; color: #9fb0d8; }
+#app .fest-hub .fh-wide { width: 100%; margin-top: 8px; }
+#app .fest-hub .m-btn, #app .fest-hub .m-btn-gold { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+#app .fest-hub .m-btn img, #app .fest-hub .m-btn-gold img { width: 22px; height: 22px; }
+#app .fest-hub .fh-sprite { width: 40px; height: 40px; image-rendering: pixelated; }
+#app .fest-hub .fest-unit-art { max-height: 120px; max-width: 100%; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 3px 8px rgba(0,0,0,.6)); }
+#app .fest-hub .fest-unit-art.big { max-height: 180px; }
+#app .fest-hub .fest-unit-art.mini { max-height: 30px; max-width: 36px; }
+#app .fest-hub .fest-unit-art.pet.big { max-height: 120px; }
+#app .fest-hub .shop-give img, #app .fest-hub .wallet-ico { width: 20px; height: 20px; }
+
+/* Aventure */
+#app .fest-hub .fh-adv { display: grid; grid-template-columns: minmax(220px, 32%) 1fr; gap: 14px; align-items: start; }
+#app .fest-hub .fh-herocol { display: flex; flex-direction: column; gap: 6px; }
+#app .fest-hub .fh-hero-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px; border: 2px solid var(--fh-accent, #c9a14a); border-radius: 14px;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--fh-accent, #f3d27a) 32%, transparent), rgba(24,34,63,.95) 65%); text-align: center; }
+#app .fest-hub .fh-hero-card small { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #f3d27a; }
+#app .fest-hub .fh-hero-card > b { font-size: 18px; }
+#app .fest-hub .fh-bonus { font-size: 12px; color: #9fb0d8; }
+#app .fest-hub .fh-bonus.on { color: #5be37d; font-weight: 700; }
+#app .fest-hub .fest-steps { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border: 1.5px solid #2c3a66; border-radius: 12px; background: rgba(24,34,63,.9); }
+#app .fest-hub .fest-step { position: relative; flex: 1 0 52px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 10px;
+  border: 2px solid rgba(255,255,255,.12); background: rgba(0,0,0,.25); color: inherit; }
+#app .fest-hub .fest-step.ready { border-color: #f3d27a; box-shadow: 0 0 10px rgba(242,192,96,.55); cursor: pointer; }
+#app .fest-hub .fest-step.claimed { opacity: .55; }
+#app .fest-hub .fest-step-gift { display: flex; align-items: center; gap: 2px; min-height: 30px; flex-wrap: wrap; justify-content: center; }
+#app .fest-hub .fest-ok { position: absolute; top: 2px; right: 4px; color: #5be37d; font-style: normal; font-weight: 700; }
+#app .fest-hub .fh-map { display: flex; flex-direction: column; gap: 8px; }
+#app .fest-hub .fh-region { position: relative; height: 150px; border: 2px solid var(--fh-accent, #c9a14a); border-radius: 14px; overflow: hidden; background-size: cover; background-position: center; image-rendering: pixelated; }
+#app .fest-hub .fh-region.cleared { border-color: #5be37d; }
+#app .fest-hub .fh-region-name { position: absolute; left: 10px; top: 8px; z-index: 2; padding: 2px 10px; border-radius: 999px; background: rgba(11,17,36,.8); font-weight: 700; font-size: 13px; }
+#app .fest-hub .fh-region-done { position: absolute; right: 10px; top: 8px; z-index: 2; padding: 2px 10px; border-radius: 999px; background: rgba(20,60,30,.85); color: #5be37d; font-size: 12px; font-weight: 700; }
+#app .fest-hub .fh-road { position: absolute; inset: 0; width: 100%; height: 100%; }
+#app .fest-hub .fh-road path { fill: none; stroke: #f3d27a; stroke-width: 1.4; stroke-dasharray: 2.5 2; vector-effect: non-scaling-stroke; stroke-width: 4px; opacity: .85; }
+#app .fest-hub .fh-node { position: absolute; z-index: 1; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  border: 2px solid #2c3a66; background: #18223f; font-size: 13px; }
+#app .fest-hub .fh-node img { width: 22px; height: 22px; }
+#app .fest-hub .fh-node.done { border-color: #5be37d; background: #1d3a2a; }
+#app .fest-hub .fh-node.next { border-color: var(--fh-accent, #f3d27a); background: #3a2f12; box-shadow: 0 0 0 4px color-mix(in srgb, var(--fh-accent, #f3d27a) 30%, transparent), 0 0 14px var(--fh-accent, #f3d27a); }
+#app .fest-hub .fh-node.off { opacity: .8; }
+#app .fest-hub .fh-hero { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); animation: fh-bob 1.2s ease-in-out infinite; }
+@keyframes fh-bob { 50% { transform: translate(-50%, -4px); } }
+#app .fest-hub .fh-fight { flex-wrap: wrap; }
+
+/* World Boss */
+#app .fest-hub .fh-boss { display: grid; grid-template-columns: minmax(220px, 45%) 1fr; gap: 12px; align-items: center; min-height: 100%; padding: 12px; border: 2px solid var(--fh-accent, #c9a14a); border-radius: 16px;
+  background-size: cover; background-position: center bottom; image-rendering: pixelated; }
+#app .fest-hub .fh-boss-stage { display: grid; place-items: end center; min-height: 260px; }
+#app .fest-hub .fh-boss-art { display: block; aspect-ratio: 1; background-repeat: no-repeat; background-size: 900% 100%; image-rendering: pixelated; animation: fh-idle 1.15s steps(8) infinite; }
+#app .fest-hub .fh-boss-art.big { width: min(100%, 320px); filter: drop-shadow(0 6px 18px rgba(0,0,0,.7)); }
+#app .fest-hub .fh-boss-art.mini { width: 56px; animation: none; }
+@keyframes fh-idle { to { background-position: 100% 0; } }
+/* v10.15 : planche de N images exactement (nouveaux géants) : on va jusqu'à la dernière image. */
+@keyframes fh-idle-n { to { background-position: calc(100% * var(--fh-n) / (var(--fh-n) - 1)) 0; } }
+#app .fest-hub .fh-boss-info { display: flex; flex-direction: column; gap: 8px; }
+#app .fest-hub .fh-boss-info > small { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #f3d27a; }
+#app .fest-hub .fh-boss-name { font-size: 26px; line-height: 1.1; text-shadow: 0 3px 0 #000; }
+#app .fest-hub .fh-phases { display: flex; flex-wrap: wrap; gap: 6px; }
+#app .fest-hub .fh-phase { padding: 3px 8px; border-radius: 8px; background: rgba(120,20,20,.6); font-size: 12px; }
+#app .fest-hub .fh-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#app .fest-hub .fh-stats span { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 10px; background: rgba(11,17,36,.8); border: 1.5px solid #2c3a66; }
+#app .fest-hub .fh-stats img { width: 24px; height: 24px; }
+#app .fest-hub .fh-stats small { font-size: 12px; color: #9fb0d8; }
+#app .fest-hub .fh-stats b { font-size: 16px; }
+#app .fest-hub .fh-tiers { display: flex; gap: 6px; }
+#app .fest-hub .fh-tier { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 10px; border: 1.5px solid #2c3a66; background: rgba(11,17,36,.8); }
+#app .fest-hub .fh-tier.on { border-color: #f3d27a; background: rgba(80,60,10,.8); }
+#app .fest-hub .fh-tier small { color: #f3d27a; font-size: 12px; }
+#app .fest-hub .fh-attack { width: 100%; min-height: 54px; font-size: 18px; }
+
+/* Brèche */
+#app .fest-hub .fh-rift-head { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 2px solid #b48cff; border-radius: 14px; background: linear-gradient(90deg, rgba(60,30,110,.85), rgba(24,34,63,.92)); }
+#app .fest-hub .fh-rift-art { width: 72px; height: 72px; image-rendering: pixelated; }
+#app .fest-hub .fh-rift-head > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+#app .fest-hub .fh-rift-head small { color: #cdbfff; font-size: 12px; }
+#app .fest-hub .fh-stock { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+#app .fest-hub .fh-pips { display: flex; gap: 4px; }
+#app .fest-hub .fh-pip { width: 12px; height: 18px; border-radius: 4px; border: 1.5px solid #b48cff; background: rgba(0,0,0,.4); }
+#app .fest-hub .fh-pip.on { background: linear-gradient(180deg, #e0c8ff, #9b62ff); box-shadow: 0 0 6px #b48cff; }
+#app .fest-hub .fh-floors { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 10px 0; }
+#app .fest-hub .fh-floor { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 8px; border: 1.5px solid #2c3a66; background: rgba(11,17,36,.85); }
+#app .fest-hub .fh-floor.done, #app .fest-hub .fh-floor.best { border-color: #5be37d; }
+#app .fest-hub .fh-floor.next { border-color: #b48cff; box-shadow: 0 0 10px rgba(180,140,255,.7); }
+#app .fest-hub .fh-first { display: flex; transform: scale(.85); }
+#app .fest-hub .fh-first.got { opacity: .45; }
+#app .fest-hub .fh-hearts { color: #ff6b8a; font-size: 20px; letter-spacing: 2px; text-shadow: 0 1px 0 #000; }
+#app .fest-hub .fh-bless-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0; }
+#app .fest-hub .fh-bless { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 10px; border-radius: 14px; border: 2px solid #b48cff; color: #fff; cursor: pointer;
+  background: radial-gradient(circle at 50% 30%, rgba(180,140,255,.35), rgba(24,34,63,.95) 70%); text-align: center; }
+#app .fest-hub .fh-bless:hover { box-shadow: 0 0 16px rgba(180,140,255,.8); transform: translateY(-2px); }
+#app .fest-hub .fh-bless .fh-bless-ico { width: 56px; height: 56px; }
+#app .fest-hub .fh-bless b { font-size: 16px; }
+#app .fest-hub .fh-bless small { font-size: 13px; color: #e0d8ff; }
+#app .fest-hub .fh-bless-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+#app .fest-hub .fh-bless-mini { display: grid; grid-template-columns: 28px 1fr; grid-template-rows: auto auto; column-gap: 6px; align-items: center; padding: 6px 8px; border-radius: 10px; background: rgba(24,34,63,.85); border: 1.5px solid #2c3a66; }
+#app .fest-hub .fh-bless-mini img { grid-row: 1 / 3; width: 28px; height: 28px; }
+#app .fest-hub .fh-bless-mini small { font-size: 12px; color: #9fb0d8; }
+#app .fest-hub .fh-owned { display: flex; flex-wrap: wrap; gap: 6px; }
+#app .fest-hub .fh-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; background: rgba(60,30,110,.8); font-size: 12px; }
+#app .fest-hub .fh-chip img { width: 18px; height: 18px; }
+#app .fest-hub .fh-rift-fight { flex-wrap: wrap; }
+
+/* Missions, Boutique, Sentier */
+#app .fest-hub .fh-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#app .fest-hub .ev-h { display: block; margin: 6px 0; color: #f3d27a; font-size: 16px; }
+#app .fest-hub .ev-mission { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 8px; border: 1.5px solid #2c3a66; border-radius: 12px; background: rgba(24,34,63,.92); }
+#app .fest-hub .ev-mission-body { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+#app .fest-hub .ev-shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+#app .fest-hub .ev-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; border: 1.5px solid #2c3a66; border-radius: 12px; background: rgba(24,34,63,.92); text-align: center; }
+#app .fest-hub .fh-gifts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#app .fest-hub .fh-gift { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px; border: 2px solid var(--fh-accent, #c9a14a); border-radius: 14px; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--fh-accent, #f3d27a) 28%, transparent), rgba(24,34,63,.95) 65%); text-align: center; }
+#app .fest-hub .fh-gift small { color: #9fb0d8; font-size: 12px; }
+#app .fest-hub .fh-path { position: relative; height: 230px; border: 2px solid var(--fh-accent, #c9a14a); border-radius: 14px; background-size: cover; background-position: center; overflow: hidden; }
+#app .fest-hub .fh-pnode { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 0; border: 0; background: none; color: #fff; }
+#app .fest-hub .fh-pnode > img { width: 40px; height: 40px; image-rendering: pixelated; }
+#app .fest-hub .fh-pnode.ready > img { filter: drop-shadow(0 0 8px #f3d27a); }
+#app .fest-hub .fh-pnode.ready { cursor: pointer; }
+#app .fest-hub .fh-pnode.claimed { opacity: .55; }
+#app .fest-hub .fh-pnode.prize > img { width: 48px; height: 48px; }
+#app .fest-hub .fh-pgift { display: flex; gap: 2px; align-items: center; }
+#app .fest-hub .fh-pnode small { font-size: 12px; text-shadow: 0 1px 0 #000; }
+#app .fest-hub .fh-pnode .fh-hero { bottom: 46px; }
+
+/* Téléphone et fenêtres étroites : une colonne. */
+@media (max-width: 720px) {
+  #app .fest-hub .fh-top { flex-wrap: wrap; gap: 6px; padding: 8px 10px; }
+  #app .fest-hub .fh-head { flex-basis: calc(100% - 50px); }
+  #app .fest-hub .fh-head b { font-size: 17px; }
+  #app .fest-hub .fh-adv, #app .fest-hub .fh-boss, #app .fest-hub .fh-cols, #app .fest-hub .fh-gifts { grid-template-columns: 1fr; }
+  #app .fest-hub .fh-boss-stage { min-height: 200px; }
+  #app .fest-hub .fh-boss-art.big { width: min(100%, 240px); }
+  #app .fest-hub .fh-hero-card { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  #app .fest-hub .fest-unit-art.big { max-height: 120px; }
+  #app .fest-hub .fh-region { height: 130px; }
+  #app .fest-hub .fh-node { width: 28px; height: 28px; font-size: 11px; }
+  #app .fest-hub .fh-tab { min-height: 64px; }
+  #app .fest-hub .fh-tab-art, #app .fest-hub .fh-tab-art img { width: 36px; height: 36px; max-width: 36px; max-height: 36px; }
+  #app .fest-hub .fh-tab b { font-size: 11px; }
+  #app .fest-hub .fh-bless-row { grid-template-columns: 1fr; }
+  #app .fest-hub .fh-bless { flex-direction: row; text-align: left; padding: 10px; }
+  #app .fest-hub .fh-floors { grid-template-columns: repeat(5, 1fr); }
+  #app .fest-hub .fh-rift-head { flex-wrap: wrap; }
+  #app .fest-hub .fh-path { height: 200px; }
+}
+
+/* Téléphone (#app.m-phone : l'interface est mise à l'échelle, la largeur de la fenêtre ne suffit pas). */
+#app.m-phone .fest-hub .fh-top { flex-wrap: wrap; gap: 6px; padding: 8px 10px; }
+#app.m-phone .fest-hub .fh-head { flex-basis: calc(100% - 50px); }
+#app.m-phone .fest-hub .fh-head b { font-size: 17px; }
+#app.m-phone .fest-hub .fh-adv, #app.m-phone .fest-hub .fh-boss, #app.m-phone .fest-hub .fh-cols, #app.m-phone .fest-hub .fh-gifts { grid-template-columns: 1fr; }
+#app.m-phone .fest-hub .fh-boss-stage { min-height: 200px; }
+#app.m-phone .fest-hub .fh-boss-art.big { width: min(100%, 240px); }
+#app.m-phone .fest-hub .fh-hero-card { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+#app.m-phone .fest-hub .fest-unit-art.big { max-height: 120px; }
+#app.m-phone .fest-hub .fh-region { height: 130px; }
+#app.m-phone .fest-hub .fh-node { width: 28px; height: 28px; font-size: 11px; }
+#app.m-phone .fest-hub .fh-tab { min-height: 64px; }
+#app.m-phone .fest-hub .fh-tab-art, #app.m-phone .fest-hub .fh-tab-art img { width: 36px; height: 36px; max-width: 36px; max-height: 36px; }
+#app.m-phone .fest-hub .fh-tab b { font-size: 11px; }
+#app.m-phone .fest-hub .fh-bless-row { grid-template-columns: 1fr; }
+#app.m-phone .fest-hub .fh-bless { flex-direction: row; text-align: left; padding: 10px; }
+#app.m-phone .fest-hub .fh-floors { grid-template-columns: repeat(5, 1fr); }
+#app.m-phone .fest-hub .fh-rift-head { flex-wrap: wrap; }
+#app.m-phone .fest-hub .fh-path { height: 200px; }
+
+/* Boutons dans une carte : taille du contenu. */
+#app#app .fest-hub .fh-card .m-btn, #app#app .fest-hub .fh-card .m-btn-gold { width: auto; flex: 0 0 auto; padding: 0 18px; }
+/* Boutique illustrée. */
+#app .fest-hub .fh-shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+#app .fest-hub .fh-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; border: 1.5px solid #2c3a66; border-radius: 14px;
+  background: radial-gradient(circle at 50% 30%, rgba(243,210,122,.18), rgba(24,34,63,.95) 70%); text-align: center; }
+#app .fest-hub .fh-item.sold { opacity: .5; }
+#app .fest-hub .fh-item-art { height: 72px; display: grid; place-items: center; }
+#app .fest-hub .fh-item-art img { max-width: 72px; max-height: 72px; width: auto; height: 64px; object-fit: contain; image-rendering: pixelated; }
+#app .fest-hub .fh-item-art .fest-unit-art.shop { height: 72px; max-height: 72px; }
+#app .fest-hub .fh-item b { font-size: 13px; }
+#app .fest-hub .fh-qty { font-size: 16px; font-weight: 800; color: #f3d27a; }
+#app .fest-hub .fh-item small { color: #9fb0d8; font-size: 12px; }
+#app .fest-hub .fh-item .m-btn { width: 100%; }
+@media (max-width: 720px) { #app .fest-hub .fh-shop { grid-template-columns: repeat(2, 1fr); } }
+#app.m-phone .fest-hub .fh-shop { grid-template-columns: repeat(2, 1fr); }
+
+/* Missions illustrées. */
+#app .fest-hub .fh-mission { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 8px; border: 1.5px solid #2c3a66; border-radius: 12px; background: rgba(24,34,63,.92); }
+#app .fest-hub .fh-mission.ready { border-color: #f3d27a; box-shadow: 0 0 10px rgba(243,210,122,.3); }
+#app .fest-hub .fh-mission.done { opacity: .6; }
+#app .fest-hub .fh-mission-art { flex: 0 0 52px; height: 52px; display: grid; place-items: center; }
+#app .fest-hub .fh-mission-art img { max-width: 52px; max-height: 52px; image-rendering: pixelated; }
+#app .fest-hub .fh-mission-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+#app .fest-hub .fh-mission-body > b { font-size: 14px; }
+#app .fest-hub .fh-bar { position: relative; display: block; height: 16px; border-radius: 8px; background: #0b1124; border: 1px solid #2c3a66; overflow: hidden; }
+#app .fest-hub .fh-bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #c9a14a, #f3d27a); }
+#app .fest-hub .fh-bar small { position: relative; display: block; text-align: center; font-size: 12px; line-height: 14px; color: #fff; text-shadow: 0 1px 0 #000; }
+#app .fest-hub .fh-mission-gift { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+#app#app .fest-hub .fh-mission .m-btn, #app#app .fest-hub .fh-mission .m-btn-gold { width: auto; flex: 0 0 auto; padding: 0 14px; height: 44px; min-height: 44px; font-size: 15px; }
+#app .fest-hub .fh-stamp { flex: 0 0 auto; padding: 4px 8px; border: 2px solid #5be37d; border-radius: 8px; color: #5be37d; font-weight: 800; font-size: 12px; transform: rotate(-6deg); }
+/* Téléphone : la Carte d'abord, le héros et les jalons dessous. */
+#app.m-phone .fest-hub .fh-mapcol { order: -1; }
+@media (max-width: 720px) { #app .fest-hub .fh-mapcol { order: -1; } }
+
+/* =====================================================================================================================
+   v10.14.1 · Brèche, Missions, Boutique, Sentier, onglet Événement (ui/fest-tabs.js, panels/event.js festPage)
+   Couleur d'accent de la fête : var(--fh-accent) (repli : or clair). L'or du kit reste aux boutons dorés.
+   ===================================================================================================================== */
+/* ---- Brèche ---- */
+#app .fest-hub .fh-rift { align-content: start; position: relative; display: grid; grid-template-columns: 230px 1fr; gap: 14px; min-height: 100%; padding: 12px; border: 2px solid #b48cff; border-radius: 16px;
+  background: radial-gradient(circle at 30% 10%, #3a2275, #140e2a 70%) center / cover; image-rendering: pixelated; overflow: hidden; }
+#app .fest-hub .fh-rift::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,17,36,.25), rgba(11,17,36,.7)); pointer-events: none; }
+#app .fest-hub .fh-rift > * { position: relative; }
+#app .fest-hub .fh-rcol { display: flex; flex-direction: column; gap: 10px; }
+#app .fest-hub .fh-stones { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column-reverse; gap: 10px; }
+#app .fest-hub .fh-stone { display: flex; align-items: center; gap: 8px; min-height: 44px; animation: fh-float 3.6s ease-in-out infinite; }
+#app .fest-hub .fh-stone:nth-child(odd) { margin-left: 18px; }
+@keyframes fh-float { 50% { transform: translateY(-4px); } }
+#app .fest-hub .fh-stone-rock { flex: 0 0 auto; width: 56px; height: 42px; display: grid; place-items: center; border-radius: 46% 54% 50% 50% / 62% 56% 44% 40%; border: 2px solid #5a4a96;
+  background: linear-gradient(180deg, #6d5fa8, #3a3166); box-shadow: 0 6px 0 rgba(0,0,0,.35); }
+#app .fest-hub .fh-stone-rock b { font-size: 16px; color: #eef2ff; text-shadow: 0 1px 0 #000; }
+#app .fest-hub .fh-stone.off { opacity: .75; }
+#app .fest-hub .fh-stone.done .fh-stone-rock, #app .fest-hub .fh-stone.best .fh-stone-rock { border-color: #5be37d; background: linear-gradient(180deg, #4d8a6b, #28514a); }
+#app .fest-hub .fh-stone.next .fh-stone-rock { border-color: var(--fh-accent, #f3d27a); background: linear-gradient(180deg, #8a6fe0, #4b3a9a); box-shadow: 0 0 0 4px rgba(180,140,255,.3), 0 0 18px var(--fh-accent, #f3d27a); }
+#app .fest-hub .fh-stone-first { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; border-radius: 999px; background: rgba(11,17,36,.8); border: 1.5px solid #b48cff; font-size: 12px; }
+#app .fest-hub .fh-stone-first.got { opacity: .55; }
+#app .fest-hub .fh-stone-first i { color: #5be37d; font-style: normal; font-weight: 700; }
+#app .fest-hub .fh-stone-chest { width: 28px; height: 28px; }
+#app .fest-hub .fh-stone-gift { display: inline-flex; align-items: center; gap: 2px; }
+#app .fest-hub .fh-rmain { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+#app .fest-hub .fh-rift-head { flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; padding: 10px 12px; border: 2px solid #b48cff; border-radius: 14px; background: rgba(40,22,80,.85); }
+#app .fest-hub .fh-rift-head > .fh-h { margin: 0; flex: 1 1 auto; }
+#app .fest-hub .fh-rift-head > small { flex-basis: 100%; order: 3; }
+#app .fest-hub .fh-stock { flex-direction: row; align-items: center; gap: 10px; flex-wrap: wrap; }
+#app .fest-hub .fh-crystals { display: inline-flex; gap: 4px; filter: drop-shadow(0 0 4px rgba(180,140,255,.8)); }
+#app .fest-hub .fh-crystal { width: 18px; height: 28px; clip-path: polygon(50% 0, 100% 30%, 80% 100%, 20% 100%, 0 30%); background: #2a2350; }
+#app .fest-hub .fh-crystal.on { background: linear-gradient(135deg, #f1e4ff, #9b62ff 60%, #6a3bd0); }
+#app .fest-hub .fh-rift-start { flex-wrap: wrap; border-color: #b48cff; }
+#app .fest-hub .fh-rift-door { width: 56px; height: 56px; }
+#app .fest-hub .fh-rift-start > span:nth-child(2) { display: flex; flex-direction: column; flex: 1 1 180px; min-width: 0; gap: 4px; }
+#app .fest-hub .fh-hearts { display: inline-flex; gap: 3px; align-items: center; letter-spacing: 0; }
+#app .fest-hub .fh-heart { width: 24px; height: 24px; image-rendering: pixelated; }
+#app .fest-hub .fh-heart.off { filter: grayscale(1) brightness(.6); opacity: .6; }
+#app .fest-hub .fh-offer-h { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
+#app .fest-hub .fh-offer-h .fh-h { margin: 0; }
+#app .fest-hub .fh-bless-row { gap: 12px; margin: 0; }
+#app .fest-hub .fh-bless { padding: 16px 10px; backface-visibility: hidden; }
+#app .fest-hub .fh-bless > span { display: flex; flex-direction: column; gap: 4px; }
+#app .fest-hub .fh-bless .fh-bless-ico { width: 96px; height: 96px; image-rendering: pixelated; filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
+#app .fest-hub .fh-flip { animation: fh-flip .22s ease-out both; }
+@keyframes fh-flip { from { transform: perspective(600px) rotateY(90deg) scale(.9); opacity: 0; } to { transform: perspective(600px) rotateY(0) scale(1); opacity: 1; } }
+#app .fest-hub .fh-bless-list { gap: 8px; }
+#app .fest-hub .fh-bless-mini { grid-template-columns: 32px 1fr; background: rgba(24,34,63,.9); }
+#app .fest-hub .fh-bless-mini img { width: 32px; height: 32px; }
+#app .fest-hub .fh-bless-mini small { font-size: 12px; }
+#app .fest-hub .fh-rift-fight { flex-wrap: wrap; border-color: #b48cff; }
+#app .fest-hub .fh-rf-info { gap: 6px; }
+#app .fest-hub .fh-rf-info > small:last-child { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+#app .fest-hub .fh-bigchips { display: flex; flex-wrap: wrap; gap: 8px; }
+#app .fest-hub .fh-bigchip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #b48cff; background: rgba(60,30,110,.85); }
+#app .fest-hub .fh-bigchip b { font-size: 17px; }
+#app .fest-hub .fh-bigchip img { width: 24px; height: 24px; }
+#app .fest-hub .fh-owned { flex-direction: column; align-items: flex-start; }
+#app .fest-hub .fh-chip { min-height: 28px; }
+#app .fest-hub .fh-chip img { width: 22px; height: 22px; }
+.fh-ask p, .fh-end small { color: #9fb0d8; }
+.fh-end-floor { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 8px 0; }
+.fh-end-floor > b { font-size: 32px; color: #f3d27a; }
+.fh-end-coins { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 6px 0; }
+.fh-end-coins .lt-cur { width: 28px; height: 28px; }
+.fh-end-coins b { font-size: 22px; }
+/* ---- Missions ---- */
+#app .fest-hub .fh-banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; margin-bottom: 10px; border: 1.5px solid #2c3a66; border-radius: 12px; background: rgba(24,34,63,.92); font-size: 13px; }
+#app .fest-hub .fh-banner > span { flex: 1 1 200px; min-width: 0; }
+#app .fest-hub .fh-banner > img { width: 22px; height: 22px; }
+#app .fest-hub .fh-banner.last { border-color: var(--fh-accent, #f3d27a); }
+#app#app .fest-hub .fh-banner .m-btn-gold { width: auto; flex: 0 0 auto; padding: 0 18px; }
+#app#app .fest-hub .fh-mission .fh-claim { border-color: var(--fh-accent, #f3d27a); }
+#app .fest-hub .fh-mission.ready { border-color: var(--fh-accent, #f3d27a); box-shadow: 0 0 10px rgba(255,255,255,.12); }
+#app .fest-hub .fh-fold { display: block; width: 100%; min-height: 44px; margin: 2px 0 8px; border: 1.5px dashed #2c3a66; border-radius: 10px; background: rgba(11,17,36,.6); color: #9fb0d8; font-size: 14px; cursor: pointer; }
+/* ---- Boutique ---- */
+#app .fest-hub .fh-feat { display: grid; gap: 10px; margin-bottom: 12px; grid-template-columns: 1fr; }
+#app .fest-hub .fh-feat.n2 { grid-template-columns: 1fr 1fr; }
+#app .fest-hub .fh-item { position: relative; }
+#app .fest-hub .fh-item.sold { opacity: 1; }
+#app .fest-hub .fh-item.sold > :not(.fh-sold) { opacity: .4; }
+#app .fest-hub .fh-item-txt { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+#app .fest-hub .fh-item.feat { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 14px 16px; border: 2px solid var(--fh-accent, #f3d27a);
+  background: radial-gradient(circle at 15% 50%, rgba(255,255,255,.14), rgba(24,34,63,.96) 60%); box-shadow: 0 0 18px rgba(255,255,255,.08); text-align: left; }
+#app .fest-hub .fh-item.feat .fh-item-art { height: 110px; min-width: 96px; }
+#app .fest-hub .fh-item.feat .fh-item-art img { max-width: 110px; max-height: 110px; width: 96px; height: 96px; }
+#app .fest-hub .fh-item.feat .fh-item-art .fest-unit-art { height: 110px; max-height: 110px; }
+#app .fest-hub .fh-item.feat .fh-item-txt { align-items: flex-start; flex: 1 1 150px; min-width: 0; }
+#app .fest-hub .fh-item.feat b { font-size: 18px; }
+#app#app .fest-hub .fh-item.feat .m-btn-gold { width: auto; flex: 0 0 auto; min-width: 150px; padding: 0 20px; }
+#app#app .fest-hub .fh-item.feat .m-btn-gold:disabled { background: #3a3f55; border-color: #ff6b6b; color: #ff8a8a; box-shadow: none; opacity: 1; }
+#app .fest-hub .fh-item .fh-short:disabled { opacity: 1; }
+#app#app .fest-hub .fh-item .fh-short:disabled, #app#app .fest-hub .fh-item .fh-short:disabled .num { color: #ff8a8a; opacity: 1; }
+#app .fest-hub .fh-item .m-btn.fh-short, #app .fest-hub .fh-item .m-btn-gold.fh-short { color: #ff8a8a; border-color: #ff6b6b; }
+#app .fest-hub .fh-item .fh-miss { color: #ff6b6b; font-size: 12px; font-weight: 700; }
+#app .fest-hub .fh-sold { position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%) rotate(-12deg); padding: 2px 14px; border: 3px solid #ff6b6b; border-radius: 6px; background: rgba(11,17,36,.85); color: #ff6b6b; font-size: 18px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
+/* ---- Sentier ---- */
+#app .fest-hub .fh-path { height: 360px; }
+#app .fest-hub .fh-pnode { left: var(--x); top: var(--y); }
+#app .fest-hub .fh-road.p { display: none; }
+#app .fest-hub .fh-gifts .fest-unit-art.big { max-height: 150px; }
+#app .fest-hub .fh-gifts .fest-unit-art.pet.big { max-height: 110px; }
+#app .fest-hub .fh-count { padding: 2px 10px; border-radius: 999px; border: 1.5px solid #2c3a66; background: rgba(0,0,0,.4); font-weight: 700; font-size: 13px; color: #eef2ff; }
+#app .fest-hub .fh-count.full { border-color: #5be37d; color: #5be37d; }
+#app .fest-hub .fh-gift { border-color: var(--fh-accent, #c9a14a); }
+#app .fest-hub .fh-pnode.prize > img { filter: drop-shadow(0 0 10px var(--fh-accent, #f3d27a)) drop-shadow(0 0 4px var(--fh-accent, #f3d27a)); }
+#app .fest-hub .fh-pnode.ready > img { filter: drop-shadow(0 0 8px var(--fh-accent, #f3d27a)); }
+#app .fest-hub .fh-pnode .fest-unit-art.mini { max-height: 40px; max-width: 40px; }
+#app .fest-hub .fh-pnode small { font-size: 12px; padding: 0 6px; border-radius: 8px; background: rgba(11,17,36,.75); }
+/* ---- Onglet Événement : pastille sur les tuiles ---- */
+.fest-page .fest-door { position: relative; }
+.fest-page .fest-poster .ev-poster-r { background: radial-gradient(ellipse at 50% 55%, rgba(11,17,36,.82), rgba(11,17,36,.45) 60%, transparent 80%); border-radius: 14px; padding: 4px; }
+.fest-page .fest-pill { position: absolute; top: 6px; right: 8px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #e2453c; color: #fff; font-size: 12px; font-style: normal; font-weight: 700; display: grid; place-items: center; }
+html.reduce-motion #app .fest-hub .fh-stone, html.reduce-motion #app .fest-hub .fh-flip { animation: none; }
+.fh-end h2, .fh-ask h2 { text-align: center; }
+#app .fest-hub .fh-rmain { justify-content: center; }
+#app .fest-hub .fh-state { justify-content: center; }
+#app .fest-hub .fh-pnode > img { width: 44px; height: 44px; padding: 3px; border-radius: 50%; background: radial-gradient(circle, rgba(11,17,36,.92) 60%, rgba(11,17,36,.5)); }
+#app .fest-hub .fh-pnode.prize > img { width: 48px; height: 48px; }
+#app .fest-hub .fh-pgift { padding: 1px 6px; border-radius: 10px; background: rgba(11,17,36,.85); }
+#app .fest-hub .fh-pgift:empty { display: none; }
+@media (min-width: 900px) {
+  #app:not(.m-phone) .fest-hub .fh-bless { padding: 30px 16px; min-height: 300px; justify-content: center; }
+  #app:not(.m-phone) .fest-hub .fh-bless .fh-bless-ico { width: 128px; height: 128px; }
+  #app:not(.m-phone) .fest-hub .fh-bless b { font-size: 20px; }
+  #app:not(.m-phone) .fest-hub .fh-bless small { font-size: 15px; }
+  #app:not(.m-phone) .fest-hub .fh-bigchip b { font-size: 20px; }
+}
+
+/* Fenêtres étroites. */
+@media (max-width: 720px) {
+  #app#app .fest-hub .fh-rift { grid-template-columns: 1fr; padding: 10px; }
+  #app#app .fest-hub .fh-stones { flex-direction: row; flex-wrap: wrap; gap: 8px 6px; }
+  #app#app .fest-hub .fh-stone { margin-left: 0 !important; flex: 0 0 calc(20% - 5px); min-width: 0; justify-content: flex-start; gap: 2px; }
+  #app#app .fest-hub .fh-stone-rock { width: 36px; height: 34px; }
+  #app#app .fest-hub .fh-stone-first { padding: 0; border: 0; background: none; }
+  #app#app .fest-hub .fh-stone-gift { display: none; }
+  #app#app .fest-hub .fh-feat.n2 { grid-template-columns: 1fr; }
+  #app#app .fest-hub .fh-item.feat { padding: 12px; }
+  #app#app .fest-hub .fh-item.feat .fh-item-art { height: 84px; min-width: 72px; }
+  #app#app .fest-hub .fh-item.feat .fh-item-art img, #app#app .fest-hub .fh-item.feat .fh-item-art .fest-unit-art { max-height: 84px; max-width: 84px; height: 84px; }
+  #app#app .fest-hub .fh-bless { align-items: center; }
+  #app#app .fest-hub .fh-bless-list { grid-template-columns: 1fr 1fr; }
+  #app#app .fest-hub .fh-banner > span { flex: 1 1 0; }
+  #app#app .fest-hub .fh-banner .m-btn-gold { flex: 1 1 100%; }
+  #app#app .fest-hub .fh-bigchip b { font-size: 16px; }
+  #app#app .fest-hub .fh-rift-start > .m-btn-gold { flex: 1 1 100%; }
+  #app#app .fest-hub .fh-rf-info { flex: 1 1 100%; }
+  #app#app .fest-hub .fh-rift-fight .fh-hearts { flex: 1 1 100%; }
+  #app#app .fest-hub .fh-rift-fight .m-btn { flex: 1 1 35%; }
+  #app#app .fest-hub .fh-rift-fight .m-btn-gold { flex: 2 1 55%; }
+  #app#app .fest-hub .fh-path { height: 340px; }
+  #app#app .fest-hub .fh-pnode { left: var(--px); top: var(--py); }
+  #app#app .fest-hub .fh-road.d { display: none; }
+  #app#app .fest-hub .fh-road.p { display: block; }
+  #app#app .fest-hub .fh-gifts { grid-template-columns: 1fr 1fr; gap: 8px; }
+  #app#app .fest-hub .fh-gift { padding: 8px 4px; }
+  #app#app .fest-hub .fh-gifts .fest-unit-art.big { max-height: 96px; }
+  #app#app .fest-hub .fh-gifts .fest-unit-art.pet.big { max-height: 80px; }
+  #app#app .fest-hub .fh-wallet small { display: none; }
+  #app#app .fest-hub .fh-path { height: 430px; }
+  #app#app .fest-hub .fh-pnode { width: 84px; }
+  #app#app .fest-hub .fh-pnode .fh-hero { top: -8px; right: 2px; bottom: auto; left: auto; transform: none; animation: none; }
+  #app#app .fest-hub .fh-pnode .fh-hero .fh-sprite { width: 34px; height: 34px; }
+  #app#app .fest-hub .fh-bless .fh-bless-ico { width: 96px; height: 96px; }
+}
+/* Téléphone (#app.m-phone : l'interface est mise à l'échelle). */
+#app#app.m-phone .fest-hub .fh-rift { grid-template-columns: 1fr; padding: 10px; }
+#app#app.m-phone .fest-hub .fh-stones { flex-direction: row; flex-wrap: wrap; gap: 8px 6px; }
+#app#app.m-phone .fest-hub .fh-stone { margin-left: 0 !important; flex: 0 0 calc(20% - 5px); min-width: 0; justify-content: flex-start; gap: 2px; }
+#app#app.m-phone .fest-hub .fh-stone-rock { width: 36px; height: 34px; }
+#app#app.m-phone .fest-hub .fh-stone-first { padding: 0; border: 0; background: none; }
+#app#app.m-phone .fest-hub .fh-stone-gift { display: none; }
+#app#app.m-phone .fest-hub .fh-feat.n2 { grid-template-columns: 1fr; }
+#app#app.m-phone .fest-hub .fh-item.feat { padding: 12px; }
+#app#app.m-phone .fest-hub .fh-item.feat .fh-item-art { height: 84px; min-width: 72px; }
+#app#app.m-phone .fest-hub .fh-item.feat .fh-item-art img, #app#app.m-phone .fest-hub .fh-item.feat .fh-item-art .fest-unit-art { max-height: 84px; max-width: 84px; height: 84px; }
+#app#app.m-phone .fest-hub .fh-bless { align-items: center; }
+#app#app.m-phone .fest-hub .fh-bless-list { grid-template-columns: 1fr 1fr; }
+#app#app.m-phone .fest-hub .fh-banner > span { flex: 1 1 0; }
+#app#app.m-phone .fest-hub .fh-banner .m-btn-gold { flex: 1 1 100%; }
+#app#app.m-phone .fest-hub .fh-bigchip b { font-size: 16px; }
+#app#app.m-phone .fest-hub .fh-rift-start > .m-btn-gold { flex: 1 1 100%; }
+#app#app.m-phone .fest-hub .fh-rf-info { flex: 1 1 100%; }
+#app#app.m-phone .fest-hub .fh-rift-fight .fh-hearts { flex: 1 1 100%; }
+#app#app.m-phone .fest-hub .fh-rift-fight .m-btn { flex: 1 1 35%; }
+#app#app.m-phone .fest-hub .fh-rift-fight .m-btn-gold { flex: 2 1 55%; }
+#app#app.m-phone .fest-hub .fh-path { height: 340px; }
+#app#app.m-phone .fest-hub .fh-pnode { left: var(--px); top: var(--py); }
+#app#app.m-phone .fest-hub .fh-road.d { display: none; }
+#app#app.m-phone .fest-hub .fh-road.p { display: block; }
+#app#app.m-phone .fest-hub .fh-gifts { grid-template-columns: 1fr 1fr; gap: 8px; }
+#app#app.m-phone .fest-hub .fh-gift { padding: 8px 4px; }
+#app#app.m-phone .fest-hub .fh-gifts .fest-unit-art.big { max-height: 96px; }
+#app#app.m-phone .fest-hub .fh-gifts .fest-unit-art.pet.big { max-height: 80px; }
+#app#app.m-phone .fest-hub .fh-wallet small { display: none; }
+#app#app.m-phone .fest-hub .fh-path { height: 430px; }
+#app#app.m-phone .fest-hub .fh-pnode { width: 84px; }
+#app#app.m-phone .fest-hub .fh-pnode .fh-hero { top: -8px; right: 2px; bottom: auto; left: auto; transform: none; animation: none; }
+#app#app.m-phone .fest-hub .fh-pnode .fh-hero .fh-sprite { width: 34px; height: 34px; }
+#app#app.m-phone .fest-hub .fh-bless .fh-bless-ico { width: 96px; height: 96px; }
+
+/* ===== v10.14.1 — § 5.1 : en-tête et tuiles ===== */
+#app .fest-hub .fh-top { border-bottom-width: 3px; }
+#app .fest-hub .fh-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+#app .fest-hub .fh-title b { font-size: 20px; line-height: 1.15; text-shadow: 0 2px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app .fest-hub .fh-help-btn { position: relative; flex: 0 0 auto; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1.5px solid var(--fh-accent, #c9a14a); background: #18223f; color: #fff; font-size: 16px; font-weight: 800; line-height: 1; cursor: pointer; }
+#app .fest-hub .fh-help-btn::after { content: ''; position: absolute; inset: -8px; } /* zone d'appui de 44 px */
+#app .fest-hub .fh-timer { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 3px 12px; border-radius: 14px; line-height: 1.2; }
+#app .fest-hub .fh-timer small { font-size: 12px; font-weight: 400; color: #9fb0d8; }
+#app .fest-hub .fh-wallet { gap: 6px; padding: 4px 12px 4px 8px; }
+#app .fest-hub .fh-wallet b { font-size: 18px; }
+#app .fest-hub .fh-wallet small { font-size: 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#app .fest-hub .fh-close { width: 44px; height: 44px; }
+#app .fest-hub .fh-summons .fh-wide { margin-top: 12px; }
+#app .fest-hub .fh-wallet .lt-cur { width: 28px; height: 28px; }
+#app .fest-hub .fh-wallet.bump .lt-cur, #app .fest-hub .fh-wallet.bump b { animation: fh-bump 450ms cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes fh-bump { 0% { transform: scale(1); } 35% { transform: scale(1.35); } 100% { transform: scale(1); } }
+#app .fest-hub .fh-swap { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-width: 2px; background: linear-gradient(90deg, rgba(10,40,70,.92), rgba(24,34,63,.9)); font-size: 14px; }
+#app .fest-hub .fh-swap > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#app .fest-hub .fh-swap small { font-size: 12px; color: #b9d8ff; }
+#app .fest-hub .fh-swap-art { width: 48px; height: 48px; flex: 0 0 auto; image-rendering: pixelated; filter: drop-shadow(0 0 8px rgba(127,212,255,.7)); }
+#app .fest-hub .fh-nav { gap: 8px; }
+#app .fest-hub .fh-tab { min-height: 94px; gap: 3px; padding: 8px 4px 6px; }
+#app .fest-hub .fh-tab b { font-size: 13px; text-align: center; line-height: 1.1; }
+#app .fest-hub .fh-tab-art { width: 56px; height: 56px; }
+#app .fest-hub .fh-tab-art img, #app .fest-hub .fh-tab-art .fh-boss-art.mini { max-width: 56px; max-height: 56px; width: 56px; height: 56px; object-fit: contain; }
+#app .fest-hub .fh-badge { top: 4px; right: 10px; }
+.fh-help-list { margin: 8px 0; padding-left: 0; list-style: none; display: grid; gap: 8px; font-size: 14px; }
+.fh-help-list li { padding: 8px 10px; border-radius: 10px; background: rgba(24,34,63,.9); border: 1px solid #2c3a66; }
+.fh-help-list b { color: #f3d27a; margin-right: 4px; }
+@media (max-width: 720px) {
+  #app .fest-hub .fh-top { gap: 6px 8px; }
+  #app .fest-hub .fh-head { flex: 1 1 100%; }
+  #app .fest-hub .fh-title b { font-size: 17px; }
+  #app .fest-hub .fh-timer { padding: 2px 10px; }
+  #app .fest-hub .fh-wallet { flex: 1 1 0; min-width: 0; justify-content: center; }
+  #app .fest-hub .fh-nav { gap: 4px; padding-left: 6px; padding-right: 6px; }
+  #app .fest-hub .fh-tab { min-height: 88px; padding: 6px 2px 5px; }
+  #app .fest-hub .fh-tab b { font-size: 12px; }
+  #app .fest-hub .fh-tab-art, #app .fest-hub .fh-tab-art img, #app .fest-hub .fh-tab-art .fh-boss-art.mini { width: 56px; height: 56px; max-width: 56px; max-height: 56px; }
+  #app .fest-hub .fh-badge { right: 4px; }
+  #app .fest-hub .fh-swap { padding: 8px 10px; }
+}
+/* téléphone (#app.m-phone) */
+#app.m-phone .fest-hub .fh-top { gap: 6px 8px; }
+#app.m-phone .fest-hub .fh-head { flex: 1 1 100%; }
+#app.m-phone .fest-hub .fh-title b { font-size: 17px; }
+#app.m-phone .fest-hub .fh-timer { padding: 2px 10px; }
+#app.m-phone .fest-hub .fh-wallet { flex: 1 1 0; min-width: 0; justify-content: center; }
+#app.m-phone .fest-hub .fh-nav { gap: 4px; padding-left: 6px; padding-right: 6px; }
+#app.m-phone .fest-hub .fh-tab { min-height: 88px; padding: 6px 2px 5px; }
+#app.m-phone .fest-hub .fh-tab b { font-size: 12px; }
+#app.m-phone .fest-hub .fh-tab-art, #app.m-phone .fest-hub .fh-tab-art img, #app.m-phone .fest-hub .fh-tab-art .fh-boss-art.mini { width: 56px; height: 56px; max-width: 56px; max-height: 56px; }
+#app.m-phone .fest-hub .fh-badge { right: 4px; }
+#app.m-phone .fest-hub .fh-swap { padding: 8px 10px; }
+
+/* ===== v10.14.1 — § 5.2 : Aventure ===== */
+html.reduce-motion #app .fest-hub * { animation: none !important; transition: none !important; }
+#app .fest-hub .fh-adv { grid-template-columns: minmax(0, 60%) minmax(0, 1fr); gap: 16px; }
+#app .fest-hub .fh-mapcol { order: 0; min-width: 0; }
+#app .fest-hub .fh-herocol { min-width: 0; gap: 12px; }
+#app .fest-hub .fh-map { gap: 10px; }
+#app .fest-hub .fh-region { height: auto; border: 0; background: none; overflow: visible; display: flex; flex-direction: column; gap: 4px; image-rendering: auto; }
+#app .fest-hub .fh-region-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#app .fest-hub .fh-region-name { position: static; padding: 3px 14px; border: 1.5px solid #c9a14a; border-radius: 8px; background: linear-gradient(180deg, #3a2f12, #241c0a); color: #f3d27a; font-size: 14px; font-weight: 800; letter-spacing: .02em; }
+#app .fest-hub .fh-region-done { position: static; font-size: 12px; }
+#app .fest-hub .fh-stage { position: relative; height: 170px; border: 2px solid var(--fh-accent, #c9a14a); border-radius: 14px; overflow: hidden; background-size: cover; background-position: center; image-rendering: pixelated; }
+#app .fest-hub .fh-region.cleared .fh-stage { border-color: #5be37d; }
+#app .fest-hub .fh-region.cleared .fh-stage::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 110%, rgba(255,232,160,.34), transparent 70%); pointer-events: none; }
+#app .fest-hub .fh-node { width: 40px; height: 40px; font-size: 14px; }
+#app .fest-hub .fh-node .num { font-size: 14px; }
+#app .fest-hub .fh-node img { width: 26px; height: 26px; }
+#app .fest-hub .fh-node.done::after { content: '✓'; position: absolute; right: -5px; top: -5px; width: 16px; height: 16px; border-radius: 50%; background: #2f9d55; color: #fff; font-size: 12px; font-weight: 800; line-height: 16px; text-align: center; }
+#app .fest-hub .fh-node.next { animation: fh-pulse 1.4s ease-in-out infinite; }
+@keyframes fh-pulse { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--fh-accent, #f3d27a) 14%, transparent), 0 0 20px var(--fh-accent, #f3d27a); } }
+#app .fest-hub .fh-node .fh-hero { bottom: calc(100% - 2px); }
+#app .fest-hub .fh-node .fh-hero .fh-sprite { width: 56px; height: 56px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.6)); }
+#app .fest-hub .fh-fight { gap: 8px 12px; flex-wrap: wrap; transition: border-color .2s; }
+#app .fest-hub .fh-card.fh-fight > span.fh-fight-info { display: flex; flex-direction: column; gap: 1px; flex: 1 1 170px; min-width: 0; }
+#app .fest-hub .fh-fight-info > b { font-size: 16px; }
+#app .fest-hub .fh-power { font-size: 15px; font-weight: 700; color: #fff; }
+#app .fest-hub .fh-fight .m-btn, #app .fest-hub .fh-fight .m-btn-gold { white-space: nowrap; }
+#app .fest-hub .fh-fight { position: sticky; bottom: 4px; z-index: 3; background: #18223f; box-shadow: 0 -6px 14px rgba(11,17,36,.8); } /* PC : le bouton Enchaîner reste visible */
+#app .fest-hub .fh-fight.lost { border-color: #ff6b6b; }
+#app .fest-hub .fh-fight.shake { animation: fh-shake 400ms ease-in-out both; }
+@keyframes fh-shake { 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+#app#app .fest-hub .fh-fight .fh-upgrade { border-color: #ff6b6b; color: #ffd0d0; }
+#app .fest-hub .fh-hero-card { padding: 14px 12px; }
+#app .fest-hub .fh-hero-card > small { font-size: 12px; }
+#app .fest-hub .fh-hero-card .fest-unit-art.big { max-height: 230px; }
+#app .fest-hub .fh-bonus { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 44px; padding: 4px 16px; border: 1.5px solid #2c3a66; border-radius: 12px; background: rgba(11,17,36,.75); color: #cdd8f5; font: inherit; line-height: 1.25; }
+#app .fest-hub .fh-bonus b { font-size: 14px; color: inherit; }
+#app .fest-hub .fh-bonus small { font-size: 12px; letter-spacing: 0; text-transform: none; color: #9fb0d8; }
+#app .fest-hub .fh-bonus.on { border-color: #5be37d; background: rgba(20,70,40,.75); color: #7dffa0; }
+#app .fest-hub .fh-bonus.on small { color: #b8f0c8; }
+#app .fest-hub .fh-bonus.act { cursor: pointer; border-color: var(--fh-accent, #c9a14a); color: #fff; }
+#app .fest-hub .fh-bonus.act small { color: var(--fh-accent, #f3d27a); font-weight: 700; }
+#app .fest-hub .fh-summons { padding: 10px 10px 14px; border: 1.5px solid #2c3a66; border-radius: 12px; background: rgba(24,34,63,.9); }
+#app .fest-hub .fh-summons .fh-h { margin-top: 0; }
+#app .fest-hub .fh-ms-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+#app .fest-hub .fh-ms { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 4px; margin: 0 3px; padding: 6px 2px 4px; min-height: 76px; border: 1.5px solid #2c3a66; border-radius: 10px; background: rgba(11,17,36,.85); color: #fff; font: inherit; }
+#app .fest-hub .fh-ms-gift { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 13px; }
+#app .fest-hub .fh-ms small { font-size: 12px; color: #9fb0d8; }
+#app .fest-hub .fh-ms.ready { border-color: var(--fh-accent, #f3d27a); box-shadow: 0 0 10px color-mix(in srgb, var(--fh-accent, #f3d27a) 55%, transparent); cursor: pointer; }
+#app .fest-hub .fh-ms.claimed { opacity: .55; }
+#app .fest-hub .fh-ms-ok { position: absolute; top: 1px; right: 4px; color: #5be37d; font-style: normal; font-weight: 800; font-size: 13px; }
+#app .fest-hub .fh-ms-bar { position: relative; height: 24px; margin-top: 12px; border: 1.5px solid #2c3a66; border-radius: 12px; background: #0b1124; }
+#app .fest-hub .fh-ms-fill { position: absolute; inset: 0 auto 0 0; border-radius: 11px; background: linear-gradient(90deg, color-mix(in srgb, var(--fh-accent, #c9a14a) 45%, #0b1124), var(--fh-accent, #c9a14a)); transition: width .3s; }
+#app .fest-hub .fh-ms-dot { position: absolute; top: 50%; width: 12px; height: 12px; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid #0b1124; background: #3a4a7a; }
+#app .fest-hub .fh-ms-dot.on { background: #fff; }
+#app .fest-hub .fh-ms-pos { position: absolute; top: -9px; width: 0; height: 0; transform: translateX(-50%); border: 6px solid transparent; border-top-color: #fff; border-bottom: 0; }
+#app .fest-hub .fh-ms-label { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; pointer-events: none; }
+@media (max-width: 720px) {
+  #app .fest-hub .fh-adv { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #app .fest-hub .fh-stage { height: 150px; }
+  #app .fest-hub .fh-region { height: auto; }
+  #app .fest-hub .fh-node { width: 34px; height: 34px; font-size: 13px; }
+  #app .fest-hub .fh-node .num { font-size: 13px; }
+  #app .fest-hub .fh-node img { width: 22px; height: 22px; }
+  #app#app .fest-hub .fh-fight .m-btn, #app#app .fest-hub .fh-fight .m-btn-gold { flex: 1 1 0; padding: 0 8px; }
+  #app .fest-hub .fh-card.fh-fight > span.fh-fight-info { flex-basis: 100%; }
+  #app .fest-hub .fh-fight { position: static; box-shadow: none; }
+  #app .fest-hub .fh-hero-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-items: center; justify-items: start; text-align: left; }
+  #app .fest-hub .fh-hero-card .fest-unit-art.big { grid-row: 1 / 4; max-height: 150px; justify-self: center; }
+  #app .fest-hub .fh-bonus { align-items: flex-start; align-self: start; }
+}
+/* téléphone (#app.m-phone) */
+#app.m-phone .fest-hub .fh-adv { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+#app.m-phone .fest-hub .fh-stage { height: 150px; }
+#app.m-phone .fest-hub .fh-region { height: auto; }
+#app.m-phone .fest-hub .fh-node { width: 34px; height: 34px; font-size: 13px; }
+#app.m-phone .fest-hub .fh-node .num { font-size: 13px; }
+#app.m-phone .fest-hub .fh-node img { width: 22px; height: 22px; }
+#app#app.m-phone .fest-hub .fh-fight .m-btn, #app#app.m-phone .fest-hub .fh-fight .m-btn-gold { flex: 1 1 0; padding: 0 8px; }
+#app.m-phone .fest-hub .fh-card.fh-fight > span.fh-fight-info { flex-basis: 100%; }
+#app.m-phone .fest-hub .fh-fight { position: static; box-shadow: none; }
+#app.m-phone .fest-hub .fh-hero-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-items: center; justify-items: start; text-align: left; }
+#app.m-phone .fest-hub .fh-hero-card .fest-unit-art.big { grid-row: 1 / 4; max-height: 150px; justify-self: center; }
+#app.m-phone .fest-hub .fh-bonus { align-items: flex-start; align-self: start; }
+
+/* ===== v10.14.1 — § 5.3 : World Boss ===== */
+#app .fest-hub .fh-boss { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; padding: 16px; background-size: cover; background-position: center bottom; image-rendering: pixelated; }
+#app .fest-hub .fh-boss-stage { position: relative; min-height: 400px; display: grid; place-items: end center; }
+#app .fest-hub .fh-boss-stage::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: 72%; height: 30px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at center, rgba(0,0,0,.7), transparent 70%); }
+#app .fest-hub .fh-boss-fig { position: relative; z-index: 1; display: block; width: min(100%, 360px); }
+#app .fest-hub .fh-boss-fig .fh-boss-art.big { width: 100%; }
+#app .fest-hub .fh-boss.fh-locked .fh-boss-fig { filter: brightness(.32) saturate(.5); }
+#app .fest-hub .fh-boss-lock { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; }
+#app .fest-hub .fh-boss-lock img { width: 64px; height: 64px; filter: drop-shadow(0 2px 6px #000); }
+#app .fest-hub .fh-boss-info { padding: 14px; border: 1.5px solid #2c3a66; border-radius: 14px; background: rgba(8,12,26,.8); }
+#app .fest-hub .fh-boss-info > small { font-size: 12px; }
+#app .fest-hub .fh-boss-info > small.fh-help { margin: 0; text-transform: none; letter-spacing: 0; color: #9fb0d8; }
+#app .fest-hub .fh-hp { margin: 4px 0 2px; }
+#app .fest-hub .fh-hp-bar { position: relative; height: 20px; border: 2px solid #0b1124; border-radius: 10px; background: #2a0f12; }
+#app .fest-hub .fh-hp-fill { position: absolute; inset: 0; border-radius: 8px; background: linear-gradient(180deg, #ff7a68, #b3221c); }
+#app .fest-hub .fh-hp-mark { position: absolute; top: -5px; bottom: -5px; width: 4px; margin-left: -2px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1.5px #0b1124; }
+#app .fest-hub .fh-hp-names { position: relative; height: 54px; margin-top: 6px; }
+#app .fest-hub .fh-hp-phase { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; max-width: 25%; text-align: center; line-height: 1.15; }
+#app .fest-hub .fh-hp-phase b { font-size: 13px; color: #fff; }
+#app .fest-hub .fh-hp-phase small { font-size: 12px; color: #ffcfc7; }
+#app .fest-hub .fh-stats .fh-swords { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 2px; padding: 0; border: 0; background: none; }
+#app .fest-hub .fh-stats .fh-sword { display: block; width: 24px; height: 24px; }
+#app .fest-hub .fh-stats .fh-sword img { width: 24px; height: 24px; filter: grayscale(1) brightness(.55); opacity: .55; }
+#app .fest-hub .fh-stats .fh-sword.on img { filter: drop-shadow(0 0 4px #ff8a6a); opacity: 1; }
+#app .fest-hub .fh-lock { flex-wrap: wrap; gap: 8px 12px; }
+#app#app .fest-hub .fh-lock .m-btn { width: auto; padding: 0 16px; }
+#app .fest-hub .fh-report { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1.5px solid var(--fh-accent, #c9a14a); border-radius: 12px; background: rgba(24,34,63,.95); }
+#app .fest-hub .fh-report > b { font-size: 14px; color: #f3d27a; }
+#app .fest-hub .fh-report-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+#app .fest-hub .fh-report-row > span { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
+#app .fest-hub .fh-report-row img { width: 24px; height: 24px; }
+#app .fest-hub .fh-report-row small { font-size: 12px; color: #9fb0d8; text-align: center; }
+#app .fest-hub .fh-report-row b { font-size: 15px; }
+#app .fest-hub .fh-report-row .new b, #app .fest-hub .fh-report-row .new small { color: #7dffa0; }
+@media (max-width: 720px) {
+  #app .fest-hub .fh-boss { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 10px; }
+  #app .fest-hub .fh-boss-stage { min-height: 290px; }
+  #app .fest-hub .fh-boss-fig { width: min(100%, 260px); }
+  #app .fest-hub .fh-report-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* téléphone (#app.m-phone) */
+#app.m-phone .fest-hub .fh-boss { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 10px; }
+#app.m-phone .fest-hub .fh-boss-stage { min-height: 290px; }
+#app.m-phone .fest-hub .fh-boss-fig { width: min(100%, 260px); }
+#app.m-phone .fest-hub .fh-report-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#app .fest-hub .fh-bg::after { background: linear-gradient(270deg, rgba(11,17,36,.88), rgba(11,17,36,.2) 50%), linear-gradient(180deg, rgba(11,17,36,.55), rgba(11,17,36,.88) 45%, #0b1124); } /* affiche : côté droit sombre derrière le héros du mois */
+
+/* v10.23 lot C-5 : onglets des missions (Jour, Événement, Boss, Défis, Semaine 2). PC et téléphone séparés. */
+#app:not(.m-phone) .fest-hub .fh-mtabs { display: flex; gap: 8px; margin-bottom: 10px; }
+#app:not(.m-phone) .fest-hub .fh-mtab { position: relative; display: flex; align-items: center; gap: 6px; padding: 8px 14px; min-height: 40px; border: 1.5px solid #2c3a66; border-radius: 10px; background: rgba(24,34,63,.92); color: inherit; font-size: 14px; cursor: pointer; }
+#app:not(.m-phone) .fest-hub .fh-mtab img { width: 22px; height: 22px; }
+#app:not(.m-phone) .fest-hub .fh-mlist { max-width: 820px; }
+#app.m-phone .fest-hub .fh-mtabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-bottom: 8px; }
+#app.m-phone .fest-hub .fh-mtab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; min-height: 52px; border: 1.5px solid #2c3a66; border-radius: 10px; background: rgba(24,34,63,.92); color: inherit; font-size: 12px; }
+#app.m-phone .fest-hub .fh-mtab img { width: 20px; height: 20px; }
+#app.m-phone .fest-hub .fh-mtab b { font-size: 12px; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+#app .fest-hub .fh-mtab.on { border-color: #f3d27a; box-shadow: 0 0 8px rgba(243,210,122,.3); }
+#app .fest-hub .fh-mtab:disabled { opacity: .45; cursor: default; }
+#app .fest-hub .fh-mtab .fh-badge { position: absolute; top: -6px; right: -4px; }
+/* fin v10.23 lot C-5 */
+
+/* =====================================================================================================================
+   v10.31 N · Brèche : le monstre de chaque palier, les bénédictions prises, la faille avec ses paliers de roche
+   ===================================================================================================================== */
+#app .fest-hub .fh-rift.has-chasm { background: #0b0620; }
+#app .fest-hub .fh-rift > svg.rc { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+#app .fest-hub .fh-rift.has-chasm::before { background: linear-gradient(180deg, rgba(8,5,22,.1), rgba(8,5,22,.45)); z-index: 0; }
+#app .fest-hub .fh-rift > :not(svg.rc) { z-index: 1; }
+#app .fest-hub .rc-wall { fill: #1a1033; }
+#app .fest-hub .rc-wall.far { fill: #2a1a55; }
+#app .fest-hub .rc-spike { fill: #1a1033; }
+#app .fest-hub .rc-crack { fill: #f1deff; opacity: .85; filter: drop-shadow(0 0 2px #b47aff); }
+#app .fest-hub .rc-floor { fill: #0b0620; }
+#app .fest-hub .rc-ledge rect { fill: #5a4a96; }
+#app .fest-hub .rc-ledge .top { fill: #9a86e0; }
+#app .fest-hub .rc-ledge .under { fill: #2c2358; }
+#app .fest-hub .rc-ledge.done rect { fill: #3f7a63; } #app .fest-hub .rc-ledge.done .top { fill: #7be0a0; } #app .fest-hub .rc-ledge.done .under { fill: #1f4a3c; }
+#app .fest-hub .rc-ledge.cur rect { fill: #8a6fe0; } #app .fest-hub .rc-ledge.cur .top { fill: #ffe9a0; } #app .fest-hub .rc-ledge.cur .under { fill: #4b3a9a; }
+#app .fest-hub .rc-ledge.cur { filter: drop-shadow(0 0 2.5px #f3d27a); }
+/* Carte du monstre */
+#app .fest-hub .fh-mob-card { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 2px solid #b48cff; border-radius: 14px; background: linear-gradient(90deg, rgba(60,30,110,.92), rgba(24,16,48,.94)); }
+#app .fest-hub .fh-mob-card.boss { border-color: #f3d27a; background: linear-gradient(90deg, rgba(110,40,60,.94), rgba(30,14,48,.95)); box-shadow: 0 0 22px rgba(243,210,122,.35); }
+#app .fest-hub .fh-mob-art { flex: 0 0 auto; display: flex; align-items: flex-end; justify-content: center; gap: 6px; }
+#app .fest-hub .fh-mob { position: relative; display: inline-flex; }
+#app .fest-hub .fh-mob-img { image-rendering: pixelated; filter: drop-shadow(0 4px 6px rgba(0,0,0,.7)); }
+#app .fest-hub .fh-mob-n { position: absolute; right: -4px; bottom: -2px; font-style: normal; font-weight: 800; color: #fff; background: #7a2d9e; border-radius: 8px; padding: 0 5px; font-size: 13px; }
+#app .fest-hub .fh-mob-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; }
+#app .fest-hub .fh-mob-tag { color: #cdbfff; font-size: 12px; text-transform: none; letter-spacing: .04em; }
+#app .fest-hub .fh-mob-card.boss .fh-mob-tag { color: #ffd98a; font-weight: 800; }
+#app .fest-hub .fh-mob-name { color: #fff; overflow-wrap: anywhere; }
+#app .fest-hub .fh-mob-rw { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; padding: 4px 8px; border-radius: 10px; background: rgba(11,17,36,.8); border: 1.5px solid #f3d27a; }
+#app .fest-hub .fh-mob-rw.got { opacity: .65; }
+#app .fest-hub .fh-mob-rw small { flex: 1 1 100%; color: #ffe9a0; }
+#app .fest-hub .fh-mob-gifts { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#app .fest-hub .fh-mob-in .fh-mob-art { animation: fh-mob-in .7s cubic-bezier(.2,.9,.3,1.2) both; animation-delay: var(--fh-in, 0ms); }
+#app .fest-hub .fh-mob-in .fh-mob-txt { animation: fh-mob-fade .6s ease-out both; animation-delay: var(--fh-in, 0ms); }
+@keyframes fh-mob-in { from { transform: translateX(60px) scale(.6); opacity: 0; filter: brightness(3); } to { transform: none; opacity: 1; filter: none; } }
+@keyframes fh-mob-fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #app .fest-hub .fh-mob-in .fh-mob-art, #app .fest-hub .fh-mob-in .fh-mob-txt { animation: none; } }
+/* Bénédictions prises */
+#app .fest-hub .fh-bl-panel { padding: 10px 12px; border: 2px solid #b48cff; border-radius: 14px; background: rgba(24,16,48,.9); }
+#app .fest-hub .fh-bl-h { display: block; margin-bottom: 6px; color: #eef2ff; }
+#app .fest-hub .fh-bl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+#app .fest-hub .fh-bl { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 10px; background: rgba(60,30,110,.75); }
+#app .fest-hub .fh-bl.none { grid-column: 1 / -1; background: none; padding: 0; }
+#app .fest-hub .fh-bl > span { display: flex; flex-direction: column; min-width: 0; }
+#app .fest-hub .fh-bl small { color: #e3d8ff; font-size: 13px; }
+#app .fest-hub .fh-bl-ico { flex: 0 0 auto; image-rendering: pixelated; }
+/* PC */
+#app:not(.m-phone) .fest-hub .fh-mob-img { width: 120px; height: 120px; object-fit: contain; }
+#app:not(.m-phone) .fest-hub .fh-mob-img.boss { width: 168px; height: 168px; }
+#app:not(.m-phone) .fest-hub .fh-mob-name { font-size: 20px; }
+#app:not(.m-phone) .fest-hub .fh-mob-txt small { font-size: 14px; }
+#app:not(.m-phone) .fest-hub .fh-bl-ico { width: 40px; height: 40px; }
+#app:not(.m-phone) .fest-hub .fh-bl b { font-size: 15px; }
+/* Téléphone */
+#app.m-phone .fest-hub .fh-mob-img { width: 76px; height: 76px; object-fit: contain; }
+#app.m-phone .fest-hub .fh-mob-img.boss { width: 104px; height: 104px; }
+#app.m-phone .fest-hub .fh-mob-card { gap: 8px; padding: 8px 10px; }
+#app.m-phone .fest-hub .fh-mob-name { font-size: 16px; }
+#app.m-phone .fest-hub .fh-mob-txt small { font-size: 12px; }
+#app.m-phone .fest-hub .fh-bl-list { grid-template-columns: 1fr; }
+#app.m-phone .fest-hub .fh-bl-ico { width: 32px; height: 32px; }
+
+/* v10.31 N (tentative 2) · Téléphone : le coffre de palier du jeu (z-index 25) passait au-dessus de la grande fête et masquait le texte de la Brèche */
+#app.m-phone:has(.fest-hub) .stage-chest { visibility: hidden; pointer-events: none; }
+#app:not(.m-phone):has(.fest-hub) .stage-chest { visibility: hidden; pointer-events: none; }
+/* v10.31 (point F) : téléphone — les portes de la fête tiennent sur 3 colonnes, pour que la 2e rangée ne passe pas sous la barre « Entrer dans le grand événement ». */
+#app.m-phone .fest-page .fest-doors { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+#app.m-phone .fest-page .fest-door { padding: 6px 4px; gap: 1px; min-width: 0; min-height: 112px; }
+#app.m-phone .fest-page .fest-door img { width: 36px; height: 36px; }
+#app.m-phone .fest-page .fest-door b { font-size: 13px; overflow-wrap: anywhere; }
+#app.m-phone .fest-page .fest-door small { font-size: 12px; overflow-wrap: anywhere; line-height: 1.15; }

@@ -1,0 +1,107 @@
+/* v10.41 : corrections du test d'un débutant (BILAN v10.41). Téléphone sous #app.m-phone, PC sous #app:not(.m-phone). */
+
+/* (3) Talents : tant que le Cœur du chevalier n'est pas appris, une ligne commune au-dessus des 3 cartes ; chaque carte montre son
+   vrai premier talent, grisé. */
+#app .tb-core-first { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; margin: 0 0 10px; padding: 10px 14px;
+  border: 2px solid #f2c14e; border-radius: 12px; background: rgba(242, 193, 78, .1); }
+#app .tb-core-first .tb-cf-ico img { width: 40px; height: 40px; image-rendering: pixelated; }
+#app .tb-core-first .tb-cf-t { display: grid; gap: 2px; min-width: 0; }
+#app .tb-core-first .tb-cf-t b { font-size: 15px; line-height: 1.25; color: #ffe08a; }
+#app .tb-core-first .tb-cf-t span { font-size: 13px; }
+#app .tb-core-first .tb-cf-buy { display: flex; align-items: center; gap: 8px; }
+#app .tb-core-first > small { grid-column: 1 / -1; font-size: 13px; }
+#app.m-phone .tb-core-first { grid-template-columns: auto minmax(0, 1fr); padding: 10px; }
+#app.m-phone .tb-core-first .tb-cf-buy { grid-column: 1 / -1; justify-content: flex-end; }
+#app .d-bc.locked .d-next, #app .m-bcard.locked .m-bnext { filter: grayscale(1); opacity: .6; }
+#app .d-bc.locked .d-next small, #app .m-bnext.locked em { font-style: normal; }
+
+/* (4) PC : le pied doré est rangé sous le cadre (gold-dock.js, .desk-foot), hors du défilement : le contenu défile au-dessus de lui,
+   le bouton ne passe plus jamais par-dessus une fiche, une grille ou une carte. */
+#app#app#app#app:not(.m-phone) #panel-body:has(> .gold-dock.desk-foot):has(> :is(.ar-frame, .d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame):not(.d-bs, .mt-bs, .cb-frame:not(.ar-frame), .rs-frame)) { display: flex !important; flex-direction: column !important; }
+#app#app#app#app:not(.m-phone) #panel-body:has(> .gold-dock.desk-foot) > :is(.m-frame, .mp-frame) { flex: 1 1 0 !important; min-height: 0 !important; height: auto !important; max-height: none !important; }
+#app#app#app#app:not(.m-phone) #panel-body:has(> .gold-dock.desk-foot) > :is(.d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame):not(.ar-frame, .d-bs, .mt-bs, .cb-frame, .rs-frame) {
+  overflow-y: auto !important; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 40px !important;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
+  -webkit-mask-origin: border-box; mask-origin: border-box; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0; mask-position: 0 0;
+  -webkit-mask-size: 100% calc(100% - 8px); mask-size: 100% calc(100% - 8px); /* les 8 derniers px (et la bordure) : contenu invisible, jamais une ligne lisible qui touche le bord */
+  animation-name: v1034-ft, v1034-fb !important; animation-duration: auto !important; animation-timing-function: linear !important;
+  animation-fill-mode: both !important; animation-timeline: scroll(self), scroll(self) !important;
+  animation-range: 0 min(48px, 50%), max(calc(100% - 48px), 50%) 100% !important; }
+/* le panneau ne défile plus (c'est le cadre qui défile) : pas de fondu sur #panel-body */
+#app#app#app#app:not(.m-phone) #panel #panel-body:has(> .gold-dock.desk-foot):has(> :is(.ar-frame, .d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame):not(.d-bs, .mt-bs, .cb-frame:not(.ar-frame), .rs-frame)) { -webkit-mask-image: none !important; mask-image: none !important; padding-bottom: 0 !important; }
+#app#app#app#app:not(.m-phone) #panel-body > .gold-dock.desk-foot { position: static !important; flex: 0 0 auto !important; align-self: stretch !important; width: auto !important; max-width: none !important; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; order: 99;
+  margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; min-height: 0; }
+#app#app#app#app:not(.m-phone) #panel-body > .gold-dock.desk-foot::before, #app#app#app#app:not(.m-phone) #panel-body > .gold-dock.desk-foot::after { content: none !important; }
+#app#app#app#app:not(.m-phone) #panel-body > .gold-dock.desk-foot > :is(.btn, .m-btn, button) { flex: 1 1 0; min-width: 0; min-height: 48px; margin: 0 !important; }
+#app#app#app#app:not(.m-phone) #panel-body > .gold-dock.desk-foot > .dock-why { flex: 0 0 100%; margin: 0; text-align: center; font-size: 13px; }
+
+/* (3) Talents PC : le nom de la branche (« Or et butin ») ne passe plus sous l'illustration : il reste dans la place libre à gauche
+   de l'image centrée et va à la ligne s'il le faut. */
+#app#app:not(.m-phone) .d-bc .d-art-t { max-width: calc(50% - 64px); line-height: 1.1; z-index: 1; overflow-wrap: normal; }
+
+/* (2) Bouton Héros de la barre du bas : les pastilles (objets neufs, points de compétence) se rangent en haut à droite de l'icône,
+   l'une sous l'autre, jamais par-dessus (comme les ★ des autres onglets). L'icône de l'onglet actif n'est jamais coupée. */
+#app#app#app#app#app#app #tabs > button, #app#app#app#app#app#app #tabs { overflow: visible !important; }
+#app#app#app#app#app#app:not(.m-phone) #tabs > button > :is(.nav-pts, .badge-count) { left: calc(50% + 17px) !important; right: auto !important; transform: none !important; margin: 0 !important; }
+#app#app#app#app#app#app:not(.m-phone) #tabs > button > .nav-pts { top: 2px !important; }
+#app#app#app#app#app#app:not(.m-phone) #tabs > button > .badge-count { top: 2px !important; }
+#app#app#app#app#app#app:not(.m-phone) #tabs > button > .nav-pts:not(.hidden) ~ .badge-count,
+#app#app#app#app#app#app:not(.m-phone) #tabs > button > .badge-count:has(~ .nav-pts:not(.hidden)) { top: 24px !important; }
+/* Téléphone : bouton étroit (≈ 55 px) : les pastilles passent au-dessus du coin haut droit de l'icône (à cheval sur le bord du
+   bouton), jamais sur l'icône. Onglet actif : sa grande icône sort du bouton, ses pastilles se cachent (les sous-onglets ont les leurs). */
+#app#app#app#app#app#app.m-phone #tabs > button > :is(.nav-pts, .badge-count) { top: -16px !important; left: auto !important; right: 0 !important; transform: none !important; margin: 0 !important; z-index: 3; }
+#app#app#app#app#app#app.m-phone #tabs > button > .badge-count:has(~ .nav-pts:not(.hidden)) { right: 30px !important; }
+#app#app#app#app#app#app.m-phone #tabs > button.active > :is(.nav-pts, .badge-count) { display: none !important; }
+
+/* (8) Fiche Héros sur téléphone : le « ? » et le ✕ cachaient l'onglet « Records ». Les 3 onglets (Fiche, Classe, Records) passent dessous. */
+#app#app#app.m-phone.page-ui #panel-body > .seg:first-child { margin-top: 34px !important; }
+
+/* (6) Bastion PC : la bulle « Ton Bastion se met au travail » sortait du cadre à gauche (position: fixed, left: 12px, hors du panneau
+   à 1366 px). Elle est posée dans le cadre (#panel-body est en position relative), en bas à droite, au-dessus du pied doré. */
+#app#app#app#app:not(.m-phone) #panel-body > .bs-kick.bs-toast, #app#app#app#app:not(.m-phone) #panel-body .bs-kick.bs-toast {
+  position: absolute !important; left: auto !important; right: 64px !important; top: auto !important; bottom: 120px !important; width: min(300px, calc(100% - 400px)) !important; max-width: calc(100% - 400px) !important; }
+
+/* (5) PC : la petite consigne de mini-quête en haut à gauche tient en 2 lignes (elle était coupée : « Compétences (2/3) : Apprends une »). */
+#app#app:not(.m-phone) #stage-area #next-unlock.parchment { height: auto; min-height: 26px; }
+#app#app:not(.m-phone) #stage-area #next-unlock.parchment span { display: block; white-space: normal; line-height: 1.25; padding: 4px 8px 4px 28px; font-size: 13px; }
+
+/* (4) Téléphone, Collections : les 7 cases (Monstres… Panthéon) en cases plus basses : la dernière rangée (Panthéon) n'est plus
+   à moitié cachée par le pied doré (390×844 et 347×768). */
+#app#app#app.m-phone #panel-body .m-modes:has(> [data-action="enc-sec"]) { gap: 4px !important; }
+#app#app#app.m-phone #panel-body .m-modes > .m-mode[data-action="enc-sec"] { height: 50px !important; min-height: 0 !important; padding: 3px 2px !important; gap: 2px !important; }
+#app#app#app.m-phone #panel-body .m-modes > .m-mode[data-action="enc-sec"] img { width: 20px !important; height: 20px !important; }
+#app#app#app#app:not(.m-phone) #panel-body > .gold-dock.desk-foot > div:not(.dock-why) { flex: 1 1 100% !important; display: flex; gap: 12px; margin: 0 !important; width: auto !important; max-width: none !important; }
+#app#app#app#app:not(.m-phone) #panel-body > .gold-dock.desk-foot > div:not(.dock-why) > * { flex: 1 1 0; min-width: 0; margin: 0 !important; }
+
+/* (14) Téléphone : la pastille « Niv. des familiers » est plus longue que « Niv. d'équipe » ; centrée, elle passait sur « Ton équipe ».
+   Elle passe sous le titre, à droite (comme à 360 px) : plus rien ne la touche. */
+#app.m-phone .mt-team .mt-tlv-pill.pet { top: 34px; left: auto; right: 8px; transform: none; }
+
+/* Téléphone : Expéditions (#panel-body défile) et Compagnons / Familiers (le cadre défile) coupaient les cartes net au bord bas.
+   Même fondu que v1034-listes.css : bas 56 px tant qu'il reste de la suite, haut dès qu'on a défilé, rien en bas de la liste. */
+:is(#app.m-phone #panel #panel-body:has(> .mt-exp), #app.m-phone #panel .mt-frame.mt-comp) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--v1034-ft), #000 calc(100% - var(--v1034-fb)), transparent);
+  -webkit-mask-origin: border-box; mask-origin: border-box; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0; mask-position: 0 0;
+  -webkit-mask-size: 100% calc(100% - 8px); mask-size: 100% calc(100% - 8px); /* les 8 derniers px (et la bordure) : contenu invisible, jamais une ligne lisible qui touche le bord */
+  padding-bottom: 40px !important;
+  animation-name: v1034-ft, v1034-fb !important; animation-duration: auto !important; animation-timing-function: linear !important;
+  animation-fill-mode: both !important; animation-timeline: scroll(self), scroll(self) !important;
+  animation-range: 0 min(48px, 50%), max(calc(100% - 48px), 50%) 100% !important;
+}
+
+/* Le fondu (mask-image) vaut pour tout l'élément qui défile, bordure comprise : le liseré doré du cadre était estompé en bas. Le liseré est
+   donc dessiné par le panneau, dans la même cellule de grille que le cadre, par-dessus (le cadre garde 2 px de bordure transparente : même
+   boîte, même contenu) ; le fondu ne touche plus que le contenu. */
+#app#app#app#app:not(.m-phone) #panel #panel-body:has(> .gold-dock.desk-foot):has(> :is(.d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame):not(.ar-frame, .d-bs, .mt-bs, .cb-frame, .rs-frame)) { display: grid !important; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+#app#app#app#app:not(.m-phone) #panel #panel-body:has(> .gold-dock.desk-foot):has(> :is(.d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame):not(.ar-frame, .d-bs, .mt-bs, .cb-frame, .rs-frame)) > :is(.d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame):not(.ar-frame, .d-bs, .mt-bs, .cb-frame, .rs-frame) { grid-area: 1 / 1; border-color: transparent !important; }
+#app#app#app#app:not(.m-phone) #panel #panel-body:has(> .gold-dock.desk-foot):has(> :is(.d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame):not(.ar-frame, .d-bs, .mt-bs, .cb-frame, .rs-frame)) > .gold-dock.desk-foot { grid-area: 2 / 1; }
+#app#app#app#app:not(.m-phone) #panel #panel-body:has(> .gold-dock.desk-foot):has(> :is(.d-shop, .m-shop, .m-fg, .d-forge, .em, .de, .mp-frame):not(.ar-frame, .d-bs, .mt-bs, .cb-frame, .rs-frame))::before { content: ""; grid-area: 1 / 1; z-index: 3; box-sizing: border-box; border: 2px solid #c9a14a; border-radius: 18px; pointer-events: none; }
+#app#app#app.m-phone #panel #panel-body:has(> .mt-frame.mt-comp) { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+#app#app#app.m-phone #panel #panel-body:has(> .mt-frame.mt-comp) > .mt-frame.mt-comp { grid-area: 1 / 1; border-color: transparent !important; }
+#app#app#app.m-phone #panel #panel-body:has(> .mt-frame.mt-comp)::before { content: ""; grid-area: 1 / 1; z-index: 3; margin-top: 2px; box-sizing: border-box; border: 2px solid #c9a14a; border-radius: 18px; pointer-events: none; }
+
+/* Téléphone étroit : les rangées de 3 onglets ou moins (Compagnons / Bastion / Expéditions…) ont la place de garder 12 px (10 px à 347 px avant) ;
+   seules les rangées de 4 onglets et plus restent à la taille qui suit la largeur de l'écran (v1037-tel-onglets.css). */
+#app#app#app#app#app#app#app.m-phone #panel #panel-subtabs:not(:has(> .subtab:nth-of-type(4))) .subtab :is(.sub-long, .sub-short) { font-size: 12px !important; }

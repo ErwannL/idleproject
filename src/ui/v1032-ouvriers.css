@@ -1,0 +1,45 @@
+/* v10.32.0 (F) : Bastion › Ouvriers — ligne d'XP + « ? », compagnons déjà pris grisés (45 %) avec leur étiquette. */
+/* Commun (PC et téléphone : même fiche) */
+.bs-wrate { display: flex; align-items: flex-start; gap: 6px; margin-top: 3px; }
+.bs-wrate small { font-size: 12px; line-height: 1.25; color: #dbe4f7; flex: 1 1 auto; min-width: 0; }
+.bs-whelp { flex: none; width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 2px solid #8fa3d6; background: #1b2540; color: #fff; font: 800 14px/1 inherit; cursor: pointer; }
+.bs-whelp[aria-expanded="true"] { background: #3a4f86; border-color: var(--gold, #e8b64a); }
+.bs-wrate-help { display: block; margin-top: 4px; padding: 6px 8px; border-radius: 8px; border: 1px solid #4a5b8c; background: #141d36; color: #fff; font-size: 12px; line-height: 1.35; }
+.bs-wcard.busy { opacity: .45; }
+.bs-wcard .bs-wtag, .m-tilewrap .bs-gtag { display: block; font-size: 12px; line-height: 1.15; font-weight: 700; color: #ffcf8a; text-align: center; max-width: 100%; overflow-wrap: anywhere; }
+.bs-wcard .bs-wlv { font-size: 12px; }
+.bs-wcard.off .bs-wtag { color: #ffcf8a; }
+.m-tilewrap.bs-ghost .m-tile { opacity: .45; filter: grayscale(.6); }
+.m-tilewrap.bs-ghost > small:not(.bs-gtag) { opacity: .6; }
+/* Téléphone */
+#app.m-phone .bs-wcard .bs-wname { font-size: 12px; }
+#app.m-phone .bs-wcard .bs-wlv, #app.m-phone .bs-wcard .bs-wtag { font-size: 12px; }
+#app.m-phone .m-sheet .bs-wcard { min-height: 92px; }
+#app.m-phone .mt-free .m-tilewrap .bs-gtag { font-size: 12px; }
+/* PC */
+#app:not(.m-phone) .d-bs .d-bs-side .bs-wcard .bs-wtag, #app:not(.m-phone) .d-bs .d-bs-side .bs-wcard .bs-wlv { font-size: 12px; }
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap > small.bs-gtag { font-size: 12px; max-width: 88px; white-space: normal; }
+/* PC : la rangée « Compagnons libres » laisse la place aux étiquettes (« Enchantement », « Bibliothèque »). */
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-grid > *, #app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap { width: 104px !important; }
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap > small { max-width: 104px !important; font-size: 12px !important; }
+#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap > small.bs-gtag { white-space: nowrap; overflow: visible; }
+#app#app:not(.m-phone) .d-bs .d-bs-free .m-grid { display: flex; flex-wrap: wrap; gap: 8px 6px; }
+#app#app:not(.m-phone) .d-bs .d-bs-free .m-tilewrap { flex: none; width: 104px; }
+#app:not(.m-phone) .d-bs .d-bs-free .m-tilewrap > small { white-space: nowrap; }
+/* Téléphone : 3 portraits par rangée dans la fiche, pour que « Pyromancienne » et « Enchantement » tiennent entiers. */
+#app.m-phone .m-sheet .bs-wgrid { grid-template-columns: repeat(3, 1fr); }
+#app.m-phone .bs-wcard .bs-wname { overflow: visible; text-overflow: clip; white-space: normal; text-align: center; }
+#app.m-phone .bs-wcard .bs-wtag { white-space: nowrap; overflow-wrap: normal; }
+/* PC (vue Constructions) : la bande « Compagnons libres » défile par « pages » de portraits entiers : aucune étiquette n'est coupée au repos. */
+#app#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-grid { container-type: inline-size; scroll-snap-type: x mandatory; gap: 6px !important; }
+#app#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-grid > *, #app#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap { width: calc((100cqw - 6px) / 2) !important; scroll-snap-align: start; }
+#app#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap > small { max-width: 100% !important; text-overflow: clip; }
+@container (min-width: 306px) { #app#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap { width: calc((100cqw - 12px) / 3) !important; } }
+@container (min-width: 410px) { #app#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap { width: calc((100cqw - 18px) / 4) !important; } }
+@container (min-width: 514px) { #app#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap { width: calc((100cqw - 24px) / 5) !important; } }
+@container (min-width: 618px) { #app#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap { width: calc((100cqw - 30px) / 6) !important; } }
+@container (min-width: 722px) { #app#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap { width: calc((100cqw - 36px) / 7) !important; } }
+@container (min-width: 826px) { #app#app#app#app:not(.m-phone) #panel .d-bs-map .d-bs-free .m-tilewrap { width: calc((100cqw - 42px) / 8) !important; } }
+/* Téléphone : « Enchantement » tient entier dans sa case (il dépassait de 3 px). */
+#app.m-phone .m-sheet .bs-wcard { padding-left: 0; padding-right: 0; }
+#app.m-phone .bs-wcard .bs-wtag { letter-spacing: -.3px; max-width: 100%; }

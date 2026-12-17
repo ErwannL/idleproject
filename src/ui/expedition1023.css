@@ -1,0 +1,91 @@
+/* v10.23 lot C-1 : Expédition (étoiles, coffres, boutons latéraux), reliques, défis.
+   Deux blocs séparés : PC sous #app:not(.m-phone), téléphone sous #app.m-phone (tests/v1023-expedition.test.js). */
+
+/* ---- PC ---- */
+#app:not(.m-phone) .fest-hub .ex-node-stars { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); display: flex; gap: 0; pointer-events: none; }
+#app:not(.m-phone) .fest-hub .ex-star { width: 12px; height: 12px; filter: grayscale(1) brightness(.45); }
+#app:not(.m-phone) .fest-hub .ex-star.on { filter: none; }
+#app:not(.m-phone) .fest-hub .ex-replay { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); width: 40px; height: 14px; padding: 0; border: 0; background: rgba(11,17,36,.55); border-radius: 6px; cursor: pointer; }
+#app:not(.m-phone) .fest-hub .ex-replay .ex-node-stars { top: 0; }
+#app:not(.m-phone) .fest-hub .ex-myst { position: absolute; right: -6px; top: -6px; min-width: 16px; height: 16px; border-radius: 8px; background: #c9a14a; color: #1b1405; font: 700 12px/16px sans-serif; text-align: center; }
+#app:not(.m-phone) .fest-hub .ex-myst.open { background: #4a5266; color: #c8cede; }
+#app:not(.m-phone) .fest-hub .ex-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+#app:not(.m-phone) .fest-hub .ex-starline { display: flex; align-items: center; gap: 10px; flex: 1 1 260px; min-width: 0; }
+#app:not(.m-phone) .fest-hub .ex-total { display: flex; align-items: center; gap: 4px; font-size: 14px; white-space: nowrap; }
+#app:not(.m-phone) .fest-hub .ex-total img { width: 18px; height: 18px; }
+#app:not(.m-phone) .fest-hub .ex-track { position: relative; flex: 1; height: 8px; margin: 18px 22px 18px 4px; border-radius: 4px; background: rgba(255,255,255,.12); }
+#app:not(.m-phone) .fest-hub .ex-fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: #f2d083; }
+#app:not(.m-phone) .fest-hub .ex-chest { position: absolute; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; color: #fff; font-size: 12px; }
+#app:not(.m-phone) .fest-hub .ex-chest:disabled { opacity: .7; }
+#app:not(.m-phone) .fest-hub .ex-chest.ready { cursor: pointer; }
+#app:not(.m-phone) .fest-hub .ex-chest-ico { width: 26px; height: 26px; }
+#app:not(.m-phone) .fest-hub .ex-dot { position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: #ff4a4a; }
+#app:not(.m-phone) .fest-hub .ex-ok { position: absolute; bottom: 10px; color: #7fe0a0; font-style: normal; }
+#app:not(.m-phone) .fest-hub .ex-side { display: flex; gap: 6px; flex-wrap: wrap; }
+#app:not(.m-phone) .fest-hub .ex-side-btn { position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; font-size: 13px; }
+#app:not(.m-phone) .fest-hub .ex-side-btn img { width: 18px; height: 18px; }
+#app:not(.m-phone) #modal .ex-modal { max-width: 560px; }
+#app:not(.m-phone) #modal .ex-note { font-size: 13px; opacity: .85; margin: 4px 0 8px; }
+#app:not(.m-phone) #modal .ex-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+#app:not(.m-phone) #modal .ex-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px; border: 1px dashed rgba(255,255,255,.25); border-radius: 8px; font-size: 12px; text-align: center; }
+#app:not(.m-phone) #modal .ex-slot.full { border-style: solid; }
+#app:not(.m-phone) #modal .ex-relics, #app:not(.m-phone) #modal .ex-chals { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+#app:not(.m-phone) #modal .ex-relic, #app:not(.m-phone) #modal .ex-chal { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,.06); font-size: 13px; }
+#app:not(.m-phone) #modal .ex-relic > span:nth-child(2), #app:not(.m-phone) #modal .ex-chal > span:first-child { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+#app:not(.m-phone) #modal .ex-relic.off, #app:not(.m-phone) #modal .ex-chal.off { opacity: .6; }
+#app:not(.m-phone) #modal .ex-relic-act { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+#app:not(.m-phone) #modal .ex-relic-act .m-btn { min-height: 32px; font-size: 12px; }
+#app:not(.m-phone) #modal .ex-todo { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; width: 54px; height: 54px; border: 1px dashed rgba(255,255,255,.35); border-radius: 8px; font-size: 9px; line-height: 1.1; text-align: center; opacity: .9; }
+#app:not(.m-phone) #modal .ex-todo-ico { width: 20px; height: 20px; }
+#app:not(.m-phone) #modal .ex-tag { display: inline-block; padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,.1); font-size: 12px; }
+#app:not(.m-phone) #modal .ex-tag.good { color: #7fe0a0; }
+#app:not(.m-phone) #modal .ex-tag.bad { color: #ff8a6a; }
+#app:not(.m-phone) #modal .ex-mods { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+
+/* ---- Téléphone : boutons de 40 px au moins ---- */
+#app.m-phone .fest-hub .ex-node-stars { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); display: flex; gap: 0; pointer-events: none; }
+#app.m-phone .fest-hub .ex-star { width: 10px; height: 10px; filter: grayscale(1) brightness(.45); }
+#app.m-phone .fest-hub .ex-star.on { filter: none; }
+#app.m-phone .fest-hub .ex-replay { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); width: 36px; height: 14px; padding: 0; border: 0; background: rgba(11,17,36,.55); border-radius: 6px; cursor: pointer; }
+#app.m-phone .fest-hub .ex-replay .ex-node-stars { top: 0; }
+#app.m-phone .fest-hub .ex-myst { position: absolute; right: -6px; top: -6px; min-width: 16px; height: 16px; border-radius: 8px; background: #c9a14a; color: #1b1405; font: 700 12px/16px sans-serif; text-align: center; }
+#app.m-phone .fest-hub .ex-myst.open { background: #4a5266; color: #c8cede; }
+#app.m-phone .fest-hub .ex-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+#app.m-phone .fest-hub .ex-starline { display: flex; align-items: center; gap: 10px; flex: 1 1 260px; min-width: 0; }
+#app.m-phone .fest-hub .ex-total { display: flex; align-items: center; gap: 4px; font-size: 14px; white-space: nowrap; }
+#app.m-phone .fest-hub .ex-total img { width: 18px; height: 18px; }
+#app.m-phone .fest-hub .ex-track { position: relative; flex: 1; height: 8px; margin: 18px 22px 18px 4px; border-radius: 4px; background: rgba(255,255,255,.12); }
+#app.m-phone .fest-hub .ex-fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: #f2d083; }
+#app.m-phone .fest-hub .ex-chest { position: absolute; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; color: #fff; font-size: 12px; }
+#app.m-phone .fest-hub .ex-chest:disabled { opacity: .7; }
+#app.m-phone .fest-hub .ex-chest.ready { cursor: pointer; }
+#app.m-phone .fest-hub .ex-chest-ico { width: 24px; height: 24px; }
+#app.m-phone .fest-hub .ex-dot { position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: #ff4a4a; }
+#app.m-phone .fest-hub .ex-ok { position: absolute; bottom: 10px; color: #7fe0a0; font-style: normal; }
+#app.m-phone .fest-hub .ex-side { display: flex; gap: 6px; flex-wrap: wrap; }
+#app.m-phone .fest-hub .ex-side-btn { position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; font-size: 13px; }
+#app.m-phone .fest-hub .ex-side-btn img { width: 18px; height: 18px; }
+#app.m-phone #modal .ex-modal { max-width: 100%; }
+#app.m-phone #modal .ex-note { font-size: 13px; opacity: .85; margin: 4px 0 8px; }
+#app.m-phone #modal .ex-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+#app.m-phone #modal .ex-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px; border: 1px dashed rgba(255,255,255,.25); border-radius: 8px; font-size: 12px; text-align: center; }
+#app.m-phone #modal .ex-slot.full { border-style: solid; }
+#app.m-phone #modal .ex-relics, #app.m-phone #modal .ex-chals { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+#app.m-phone #modal .ex-relic, #app.m-phone #modal .ex-chal { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,.06); font-size: 13px; }
+#app.m-phone #modal .ex-relic > span:nth-child(2), #app.m-phone #modal .ex-chal > span:first-child { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+#app.m-phone #modal .ex-relic.off, #app.m-phone #modal .ex-chal.off { opacity: .6; }
+#app.m-phone #modal .ex-relic-act { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+#app.m-phone #modal .ex-relic-act .m-btn { min-height: 40px; font-size: 12px; }
+#app.m-phone #modal .ex-todo { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; width: 48px; height: 48px; border: 1px dashed rgba(255,255,255,.35); border-radius: 8px; font-size: 9px; line-height: 1.1; text-align: center; opacity: .9; }
+#app.m-phone #modal .ex-todo-ico { width: 20px; height: 20px; }
+#app.m-phone #modal .ex-tag { display: inline-block; padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,.1); font-size: 12px; }
+#app.m-phone #modal .ex-tag.good { color: #7fe0a0; }
+#app.m-phone #modal .ex-tag.bad { color: #ff8a6a; }
+#app.m-phone #modal .ex-mods { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+#app.m-phone #modal .ex-relic, #app.m-phone #modal .ex-chal { flex-wrap: wrap; }
+#app.m-phone #modal .ex-relic-act { flex-direction: row; flex-wrap: wrap; width: 100%; }
+#app.m-phone .fest-hub .ex-side-btn { flex: 1 1 0; justify-content: center; }
+/* v10.24 lot 4 : icônes dessinées des reliques (PixelLab) */
+#app:not(.m-phone) #modal .ex-todo.drawn, #app.m-phone #modal .ex-todo.drawn { border: 1px solid rgba(143,208,255,.5); background: rgba(10,16,36,.7); opacity: 1; }
+#app:not(.m-phone) #modal .ex-relic-ico { width: 48px; height: 48px; image-rendering: pixelated; }
+#app.m-phone #modal .ex-relic-ico { width: 42px; height: 42px; image-rendering: pixelated; }

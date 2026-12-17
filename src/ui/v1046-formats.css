@@ -1,0 +1,28 @@
+/* v10.46 (audit v10.45, lot 2 « Formats ») : PC en petite fenêtre (800×600, 1024×600), onglet Améliorations.
+   Le cadre .m-frame est le conteneur « mframe » : les règles suivent sa largeur, pas celle de l'écran (fenêtre compacte,
+   pages plein écran ou panneau à côté de la scène). Même spécificité que v1032-ameliorations.css, chargée après. */
+
+/* Cadre étroit (800×600 : 457 px) : une seule colonne. Avant : 2 colonnes de 200 px, noms des améliorations à 0 px,
+   « Tout acheter » hors du cadre, prix de « Meilleur achat » sur le nom. */
+@container mframe (max-width: 620px) {
+  #app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 {
+    grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: none !important; grid-template-areas: "strike" "endure" "earn" !important; }
+  #app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > section { grid-column: 1 !important; }
+  #app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-strike > .upg-list { justify-content: flex-start; }
+  #app#app#app#app:not(.m-phone) #panel .d-upg .upg-toprow { grid-template-columns: minmax(0, 1fr) !important; }
+  #app#app#app#app:not(.m-phone) #panel .d-upg .upg-buyall-row { flex-wrap: wrap !important; gap: 6px !important; justify-content: flex-start; }
+  #app#app#app#app:not(.m-phone) #panel .d-upg .upg-buyall-row .buy-all { margin-left: auto; }
+}
+
+/* Cadre moyen (1024×600 : 681 px) : deux colonnes, bouton de prix plus étroit (150 → 120 px) pour laisser la place aux noms
+   (« Vitesse d'attaq », « Dégâts critiqu » étaient coupés). */
+@container mframe (max-width: 780px) {
+  #app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 .upg-card { grid-template-columns: 32px minmax(0, 1fr) 120px; column-gap: 6px; padding: 3px 6px !important; }
+  #app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 .upg-card .upg-buy .btn { width: 120px !important; min-width: 120px !important; max-width: 120px !important; padding: 0 5px !important; gap: 4px; font-size: 14px; }
+  #app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 .upg-card .upg-icon img { width: 28px; height: 28px; }
+  #app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth > .btn { width: 120px !important; min-width: 120px; }
+  /* « Meilleur achat » sur toute la largeur (son prix passait sur le nom), sans le médaillon (hauteur gardée pour les lignes). */
+  #app#app#app#app:not(.m-phone) #panel .d-upg .upg-toprow { grid-template-columns: minmax(0, 1fr) !important; }
+  #app#app#app#app:not(.m-phone) #panel .d-upg .upg-bestbuy .upg-bb-medal { display: none !important; }
+  #app#app#app#app:not(.m-phone) #panel .d-upg .upg-bestbuy { grid-template-columns: minmax(0, 1fr) auto !important; }
+}
