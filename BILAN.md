@@ -1,71 +1,58 @@
-# BILAN v10.47.0 : refonte de l'écran de combat et des menus
+# BILAN v10.48.0 : corrections de l'audit global v10.47 — lot 1 (finitions de sortie)
 
-Branche `v10.47-refonte-combat`, partie de `main` (v10.46.0, PR #20). Source : le dossier « Refonte_combat_v10.47 » (2 prompts :
-combat, puis menus). Choix du créateur : **combat et menus dans la même version**.
+Branche `v10.48-corrections-audit`, partie de `main` (v10.47.0, `fe5f597`). Source : `PROMPT-CORRECTIONS-v10.48.md` (phases 3 et 4).
+Le dossier `audit-v10.47/` (rapport, captures, données, scripts `menus.mjs`, `edge.mjs`, `perf.mjs`, `idlemenu.mjs`, `debut.mjs`)
+n'était pas fourni avec le prompt ; il a été déposé ensuite (version légère). Les scripts sont copiés dans
+`tools/audit-v1048/audit-v1047/` (chemins relatifs, sortie dans `$AUDIT_OUT`) et `menus.mjs` a été relancé : voir plus bas.
 
-Étiquettes : **[SCRIPT]** vrai jeu dans Chrome sans écran (Playwright) ; **[AVIS]** jugement. Aucun vrai téléphone, aucun exe
-Windows, aucun APK. Rien ne touche aux mécaniques de combat, aux récompenses ni aux prix : seul l'affichage change.
+Étiquettes : **[JEU]** vrai jeu dans Chrome sans écran (Playwright, émulation téléphone : ce n'est **pas** un vrai téléphone) ;
+**[TEST]** test du dépôt ; **[CODE]** seulement lu dans le code. Aucun vrai téléphone, aucun exe Windows, aucun APK.
+Lot 1 : aucune mécanique, aucun taux, aucune récompense, aucun prix touchés. Format de sauvegarde inchangé (pas de migration).
 
-## 1. Écran de combat (patch du dossier, appliqué tel quel)
+## Lot 1, correction par correction
 
-`git am refonte-combat-v10.47.patch` s'applique sans conflit sur la v10.46.0 (commit d'origine conservé).
+| N° | Défaut | Correction | Preuve |
+|---|---|---|---|
+| 4 (P0) | Téléphone couché : Chemin du héros sur « Tout récupérer » | Android : déjà verrouillé en vertical par `MainActivity.java` (`SCREEN_ORIENTATION_USER_PORTRAIT` si petit côté < 600 dp, les tablettes tournent) : **manifeste inchangé** pour ne pas bloquer les tablettes. Navigateur : écran « Tourne ton téléphone » (FR/EN/KO) en paysage, ≤ 500 px de haut, au doigt | [JEU] `docs/screenshots/v10.48/combat/844x390-avant-apres.jpg` ; [CODE] Android |
+| 11 (P1) | PC 1024×600 : scène écrasée, « Moment fort » sur le combat | Fenêtre PC < 700 px de haut → mise en page compacte existante (`hud-narrow`) ; bandeau rangé sous les événements | [JEU] 1024×600 : ~196 px entre la rangée des événements et la console (avant ~95) ; 1366×768 et 1920×1080 identiques |
+| 12 (P1) | Festival en français en EN ; onglet de la fête qui défile | `en-1048.js` / `ko-1048.js` ; fondu du bas à la marge réelle (4 px de défilement de côté) ; titre de la Carte sur 2 lignes ; 4 portes sur une rangée (≥ 380 px) | [TEST] `v1031-traductions` 6/6, « chaque onglet de la fête entier » (contrôle aussi le Festival de décembre), `pc-guard` 405×896 |
+| 14 (P2) | « 2,5e102 » et « 5×10¹⁰² » mélangés | `scene.js` : coups du héros/alliés et total de garde en `formatCombatNumber` ; écart vertical selon la taille réelle des chiffres | [TEST] `v1048-lot1` (tous les `addText` chiffrés, 3 chiffres simultanés sans chevauchement) |
+| 15 (P2) | Message avec `idle-rpg.save.broken` | Fenêtre « Ta sauvegarde n'a pas pu être lue. Une copie est gardée. » + « Importer une sauvegarde » (ouvre Paramètres › Général, zone d'import). Le secours `idle-rpg.save.backup` était déjà essayé d'abord (`save.js`, inchangé) | [TEST] `v1048-lot1` ; [JEU] 390×844 FR et EN, bouton → zone d'import |
+| 16 (P2) | Panneau Équipement crème | **Essai désactivé par défaut** : `v1048-equipement-nuit.css`, actif si `localStorage['idle-rpg.equip-nuit'] = '1'` | [JEU] `docs/screenshots/v10.48/equipement/` (avant / après) — **à valider** |
+| 17 (P2) | Gemmes Mini ≈ Découverte | 1 cristal → amas → tas → gros tas → coffret → écrin doré ; anciennes icônes dans `assets/ui/shop/_variantes/`, générateur `tools/art/gems_1048.py` | `docs/screenshots/v10.48/boutique/gemmes-avant.png`, `gemmes-apres.png` |
+| 18 (P2) | Pastille « ✦ n » sur le bord de la barre | Remontée de 7 px : entièrement au-dessus de la barre, 10 px sous la console | [JEU] 360×640 et 390×844 |
+| 18 (P2) | « Moment fort » très pâle en 360×640 | La capture de l'audit montre le bandeau **en train de disparaître** (fondu de sortie lent). Fondu de sortie raccourci à 0,2 s puis bandeau masqué : plus d'état pâle durable | [CODE] cause lue sur la capture de l'audit ; règle CSS seulement, pas de relevé en jeu |
+| 19 (P2) | Nouveau joueur : 1 compagnon, 2 400 gemmes | **Vérifié, rien ajouté** : partie neuve de 14 min en 390×844 (`tools/audit/beginner.mjs 390x844 14 5`) : le Sceau propose « Première invocation » (114 s) puis « Invoquer un compagnon (place libre) » (238 s) ; il ouvre l'Invocation, mais le script ne touche pas « Invoquer ». Fin : 1 compagnon, 2 544 gemmes, comme dans l'audit | [JEU] journal du Sceau |
 
-- `src/ui/v1047-combat.css` (nouveau, 9 `#app`) : console du bas du téléphone sur 2 rangées (3 sorts | Tout récupérer | coffre ;
-  vague + Boosts ; 3e rangée seulement pour Avancer, le malus du monde ou Quitter), tailles fluides, format serré sous 700 px de haut ;
-  coffre `overflow: visible` (pastilles entières) ; carte de zone à bordure dorée fine, badge ×n dans la carte ; Chemin du héros plus
-  bas ; rencontres compactes ; avance auto masquée pendant une rencontre ; PC : « Moment fort » sous les cadres si le passage est étroit.
-- `src/ui/ui.js` : `emptySkillSlots()`, 3 emplacements toujours visibles (cadenas + niveau requis, ou « + » qui ouvre Héros › Compétences).
-- `src/render/scene.js` : `TALL_MIN_VIEW = 180`, `TALL_MAIN_LIFT = 0.8` (sol posé sur la console, ennemis entiers en 412×915).
-- `src/ui/hud-quests.js` (`--free-below`, `.free-narrow`), `src/core/road.js` (prix de la clé du Marchand nain via `formatNumber`).
-- Textes des emplacements libres en EN et KO (`src/i18n/en-1047.js`, `ko-1047.js`).
+Remarque n° 19 [CODE] : après 3 apparitions sans être suivie, une consigne est mise de côté 10 min, et une amélioration payable
+pendant 40 s la met de côté 60 s (`ui.js`) ; l'Invocation revient donc rarement une fois proposée. Pas changé : la règle demandée
+(« une seule fois par place libre ») est déjà tenue.
 
-Vérification [SCRIPT] `node tools/audit-v1047/captures.mjs --tag avant|apres` (partie de fin, 360×740, 390×844, 412×915, 1366×768,
-1920×1080 ; « avant » lancé depuis une copie de la v10.46.0) : 0 erreur JS, rendu conforme aux captures du dossier.
-Planches : `docs/screenshots/v10.47/combat-telephone-avant-apres.jpg`, `combat-pc-avant-apres.jpg`.
+## Tests
 
-## 2. Menus (2e prompt)
+- [TEST] `npm test` complet (1 791 tests, Chrome sans écran, 4 cœurs) : 1 785 réussis, 4 échecs, tous traités :
+  `pc-guard` « 405x896 event : défile pour 50 px » (**déjà en échec sur la v10.47.0**, vérifié sur une copie de `fe5f597` ; corrigé,
+  4 portes du Festival sur une rangée) ; `v1034-recompenses` « rendu réel » (**déjà en échec** : la page du grand événement n'existe
+  pas pendant le Festival de décembre ; le test contrôle maintenant les écrans du Festival) ; `v1013-combat` (test figé de la
+  scène étroite, mis à jour pour la fenêtre PC basse, n° 11) ; `v1041-cartes-badges` (instable sous charge, connu : réussi seul).
+  Relancés seuls après correction : 4/4 réussis. `v1031-traductions` (1920×1080, 412×915) et « chaque onglet de la fête entier »,
+  en échec sur la v10.47.0 : réussis. Plus aucun échec lié à la fête de décembre.
+- [JEU] Combat sur les 8 formats (360×640, 390×844, 412×915, 844×390, 800×600, 1024×600, 1366×768, 1920×1080), partie de fin :
+  0 erreur JS ; planches `docs/screenshots/v10.48/combat/*-avant-apres.jpg` (avant = v10.47.0).
+  Script : `node tools/audit-v1048/combat.mjs --tag avant|apres [--sizes …] [--tabs …] [--lang en]`.
 
-Audit [SCRIPT] `node tools/audit-v1047/menus-audit.mjs` (13 menus × 5 tailles) et captures `tools/audit-v1047/menus.mjs`
-(15 écrans : Équipement, Améliorations, Compétences, Talents, Forge, Compagnons, Bastion, Expéditions, Invocation, Boutique,
-Événement, Objectifs, Missions, coffre, fiche d'objet).
+## Menus : scripts de l'audit relancés
 
-Constaté (v10.46.0 + combat) :
+[JEU] `menus.mjs` de l'audit, 8 formats, 27 onglets, même sauvegarde. Détail : `docs/mesures/v10.48/menus/comparaison.md`.
+Boutons couverts en baisse sur 5 formats (ex. 1920×1080 : 45 → 42), textes coupés 2 → 0 en 1024×600, aucun nouveau
+chevauchement, mêmes 2 erreurs réseau (ascendrya.com bloqué sur le banc). Seul recul : 1024×600 passe de 59 à 60 boutons
+couverts, car la scène de combat y est plus haute (Inventaire et Monde : un bouton de plus sous la scène, atteignable en défilant).
 
-| Problème | Mesure |
-|---|---|
-| Onglets du menu Héros de tailles différentes (téléphone) | 390×844 : 79 / 89 / 85 / 58 / 55 px (Talents et Forge plus petits) ; Équipe : 136 / 110 / 130 |
-| ✕ du menu hors du cadre (téléphone) | 4 px dehors partout, 12 px sur Équipement et Événement |
-| Contours noirs épais (style « Autocollant » v10.38) | bordure 3 px `#1a1020` + ombre noire sur onglets, plaques de titre, ✕, boutons dorés, tuiles ; icônes détourées en noir (4 ombres de 1,5 px) |
-| Tailles incohérentes dans une rangée | « Préréglages ▾ » en 15 px à côté de « Compagnons 9 » et « Familiers 11 » en 12 px |
-| Textes coupés, débordements hors des cartes | aucun mesuré (0 sur 65 écrans) ; « Invocation » est entier dans la barre du bas aux 3 tailles |
+## Reste à faire
 
-Corrigé dans **une seule nouvelle feuille** `src/ui/v1047-menus.css` (10 `#app`, liée juste après `v1047-combat.css`), sans réécrire
-les anciennes :
-
-- **Jetons adoucis dans les menus seulement** (`#panel`, `#modal`, fiches) : `--c-contour` devient une ombre bleu nuit à 50 %,
-  les icônes ont une ombre douce au lieu du détourage noir, le texte blanc une ombre légère. La barre du bas et l'écran de combat
-  ne changent pas. Sur le panneau crème (Équipement, fiche d'objet), le texte blanc garde un contour, mais brun doux.
-- **Bordures 1,5 px** de la couleur de la lèvre du bouton (bleu, or, rouge) au lieu de 3 px noires ; pastilles 1 px.
-- **Texte brun foncé sur l'or** (plaques de titre, gros boutons dorés, onglet actif) : lisible sans détourage.
-- **Téléphone** : onglets d'un menu à largeur égale (`flex: 1 1 0`) ; ✕ ramené dans le cadre (38 px) ; en-tête du cadre avec la
-  même marge à gauche et à droite (plaque centrée entre « ? » et ✕) ; « Préréglages » en 12 px comme sa rangée.
-
-Après [SCRIPT] : téléphone 360/390/412, onglets égaux (± 1 px), ✕ dans le cadre sur les 13 menus, 0 texte coupé, 0 débordement,
-0 contour noir ≥ 2 px autour d'une image. Sur PC, le ✕ reste à droite de la rangée d'onglets (choix de mise en page PC inchangé).
-Planches : `docs/screenshots/v10.47/menus-<taille>-avant-apres.jpg` (5 tailles).
-
-**Pas fait ici** [AVIS] : le panneau crème de l'Équipement (v10.38) reste crème ; le passer en bleu nuit comme les autres menus
-serait plus cohérent, mais c'est un changement de direction artistique à valider d'abord. Aucun nouveau texte : rien à traduire
-pour les menus (les textes du combat sont dans `en-1047.js` / `ko-1047.js`).
-
-## 3. Tests
-
-- Nouveaux : `tests/v1047-combat.test.js` (du dossier) ; `tests/v1047-menus.test.js` (ordre des feuilles, 10 `#app`, aucune
-  animation, jetons adoucis, et vrai jeu 360/390/412 : onglets égaux, ✕ dans le cadre, libellés entiers).
-- Mis à jour : `v1033-tour` (badge ×n dans la carte), `v1040-icones` (feuilles v1047 ignorées dans l'ordre), `v1047-combat`
-  (la feuille des menus suit celle du combat).
-- `npm test` (`node --test`, ~25 min) : **1774 / 1783**. Les 7 échecs sont les 4 connus de l'événement de décembre, qui existaient
-  avant (traductions EN « Ysolde… » en 1920 et 412 ; barre de la fête en 360/390 ; page Événement en 405×896, comptée 2 fois ;
-  Récompenses de l'événement), plus `v1041-cartes-badges` (1366×768, « 9 cartes vues, 11 attendues » : le clic sur Familiers
-  n'avait pas encore rafraîchi la liste), qui passe seul 2 fois sur 2 avec la v10.47 : test instable sous charge.
-- Avec le combat seul (avant la feuille des menus) : 1771 / 1779, mêmes 4 échecs connus.
+- Lot 4 étape A (simulations économie) : réglages prêts sur la branche `v10.48-lot4-simulations` ; tableaux à présenter avant
+  toute valeur changée. Puis lots 3, 4 B, 2 et 5 dans l'ordre du prompt.
+- `edge.mjs`, `perf.mjs`, `idlemenu.mjs` et `debut.mjs` de l'audit : à relancer avec le lot 2 (performance).
+- Panneau Équipement bleu nuit (n° 16) : laissé désactivé par défaut, comme le demande le prompt
+  (`localStorage['idle-rpg.equip-nuit'] = '1'` pour l'essayer).
+- Vérifier sur un vrai téléphone Android (orientation, pastille, chiffres de dégâts).

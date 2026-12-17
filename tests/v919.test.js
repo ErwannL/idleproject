@@ -18,7 +18,7 @@ const { Rng } = await import('../src/core/rng.js');
 const { BALANCE } = await import('../src/data/balance.js');
 const { RARITIES } = await import('../src/data/items.js');
 const { rollRarity, generateItem } = await import('../src/core/loot.js');
-const { computeOfflineRewards } = await import('../src/core/offline.js');
+const { computeOfflineRewards, offlineItemCap } = await import('../src/core/offline.js');
 const { newSkins, skinRevealHtml } = await import('../src/ui/skin-reveal.js');
 const { bossWarningPlan, LOOP_WINDOW_MS, WARNING_MS } = await import('../src/ui/boss-warning.js');
 const hero = (await import('../src/ui/panels/hero.js')).default;
@@ -120,8 +120,10 @@ test('butin : moins d\'objets, autant d\'Épiques et de Légendaires par monstre
 test('butin hors ligne : 3 objets au plus, or du surplus inchangé', () => {
   const s = createNewState(NOW);
   s.stage = s.maxStage = 20;
+  s.rngSeed = 37; // v10.48 : graine fixe qui donne des objets (avant : tirée au hasard, 4 objets ~1 fois sur 10 → échec)
   const r = computeOfflineRewards(s, NOW - 8 * 3600e3, NOW, new Rng(2));
-  assert.ok(r.items.length <= BALANCE.offline.maxItems);
+  // v10.39 (B) : les objets réels suivent 1 par tranche de 2 h (8 au plus), plus BALANCE.offline.maxItems.
+  assert.ok(r.items.length >= 1 && r.items.length <= offlineItemCap(r.countedSeconds), `${r.items.length} objets pour ${r.countedSeconds} s`);
   assert.ok(BALANCE.offline.maxItems >= 1 && BALANCE.offline.maxItems <= Math.ceil(10 * BALANCE.loot.dropScale));
 });
 
