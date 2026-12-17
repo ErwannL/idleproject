@@ -1,6 +1,19 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.48.0 — Finitions avant la sortie
+## Ascendrya v10.48.1 — Une progression sans mur et des gemmes mieux dosées
+
+- **Plus de mur aux mondes 8 à 10** : les ennemis y grandissent moins vite, et le 2e cycle ne s'effondre plus. En simulation, la plus longue attente sans record passe de 24 à 52 jours à 10 à 21 jours. Une partie déjà au 2e cycle garde sa difficulté actuelle.
+- **Gemmes mieux dosées** : environ 200 invocations de héros par mois en jouant 10 min par jour, 300 à 2 × 20 min, 550 à 700 à 4 × 20 min (avant : 800 à 2 300). Les expéditions donnent 3 gemmes par heure, les missions, la piste du mois, le calendrier et les succès un quart de leurs gemmes, et les gemmes du combat baissent doucement après l'étape 250.
+- **Bonus de début** : 13 gemmes par minute de combat pendant tes 60 premiers jours, affiché dans Objectifs.
+- **Améliorations** : les paliers se lisent « +35 % dans 7 niv. », sur toutes les lignes concernées ; la valeur exacte est dans l'infobulle.
+- **Rien ne se perd** : ta sauvegarde se charge comme avant, et les prix de la boutique ne changent pas.
+
+**English** — No more wall in worlds 8 to 10: enemies grow more slowly there and the 2nd cycle no longer collapses (a game already in the 2nd cycle keeps its current difficulty). Gems are better balanced: about 200 hero summons a month at 10 min a day, 300 at 2 × 20 min, 550 to 700 at 4 × 20 min. Expeditions give 3 gems an hour; missions, the monthly track, the calendar and achievements give a quarter of their gems; combat gems taper off after stage 250. New starter bonus: 13 gems per minute of combat for your first 60 days, shown in Objectives. Upgrade milestones now read "+35% in 7 lv.". Your save loads as before and shop prices are unchanged.
+
+**한국어** — 월드 8~10의 벽이 사라졌어요. 그곳의 적은 더 천천히 강해지고, 2번째 사이클에서 난이도가 무너지지 않아요(이미 2번째 사이클인 게임은 지금 난이도를 유지해요). 보석이 더 균형 잡혔어요: 하루 10분이면 한 달에 영웅 소환 약 200회, 20분 × 2회면 300회, 20분 × 4회면 550~700회. 원정은 시간당 보석 3개, 미션·월간 트랙·달력·업적은 보석이 4분의 1, 전투 보석은 250스테이지 이후 서서히 줄어요. 새 시작 보너스: 처음 60일 동안 전투 1분마다 보석 13개(목표에 표시). 강화 단계는 "7레벨 후 +35%"로 보여요. 세이브는 그대로 불러오고 상점 가격은 바뀌지 않아요.
+
+<details>
+<summary>Ascendrya v10.48.0 — Finitions avant la sortie</summary>
 
 - **Festival des Aurores en anglais et en coréen** : l'accroche (« Ysolde danse sous les aurores… ») et « Vedette · Ysolde · héros gratuit : Nouki » sont traduites. Sur téléphone, les pages du Festival ne défilent plus de côté, le titre de la Carte tient sur 2 lignes et les 4 portes (Carte, World Boss, Boutique, Calendrier) tiennent sur une rangée.
 - **Téléphone tenu à l'horizontale (navigateur)** : au lieu d'un écran où les cartes se chevauchaient, le jeu te demande de tourner ton téléphone. L'appli Android reste en vertical.
@@ -14,6 +27,8 @@
 **English** — Final touches before release. The Aurora Festival poster is now translated, and on phones its pages no longer scroll sideways and its 4 doors fit on one row. Holding a phone sideways in the browser now asks you to turn it (the Android app stays upright). Small PC windows (1024×600) use the compact combat layout. All damage numbers read the same way ("5e102") and overlap less. An unreadable save shows a plain message and an "Import a save" button; the backup copy is still tried first. Gem icons in the shop now grow with the pack, from one crystal to a golden case. Combat, rewards and prices are unchanged.
 
 **한국어** — 출시 전 마무리. 오로라 축제 포스터가 번역됐고, 휴대폰에서 축제 페이지가 옆으로 스크롤되지 않으며 문 4개가 한 줄에 들어가요. 브라우저에서 휴대폰을 가로로 들면 세로로 돌려 달라고 안내해요(안드로이드 앱은 세로 고정). 작은 PC 창(1024×600)은 간단한 전투 배치를 써요. 모든 피해 숫자가 같은 방식("5e102")으로 보이고 덜 겹쳐요. 읽을 수 없는 세이브는 쉬운 안내와 "세이브 가져오기" 버튼을 보여주고, 백업 사본을 먼저 시도해요. 상점의 보석 아이콘이 꾸러미 크기에 맞게 커져요(보석 하나부터 금빛 상자까지). 전투, 보상, 가격은 그대로예요.
+
+</details>
 
 <details>
 <summary>Ascendrya v10.47.0 — Un écran de combat et des menus plus clairs</summary>
