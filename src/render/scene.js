@@ -2712,6 +2712,10 @@ export class SceneRenderer {
     const spawned = []; // particules créées pendant le parcours (ajoutées après le filtrage)
     this.spawnSink = spawned; // v9.2.1 : remous créés par water-fx.js pendant le parcours
     const finished = []; // appels de fin d'effet (impacts…), exécutés après le filtrage
+    // v10.48 (audit v10.47, n° 10) : qualité automatique baissée (le jeu rame) → une poussière, étincelle ou braise sur deux
+    // seulement est dessinée (elles bougent toutes : rien ne change au combat). ≈ 100 à 200 petits carrés par image en combat chargé.
+    const thin = (this.qualityLevel ?? 0) > 0;
+    const skip = (fx) => thin && (fx.lod ??= ((this.lodN = (this.lodN ?? 0) + 1) & 1) === 1);
     this.effects = this.effects.filter((fx) => {
       fx.life -= dt;
       if (fx.life <= 0) {
@@ -2832,6 +2836,7 @@ export class SceneRenderer {
           fx.vy += 120 * dt;
           fx.x += fx.vx * dt;
           fx.y = Math.min(this.groundY, fx.y + fx.vy * dt);
+          if (skip(fx)) break;
           ctx.globalAlpha = t;
           ctx.fillStyle = fx.color;
           ctx.fillRect(Math.round(fx.x), Math.round(fx.y), fx.size ?? 2, fx.size ?? 2);
@@ -2843,6 +2848,7 @@ export class SceneRenderer {
           const py = fx.y;
           fx.x += fx.vx * dt;
           fx.y += fx.vy * dt;
+          if (skip(fx)) break;
           ctx.globalAlpha = Math.min(1, t * 2);
           ctx.fillStyle = fx.color;
           ctx.fillRect(Math.round(fx.x), Math.round(fx.y), 1, 1);
@@ -2852,6 +2858,7 @@ export class SceneRenderer {
         case 'puff':
           fx.x += fx.vx * dt;
           fx.y += fx.vy * dt;
+          if (skip(fx)) break;
           ctx.globalAlpha = t * 0.8;
           ctx.fillStyle = fx.color;
           ctx.fillRect(Math.round(fx.x), Math.round(fx.y), t > 0.5 ? 2 : 1, t > 0.5 ? 2 : 1);
@@ -2873,6 +2880,7 @@ export class SceneRenderer {
           // Braise / trace laissée par un projectile : flotte un peu et s'éteint.
           fx.y += (fx.vy ?? -8) * dt;
           fx.x += (fx.vx ?? 0) * dt;
+          if (skip(fx)) break;
           ctx.globalAlpha = t;
           ctx.fillStyle = fx.color;
           ctx.fillRect(Math.round(fx.x), Math.round(fx.y), 1, 1);

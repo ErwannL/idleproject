@@ -160,7 +160,7 @@ export function marqueePass(root = document) {
 
 function schedule() {
   if (timer) return;
-  const wait = Math.max(60, 300 - (performance.now() - last));
+  const wait = Math.max(60, 600 - (performance.now() - last)); // v10.48 (n° 10) : au plus ~2 passes par seconde (avant ~3), chacune force une mise en page
   timer = setTimeout(() => requestAnimationFrame(() => marqueePass()), wait);
 }
 

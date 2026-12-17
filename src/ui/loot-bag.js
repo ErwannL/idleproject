@@ -142,7 +142,15 @@ export class LootBag {
     if (this.open && this.windowOpen()) { this.toggle(false); this.pending = this.available(); }
     else if (this.pending && !this.windowOpen()) this.toggle(true);
     if (this.open) this.clearDock();
-    const sum = state && lootBagOn(state) ? lootBagSummary(state) : { count: 0 };
+    // v10.48 (audit v10.47, n° 10) : le résumé (qui compare chaque objet à l'équipement porté) n'est recalculé que si le coffre
+    // change, sinon toutes les 500 ms. Avant : à chaque image (≈ 2 % du processeur en combat sur téléphone lent).
+    let sum = { count: 0 };
+    if (state && lootBagOn(state)) {
+      const bag = state.lootBag ?? [], t = performance.now();
+      const bk = `${bag.length}|${bag[0]?.id ?? ''}|${bag.at(-1)?.id ?? ''}`;
+      if (bk !== this.sumKey || t - (this.sumAt ?? 0) >= 500 || !this.sum) { this.sumKey = bk; this.sumAt = t; this.sum = lootBagSummary(state); }
+      sum = this.sum;
+    }
     // v10.9 : plus de coffre dessiné dans la scène ; le bouton du bas est toujours là (sauf Arène, veille, coffre désactivé).
     const shown = Boolean(state && state.ui?.lootBag !== false && !this.ui.arenaOpen && !this.ui.sleeping);
     const key = `${sum.count}|${sum.best}|${sum.upgrade}|${shown}`;
@@ -195,8 +203,17 @@ export class LootBag {
     if (key === this.huntKey && !el.classList.contains('hidden')) return;
     this.huntKey = key;
     const cc = document.getElementById('combat-console');
-    if (host && cc) el.style.setProperty('--hb-bottom', `${Math.max(8, Math.round(host.getBoundingClientRect().bottom - cc.getBoundingClientRect().top + 6))}px`); // téléphone : posé juste au-dessus de la console
-    el.className = `hb-${view.phase}${reduceMotion() ? ' calm' : ''}`;
+    // v10.48 (n° 10) : position relue seulement quand la fenêtre, la phase ou la disposition changent (avant : à chaque seconde du
+    // compte à rebours, avec une mise en page forcée).
+    const posKey = `${view.phase}|${window.innerWidth}x${window.innerHeight}|${this.ui.root?.className ?? ''}|${this.ui.colKey ?? ''}`;
+    if (posKey !== this.huntPosKey && host && cc) { this.huntPosKey = posKey; el.style.setProperty('--hb-bottom', `${Math.max(8, Math.round(host.getBoundingClientRect().bottom - cc.getBoundingClientRect().top + 6))}px`); } // téléphone : posé juste au-dessus de la console
+    { const cn = `hb-${view.phase}${reduceMotion() ? ' calm' : ''}`; if (el.className !== cn) el.className = cn; }
+    // v10.48 (n° 10) : seul le compte à rebours change chaque seconde : on ne réécrit que lui (avant : tout le bandeau, puis
+    // traduction et remesure des textes défilants à chaque seconde).
+    const shape = `${view.phase}|${view.stage}|${view.record}|${ratio}`;
+    const small = el.querySelector('.hb-main small');
+    if (shape === this.huntShape && small && view.phase === 'farm') { const txt = `Nouvel essai du record dans ${clock}`, tn = small.firstChild; if (tn && tn === small.lastChild && tn.nodeType === 3) tn.nodeValue = txt; else small.textContent = txt; return; }
+    this.huntShape = shape;
     el.innerHTML = view.phase === 'farm'
       ? `<span class="hb-main"><b>Le héros s'entraîne à l'étape ${stageLabel(view.stage)}${ratio}</b><small>Nouvel essai du record dans ${clock}</small></span>
          <button type="button" class="hb-btn" data-hb="retry">Retenter maintenant</button><button type="button" class="hb-x" data-hb="off" aria-label="Couper la Chasse intelligente" title="Couper la Chasse intelligente">✕</button>`
