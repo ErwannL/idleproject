@@ -182,23 +182,48 @@ export function summon(state, rng, count = 1, currency = 'gems', balance = BALAN
   state.summon.pity ??= emptyPity();
   const pity = state.summon.pity[banner.pity];
   const results = [];
-  for (let i = 0; i < count; i++) {
-    const roll = rollOne(banner, pity, ctx, rng);
-    const unit = roll.unit;
-    const store = state.companions.owned;
-    if (store[unit.id]?.trial) delete store[unit.id]; // v9.1.3 (lot 6) : l'essai gratuit n'est pas un exemplaire
-    const got = addCopy(store, unit, ctx.kind, roll.tier, () => ({ stars: 1, level: 1 }));
-    const refund = got.overflow ? grantReward(state, got.overflow) : null;
-    state.summon.total += 1;
-    results.push({
-      ...unit, tier: roll.tier, rarity: unit.rarity, isNew: got.isNew, stars: got.stars, refund: refund?.gems ?? 0, overflow: refund,
-      featured: roll.featured, lost: roll.lost, viaGuarantee: roll.viaGuarantee, guaranteed: roll.hard, pool: p,
-      // Le 4e exemplaire débloque l'ultime (héros) ou la compétence spéciale (familiers).
-      ultimateUnlocked: !got.isNew && !got.overflow && got.stars === SKILL_RULES.ultimateCopies,
-    });
-    state.summon.history = [{ id: unit.id, kind: unit.kind, rarity: unit.rarity, pool: p, at: now }, ...(state.summon.history ?? [])].slice(0, 60);
-  }
+  for (let i = 0; i < count; i++) results.push(applyRoll(state, p, ctx.kind, rollOne(banner, pity, ctx, rng), now));
   return results;
+}
+
+// Effets d'un tirage (exemplaire, conversion au-delà de 6, historique) : les mêmes pour un tirage fait ici et pour un
+// tirage fait par le serveur (v10.48, lot 5).
+function applyRoll(state, p, kind, roll, now) {
+  const unit = roll.unit;
+  const store = state.companions.owned;
+  if (store[unit.id]?.trial) delete store[unit.id]; // v9.1.3 (lot 6) : l'essai gratuit n'est pas un exemplaire
+  const got = addCopy(store, unit, kind, roll.tier, () => ({ stars: 1, level: 1 }));
+  const refund = got.overflow ? grantReward(state, got.overflow) : null;
+  state.summon.total += 1;
+  state.summon.history = [{ id: unit.id, kind: unit.kind, rarity: unit.rarity, pool: p, at: now }, ...(state.summon.history ?? [])].slice(0, 60);
+  return {
+    ...unit, tier: roll.tier, rarity: unit.rarity, isNew: got.isNew, stars: got.stars, refund: refund?.gems ?? 0, overflow: refund,
+    featured: roll.featured, lost: roll.lost, viaGuarantee: roll.viaGuarantee, guaranteed: roll.hard, pool: p,
+    // Le 4e exemplaire débloque l'ultime (héros) ou la compétence spéciale (familiers).
+    ultimateUnlocked: !got.isNew && !got.overflow && got.stars === SKILL_RULES.ultimateCopies,
+  };
+}
+
+// v10.48 (lot 5, n° 2) : invocation tirée par le serveur (compte en ligne, économie serveur active). `res` = réponse de
+// POST /api/summon : { pool, count, currency, cost, rolls: [{ id, tier, featured, lost, viaGuarantee, hard }], wallet }.
+// Le prix est retiré ici comme sur le serveur ; la pitié devient celle du serveur. Les gains faits depuis la dernière
+// synchronisation restent (la sauvegarde suivante les déclare au serveur). Renvoie les résultats, comme summon().
+export function applyServerSummon(state, res, now = Date.now()) {
+  if (!res || !Array.isArray(res.rolls) || !res.rolls.length) return null;
+  const p = normalizePool(res.pool);
+  ensureEconomy(state);
+  const ctx = poolContext(p, state, now);
+  const known = [...ctx.SSR, ...ctx.SR, ...ctx.R];
+  const unitOf = (id) => known.find((u) => u.id === id) ?? asUnit(UNITS.find((u) => u.id === id) ?? COMPANIONS.find((c) => c.id === id) ?? null);
+  const rolls = res.rolls.map((r) => ({ ...r, unit: unitOf(r.id) }));
+  if (rolls.some((r) => !r.unit)) return null; // unité inconnue (jeu pas à jour) : rien n'est appliqué
+  const cost = Math.max(0, Math.floor(Number(res.cost) || 0));
+  if (res.currency === 'gems') state.gems = Math.max(0, state.gems - cost);
+  else addWallet(state, res.currency, -cost);
+  trackMissions(state, 'summons', rolls.length);
+  festSummons(state, p, rolls.length);
+  if (res.wallet?.pity && typeof res.wallet.pity === 'object') state.summon.pity = { ...emptyPity(), ...res.wallet.pity };
+  return rolls.map((r) => applyRoll(state, p, ctx.kind, r, now));
 }
 
 // Fragment SSR universel (DOC 6) : +1 exemplaire à un SSR héros déjà possédé (limité ou permanent), sans dépasser 6.

@@ -50,7 +50,8 @@ import { autoFormation, claimSeason, claimStarChest, playFloor, setFormation, sw
 import { claimExpedition, expeditionType, relaunchExpeditions, sendAllExpeditions, startExpedition } from './core/expeditions.js';
 import { endChallenge, startChallenge } from './core/challenge.js';
 import { autoFuse, craftItem, fuseAll, fuseItems, fusionFailText, fusionKeep, reforgeItem, retypeItem, targetReroll, upgradeAllHero, upgradeAllHeroWhy, upgradeItem } from './core/forge.js';
-import { normalizePool, summon } from './core/gacha.js';
+import { applyServerSummon, normalizePool, summon } from './core/gacha.js';
+import { applyWalletCorrection, deliverServerPurchases, serverEconomy, serverPaymentProvider, setServerEconomy } from './core/server-economy.js'; // v10.48 (lot 5)
 import { setActiveHero } from './core/heroes.js';
 import { addToInventory, betterItems, bulkRecycleCandidates, equipBest, GEAR_PROFILES, equipItem, isUpgrade, quickEquipHero, recycleItem, recycleMatching, recycleRules, sweepInventory, toggleLock, unequipItem } from './core/inventory.js';
 import { bossDungeon, bossFirstStage, claimMastery, powerById, powerSlots, rerollPower, resolveReroll, setPowerActive } from './core/powers.js';
@@ -101,7 +102,7 @@ import { setupPerfHud } from './ui/perf-hud.js'; // v10.34 : compteur perf cach�
 import { applyTheme, themeById } from './ui/themes.js';
 // v9.2.8 : économie (bannières, boutique sans paiement réel, cosmétiques, événements).
 import { toggleWishlist, useSsrFragment } from './core/gacha.js';
-import { purchase } from './core/store.js';
+import { deliver, offerById, purchase, setPaymentProvider } from './core/store.js';
 import { ownsTheme, unequipSkin, wornTheme } from './core/cosmetics.js';
 import { buyLights, claimLightsAll, claimLightsStep } from './core/lights.js'; // v10.6 (partie 3)
 import { claimBounty106, foldBounty, refuseBounty } from './core/herald-bounty.js'; // v10.6 (partie 2)
@@ -423,8 +424,26 @@ const actions = {
   },
   upgradeCompanion(id) { done(upgradeCompanion(state, id)); },
   summon(count, currency, pool = 'ally') {
+    // v10.48 (lot 5, n° 2) : compte en ligne et serveur en autorité → tirage fait par le serveur (sauvegarde envoyée d'abord,
+    // pour qu'il connaisse les gemmes gagnées depuis). Hors ligne : refusé, jamais de tirage payant sans le serveur.
+    if (serverEconomy.authority && cloud.isLoggedIn?.() && !cloud.isGuest?.()) return this.summonOnline(count, currency, pool);
     // v9.1.3 : l'onglet Apparences passait 'hero' et recevait des compagnons (seuls 'pet' et 'ally' étaient reconnus).
-    const results = summon(state, rng, count, currency, BALANCE, normalizePool(pool));
+    return this.summonDone(summon(state, rng, count, currency, BALANCE, normalizePool(pool)));
+  },
+  async summonOnline(count, currency, pool) {
+    if (this.summonBusy) return null;
+    this.summonBusy = true;
+    try {
+      await cloudSync(false).catch(() => {});
+      const res = await cloud.summon({ pool: normalizePool(pool), count: Number(count) === 10 ? 10 : 1, currency, wishlist: state.summon?.wishlist ?? [] });
+      return this.summonDone(applyServerSummon(state, res));
+    } catch (err) {
+      const offline = !(err instanceof CloudError) || err.status === 0;
+      ui.toast(offline ? 'Connexion nécessaire pour invoquer (compte en ligne)' : err.status === 402 ? 'Pas assez de gemmes ou de tickets' : err.message, '#ff8a8a');
+      return null;
+    } finally { this.summonBusy = false; }
+  },
+  summonDone(results) {
     if (!results) return null;
     state.records.summons += results.length;
     const best = ['legendary', 'epic', 'rare', 'common'].find((r) => results.some((u) => u.rarity === r));
@@ -1122,7 +1141,9 @@ const actions = {
   },
   // Aucun fournisseur de paiement branché : purchase() refuse et rien n'est donné.
   async buyOffer(id) {
-    const r = await purchase(state, id);
+    const r = await purchase(state, id).catch(() => ({ ok: false, reason: 'error' }));
+    // v10.48 (lot 5) : PC (Stripe) : la page de paiement s'ouvre ; l'achat arrive à la synchronisation qui suit le paiement.
+    if (!r.ok && r.reason === 'unverified' && paymentKind === 'stripe') { checkoutAt = Date.now(); ui.toast('Paiement ouvert dans ton navigateur : l\'achat arrive dès qu\'il est confirmé', '#7fe0ff'); setTimeout(() => cloudSync(false), 20000); return; }
     if (!r.ok) { ui.toast(r.reason === 'unavailable' ? 'Bientôt disponible : aucun paiement n\'est encore possible' : 'Achat impossible', '#9fb4d8'); return; }
     done(true, 'Achat livré');
   },
@@ -1739,6 +1760,27 @@ async function ensureGuest() {
   if (cloud.isLoggedIn() || !canCreateGuest()) return;
   await cloud.guest();
 }
+// v10.48 (lot 5) : économie serveur. Invité ou serveur sans autorité : tout reste sur l'appareil, comme avant.
+let lastSync = null;
+let paymentKind = null;
+let checkoutAt = 0; // paiement PC ouvert : achats relus à chaque synchronisation pendant 30 min
+async function refreshServerEconomy(force = false) {
+  if (!cloud.isLoggedIn() || cloud.isGuest()) { setServerEconomy(null); setPaymentProvider(null); paymentKind = null; return; }
+  if (!force && Date.now() - serverEconomy.checkedAt < 10 * 60000 && Date.now() - checkoutAt > 30 * 60000) return; // au plus toutes les 10 min
+  let info = null;
+  try { info = await cloud.economy(); } catch (err) { if (!(err instanceof CloudError) || err.status !== 404) throw err; } // 404 : serveur plus ancien
+  setServerEconomy(info);
+  const provider = serverPaymentProvider({ cloud, platform, openUrl: (url) => (window.desktop?.openExternal ? window.desktop.openExternal(url) : window.open(url, '_blank', 'noopener')) });
+  setPaymentProvider(provider);
+  paymentKind = provider?.kind ?? null;
+  if (info?.authority || info?.payments?.stripe || info?.payments?.google) {
+    const list = await cloud.storePurchases().catch(() => null);
+    const got = list ? deliverServerPurchases(state, list.purchases, deliver) : [];
+    if (got.length) { save(); ui.toast(`Achat livré : ${got.map((g) => offerName(g.productId)).join(', ')}`, '#7fe0a0'); ui.invalidate(); }
+  }
+}
+const offerName = (id) => { try { return offerById(id)?.name ?? id; } catch { return id; } };
+
 async function cloudSync(manual = false, preferRemote = false) {
   if (!BUILD.cloud || cloudView.busy) return;
   if (!cloud.isLoggedIn() && !canCreateGuest()) return;
@@ -1752,7 +1794,8 @@ async function cloudSync(manual = false, preferRemote = false) {
     // mémoire est périmée et écraserait la migration faite ailleurs.
     if (saveBlocked) { cloudView.busy = false; return; }
     save();
-    const { action, newerVersion } = await syncOnce({ client: cloud, storage: store, preferRemote, maxSaveVersion: SAVE_VERSION });
+    lastSync = await syncOnce({ client: cloud, storage: store, preferRemote, maxSaveVersion: SAVE_VERSION });
+    const { action, newerVersion } = lastSync;
     if (action === 'newer') {
       saveBlocked = true;
       cloudView.busy = false;
@@ -1761,6 +1804,10 @@ async function cloudSync(manual = false, preferRemote = false) {
       return;
     }
     if (action === 'pull') reloadFromStore();
+    // v10.48 (lot 5) : sauvegarde corrigée par le serveur (économie serveur) : seul l'écart est appliqué, puis l'état de
+    // l'économie (autorité, paiements branchés) et les achats payés ailleurs (PC : page de paiement) sont relus.
+    if (lastSync?.corrected) { applyWalletCorrection(state, lastSync); save(); ui.invalidate(); }
+    await refreshServerEconomy(manual || action === 'pull').catch(() => {});
     cloudView.busy = false;
     const when = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
     setCloudMessage(manual || action !== 'none' ? `Synchronisé à ${when}` : cloudView.message);

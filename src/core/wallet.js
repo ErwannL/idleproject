@@ -75,6 +75,8 @@ export function sanitizeEconomy(raw) {
       if (!/^[a-z0-9_]{1,40}$/i.test(id) || !p || typeof p !== 'object') continue;
       out.store.purchases[id] = { count: int(p.count), month: typeof p.month === 'string' ? p.month.slice(0, 7) : '', monthCount: int(p.monthCount) };
     }
+    // v10.48 (lot 5) : numéros des achats du serveur déjà livrés dans cette partie (absent des anciennes sauvegardes).
+    if (Array.isArray(s.delivered)) out.store.delivered = s.delivered.filter((t) => typeof t === 'string' && /^[A-Za-z0-9:._-]{1,120}$/.test(t)).slice(-200);
     for (const [id, until] of Object.entries(s.subs ?? {}).slice(0, 20)) {
       if (/^[a-z0-9_]{1,40}$/.test(id) && until && typeof until === 'object') out.store.subs[id] = { until: int(until.until, 1e15), lastDay: typeof until.lastDay === 'string' ? until.lastDay.slice(0, 10) : '' };
     }

@@ -1,6 +1,18 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.48.2 — Un combat plus fluide sur téléphone lent
+## Ascendrya v10.48.3 — Boutique recentrée et achats préparés côté serveur
+
+- **Boutique** : elle s'ouvre sur les Abonnements (Pass mensuel, Pass premium, Bénédiction quotidienne), puis les skins et les thèmes ; les packs et les gemmes viennent ensuite. Aucun prix ni contenu ne change.
+- **Achats préparés** : le serveur sait vérifier lui-même un achat Google Play ou un paiement par carte sur PC, et ne le donne qu'une fois. Les achats ne sont pas encore ouverts.
+- **Invocations protégées** (quand ce sera activé) : pour un compte en ligne, le serveur fera les tirages et gardera ton solde de gemmes et de tickets. Sans connexion, le jeu te dira « Connexion nécessaire pour invoquer ». Un compte invité ou hors ligne garde le fonctionnement actuel.
+- **Rien ne se perd** : ta sauvegarde se charge comme avant.
+
+**English** — The shop now opens on Subscriptions (Monthly pass, Premium pass, Daily blessing), then skins and themes; packs and gems come after. No price or content changes. The server can now verify a Google Play purchase or a PC card payment itself and delivers it only once; purchases are not open yet. Once switched on, summons for online accounts will be rolled by the server, which keeps your gem and ticket balance; offline, the game will say "Connection needed to summon". Guest and offline accounts work as before. Your save loads as before.
+
+**한국어** — 상점이 이제 구독(월간 패스, 프리미엄 패스, 일일 축복)부터 열리고, 그다음 스킨과 테마, 그 뒤에 팩과 보석이 나와요. 가격과 내용은 바뀌지 않아요. 서버가 Google Play 구매와 PC 카드 결제를 직접 확인하고 한 번만 지급해요. 구매는 아직 열리지 않았어요. 켜지면 온라인 계정의 소환은 서버가 뽑고 보석과 티켓 잔액도 서버가 관리해요. 연결이 없으면 "소환하려면 연결이 필요해요"라고 알려 줘요. 게스트와 오프라인 계정은 지금처럼 작동해요. 세이브는 그대로 불러와요.
+
+<details>
+<summary>Ascendrya v10.48.2 — Un combat plus fluide sur téléphone lent</summary>
 
 - **Combat plus fluide** : sur un téléphone lent, le jeu ne recalcule plus l'affichage de toute la page à chaque image. En essai (processeur ralenti 4 fois), le combat passe d'environ 15 à environ 35 images par seconde une fois la qualité automatique réglée.
 - **Menu Améliorations** : il ne se redessine plus en entier ; seules les lignes qui changent sont mises à jour.
@@ -9,6 +21,8 @@
 **English** — Smoother combat on slow phones: the game no longer recalculates the whole page layout every frame. In a test with the processor slowed 4 times, combat goes from about 15 to about 35 frames per second once auto quality has settled. The Upgrades menu no longer redraws entirely; only the rows that change are updated. Combat, rewards and saves are unchanged, and the game runs at the same pace with a menu open or closed.
 
 **한국어** — 느린 휴대폰에서 전투가 더 부드러워졌어요. 이제 매 프레임마다 페이지 전체 배치를 다시 계산하지 않아요. 프로세서를 4배 느리게 한 테스트에서, 자동 품질이 맞춰진 뒤 전투가 초당 약 15프레임에서 약 35프레임으로 올라가요. 강화 메뉴는 전체를 다시 그리지 않고 바뀌는 줄만 갱신해요. 전투, 보상, 세이브는 그대로이고, 메뉴를 열어도 닫아도 게임은 같은 속도로 진행돼요.
+
+</details>
 
 <details>
 <summary>Ascendrya v10.48.1 — Une progression sans mur et des gemmes mieux dosées</summary>

@@ -13,9 +13,20 @@ export const EXACT_1048 = {
   // n° 4 : téléphone couché (navigateur)
   'Tourne ton téléphone': '휴대폰을 세로로 돌려 줘',
   'Ascendrya se joue en vertical, d\'une main.': '아센드리아는 세로 화면에서 한 손으로 즐겨요.',
+  // lot 5 : économie serveur, achats
+  'Connexion nécessaire pour invoquer (compte en ligne)': '소환하려면 연결이 필요해요 (온라인 계정)',
+  'Pas assez de gemmes ou de tickets': '보석이나 티켓이 부족해요',
+  'Paiement ouvert dans ton navigateur : l\'achat arrive dès qu\'il est confirmé': '브라우저에서 결제가 열렸어요: 확인되는 즉시 구매품이 도착해요',
+  'Invocation en ligne réservée aux comptes': '온라인 소환은 계정 전용이에요',
+  'Monnaie refusée pour cette bannière': '이 배너에서는 쓸 수 없는 재화예요',
+  'Bannière vide': '빈 배너',
+  'Économie serveur désactivée': '서버 경제가 꺼져 있어요',
+  'Achat réservé aux comptes': '구매는 계정 전용이에요',
+  'Produit inconnu': '알 수 없는 상품',
 };
 // v10.48 (lot 3, n° 8) : paliers des Améliorations en gain et en niveaux restants.
 export const patterns1048 = () => [
+  [/^Achat livré : (.+)$/, (m) => `구매품 도착: ${m[1]}`],
   [/^✦ Bonus de début : \+(\d+) gemmes par minute de combat \(encore (\d+) j\)$/, (m) => `✦ 시작 보너스: 전투 1분마다 보석 +${m[1]} (${m[2]}일 남음)`],
   [/^\+([\d\s ,.]+?) % \(palier\)$/, (m) => `+${m[1]}% (단계)`],
   [/^\+([\d\s ,.]+?) % dans (\d+) niv\.$/, (m) => `${m[2]}레벨 후 +${m[1]}%`],

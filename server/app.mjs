@@ -16,6 +16,10 @@ import { createSiteStats, SITE_LIMITS } from './sitestats.mjs'; // mesure d'audi
 import { MAIL_LIMITS, confirmationEmail, friendJoinedEmail } from './mailer.mjs'; // emails de la préinscription (Brevo)
 import { createKalyosIdentity, KalyosUnavailable, KALYOS_TIMEOUT_MS } from './kalyos-identity.mjs'; // compte unique du studio
 import { deleteAccountCascade } from './db.mjs';
+import { createEconomy, EconomyError } from './economy.mjs'; // v10.48 (lot 5) : portefeuille serveur, invocations
+import { createGoogleVerifier, createStripeVerifier, PaymentError } from './payments.mjs'; // v10.48 (lot 5) : reçus vérifiés
+import { applyLive as applyLiveContent } from '../src/core/live.js'; // vedette de la bannière tirée par le serveur
+import { offerById } from '../src/core/store.js'; // catalogue (prix, contenu) : le même que le jeu
 
 const scrypt = promisify(scryptCb);
 
@@ -421,6 +425,14 @@ export function createApp({
   kalyosIdentityUrl = '',
   kalyosIdentitySecret = '',
   kalyosTimeoutMs = KALYOS_TIMEOUT_MS,
+  // v10.48 (lot 5) : autorité du serveur sur les gemmes, tickets et invocations (ECONOMY_AUTHORITY=1) et vérificateurs de
+  // reçus (server/payments.mjs). Sans configuration : désactivé, comme avant.
+  economyAuthority = false,
+  summonSecret = '',
+  google = createGoogleVerifier(),
+  stripe = createStripeVerifier(),
+  googleNotifyToken = '',
+  publicBaseUrl = 'https://ascendrya.com',
 }) {
   const authLimit = createRateLimiter(LIMITS.authAttempts, now);
   const failures = createFailureLimiter(LIMITS.authAttempts, now);
@@ -430,6 +442,9 @@ export function createApp({
   const adminSessions = new Map();
   const live = createLive({ db, now }); // v9.3.0 : live-ops (server/live.mjs)
   const guilds = createGuilds({ db, now }); // v9.3.2 (server/guilds.mjs)
+  const economy = createEconomy({ db, now, secret: summonSecret, enabled: economyAuthority, log,
+    applyLive: () => { try { applyLiveContent(live.publicPayload().content, now(), { local: now() }); } catch { /* vedette par défaut */ } } });
+  const ecoGuard = (fn) => { try { return fn(); } catch (e) { if (e instanceof EconomyError || e instanceof PaymentError) throw new HttpError(e.status, e.message, { code: e.code }); throw e; } };
   const siteStats = createSiteStats({ db, now, retentionDays: siteStatsRetentionDays, maskEmail, baseUrl: mailer?.baseUrl ?? 'https://ascendrya.com', log });
 
   // Premier démarrage : le mot de passe admin historique devient le compte « erwann ».
@@ -916,9 +931,73 @@ export function createApp({
         log(`sauvegarde refusée pour le compte ${account.id} : ${reason}`);
         throw new HttpError(422, reason);
       }
-      q.upsertSave.run(account.id, data, next, now(), s.level, s.maxStage, s.gold, s.gems, s.kills, s.bossesDefeated, s.playSeconds, s.rebirths, s.towerBest, s.goldEarned, s.bestRebirth, s.bestTranscend, s.firstZone);
+      // v10.48 (lot 5) : économie serveur active → gemmes, tickets et pitié de la sauvegarde alignés sur le portefeuille
+      // (gains de jeu acceptés dans la limite de la réserve). La sauvegarde rangée est la sauvegarde corrigée.
+      let stored = data, eco = null;
+      if (economy.enabled && account.guest !== 1) {
+        eco = economy.reconcileSave(account.id, parsed);
+        if (eco.corrected) { stored = JSON.stringify(eco.parsed); s.gems = eco.parsed.gems; }
+      }
+      q.upsertSave.run(account.id, stored, next, now(), s.level, s.maxStage, s.gold, s.gems, s.kills, s.bossesDefeated, s.playSeconds, s.rebirths, s.towerBest, s.goldEarned, s.bestRebirth, s.bestTranscend, s.firstZone);
       for (const sc of extractScores(parsed, now())) q.upsertScore.run(account.id, sc.unit, sc.damage, sc.stars, sc.level, sc.at);
-      return { body: { version: next } };
+      return { body: { version: next, ...(eco ? { wallet: eco.wallet, corrected: eco.corrected } : {}) } };
+    } },
+
+    // ---- v10.48 (lot 5) : économie serveur et achats ----------------------------------------------------------------
+    // État : le client sait si les invocations passent par le serveur et quels moyens de paiement sont branchés.
+    { method: 'GET', path: /^\/api\/economy$/, handler: ({ req }) => {
+      const account = authenticate(req);
+      const online = economy.enabled && account.guest !== 1;
+      return { body: { authority: online, wallet: online ? economy.wallet(account.id) : null, payments: { google: google.configured, stripe: stripe.configured } } };
+    } },
+    { method: 'POST', path: /^\/api\/summon$/, handler: async ({ req }) => {
+      const account = authenticate(req);
+      if (account.guest === 1) throw new HttpError(403, 'Invocation en ligne réservée aux comptes', { code: 'guest' });
+      const { pool, count, currency, wishlist } = await readJson(req);
+      return { body: ecoGuard(() => economy.summon(account.id, { pool, count: Number(count), currency, wishlist: Array.isArray(wishlist) ? wishlist.slice(0, 10) : [] })) };
+    } },
+    // Android : reçu Google Play { productId, purchaseToken } vérifié ici, puis crédit idempotent.
+    { method: 'POST', path: /^\/api\/store\/verify$/, handler: async ({ req }) => {
+      const account = authenticate(req);
+      if (account.guest === 1) throw new HttpError(403, 'Achat réservé aux comptes', { code: 'guest' });
+      const { platform, productId, purchaseToken } = await readJson(req);
+      if (platform !== 'google') throw new HttpError(400, 'Plateforme inconnue', { code: 'platform' });
+      if (!offerById(productId)) throw new HttpError(400, 'Produit inconnu', { code: 'product' });
+      let r;
+      try { r = await google.verify({ productId, purchaseToken }); } catch (e) { if (e instanceof PaymentError) throw new HttpError(e.status, e.message, { code: e.code }); throw e; }
+      return { body: ecoGuard(() => economy.creditPurchase(account.id, { ...r, platform: 'google' })) };
+    } },
+    // PC : session Stripe Checkout (prix du catalogue) ; le crédit arrive par le webhook.
+    { method: 'POST', path: /^\/api\/store\/checkout$/, handler: async ({ req }) => {
+      const account = authenticate(req);
+      if (account.guest === 1) throw new HttpError(403, 'Achat réservé aux comptes', { code: 'guest' });
+      const { productId } = await readJson(req);
+      const offer = offerById(productId);
+      if (!offer || !(offer.price > 0)) throw new HttpError(400, 'Produit inconnu', { code: 'product' });
+      try {
+        return { body: await stripe.checkout({ accountId: account.id, offer, successUrl: `${publicBaseUrl}/jeu/?achat=ok`, cancelUrl: `${publicBaseUrl}/jeu/?achat=annule` }) };
+      } catch (e) { if (e instanceof PaymentError) throw new HttpError(e.status, e.message, { code: e.code }); throw e; }
+    } },
+    { method: 'GET', path: /^\/api\/store\/purchases$/, handler: ({ req }) => {
+      const account = authenticate(req);
+      return { body: { purchases: economy.purchases(account.id), wallet: economy.enabled && account.guest !== 1 ? economy.wallet(account.id) : null } };
+    } },
+    // Google Play : notifications temps réel (Pub/Sub, URL de poussée avec ?token=GOOGLE_PLAY_RTDN_TOKEN).
+    { method: 'POST', path: /^\/api\/store\/notify\/google$/, handler: async ({ req, url }) => {
+      const tok = url.searchParams.get('token') ?? '';
+      if (!googleNotifyToken || tok.length !== googleNotifyToken.length || !timingSafeEqual(Buffer.from(tok), Buffer.from(googleNotifyToken))) throw new HttpError(403, 'Refusé');
+      const v = google.voided(await readJson(req));
+      if (v) { const r = economy.refund(v.transactionId, 'Google Play : achat annulé'); log(`achat annulé (Google) : ${r.ok ? 'repris' : r.reason}`); }
+      return { status: 204 };
+    } },
+    // Stripe : webhook signé (corps brut).
+    { method: 'POST', path: /^\/api\/store\/notify\/stripe$/, handler: async ({ req }) => {
+      const raw = await readBody(req, 256 * 1024);
+      let ev;
+      try { ev = stripe.event(raw, req.headers['stripe-signature']); } catch (e) { if (e instanceof PaymentError) throw new HttpError(e.status, e.message); throw e; }
+      if (ev.type === 'paid' && ev.accountId && offerById(ev.productId)) ecoGuard(() => economy.creditPurchase(ev.accountId, { transactionId: ev.transactionId, productId: ev.productId, platform: 'stripe' }));
+      if (ev.type === 'refund') { const r = economy.refund(ev.transactionId, 'Stripe : remboursé'); log(`achat remboursé (Stripe) : ${r.ok ? 'repris' : r.reason}`); }
+      return { body: { received: true } };
     } },
 
     // Suppression du compte et de toutes ses données (RGPD). Mot de passe requis.

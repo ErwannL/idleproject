@@ -13,9 +13,20 @@ export const EXACT_1048 = {
   // n° 4 : téléphone couché (navigateur)
   'Tourne ton téléphone': 'Turn your phone',
   'Ascendrya se joue en vertical, d\'une main.': 'Ascendrya is played upright, with one hand.',
+  // lot 5 : économie serveur, achats
+  'Connexion nécessaire pour invoquer (compte en ligne)': 'Connection needed to summon (online account)',
+  'Pas assez de gemmes ou de tickets': 'Not enough gems or tickets',
+  'Paiement ouvert dans ton navigateur : l\'achat arrive dès qu\'il est confirmé': 'Payment opened in your browser: the purchase arrives as soon as it is confirmed',
+  'Invocation en ligne réservée aux comptes': 'Online summoning is for accounts only',
+  'Monnaie refusée pour cette bannière': 'This currency can\'t be used on this banner',
+  'Bannière vide': 'Empty banner',
+  'Économie serveur désactivée': 'Server economy disabled',
+  'Achat réservé aux comptes': 'Purchases are for accounts only',
+  'Produit inconnu': 'Unknown product',
 };
 // v10.48 (lot 3, n° 8) : paliers des Améliorations en gain et en niveaux restants.
 export const patterns1048 = () => [
+  [/^Achat livré : (.+)$/, (m) => `Purchase delivered: ${m[1]}`],
   [/^✦ Bonus de début : \+(\d+) gemmes par minute de combat \(encore (\d+) j\)$/, (m) => `✦ Starter bonus: +${m[1]} gems per minute of combat (${m[2]} d left)`],
   [/^\+([\d\s ,.]+?) % \(palier\)$/, (m) => `+${m[1]}% (milestone)`],
   [/^\+([\d\s ,.]+?) % dans (\d+) niv\.$/, (m) => `+${m[1]}% in ${m[2]} lv.`],

@@ -3,7 +3,7 @@ import { merchantsHtml } from './inbox.js'; // v9.3.8
 // première acquisition, aperçu des cosmétiques. AUCUN paiement réel : chaque bouton d'achat dit « Bientôt disponible »
 // tant qu'aucun fournisseur n'est branché (core/store.js) ; rien n'est donné sans reçu vérifié.
 // Aussi : revenus du mois (tickets) et paliers de dépenses cumulées (cosmétiques seulement).
-import { SHOP_CATEGORIES, SKIN_TIERS, THEME_TIERS, WALLET } from '../../data/economy.js';
+import { SHOP_CATEGORIES, SHOP_DEFAULT_CAT, SKIN_TIERS, THEME_TIERS, WALLET } from '../../data/economy.js';
 import { allOffers, offerContent, offerState, paymentReady, spendTiers } from '../../core/store.js';
 import { incomeReport } from '../../core/income.js';
 import { heroById } from '../../core/heroes.js';
@@ -145,7 +145,7 @@ function mOfferCard(ui, state, offer) {
 
 function phoneView(ui, state, desk = false) {
   const CATS = [...SHOP_CATEGORIES, { id: 'merchants', name: 'Marchands' }];
-  const cat = CATS.some((c) => c.id === ui.view.shopCat) ? ui.view.shopCat : 'crystals';
+  const cat = CATS.some((c) => c.id === ui.view.shopCat) ? ui.view.shopCat : SHOP_DEFAULT_CAT;
   const tabs0 = `<div class="m-tabs" role="tablist">${CATS.map((c) => `<button type="button" class="m-tab${c.id === cat ? ' active' : ''}" role="tab" aria-selected="${c.id === cat}" data-m="${c.id}" data-action="shop-cat" data-value="${c.id}">${shopIcon(CAT_UI[c.id].icon, true)}<span>${escapeHtml(CAT_UI[c.id].label)}</span></button>`).join('')}</div>`;
   const tabs = desk ? tabs0.replace('class="m-tabs"', 'class="m-modes s64"').replace(/class="m-tab(?=[ "])/g, 'class="m-mode') : tabs0; // PC : modes en tuiles
   const preview = ui.view.themePreview ? `<div class="m-card m-prevbar"><span>Aperçu : <b>${escapeHtml(themeById(ui.view.themePreview).name)}</b></span>
@@ -174,14 +174,14 @@ export default {
   title: 'Boutique',
   icon: 'icon_gem',
   // v10.4 (partie 7) : l'illustration de tête change avec la catégorie ouverte (assets/ui/art104/shop_cat_*.png).
-  banner: (ui) => `assets/ui/art104/shop_cat_${[...SHOP_CATEGORIES.map((c) => c.id), 'merchants'].includes(ui.view.shopCat) ? ui.view.shopCat : 'crystals'}.png`,
+  banner: (ui) => `assets/ui/art104/shop_cat_${[...SHOP_CATEGORIES.map((c) => c.id), 'merchants'].includes(ui.view.shopCat) ? ui.view.shopCat : SHOP_DEFAULT_CAT}.png`,
   extra: (ui, state) => `${gem()}<b class="num">${formatNumber(state.gems)}</b> ${walletIcon('ticketLimited')}<b class="num">${walletAmount(state, 'ticketLimited')}</b> ${walletIcon('ticketPet')}<b class="num">${walletAmount(state, 'ticketPet')}</b>`,
   render(ui, state) {
     if (ui.root?.classList?.contains('m-phone')) return phoneView(ui, state);
     if (ui.root) return phoneView(ui, state, true); // v10.13 : le PC emploie les mêmes composants du kit (style : desk-shop.css)
     // v9.11 (9) : Marchands dans leur propre onglet (plus répétés sous chaque liste).
     const CATS = [...SHOP_CATEGORIES, { id: 'merchants', name: 'Marchands' }];
-    const cat = CATS.some((c) => c.id === ui.view.shopCat) ? ui.view.shopCat : 'crystals';
+    const cat = CATS.some((c) => c.id === ui.view.shopCat) ? ui.view.shopCat : SHOP_DEFAULT_CAT;
     const tabs = `<div class="shop-cats" role="tablist">${CATS.map((c) => `<button class="btn small${c.id === cat ? ' active' : ''}" role="tab" aria-selected="${c.id === cat}" data-action="shop-cat" data-value="${c.id}">${escapeHtml(c.name)}</button>`).join('')}</div>`;
     const offers = allOffers().filter((o) => o.cat === cat);
     const preview = ui.view.themePreview ? `<div class="card shop-preview"><span>Aperçu du thème</span> <b>${escapeHtml(themeById(ui.view.themePreview).name)}</b>
