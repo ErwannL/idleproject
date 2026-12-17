@@ -84,7 +84,11 @@ export async function clickMode(page, m) {
   const ok = await page.evaluate((m) => {
     const sel = m.value !== '' ? `#panel-body [data-action="${m.action}"]` : `#panel-body [data-action="${m.action}"]`;
     const el = [...document.querySelectorAll(sel)].find((b) => (b.dataset.value ?? b.dataset.id ?? b.dataset.m ?? '') === m.value && b.getBoundingClientRect().width > 0);
-    if (!el) return false; el.click(); return true;
+    if (!el) return false;
+    // v10.48 : appui complet comme un joueur (pointerdown / pointerup puis click). Un .click() seul ne marque pas l'appui :
+    // le panneau n'était redessiné qu'au bout du délai normal (1 s), après l'attente de 700 ms, pendant les mesures.
+    for (const type of ['pointerdown', 'pointerup']) el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, isPrimary: true }));
+    el.click(); return true;
   }, m);
   await page.waitForTimeout(700);
   await closeAll(page);
