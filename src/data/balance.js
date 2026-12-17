@@ -262,14 +262,19 @@ export const BALANCE = {
       // v10.37 (équilibrage, compte test) : les premières heures vont vite. Le surcroît de PV de la campagne part de ×start
       // à l'étape 1 et rejoint ×1 au niveau `until` (milieu du monde 4) : mondes 1 à 3 plus rapides, la suite ne change pas
       // (le premier plateau reste le monde 4, où commence `pace`). Mesure : tools/sim-compte.mjs.
-      early: { until: 80, start: 0.45 } },
+      early: { until: 80, start: 0.45 },
+      // v10.48 (lot 3, n° 7) : le 2e cycle garde le surcroît de PV atteint en fin de 1er cycle (avant : retombée à ×1, des ennemis
+      // ~18 fois moins robustes, et 20 à 40 étapes par jour) ; même croissance par niveau que les mondes 8 à 12.
+      keepAfterCycle: true },
     damageGrowth: 1.0583,
     // v9.2.8 : ×coef × étape^exp en plus (×1 au plus bas) : un héros qui achète ses PV et sa Défense encaisse 4 à 6
     // coups ordinaires à son étape record au lieu de milliers (réglage : tools/measure-defense-v928.mjs).
     // ramp : montée douce sur les 60 premiers niveaux ; au-delà du niveau 240, ×lateGrowth par niveau ; ×cycleStep
     // à partir du 3e cycle ; rebirthPow : part du multiplicateur de Renaissance du héros reprise par les coups ennemis.
     // v10.8 (partie 1) : rythme sur la durée (parties commencées en 10.8) — ×rate de PV par niveau après le monde 3.
-    pace: { from: 60, rate: 1.1 },
+    // v10.48 (lot 3, n° 6) : soft : plus de ×1,1 par niveau des niveaux 150 à 210 (mondes 8 à 10 : le mur de l'étape 190 durait
+    // jusqu'à 52 jours) ; core/combat.js paceHp. Parties neuves ou pas encore au 2e cycle (state.curve = 1048).
+    pace: { from: 60, rate: 1.1, soft: { from: 150, to: 210, rate: 1 } },
     damageCurve: { coef: 0.3, exp: 1.45, ramp: 60, knee: 240, lateGrowth: 1.002, bossPow: 1, rebirthPow: 0.8, cycleStep: 3.85 },
     goldGrowth: 1.0724,
   },

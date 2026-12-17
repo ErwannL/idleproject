@@ -54,3 +54,7 @@
 /* n° 18 (suite) : « Moment fort » pâle à moitié lisible sur le ciel (capture de l'audit, 360×640) : c'est le bandeau saisi pendant
    son fondu de sortie (0,5 s, sans le fond sombre lisible). La sortie est raccourcie à 0,2 s et le bandeau devient invisible dès la fin. */
 #app .cinematic.banner.out { transition: opacity .2s, visibility 0s .2s; visibility: hidden; }
+
+/* v10.48 (lot 3, n° 8) : palier des Améliorations sur sa propre ligne (téléphone), jamais coupé. */
+#app#app#app.m-phone #panel-body .m-uprow .m-upms { margin-top: 2px; line-height: 1; }
+#app#app#app.m-phone #panel-body .m-uprow .m-upms .m-tag.ms { max-width: none; white-space: nowrap; overflow: visible; }

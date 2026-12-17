@@ -46,7 +46,8 @@ const LIST = [
   ['gold1', 'Bourse pleine', 'gold', 1e6, 20], ['gold2', 'Trésorier', 'gold', 1e12, 100], ['gold3', 'Roi Midas', 'gold', 1e24, 400],
 ];
 
-export const ACHIEVEMENTS = LIST.map(([id, name, metric, target, gems]) => ({ id, name, metric, target, gems, label: METRICS[metric].label }));
+// v10.48 (lot 4 B, n° 1) : gemmes des succès ÷ 4 (arrondies), comme les missions, la piste et le calendrier (data/missions.js).
+export const ACHIEVEMENTS = LIST.map(([id, name, metric, target, gems]) => ({ id, name, metric, target, gems: Math.round(gems / 4), label: METRICS[metric].label }));
 export const ACHIEVEMENT_BONUS = { damagePct: 1, goldPct: 1 }; // par haut fait obtenu
 
 export function achievementProgress(state, a) {

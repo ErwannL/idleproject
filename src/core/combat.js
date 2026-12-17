@@ -1,6 +1,7 @@
 // Simulation du combat automatique, à pas fixe et sans dépendance au rendu.
 // `state` = données sauvegardées ; `world` = état transitoire du combat (positions, PV, minuteries).
 // La simulation émet des événements (world.events) que le rendu et l'interface consomment.
+import { combatGems, startBonusTick } from './gem-rules.js'; // v10.48 (lot 4 B)
 import { noteDeath } from './world-stars.js'; // v9.7.1 (lot 4)
 import { BASIC_INTERVAL, BASIC_SHARE, basicKind } from '../data/ally-style.js'; // v9.7.1 (lot A)
 import { BALANCE, ESSENCE_SHARDS } from '../data/balance.js';
@@ -203,13 +204,32 @@ export function rebirthDamage(state, balance = BALANCE) {
 export const CAMPAIGN_CAP = 30;
 // v10.8 (partie 1) : rythme sur la durée — au-delà du monde 3, ×pace.rate de PV par niveau en plus (sans plafond, gardé
 // dans les Failles), pour les parties commencées en 10.8 (state.pace) : une partie existante garde sa courbe.
-export function paceHp(n, balance = BALANCE) {
-  const p = balance.enemyScaling.pace;
-  return p ? p.rate ** Math.max(0, Math.min(n, levelsPerCycle(balance)) - p.from) : 1; // les Failles gardent le facteur atteint
+// v10.48 (lot 3) : la nouvelle courbe vaut pour les parties neuves et celles qui n'ont pas encore atteint le 2e cycle
+// (state.curve = 1048, posé par state.js) ; une partie déjà dans le 2e cycle garde sa courbe (pas de mur soudain).
+// La simulation (tools/sim-audit.mjs) peut forcer l'une ou l'autre avec CURVE=1047|1048.
+export function curve1048(state, balance = BALANCE) {
+  if (balance.enemyScaling.curveAll !== undefined) return balance.enemyScaling.curveAll;
+  return state?.curve === 1048;
 }
-export function campaignHp(n, balance = BALANCE) {
+// v10.48 (lot 3, n° 6 et n° 7) : options réglées par simulation (absentes = courbe v10.47) :
+//  soft { from, to, rate } : ×rate au lieu de ×p.rate pour les niveaux from..to (mur des mondes 9 et 10) ;
+//  cycleRate : au-delà du 1er cycle, le rythme continue à ×cycleRate par niveau (avant : figé, d'où un 2e cycle trop facile).
+export function paceHp(n, balance = BALANCE, state = null) {
+  const p = balance.enemyScaling.pace;
+  if (!p) return 1;
+  const v1048 = curve1048(state, balance);
+  const L = levelsPerCycle(balance), top = Math.min(n, L);
+  let f = p.rate ** Math.max(0, top - p.from); // les Failles gardent le facteur atteint
+  if (p.soft && v1048) { const k = Math.max(0, Math.min(top, p.soft.to) - Math.max(p.from, p.soft.from)); f *= (p.soft.rate / p.rate) ** k; }
+  if (p.cycleRate && v1048 && n > L) f *= p.cycleRate ** (n - L);
+  return f;
+}
+export function campaignHp(n, balance = BALANCE, state = null) {
   const g = balance.enemyScaling, c = g.campaign;
-  if (!c || n >= levelsPerCycle(balance)) return 1;
+  if (!c) return 1;
+  // v10.48 (lot 3, n° 7) : keepAfterCycle : le 2e cycle garde le surcroît atteint en fin de 1er cycle (avant : il retombait à ×1,
+  // soit des ennemis ~18 fois moins robustes au passage du cycle).
+  if (n >= levelsPerCycle(balance)) return c.keepAfterCycle && curve1048(state, balance) ? campaignHp(levelsPerCycle(balance) - 1, balance) : 1;
   const cg = { ...g, ...c };
   const e = c.early, ease = e && n < e.until ? e.start + (1 - e.start) * (n / e.until) : 1; // v10.37 : début plus rapide
   return Math.max(1, Math.min(CAMPAIGN_CAP, (hpBaseFactor(n, cg) * c.hpGrowth ** n * lateHp(n, cg)) / (hpBaseFactor(n, g) * g.hpGrowth ** n * lateHp(n, g))) * ease);
@@ -365,8 +385,8 @@ function spawnEnemy(state, world, rng, balance, enc, elite = false) {
   const type = rng.pick(boss ? enc.bosses : enc.enemies);
   const s = enemyStats(enc.level, type, boss, balance);
   if (!enc.world && !enc.worldBoss) s.hp = Math.round(s.hp * lateHp(Math.max(0, enc.level - 1), balance.enemyScaling)); // v9.7.0 (10.1)
-  if (!enc.world && !enc.worldBoss && !enc.dungeon && !state.tower && !state.challenge && state.unlocks && !state.unlocks.legacy) s.hp = Math.round(s.hp * campaignHp(Math.max(0, enc.level - 1), balance)); // v9.7.1 (lot 3) ; v9.8 : parties neuves seulement
-  if (!enc.world && !enc.worldBoss && !enc.dungeon && !state.tower && !state.challenge && state.pace) s.hp = Math.round(s.hp * paceHp(Math.max(0, enc.level - 1), balance)); // v10.8 (1) : parties commencées en 10.8
+  if (!enc.world && !enc.worldBoss && !enc.dungeon && !state.tower && !state.challenge && state.unlocks && !state.unlocks.legacy) s.hp = Math.round(s.hp * campaignHp(Math.max(0, enc.level - 1), balance, state)); // v9.7.1 (lot 3) ; v9.8 : parties neuves seulement
+  if (!enc.world && !enc.worldBoss && !enc.dungeon && !state.tower && !state.challenge && state.pace) s.hp = Math.round(s.hp * paceHp(Math.max(0, enc.level - 1), balance, state)); // v10.8 (1) : parties commencées en 10.8
   if (boss && enc.gauntlet) applyBerserk(s, balance);
   if (enc.dungeon) {
     // Donjons : bien plus durs que la campagne, selon la difficulté choisie.
@@ -493,7 +513,7 @@ function clearStage(state, world, balance) {
     if (next > (state.records.bestStage ?? 0)) state.records.bestStage = next; // v9.1.0 : jamais remis à zéro
     // Nouvelle étape (et nouveau monde) : quelques gemmes.
     const newWorld = stageInZone(next, balance) === 1;
-    const gems = balance.gems.newStage + (newWorld ? balance.gems.newWorld : 0);
+    const gems = combatGems(state, balance.gems.newStage + (newWorld ? balance.gems.newWorld : 0)); // v10.48 (lot 4 B) : dégressives
     state.gems += gems;
     emit(world, 'unlock', { stage: next, gems });
   }
@@ -633,12 +653,13 @@ function killEnemy(state, world, enemy, rng, balance, stats, enc) {
   world.counters.xp += xp;
   const levels = addXp(state, xp * comboBonus(world), balance); // v9.7.1 (lot 2) : enchaînement
   if (levels > 0) {
-    state.gems += levels * balance.gems.levelUp;
-    emit(world, 'levelUp', { level: state.level, gems: levels * balance.gems.levelUp });
+    const lvGems = combatGems(state, levels * balance.gems.levelUp); // v10.48 (lot 4 B)
+    state.gems += lvGems;
+    emit(world, 'levelUp', { level: state.level, gems: lvGems });
   }
   if (!enemy.boss && rng.next() < balance.gems.killChance) {
     const [lo, hi] = balance.gems.killAmount;
-    const gems = lo + Math.floor(rng.next() * (hi - lo + 1));
+    const gems = combatGems(state, lo + Math.floor(rng.next() * (hi - lo + 1))); // v10.48 (lot 4 B)
     state.gems += gems;
     emit(world, 'gems', { gems, x: enemy.x });
   }
@@ -706,8 +727,9 @@ function killEnemy(state, world, enemy, rng, balance, stats, enc) {
   }
 
   if (enemy.elite) {
-    state.gems += balance.events.eliteGems;
-    emit(world, 'eliteDefeated', { gems: balance.events.eliteGems });
+    const eliteGems = combatGems(state, balance.events.eliteGems); // v10.48 (lot 4 B)
+    state.gems += eliteGems;
+    emit(world, 'eliteDefeated', { gems: eliteGems });
   } else if (!enemy.boss && !enc.dungeon && !enc.tower && !enc.challenge && !enc.world) {
     const event = rollEvent(state, world, rng, balance, boost.events);
     if (event) emit(world, 'worldEvent', { eventType: event.type });
@@ -715,7 +737,7 @@ function killEnemy(state, world, enemy, rng, balance, stats, enc) {
 
   if (enemy.summoned) {
     // Boss invoqué (monde 11) : gemmes, sans terminer l'étape.
-    const gems = Math.round(balance.stages.tiers[bossTier(enemy.type)].gems * rebirthHeat(state, balance).reward);
+    const gems = combatGems(state, Math.round(balance.stages.tiers[bossTier(enemy.type)].gems * rebirthHeat(state, balance).reward)); // v10.48 (lot 4 B)
     state.gems += gems;
     emit(world, 'gems', { gems, x: enemy.x });
     emit(world, 'bossDefeated', { kind: enemy.type, stage: enc.level, summoned: true });
@@ -734,7 +756,7 @@ function killEnemy(state, world, enemy, rng, balance, stats, enc) {
     // v9.0.6 : un boss déjà battu, réaffronté (boucle depuis le Codex ou étape inférieure au record), ne donne
     // plus de gemmes — seulement son butin, ses éclats et sa maîtrise (avant : 33 600 gemmes/h).
     const replay = Boolean(state.farmBoss) || enc.world || (!enc.dungeon && !enc.tower && !enc.challenge && state.stage < state.maxStage);
-    const bonusGems = replay ? 0 : boost.bossGems; // v9.1.3 : bonus de démarrage en gemmes (ancien ticket)
+    const bonusGems = replay ? 0 : combatGems(state, boost.bossGems); // v10.48 (lot 4 B) // v9.1.3 : bonus de démarrage en gemmes (ancien ticket)
     state.gems += bonusGems;
     emit(world, 'bossLoot', { shards, gems: bonusGems });
     state.records.bossesDefeated += 1;
@@ -743,7 +765,7 @@ function killEnemy(state, world, enemy, rng, balance, stats, enc) {
     // Gemmes (cristaux) à chaque boss : de quoi invoquer souvent.
     const tier = bossTier(enemy.type);
     // Tour : pas de gemmes par boss (seulement les récompenses de record), pas de pouvoir ancestral.
-    const gems = enc.tower || enc.challenge || replay ? 0 : Math.round(balance.stages.tiers[tier].gems * rebirthHeat(state, balance).reward);
+    const gems = enc.tower || enc.challenge || replay ? 0 : combatGems(state, Math.round(balance.stages.tiers[tier].gems * rebirthHeat(state, balance).reward)); // v10.48 (lot 4 B)
     state.gems += gems;
     if (gems) emit(world, 'gems', { gems, x: enemy.x });
     // Méga boss (et boss de donjon) — première victoire : pouvoir ancestral ; ensuite : charge de relance.
@@ -1019,6 +1041,7 @@ export function step(state, world, dt, rng, balance = BALANCE) {
   world.time += dt;
   state.playSeconds = (state.playSeconds ?? 0) + dt;
   tickTimes(state, dt, balance);
+  if (world.recordEvents !== false) { const sb = startBonusTick(state, dt); if (sb) emit(world, 'startBonus', { gems: sb }); } // v10.48 (lot 4 B) : bonus de début
   smartHuntTick(state, world, balance); // v10.39 (A) : sans effet dans les combats de mesure (recordEvents coupé)
   // v10.39 (D) : garantie d'amélioration armée en campagne : une élite arrive avec la prochaine vague, pour que
   // l'objet garanti tombe vite même quand le héros chasse loin des boss.

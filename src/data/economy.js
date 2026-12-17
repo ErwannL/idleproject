@@ -69,7 +69,7 @@ export const COPIES = {
   // Conversion au-delà du 6e exemplaire (jamais perdu en silence) : héros → gemmes (cristaux) ; familiers → tickets
   // familiers ou éclats (jamais de cristaux : économies séparées).
   overflow: {
-    hero: { R: { gems: 10 }, SR: { gems: 30 }, SSR: { gems: 100 } },
+    hero: { R: { gems: 5 }, SR: { gems: 15 }, SSR: { gems: 50 } }, // v10.48 (lot 4 B, n° 1) : ÷ 2 (avant 10 / 30 / 100)
     pet: { R: { shards: 20 }, SR: { ticketPet: 1 }, SSR: { ticketPet: 5 } },
   },
 };
@@ -86,28 +86,36 @@ export const SSR_FRAGMENT = { perGrandEvent: 1 };
 // complète dans 0 % des parties (avant : le seul SSR était au maximum en 2 mois environ). Cible tenue sans toucher aux
 // revenus : ticketPet reste à 90 par mois.
 export const MONTHLY_TARGETS = {
-  ticketLimited: 180, ticketPermanent: 120, ticketPet: 90,
+  ticketLimited: 82, ticketPermanent: 47, ticketPet: 90, // v10.48 (lot 4 B) : tickets de héros de connexion, missions et boss × 0,3 arrondis (avant 180 / 120)
   crystalPulls: 200, // 60 000 cristaux du DOC = 20 000 gemmes : sources de gemmes existantes, inchangées
 };
+// v10.48 (lot 4 B, audit v10.47 n° 1) : règles de gains de gemmes (core/gem-rules.js), variante choisie par simulation
+// (docs/mesures/v10.48/comparaison.md) : gemmes du combat × (ref / record) entre floor et 1 ; bonus de début de perMinute
+// gemmes par minute de combat joué, les `days` premiers jours du compte.
+export const GEM_RULES = { combat: { ref: 250, floor: 0.25 }, startBonus: { perMinute: 13, days: 60 } };
+
 export const INCOME = {
   // Récurrent (35 % des tickets héros) : chaque jour de connexion compté, puis paliers du mois.
-  loginDaily: { group: 'login', each: { ticketLimited: 2, ticketPermanent: 1 }, cap: { ticketLimited: 60, ticketPermanent: 30 } },
+  // v10.48 (lot 4 B, n° 1) : tickets de héros de connexion, missions et boss × 0,3 (arrondis ; avant : 2 et 1 par jour, plafonds 60 / 30,
+  // paliers 5 et 3 ou 5 et 2 ; missions 1 et 1 par jour, plafonds 30 / 30, palier 15 ; boss plafonds 15 / 15). Tickets familiers inchangés.
+  loginDaily: { group: 'login', each: { ticketLimited: 1, ticketPermanent: 0 }, cap: { ticketLimited: 18, ticketPermanent: 0 } },
   loginMilestones: { group: 'login', counter: 'login', steps: [
     { at: 5, give: { ticketPet: 3 } },
-    { at: 10, give: { ticketLimited: 5, ticketPermanent: 3, ticketPet: 3 } },
+    { at: 10, give: { ticketLimited: 2, ticketPermanent: 1, ticketPet: 3 } },
     { at: 15, give: { ticketPet: 3 } },
     { at: 20, give: { ticketPet: 3 } },
-    { at: 25, give: { ticketLimited: 5, ticketPermanent: 2, ticketPet: 3 } },
+    { at: 25, give: { ticketLimited: 2, ticketPermanent: 1, ticketPet: 3 } },
   ] },
   // Missions (25 %) : bonus des journalières (toutes faites), puis paliers du mois.
-  missionsDaily: { group: 'missions', each: { ticketLimited: 1, ticketPermanent: 1 }, cap: { ticketLimited: 30, ticketPermanent: 30 } },
+  // Missions journalières : plus de tickets de héros par jour (1 × 0,3 arrondi = 0) ; le palier des 20 jours reste.
+  missionsDaily: { group: 'missions', each: { ticketLimited: 0, ticketPermanent: 0 }, cap: { ticketLimited: 0, ticketPermanent: 0 } },
   missionsMilestones: { group: 'missions', counter: 'missions', steps: [
     { at: 10, give: { ticketPet: 10 } },
-    { at: 20, give: { ticketLimited: 15, ticketPet: 10 } },
+    { at: 20, give: { ticketLimited: 5, ticketPet: 10 } },
   ] },
   // Activités avancées (10 %) : premier boss vaincu du jour (un ticket, limité et permanent en alternance) ;
   // premier donjon terminé du jour pour les familiers.
-  bossDaily: { group: 'advanced', alternate: ['ticketLimited', 'ticketPermanent'], cap: { ticketLimited: 15, ticketPermanent: 15 } },
+  bossDaily: { group: 'advanced', alternate: ['ticketLimited', 'ticketPermanent'], cap: { ticketLimited: 5, ticketPermanent: 5 } },
   dungeonDaily: { group: 'advanced', each: { ticketPet: 1 }, cap: { ticketPet: 15 } },
   // « Autres » (familiers) : un ticket par palier de la piste du mois.
   trackTier: { group: 'other', each: { ticketPet: 1 }, cap: { ticketPet: 10 } },

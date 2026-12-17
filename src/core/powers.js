@@ -1,6 +1,7 @@
 // Pouvoirs ancestraux : déblocage à la première victoire, relance contre une charge (v9.1.3 : plus d'or),
 // choix explicite entre l'ancien et le nouveau, emplacements actifs limités.
 // Le pouvoir actuel n'est jamais remplacé sans l'accord du joueur.
+import { combatGems } from './gem-rules.js'; // v10.48 (lot 4 B)
 import { BALANCE } from '../data/balance.js';
 import { BOSSES } from '../data/enemies.js';
 import { RARITIES } from '../data/items.js';
@@ -103,7 +104,7 @@ export function recordBossVictory(state, bossId, rng, balance = BALANCE) {
   entry = { current: rollPower(bossId, rng), pending: null, victories: 1, rerolls: 0, sinceHigh: 0, charges: 0, masteryClaimed: 0 };
   state.powers[bossId] = entry;
   if (state.equippedPowers.length < powerSlots(state)) state.equippedPowers.push(bossId);
-  state.gems += balance.summon.firstBossGems;
+  state.gems += combatGems(state, balance.summon.firstBossGems); // v10.48 (lot 4 B)
   return powerById(entry.current);
 }
 

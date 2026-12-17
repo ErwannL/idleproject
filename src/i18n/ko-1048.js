@@ -14,4 +14,11 @@ export const EXACT_1048 = {
   'Tourne ton téléphone': '휴대폰을 세로로 돌려 줘',
   'Ascendrya se joue en vertical, d\'une main.': '아센드리아는 세로 화면에서 한 손으로 즐겨요.',
 };
-export const patterns1048 = () => [];
+// v10.48 (lot 3, n° 8) : paliers des Améliorations en gain et en niveaux restants.
+export const patterns1048 = () => [
+  [/^✦ Bonus de début : \+(\d+) gemmes par minute de combat \(encore (\d+) j\)$/, (m) => `✦ 시작 보너스: 전투 1분마다 보석 +${m[1]} (${m[2]}일 남음)`],
+  [/^\+([\d\s ,.]+?) % \(palier\)$/, (m) => `+${m[1]}% (단계)`],
+  [/^\+([\d\s ,.]+?) % dans (\d+) niv\.$/, (m) => `${m[2]}레벨 후 +${m[1]}%`],
+  [/^Palier atteint : \+([\d\s ,.]+?) %$/, (m) => `단계 달성: +${m[1]}%`],
+  [/^Prochain palier dans (\d+) niveaux : \+([\d\s ,.]+?) %$/, (m) => `다음 단계까지 ${m[1]}레벨: +${m[2]}%`],
+];

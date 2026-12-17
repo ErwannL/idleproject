@@ -153,15 +153,21 @@ export default {
       // v10.45 (P1 n° 9) : Dégâts et PV au-delà de 10¹² : « +0,01 % dégâts » en gros, « 5,3×10¹⁰² › 5,3×10¹⁰² » en petit dessous.
       const statKey = { damage: 'damage', vitality: 'maxHp' }[key];
       const bigFx = !max && statKey && current[statKey] > 0 && isBigNumber(current[statKey], next[statKey]);
-      const fxBig = (sep) => `<b class="to good">${deltaPctText((next[statKey] / current[statKey] - 1) * 100)} ${unitWord}</b><small class="upg-exact">${from} ${sep} ${to0}</small>`;
+      // v10.48 (lot 3, n° 8) : plus d'exposants illisibles sous le gain : la valeur exacte passe dans l'infobulle.
+      const fxBig = (sep) => `<b class="to good" title="${escapeHtml(`${from} ${sep} ${to0}`)}">${deltaPctText((next[statKey] / current[statKey] - 1) * 100)} ${unitWord}</b>`;
       const powerAbs = (g) => (isBigNumber(g) && current.combatPower > 0 ? `Puissance ${deltaPctText((g / current.combatPower) * 100)}` : `Puissance +${formatNumber(Math.round(g))}`);
       // v9.1.3 (A5) : palier visible à l'avance, selon la quantité choisie (Dégâts et PV) : multiplicateur atteint par
       // cet achat, sinon le prochain palier et son niveau (cumul ×1,35 × ×1,75 aux niveaux communs).
       const ms = max ? null : upgradeMilestones(key, level, level + count);
-      const mult = (x) => (x >= 1000 ? formatNumber(x) : String(Math.round(x * 100) / 100).replace('.', ','));
+      // v10.48 (lot 3, n° 8) : le palier en gain et en niveaux restants (« +35 % dans 7 niv. ») au lieu de « ×1,35 niv. 4210 », sur
+      // toutes les lignes concernées (PC compris, et lignes « peu utile » : c'est là que le palier fait le vrai gain).
+      const pct = (x) => `+${formatNumber(Math.round((x - 1) * 100))} %`;
+      const msIn = ms ? ms.nextLevel - level : 0;
+      const msTag = !ms ? '' : ms.reached > 1 ? `${pct(ms.reached)} (palier)` : `${pct(ms.nextMult)} dans ${msIn} niv.`;
+      const msTip = !ms ? '' : ms.reached > 1 ? `Palier atteint : ${pct(ms.reached)}` : `Prochain palier dans ${msIn} niveaux : ${pct(ms.nextMult)}`;
       const milestone = !ms ? ''
-        : ms.reached > 1 ? `<span class="tag ms-hit">×${mult(ms.reached)}</span>`
-          : `<span class="tag ms-next">×${mult(ms.nextMult)} niv. ${ms.nextLevel}</span>`;
+        : ms.reached > 1 ? `<span class="tag ms-hit">${msTag}</span>`
+          : `<span class="tag ms-next" title="${escapeHtml(msTip)}">${msTag}</span>`;
       const p = profits[key];
       // v9.1.3 : gain en dégâts/s affiché neutre (aucune « meilleure » amélioration désignée) ; la description ne
       // s'affiche qu'au début (avant le premier mini-boss), ensuite au survol / appui long sur le nom.
@@ -179,12 +185,12 @@ export default {
       const weak = !max && !POWERLESS_UPGRADES.has(key) && pctOne < WEAK_UPGRADE_PCT; // grisé, mais reste dans sa colonne
       // v10.20 (3.4) : sur PC, une ligne de 44 px ; les étiquettes (palier, « peu utile », gain, contre…) passent dans l'infobulle.
       const tipGain = max ? '' : totalPct > 0.05 ? `+${count} niv., ${powerGainText(totalPct)}` : p?.pct > 0.05 ? `+${formatDecimal(p.pct)} % DPS` : pg && pg.gain > 0 ? `${powerAbs(pg.gain)}` : '';
-      const tip = [up.description, tipGain, ms ? (ms.reached > 1 ? `Palier atteint : ×${mult(ms.reached)}` : `Prochain palier : ×${mult(ms.nextMult)} au niveau ${ms.nextLevel}`) : '',
+      const tip = [up.description, tipGain, msTip,
         weak ? 'Peu utile : moins de 0,5 % de puissance, pas dans « Tout acheter »' : '', env?.counter === key ? `Contre ${env.name}` : '',
         !max && cost > state.gold ? `Il manque ${formatNumber(cost - state.gold)} or` : ''].filter(Boolean).join(' · ');
       const html = `<div class="card upg-card${compact ? ' compact' : ''}${weak ? ' weak' : ''}${key === bestKey && !weak ? ' advised' : ''}" data-key="${key}" title="${escapeHtml(tip)}">
         <div class="upg-icon">${img(ICONS[key])}</div>
-        <div class="upg-main"><div class="upg-name" title="${escapeHtml(tip)}">${escapeHtml(up.label)} <span class="upg-level">niv. ${level}${up.maxLevel ? `/${up.maxLevel}` : ''}</span>${pcFrame ? '' : milestone}${weak && !pcFrame ? '<span class="tag upg-weak-tag" title="Moins de 0,5 % de puissance : pas dans « Tout acheter »">peu utile</span>' : ''}${env?.counter === key && !pcFrame ? `<span class="tag env-counter" title="${escapeHtml(`Contré : ${Math.round(env.countered)} % (complet au niveau ${env.fullAt})`)}">contre ${escapeHtml(env.name)}</span>` : ''}</div>
+        <div class="upg-main"><div class="upg-name" title="${escapeHtml(tip)}">${escapeHtml(up.label)} <span class="upg-level">niv. ${level}${up.maxLevel ? `/${up.maxLevel}` : ''}</span>${milestone}${weak && !pcFrame ? '<span class="tag upg-weak-tag" title="Moins de 0,5 % de puissance : pas dans « Tout acheter »">peu utile</span>' : ''}${env?.counter === key && !pcFrame ? `<span class="tag env-counter" title="${escapeHtml(`Contré : ${Math.round(env.countered)} % (complet au niveau ${env.fullAt})`)}">contre ${escapeHtml(env.name)}</span>` : ''}</div>
         ${compact || !beginner ? '' : `<div class="muted upg-desc">${escapeHtml(up.description)}</div>`}
 <div class="upg-effect num">${max ? `<span class="to">${from}</span>` : bigFx ? fxBig('→') : `<span class="from">${from}</span> → <b class="to good">${to}</b>`}</div></div>
         <div class="upg-buy">${costButton({ action: 'buy', cost, have: state.gold, attrs: `data-key="${key}" data-amount="${amount}"`, max, label: count > 1 && !pcFrame ? `+${count} ` : '', cls: buyCls, missInside: pcFrame })}
@@ -192,7 +198,7 @@ export default {
       </div>`; // v9.9 (K3/K15) : avant → après, gain sous le prix, étoile sur la meilleure affaire
       if (phone) {
         const gainTxt = max ? '' : totalPct > 0.05 ? `+${count} niv. · ${powerGainText(totalPct).replace(' de puissance', ' puiss.')}` : p?.pct > 0.05 ? `+${formatDecimal(p.pct)} % DPS` : pg && pg.gain > 0 ? `${powerAbs(pg.gain)}` : '';
-        const tags = `${weak ? '<span class="m-tag weak" title="Moins de 0,5 % de puissance : pas dans « Tout acheter »">peu utile</span>' : ''}${env?.counter === key ? `<span class="m-tag env">contre ${escapeHtml(env.name)}</span>` : ''}${ms && !weak ? (ms.reached > 1 ? `<span class="m-tag ms">×${mult(ms.reached)}</span>` : `<span class="m-tag ms">×${mult(ms.nextMult)} niv. ${ms.nextLevel}</span>`) : ''}`;
+        const tags = `${weak ? '<span class="m-tag weak" title="Moins de 0,5 % de puissance : pas dans « Tout acheter »">peu utile</span>' : ''}${env?.counter === key ? `<span class="m-tag env">contre ${escapeHtml(env.name)}</span>` : ''}`;
         const buy = max ? '<span class="m-buy max">Max</span>'
           : `<button type="button" class="m-buy${state.gold >= cost ? ' ok' : ' ko'}" data-action="buy" data-cost="${cost}" data-currency="gold" data-key="${key}" data-amount="${amount}" aria-label="${escapeHtml(`Acheter ${count > 1 ? `+${count} ` : ''}${up.label} : ${formatNumber(cost)} or`)}" ${state.gold >= cost ? '' : 'disabled'}>${count > 1 ? `<small>+${count}</small>` : ''}<span class="m-cost ${state.gold >= cost ? 'ok' : 'ko'}"><span class="m-cost-ico">${coin()}</span><span class="m-cost-n">${formatNumber(cost)}</span></span>${state.gold >= cost ? '' : `<small class="m-miss">il manque<br>${formatNumber(Math.ceil(cost - state.gold))}</small>`}</button>`;
         mrows[key] = { done: max, html: `<div class="m-card m-uprow${weak ? ' weak' : ''}${max ? ' done' : ''}${key === bestKey && !weak ? ' advised' : ''}" data-key="${key}">
@@ -200,7 +206,7 @@ export default {
           <div class="m-upmain"><div class="m-upname"><b title="${escapeHtml(up.description)}">${escapeHtml(up.label)}</b></div>
             <div class="m-uptags"><span class="m-uplv">niv. ${level}${up.maxLevel ? `/${up.maxLevel}` : ''}</span>${tags}</div>
             <div class="m-upfx num">${max ? `<span class="to">${from}</span>` : bigFx ? fxBig('›') : `${from} <i>›</i> <b class="to good">${to}</b>`}</div>
-            <div class="m-upgain">${gainTxt ? `<span class="m-gtx">${key === bestKey ? '<b class="upg-best" title="Meilleure affaire">▲</b> ' : ''}${gainTxt}</span>` : ''}</div></div>${buy}</div>` };
+            <div class="m-upgain">${gainTxt ? `<span class="m-gtx">${key === bestKey ? '<b class="upg-best" title="Meilleure affaire">▲</b> ' : ''}${gainTxt}</span>` : ''}</div>${ms ? `<div class="m-upms"><span class="m-tag ms">${msTag}</span></div>` : ''}</div>${buy}</div>` }; // v10.48 (n° 8) : palier sur sa ligne
       }
       if (max) { done.push(html); return ''; }
       return html;
