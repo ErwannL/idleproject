@@ -1,3 +1,4 @@
+import './ui/dom-calm.js'; // v10.48 (n° 10) : en premier : écritures DOM sans effet ignorées (voir le fichier)
 import { firstResourceBubble, maybeLearnCard, showHowTo } from './ui/learn.js'; // v10.1
 import { claimChronicle, claimHerald } from './core/chronicles.js';
 import { sendMetrics } from './core/metrics.js';

@@ -180,7 +180,7 @@ import { rewardsHtml as eventRewardsHtml } from './event-page.js';
 // fin v10.23 lot E
 import eventPanel from './panels/event.js'; // v9.2.8
 import tree, { DEFAULT_ZOOM as TREE_ZOOM, keepResetLists, recenterTree, transcendKeepResetLists } from './panels/tree.js';
-import upgrades from './panels/upgrades.js';
+import upgrades, { upgradesLiveKey } from './panels/upgrades.js';
 import { earlyBoost } from '../core/boost.js';
 import { RUSHES } from '../data/rushes.js';
 import { SKILLS } from '../data/skills.js';
@@ -305,6 +305,16 @@ function boostText(b, word = false) {
 
 const RENDER_THROTTLE_MS = 1000;
 // v10.43 : taille de la fenêtre lue au redimensionnement seulement (lire innerWidth à chaque image peut forcer une mise en page).
+// v10.48 (audit v10.47, n° 10) : texte posé sans remplacer le nœud quand c'est possible, et seulement s'il change. Remplacer un
+// nœud texte (textContent) relance le calcul des styles de toute la page (règles :has() sur body) : ≈ 20 ms à ×4 à chaque fois.
+function putText(el, text) {
+  if (!el) return;
+  const s = String(text);
+  const o = el.firstChild;
+  if (s && o && o === el.lastChild && o.nodeType === 3) { if (o.nodeValue !== s) o.nodeValue = s; return; }
+  if (el.textContent !== s) el.textContent = s;
+}
+const putTitle = (el, t) => { if (el && el.getAttribute('title') !== t) el.setAttribute('title', t); };
 const viewSize = { w: typeof innerWidth === 'number' ? innerWidth : 0, h: typeof innerHeight === 'number' ? innerHeight : 0 };
 if (typeof addEventListener === 'function') addEventListener('resize', () => { viewSize.w = innerWidth; viewSize.h = innerHeight; });
 const SIDE_PANEL_W = 440; // largeur du menu sur le côté (petite fenêtre)
@@ -2389,7 +2399,10 @@ export class UI {
       case 'tower': return this.view.defiTab === 'arena' ? (JSON.stringify(state.arena) + Object.keys(state.companions.owned).length) // v9.3.5 : Arène dans Défis
         : `${JSON.stringify(state.tower)}|${state.towerBest}|${JSON.stringify(state.challenge)}|${state.challengeWeek?.best}`;
       // Achat « Max » : le nombre de niveaux abordables change avec l'or.
-      case 'upgrades': return this.view.buyAmount === 'max' ? String(Math.floor(Math.log10(state.gold + 1) * 8)) : '';
+      // v10.48 (audit v10.47, n° 13) : redessiné seulement quand le nombre de niveaux abordables d'une ligne en « Max » change
+      // (avant : à chaque hausse de 33 % de l'or, même sans rien de changé, et jamais en « Max » par défaut, chiffres périmés).
+      // Le redessin passe par morph() : seules les lignes dont le contenu change sont touchées. Prix et boutons : refreshCosts.
+      case 'upgrades': return upgradesLiveKey(this, state);
       case 'skills': return `${state.level}|${Math.floor(state.xp)}|${Object.values(state.rushes.active).map(Math.ceil).join()}|${Object.values(state.rushes.cooldown).map((c) => Math.ceil(c / 10)).join()}`;
       case 'boss': return Object.values(state.powers).map((p) => `${p.victories}${p.charges}${p.pending}`).join();
       case 'looks': return `${state.heroes.active}|${Object.entries(state.heroes.owned).map(([k, o]) => `${k}${o.stars}`).join()}`; // v9.2.2
@@ -2419,7 +2432,12 @@ export class UI {
     if (this.lastHud[id] === text) return;
     this.lastHud[id] = text;
     const el = this.$(id);
-    if (el) el.textContent = text;
+    if (!el) return;
+    // v10.48 (n° 10) : un seul nœud texte → on change sa valeur au lieu de le remplacer. Remplacer un nœud (textContent) relançait
+    // le calcul des styles de toute la page à cause des règles :has() posées sur body (or, PV, compteurs : plusieurs fois par seconde).
+    const only = el.firstChild;
+    if (only && only === el.lastChild && only.nodeType === 3 && text !== '') { if (only.nodeValue !== text) only.nodeValue = text; }
+    else el.textContent = text;
   }
 
   // Annonce polie pour les lecteurs d'écran : seulement les événements importants (boss, objet légendaire).
@@ -2705,7 +2723,10 @@ export class UI {
     for (const btn of bar.querySelectorAll('.skill-btn')) {
       const sk = SKILLS.find((x) => x.id === btn.dataset.skill);
       const left = Math.max(0, world.skillTimers?.[sk.id] ?? 0);
-      btn.style.setProperty('--cd', Math.min(1, left / interactiveCooldown(sk, bonus)));
+      // v10.48 (n° 10) : recharge arrondie au 1/90 de tour (4°) et écrite seulement quand elle change (avant : à chaque image,
+      // valeur exacte → style et dégradé conique recalculés à chaque image pour chaque bouton).
+      const cd = String(Math.round(Math.min(1, left / interactiveCooldown(sk, bonus)) * 90) / 90);
+      if (btn.style.getPropertyValue('--cd') !== cd) btn.style.setProperty('--cd', cd);
       btn.classList.toggle('ready', left <= 0.05);
       // v10.17 (B) : appui gardé (recharge, ou pas d'ennemi à portée) → « ✓ en attente » ; il part dès que possible.
       const q = skillQueued(world, sk.id); // v10.18 (2.1) : coche ronde (CSS) ; « en attente » reste dans l'aria-label
@@ -2713,7 +2734,7 @@ export class UI {
       // v9.11 (1) : un sort de ralliement montre sa durée restante sur l'icône (le bonus reste visible).
       const buff = sk.type === 'buff' ? Math.ceil(world.buffs?.cry ?? 0) : 0;
       let tag = btn.querySelector('.buff-left');
-      if (buff > 0) { if (!tag) { tag = document.createElement('b'); tag.className = 'buff-left'; btn.appendChild(tag); } tag.textContent = `${buff}s`; }
+      if (buff > 0) { if (!tag) { tag = document.createElement('b'); tag.className = 'buff-left'; btn.appendChild(tag); } putText(tag, `${buff}s`); }
       else tag?.remove();
     }
     const combo = world.combo?.n ?? 0;
@@ -2895,7 +2916,7 @@ export class UI {
     // v10.16 (B2) : la pastille du ☰ ne compte que ce qui est vraiment à récupérer (récompenses non bloquées), « 9+ » au plus.
     const drawerN = this.claims.filter((c) => !c.blocked).length;
     const dEl = this.$('badge-drawer');
-    if (dEl) { dEl.classList.toggle('hidden', !drawerN); dEl.classList.add('count'); dEl.textContent = badgeText(drawerN); dEl.setAttribute('aria-label', drawerN ? `${drawerN} à récupérer` : ''); }
+    if (dEl) { dEl.classList.toggle('hidden', !drawerN); dEl.classList.add('count'); putText(dEl, badgeText(drawerN)); dEl.setAttribute('aria-label', drawerN ? `${drawerN} à récupérer` : ''); }
     // v9.2.9 : bouton Boutique de la barre du haut : pastille si une offre gratuite ou quotidienne attend.
     this.$('badge-shop')?.classList.toggle('hidden', !shopFreeAvailable(state));
     // Objets neufs : trouvés depuis la dernière ouverture d'Équipement (et encore dans le sac).
@@ -2904,8 +2925,8 @@ export class UI {
     const count = this.$('count-hero');
     if (count) {
       count.classList.toggle('hidden', !fresh || this.tab === 'inventory');
-      count.textContent = this.phone ? (fresh > 99 ? '99+' : String(fresh)) : `${fresh > 99 ? '99+' : fresh} ${fresh > 1 ? 'objets' : 'objet'}`; // v10.11.4 : téléphone, le chiffre seul (la légende passait sur l'icône Héros) // v9.3.5 : chiffre avec sa légende
-      count.title = `${fresh} objet${fresh > 1 ? 's' : ''} neuf${fresh > 1 ? 's' : ''} dans le sac`;
+      putText(count, this.phone ? (fresh > 99 ? '99+' : String(fresh)) : `${fresh > 99 ? '99+' : fresh} ${fresh > 1 ? 'objets' : 'objet'}`); // v10.11.4 : téléphone, le chiffre seul (la légende passait sur l'icône Héros) // v9.3.5 : chiffre avec sa légende
+      putTitle(count, `${fresh} objet${fresh > 1 ? 's' : ''} neuf${fresh > 1 ? 's' : ''} dans le sac`);
       count.setAttribute('aria-label', `${fresh} objet${fresh > 1 ? 's' : ''} neuf${fresh > 1 ? 's' : ''}`);
     }
     // v10.9 (7 ter) : pastille verte « ▲ » quand un objet meilleur attend dans le sac (le joueur équipe lui-même).
@@ -2916,9 +2937,9 @@ export class UI {
     if (ptsEl) {
       const p = this.tabVisible.skills !== false && this.tab !== 'skills' ? skillPointsAvailable(state) : 0;
       ptsEl.classList.toggle('hidden', p <= 0);
-      ptsEl.textContent = p > 0 ? `✦ ${p > 999 ? '999+' : p}` : '';
-      ptsEl.title = p > 0 ? `${p} point${p > 1 ? 's' : ''} de compétence à dépenser` : '';
-      ptsEl.setAttribute('aria-label', ptsEl.title);
+      putText(ptsEl, p > 0 ? `✦ ${p > 999 ? '999+' : p}` : '');
+      const pt = p > 0 ? `${p} point${p > 1 ? 's' : ''} de compétence à dépenser` : '';
+      putTitle(ptsEl, pt); ptsEl.setAttribute('aria-label', pt);
     }
     if (this.tab) this.renderSubtabs();
   }
@@ -2970,7 +2991,15 @@ export class UI {
     const st = this.state;
     let n = this.resolveSeal(this.next, st);
     // v10.13 (9) : derrière « Tout récupérer » (un appui, sur place), le conseil de fond que le doigt du tutoriel doit suivre.
-    this.sealBase = n?.id === 'claim' && this.nctx ? this.resolveSeal(nextAction(st, { ...this.nctx, claims: [], here: undefined }), st) : null;
+    // v10.48 (audit v10.47, n° 10) : le conseil de fond n'est recalculé que quand le conseil change (toutes les 500 ms au plus,
+    // dans updateBadges). Avant : nextAction() à chaque image tant que « Tout récupérer » était proposé (≈ 10 % du processeur en combat).
+    if (n?.id === 'claim' && this.nctx) {
+      const tb = performance.now();
+      if (this.sealBaseFor?.id !== this.next?.id || this.sealBaseFor?.text !== this.next?.text || tb - (this.sealBaseAt ?? 0) >= 2000) {
+        this.sealBaseFor = this.next; this.sealBaseAt = tb; this.sealBaseRaw = nextAction(st, { ...this.nctx, claims: [], here: undefined });
+      }
+      this.sealBase = this.resolveSeal(this.sealBaseRaw, st);
+    } else this.sealBase = null;
     // v10.13 (9) : de l'or attend (une amélioration abordable) et le même conseil reste affiché sans être suivi depuis 40 s :
     // il laisse la place 60 s, « Améliore tes Dégâts » reprend la main (jamais 60 s sans conseil utile).
     if (n && st) {
@@ -2990,7 +3019,9 @@ export class UI {
     // fenêtre), sinon 4 fois par seconde au plus. Avant : à chaque image, avec une mise en page forcée (clientHeight après
     // des écritures de style) : 6 % du processeur en combat sur téléphone, davantage avec un menu ouvert.
     { const lk = `${useless}|${n?.id}|${n?.text}|${this.root?.className}|${viewSize.w}x${viewSize.h}`, tl = performance.now();
-      if (lk !== this.colKey || tl - (this.colAt ?? 0) >= 250) { this.colKey = lk; this.colAt = tl; this.layoutColumn(); } }
+      // v10.48 (audit v10.47, n° 10) : sans changement, une fois par seconde (avant 4) : chaque passage force une mise en page
+      // (clientHeight) qui coûtait encore ≈ 8 % du processeur en combat sur téléphone lent (×4).
+      if (lk !== this.colKey || tl - (this.colAt ?? 0) >= 1000) { this.colKey = lk; this.colAt = tl; this.layoutColumn(); } }
     if (useless) { this.sealIgnored(null); return; }
     // v9.11 (3) : une proposition = une sorte d'action (« Tout récupérer (4) » puis « (5) » : la même) ; le texte se met
     // à jour sans compter de nouveau.
@@ -3028,7 +3059,7 @@ export class UI {
     // v9.11 (3) : version réduite = une icône et 1 ou 2 mots, jamais une flèche seule.
     const mini = (st.ui.sealMiniUntil ?? 0) > (st.playSeconds ?? 0) && n.id !== 'quest';
     btn.classList.toggle('na-mini', mini);
-    btn.dataset.short = sealShort(n);
+    { const sh = sealShort(n); if (btn.dataset.short !== sh) btn.dataset.short = sh; } // v10.48 (n° 10) : écrit seulement s'il change
     this.fitSeal(btn, n); // v10.33 (B.4)
   }
 
@@ -3040,9 +3071,13 @@ export class UI {
     const now = performance.now();
     // v10.34.0 : la largeur du bouton n'est lue qu'après le délai de 400 ms (avant : à chaque image → mise en page forcée).
     if (now - (this.sealFit?.at ?? 0) < 400) return;
+    // v10.48 (audit v10.47, n° 10) : même texte, même fenêtre, même disposition : la largeur n'est relue que toutes les 3 s
+    // (chaque lecture force une mise en page : ≈ 3 % du processeur en combat sur téléphone lent).
+    const cheap = `${n.text}|${viewSize.w}x${viewSize.h}|${this.root?.className}`;
+    if (this.sealFit?.cheap === cheap && now - (this.sealFit.read ?? 0) < 3000) return;
     const key = `${n.text}|${btn.clientWidth}`;
-    if (this.sealFit?.key === key) { this.sealFit.at = now; return; }
-    this.sealFit = { key, at: now };
+    if (this.sealFit?.key === key) { this.sealFit.at = now; this.sealFit.read = now; this.sealFit.cheap = cheap; return; }
+    this.sealFit = { key, at: now, read: now, cheap };
     const put = (x) => { if (t.textContent !== x) t.textContent = x; };
     put(n.text);
     const over = () => t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1;

@@ -349,13 +349,11 @@ export class HudQuests {
       if (was && q && was !== q.key) { this.path.classList.remove('hq-enter'); void this.path.offsetWidth; this.path.classList.add('hq-enter'); }
       fitLine(this.path.querySelector('.hq-title'));
     }
-    this.path.classList.toggle('hidden', !q);
     this.path.classList.toggle('ready', Boolean(q?.ready));
     // 2. Carnet du jour
     const c = carnetTop(state, daybookOpen(ui), t);
     const ch = c.total ? carnetHtml(c, this.phone || (this.wide && (this.root.parentElement?.clientHeight ?? 0) < 560), this.mphone) : ''; // v10.13 : puce seulement si la scène est vraiment basse
     if (this.carnet.dataset.h !== ch) { this.carnet.dataset.h = ch; this.carnet.innerHTML = ch; }
-    this.carnet.classList.toggle('hidden', !ch);
     // 4. Prime du Héraut (avant la colonne : une prime rangée y prend sa place)
     const started = maybeStartBounty(state, t, (now - this.sessionStart) / 1000);
     if (started) { this.shownAt = now; this.touchedBounty = false; }
@@ -373,6 +371,7 @@ export class HudQuests {
     // v10.16 (B1) : une seule carte d'objectif à la fois sur la scène — la Prime du Héraut pendant qu'elle s'affiche, sinon le
     // Chemin du héros, sinon le Carnet du jour. Le reste est dans Plus › Objectifs.
     const one = oneObjective({ bounty: showPoster, path: Boolean(q), carnet: Boolean(ch) });
+    // v10.48 (n° 10) : visibilité décidée une seule fois ici (avant : montré plus haut puis caché ici, à chaque mise à jour).
     this.path.classList.toggle('hidden', one !== 'path');
     this.carnet.classList.toggle('hidden', one !== 'carnet');
     this.objective = one;

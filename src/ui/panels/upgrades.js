@@ -27,6 +27,14 @@ const ICONS = {
 // v9.2.8 : lignes de survie — gain neutre affiché en « PV effectifs » (PV ÷ part des dégâts qui passe), comme
 // « dégâts/s » pour les lignes d'attaque.
 // v10.8 (partie 2) : au-delà de +1 000 %, « ×30 de puissance » au lieu de « +2,9 K % ».
+// v10.48 (audit v10.47, n° 13) : empreinte des lignes « Max » affichées : niveaux abordables de chacune (le reste d'une ligne
+// ne change qu'avec un achat ou un niveau, qui redessinent déjà l'écran).
+export function upgradesLiveKey(ui, state) {
+  const body = ui.$?.('panel-body');
+  if (!body) return '';
+  const keys = [...new Set([...body.querySelectorAll('[data-action="buy"][data-amount="max"][data-key]')].map((b) => b.dataset.key))];
+  return keys.filter((k) => k in BALANCE.upgrades).map((k) => `${k}:${bulkPlan(state, k, 'max').count}`).join();
+}
 export const powerGainText = (pct) => (pct >= 1000 ? `×${formatNumber(Math.round(1 + pct / 100))} de puissance` : `+${formatDecimal(pct)} % de puissance`);
 const SURVIVAL = new Set(['vitality', 'defense', 'armor']);
 // v10.6 (partie 5) : 3 groupes dessinés (bandeaux PixelLab), comme les tuiles du Carnet.
@@ -99,6 +107,9 @@ export default {
     const cats = BALANCE.upgradeCategories.filter((c) => c.id !== 'rushes');
     const cat = phone ? null : cats.find((c) => c.id === ui.view.upgradeCat) ?? null; // null = toutes
     const current = computeHeroStats(state);
+    // v10.48 (n° 13) : statistiques « après achat » calculées une fois par ligne et par niveau (avant : jusqu'à 3 fois la même).
+    const statsMemo = new Map();
+    const statsAt = (key, lv) => { const k = `${key}:${lv}`; let v = statsMemo.get(k); if (!v) { v = computeHeroStats({ ...state, upgrades: { ...state.upgrades, [key]: lv } }); statsMemo.set(k, v); } return v; };
     // v10.2 (P3) : portrait du héros qui évolue tous les 25 niveaux de Dégâts (aura de plus en plus forte).
     const tier = Math.min(6, Math.floor((state.upgrades.damage ?? 0) / 25));
     const nextAt = (tier + 1) * 25;
@@ -132,7 +143,7 @@ export default {
       const plan = bulkPlan(state, key, amount);
       const n = Math.max(1, plan.count);
       const c = plan.count ? plan.cost : upgradeCost(key, lv, undefined, state);
-      const g = computeHeroStats({ ...state, upgrades: { ...state.upgrades, [key]: lv + n } }).combatPower - current.combatPower;
+      const g = statsAt(key, lv + n).combatPower - current.combatPower;
       return { gain: g, cost: c };
     };
     const gains = Object.fromEntries(keys.map((k) => [k, powerGain(k)]));
@@ -147,7 +158,7 @@ export default {
       const plan = bulkPlan(state, key, amount);
       const count = Math.max(1, plan.count);
       const cost = plan.count ? plan.cost : upgradeCost(key, level, undefined, state);
-      const next = computeHeroStats({ ...state, upgrades: { ...state.upgrades, [key]: level + count } });
+      const next = statsAt(key, level + count);
       const [from, to0, unitWord] = effect(key, current, next);
       const to = distinctTo(from, to0, current.combatPower > 0 ? (next.combatPower / current.combatPower - 1) * 100 : 0);
       // v10.45 (P1 n° 9) : Dégâts et PV au-delà de 10¹² : « +0,01 % dégâts » en gros, « 5,3×10¹⁰² › 5,3×10¹⁰² » en petit dessous.
@@ -180,7 +191,7 @@ export default {
       // v9.1.3 (ligne type doc2 §3) : icône, nom + niveau (+ palier), un seul chiffre qui bouge (avant → après, l'unité
       // est dans le nom), +x % dégâts/s neutre sur la même ligne, bouton avec prix : 2 lignes au lieu de 3.
       // v10.11 (1) : « peu utile » jugé sur le gain d'UN niveau (manquer d'or n'est pas « peu utile »).
-      const one = max || POWERLESS_UPGRADES.has(key) ? null : computeHeroStats({ ...state, upgrades: { ...state.upgrades, [key]: level + 1 } });
+      const one = max || POWERLESS_UPGRADES.has(key) ? null : statsAt(key, level + 1);
       const pctOne = one && current.combatPower > 0 ? ((one.combatPower / current.combatPower) - 1) * 100 : Infinity;
       const weak = !max && !POWERLESS_UPGRADES.has(key) && pctOne < WEAK_UPGRADE_PCT; // grisé, mais reste dans sa colonne
       // v10.20 (3.4) : sur PC, une ligne de 44 px ; les étiquettes (palier, « peu utile », gain, contre…) passent dans l'infobulle.

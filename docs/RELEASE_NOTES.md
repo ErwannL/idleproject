@@ -1,6 +1,17 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.48.1 — Une progression sans mur et des gemmes mieux dosées
+## Ascendrya v10.48.2 — Un combat plus fluide sur téléphone lent
+
+- **Combat plus fluide** : sur un téléphone lent, le jeu ne recalcule plus l'affichage de toute la page à chaque image. En essai (processeur ralenti 4 fois), le combat passe d'environ 15 à environ 35 images par seconde une fois la qualité automatique réglée.
+- **Menu Améliorations** : il ne se redessine plus en entier ; seules les lignes qui changent sont mises à jour.
+- **Rien ne change dans le jeu** : combat, récompenses et sauvegarde sont les mêmes, et le jeu avance au même rythme menu ouvert ou fermé.
+
+**English** — Smoother combat on slow phones: the game no longer recalculates the whole page layout every frame. In a test with the processor slowed 4 times, combat goes from about 15 to about 35 frames per second once auto quality has settled. The Upgrades menu no longer redraws entirely; only the rows that change are updated. Combat, rewards and saves are unchanged, and the game runs at the same pace with a menu open or closed.
+
+**한국어** — 느린 휴대폰에서 전투가 더 부드러워졌어요. 이제 매 프레임마다 페이지 전체 배치를 다시 계산하지 않아요. 프로세서를 4배 느리게 한 테스트에서, 자동 품질이 맞춰진 뒤 전투가 초당 약 15프레임에서 약 35프레임으로 올라가요. 강화 메뉴는 전체를 다시 그리지 않고 바뀌는 줄만 갱신해요. 전투, 보상, 세이브는 그대로이고, 메뉴를 열어도 닫아도 게임은 같은 속도로 진행돼요.
+
+<details>
+<summary>Ascendrya v10.48.1 — Une progression sans mur et des gemmes mieux dosées</summary>
 
 - **Plus de mur aux mondes 8 à 10** : les ennemis y grandissent moins vite, et le 2e cycle ne s'effondre plus. En simulation, la plus longue attente sans record passe de 24 à 52 jours à 10 à 21 jours. Une partie déjà au 2e cycle garde sa difficulté actuelle.
 - **Gemmes mieux dosées** : environ 200 invocations de héros par mois en jouant 10 min par jour, 300 à 2 × 20 min, 550 à 700 à 4 × 20 min (avant : 800 à 2 300). Les expéditions donnent 3 gemmes par heure, les missions, la piste du mois, le calendrier et les succès un quart de leurs gemmes, et les gemmes du combat baissent doucement après l'étape 250.
@@ -11,6 +22,8 @@
 **English** — No more wall in worlds 8 to 10: enemies grow more slowly there and the 2nd cycle no longer collapses (a game already in the 2nd cycle keeps its current difficulty). Gems are better balanced: about 200 hero summons a month at 10 min a day, 300 at 2 × 20 min, 550 to 700 at 4 × 20 min. Expeditions give 3 gems an hour; missions, the monthly track, the calendar and achievements give a quarter of their gems; combat gems taper off after stage 250. New starter bonus: 13 gems per minute of combat for your first 60 days, shown in Objectives. Upgrade milestones now read "+35% in 7 lv.". Your save loads as before and shop prices are unchanged.
 
 **한국어** — 월드 8~10의 벽이 사라졌어요. 그곳의 적은 더 천천히 강해지고, 2번째 사이클에서 난이도가 무너지지 않아요(이미 2번째 사이클인 게임은 지금 난이도를 유지해요). 보석이 더 균형 잡혔어요: 하루 10분이면 한 달에 영웅 소환 약 200회, 20분 × 2회면 300회, 20분 × 4회면 550~700회. 원정은 시간당 보석 3개, 미션·월간 트랙·달력·업적은 보석이 4분의 1, 전투 보석은 250스테이지 이후 서서히 줄어요. 새 시작 보너스: 처음 60일 동안 전투 1분마다 보석 13개(목표에 표시). 강화 단계는 "7레벨 후 +35%"로 보여요. 세이브는 그대로 불러오고 상점 가격은 바뀌지 않아요.
+
+</details>
 
 <details>
 <summary>Ascendrya v10.48.0 — Finitions avant la sortie</summary>

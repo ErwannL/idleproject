@@ -1,0 +1,122 @@
+{
+ "size": "390x844",
+ "throttle": 4,
+ "scenes": {
+  "combat": {
+   "fps": 13.6,
+   "p95ms": 117,
+   "worstMs": 183,
+   "frames": 205,
+   "longTasks": 161,
+   "longMs": 12489,
+   "killsPerMin": 16,
+   "goldPerSec": 23874.533333333333,
+   "cpuPct": 100,
+   "scriptPct": 61,
+   "heapMB": 109,
+   "nodes": 2705
+  },
+  "menu-inventory": {
+   "openMs": 564,
+   "fps": 44.3,
+   "p95ms": 50,
+   "worstMs": 183,
+   "frames": 444,
+   "longTasks": 37,
+   "longMs": 2654,
+   "killsPerMin": 24,
+   "goldPerSec": 21128.6,
+   "cpuPct": 89,
+   "scriptPct": 36,
+   "heapMB": 102,
+   "nodes": 4970
+  },
+  "menu-upgrades": {
+   "openMs": 324,
+   "fps": 18.2,
+   "p95ms": 167,
+   "worstMs": 217,
+   "frames": 184,
+   "longTasks": 74,
+   "longMs": 7439,
+   "killsPerMin": 6,
+   "goldPerSec": 3205.1,
+   "cpuPct": 95,
+   "scriptPct": 69,
+   "heapMB": 87,
+   "nodes": 9600
+  },
+  "menu-companions": {
+   "openMs": 393,
+   "fps": 43.4,
+   "p95ms": 67,
+   "worstMs": 117,
+   "frames": 435,
+   "longTasks": 41,
+   "longMs": 3121,
+   "killsPerMin": 0,
+   "goldPerSec": 0,
+   "cpuPct": 86,
+   "scriptPct": 39,
+   "heapMB": 99,
+   "nodes": 10459
+  },
+  "menu-summon": {
+   "openMs": 234,
+   "fps": 51.7,
+   "p95ms": 33,
+   "worstMs": 100,
+   "frames": 520,
+   "longTasks": 18,
+   "longMs": 1142,
+   "killsPerMin": 0,
+   "goldPerSec": 0,
+   "cpuPct": 74,
+   "scriptPct": 33,
+   "heapMB": 98,
+   "nodes": 4741
+  },
+  "menu-event": {
+   "openMs": 153,
+   "fps": 52.2,
+   "p95ms": 33,
+   "worstMs": 117,
+   "frames": 524,
+   "longTasks": 19,
+   "longMs": 1224,
+   "killsPerMin": 6,
+   "goldPerSec": 5863,
+   "cpuPct": 77,
+   "scriptPct": 35,
+   "heapMB": 103,
+   "nodes": 2864
+  },
+  "navigation-continue": {
+   "fps": 28.6,
+   "p95ms": 117,
+   "worstMs": 300,
+   "frames": 432,
+   "longTasks": 73,
+   "longMs": 6646,
+   "killsPerMin": 4,
+   "goldPerSec": 3908.6666666666665,
+   "cpuPct": 94,
+   "scriptPct": 38,
+   "heapMB": 88,
+   "nodes": 7962
+  }
+ },
+ "memory": [
+  {
+   "min": 0,
+   "heapMB": 81.3,
+   "nodes": 2659,
+   "listeners": 119
+  }
+ ],
+ "quality": {
+  "q": null,
+  "perf": "{\"simulated\":0.15000000000000002,\"real\":0.169,\"effective\":1.0167193854496168,\"worstTickMs\":6.965,\"stalls\":0,\"lastStall\":null,\"steps\":3,\"fps\":42.94326566164014,\"enemies\":3}"
+ },
+ "errors": []
+}
