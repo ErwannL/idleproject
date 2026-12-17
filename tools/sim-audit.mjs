@@ -79,6 +79,21 @@ if (process.env.GATE_RULE === 'worth') { const { WORLD_GATE_RULE } = await impor
 // v10.48 (lot 4 étape A, n° 5) : profils payants. PAYER=petit : Pass mensuel + Bénédiction (≈ 15 €/mois) ;
 // PAYER=gros : tout ce que les limites mensuelles permettent + 1 « Gemmes Premium » (≈ 470 €/mois), sans bonus de 1er achat.
 // Achat au 1er jour de la phase 2 puis tous les 30 jours ; gains quotidiens (Bénédiction) à la 1re connexion du jour.
+// v10.48 (lot 3, n° 6 et 7) : courbe de difficulté à l'essai (core/combat.js paceHp, campaignHp), sans toucher aux données :
+//   (valeurs retenues dans data/balance.js : pace.soft 150:210:1, campaign.keepAfterCycle ; PACE_* / CAMPAIGN_KEEP pour d'autres essais)
+//   PACE_SOFT=160:210:1.05 → ×1,05 par niveau au lieu de ×1,1 des niveaux 160 à 210 (mur des mondes 9 et 10) ;
+//   PACE_CYCLE=1.05 → le rythme continue à ×1,05 par niveau au-delà du 1er cycle ; CAMPAIGN_KEEP=1 → le surcroît de PV de la
+//   campagne reste au 2e cycle (avant : il retombait à ×1).
+{
+  const { BALANCE: B } = await import('../src/data/balance.js');
+  const pace = B.enemyScaling.pace;
+  if (process.env.PACE_SOFT) { const [from, to, rate] = process.env.PACE_SOFT.split(':').map(Number); pace.soft = { from, to, rate }; }
+  if (process.env.PACE_CYCLE) pace.cycleRate = Number(process.env.PACE_CYCLE);
+  if (process.env.CAMPAIGN_KEEP === '1') B.enemyScaling.campaign.keepAfterCycle = true;
+  // v10.48 : CURVE=1047 → courbe v10.47 pour toutes les parties (référence) ; CURVE=1048 → nouvelle courbe pour toutes.
+  if (process.env.CURVE) B.enemyScaling.curveAll = process.env.CURVE === '1048';
+  else if (process.env.CAMPAIGN_KEEP === '0') delete B.enemyScaling.campaign.keepAfterCycle;
+}
 const PAYER = process.env.PAYER ?? '';
 const { PRODUCTS: SHOP_PRODUCTS } = await import('../src/data/economy.js');
 const PAYER_BUYS = PAYER === 'petit' ? [['sub_pass', 1], ['sub_blessing', 1]]

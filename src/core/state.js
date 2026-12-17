@@ -3,7 +3,7 @@ import { sanitizeChronicles } from './chronicles.js';
 import { sanitizeDungeonPlus } from './dungeon-plus.js';
 // État persistant de la partie (tout ce qui est sauvegardé) et validation au chargement.
 import { applyClassSkillNames } from '../data/skills.js';
-import { levelForStage, locateStage, stagesPerCycle } from './combat.js';
+import { cycleForStage, levelForStage, locateStage, stagesPerCycle } from './combat.js';
 import { ZONES } from '../data/zones.js';
 import { migrateOceanWorld } from './migrations-v920.js';
 import { migrateEconomy928 } from './migrations-v928.js'; // v9.2.8 : économie du document du producteur
@@ -81,6 +81,7 @@ export function createNewState(now = Date.now(), seed = Math.floor(Math.random()
   const state = {
     version: SAVE_VERSION,
     createdAt: now,
+    curve: 1048, // v10.48 (lot 3) : courbe de difficulté v10.48 (core/combat.js curve1048)
     lastSaved: now,
     pace: 108, // v10.8 (1) : partie commencée en 10.8 → courbe de rythme sur la durée (combat.js, paceHp)
     gold: 0,
@@ -403,6 +404,9 @@ function cleanActivities(state, raw) {
   if (typeof raw.heroName === 'string') state.heroName = raw.heroName.replace(/[<>]/g, '').slice(0, 16);
   if (Number.isFinite(raw.catchUpUntil)) state.catchUpUntil = raw.catchUpUntil; // v9.6.5 (10.10)
   if (Number.isFinite(raw.recordAt) && raw.recordAt >= 0) state.recordAt = Math.min(raw.recordAt, state.playSeconds); // v9.3.8
+  // v10.48 (lot 3) : courbe v10.48 pour une partie qui n'a pas encore atteint le 2e cycle ; une partie déjà au-delà garde la sienne.
+  if (raw.curve === 1048 || cycleForStage(Math.max(1, Number(raw.records?.bestStage) || 0, Number(raw.maxStage) || 0, Number(raw.stage) || 0), BALANCE) === 0) state.curve = 1048;
+  else delete state.curve;
   if (raw.startBonus && Number.isFinite(raw.startBonus.acc) && Number.isFinite(raw.startBonus.given)) state.startBonus = { acc: Math.max(0, Math.min(60, raw.startBonus.acc)), given: Math.max(0, raw.startBonus.given) }; // v10.48 (lot 4 B)
   if (raw.plateau && Number.isFinite(raw.plateau.stage) && Number.isFinite(raw.plateau.at) && raw.plateau.at >= 0) state.plateau = { stage: Math.max(1, Math.floor(raw.plateau.stage)), at: Math.min(raw.plateau.at, state.playSeconds) }; // v10.40
   state.times = sanitizeTimes(raw.times);
