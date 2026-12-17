@@ -760,7 +760,9 @@ function killEnemy(state, world, enemy, rng, balance, stats, enc) {
     state.materials.shards += shards;
     // v9.0.6 : un boss déjà battu, réaffronté (boucle depuis le Codex ou étape inférieure au record), ne donne
     // plus de gemmes — seulement son butin, ses éclats et sa maîtrise (avant : 33 600 gemmes/h).
-    const replay = Boolean(state.farmBoss) || enc.world || (!enc.dungeon && !enc.tower && !enc.challenge && state.stage < state.maxStage);
+    // v10.48.4 : aussi sous le record de toujours (records.bestStage) : remonter après une Renaissance ne redonne plus les gemmes
+    // des boss déjà battus (× la prime de Renaissance, elles faisaient 300 invocations par mois à 10 min par jour en simulation).
+    const replay = Boolean(state.farmBoss) || enc.world || (!enc.dungeon && !enc.tower && !enc.challenge && state.stage < Math.max(state.maxStage, state.records?.bestStage ?? 0));
     const bonusGems = replay ? 0 : combatGems(state, boost.bossGems); // v10.48 (lot 4 B) // v9.1.3 : bonus de démarrage en gemmes (ancien ticket)
     state.gems += bonusGems;
     emit(world, 'bossLoot', { shards, gems: bonusGems });
