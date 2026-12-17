@@ -1,6 +1,19 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.48.3 — Boutique recentrée et achats préparés côté serveur
+## Ascendrya v10.48.4 — Moins de murs après la Renaissance
+
+- **Élan de Renaissance** : après une Renaissance, or et expérience ×3 jusqu'à ce que tu retrouves ton record. Tu le vois dans « Bonus du moment ».
+- **Renaissance conseillée plus tôt** : si tu ne bats plus ton record depuis 3 jours (et que tu as joué au moins 30 min), le jeu te la propose, même si tu joues peu chaque jour.
+- **Boss de l'étape 15 adoucis** à partir du 2e cycle : ils ont moins de PV. Le 1er cycle ne change pas.
+- **Gemmes** : un boss déjà battu avant ta Renaissance ne redonne pas de gemmes quand tu remontes, et la baisse des gemmes du combat suit ton record de toujours.
+- En simulation, un joueur régulier ou très actif ne reste plus bloqué plus de 14 jours sans record (avant : jusqu'à 21 jours).
+
+**English** — Rebirth momentum: after a Rebirth, gold and experience are ×3 until you reach your record again (shown in "Current bonus"). Rebirth is now suggested after 3 days without a new record (with at least 30 min played), even if you play a little each day. Stage 15 bosses have less HP from the 2nd cycle on; the 1st cycle is unchanged. A boss you beat before your Rebirth no longer gives gems again on the way back up, and combat gems now taper off based on your all-time record. In simulation, regular and very active players are no longer stuck for more than 14 days without a record (up to 21 days before).
+
+**한국어** — 환생 가속: 환생한 뒤 기록에 다시 도달할 때까지 골드와 경험치가 ×3이에요("현재 보너스"에 표시). 이제 3일 동안 새 기록이 없으면(30분 이상 플레이 시) 하루에 조금만 해도 환생을 권해요. 2번째 사이클부터 15스테이지 보스의 HP가 줄어요. 1번째 사이클은 그대로예요. 환생 전에 이미 이긴 보스는 다시 올라갈 때 보석을 주지 않고, 전투 보석 감소는 역대 최고 기록을 따라요. 시뮬레이션에서 꾸준히 또는 아주 열심히 하는 플레이어는 이제 기록 없이 14일 넘게 막히지 않아요(이전: 최대 21일).
+
+<details>
+<summary>Ascendrya v10.48.3 — Boutique recentrée et achats préparés côté serveur</summary>
 
 - **Boutique** : elle s'ouvre sur les Abonnements (Pass mensuel, Pass premium, Bénédiction quotidienne), puis les skins et les thèmes ; les packs et les gemmes viennent ensuite. Aucun prix ni contenu ne change.
 - **Achats préparés** : le serveur sait vérifier lui-même un achat Google Play ou un paiement par carte sur PC, et ne le donne qu'une fois. Les achats ne sont pas encore ouverts.
@@ -10,6 +23,8 @@
 **English** — The shop now opens on Subscriptions (Monthly pass, Premium pass, Daily blessing), then skins and themes; packs and gems come after. No price or content changes. The server can now verify a Google Play purchase or a PC card payment itself and delivers it only once; purchases are not open yet. Once switched on, summons for online accounts will be rolled by the server, which keeps your gem and ticket balance; offline, the game will say "Connection needed to summon". Guest and offline accounts work as before. Your save loads as before.
 
 **한국어** — 상점이 이제 구독(월간 패스, 프리미엄 패스, 일일 축복)부터 열리고, 그다음 스킨과 테마, 그 뒤에 팩과 보석이 나와요. 가격과 내용은 바뀌지 않아요. 서버가 Google Play 구매와 PC 카드 결제를 직접 확인하고 한 번만 지급해요. 구매는 아직 열리지 않았어요. 켜지면 온라인 계정의 소환은 서버가 뽑고 보석과 티켓 잔액도 서버가 관리해요. 연결이 없으면 "소환하려면 연결이 필요해요"라고 알려 줘요. 게스트와 오프라인 계정은 지금처럼 작동해요. 세이브는 그대로 불러와요.
+
+</details>
 
 <details>
 <summary>Ascendrya v10.48.2 — Un combat plus fluide sur téléphone lent</summary>

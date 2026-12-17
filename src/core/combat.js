@@ -406,6 +406,11 @@ function spawnEnemy(state, world, rng, balance, enc, elite = false) {
   }
   // v10.19 (partie 4, 5 et 6) : mur de l'étape 15 du monde 1 adouci, monstres des étapes 16 à 20 un peu moins durs.
   { const k = survivalStageMult(state, enc, boss, balance); s.hp *= k.hp; s.damage *= k.damage; }
+  // v10.48.4 (audit v10.47 n° 6) : boss de l'étape 15 (rang « dur ») moins robustes à partir du 2e cycle de la campagne.
+  if (boss && !enc.dungeon && !enc.challenge && !enc.world && !enc.worldBoss && !state.tower && cycleForStage(state.stage, balance) >= 1) {
+    const t = balance.stages.tiers[bossTier(type)];
+    if (t?.hpAfterCycle) s.hp *= t.hpAfterCycle / t.hp;
+  }
   // v9.1.3 (doc4 lot 6) : paliers du boss du monde (×0,6 à ×1,3 des PV du boss de l'étape record).
   if (enc.world) s.hp *= enc.hpMult ?? 1;
   if (boss) {
@@ -500,7 +505,7 @@ export function resumeAdvance(state, world, balance = BALANCE) {
 // petit à petit) ; un record d'une seule étape (Chasse intelligente) ne remet plus le compteur « bloqué » à zéro.
 export function notePlateau(state, stage) {
   const p = state.plateau;
-  if (!p || !(p.stage <= stage) || stage >= p.stage + REBIRTH.plateauStages) state.plateau = { stage, at: state.playSeconds ?? 0 };
+  if (!p || !(p.stage <= stage) || stage >= p.stage + REBIRTH.plateauStages) state.plateau = { stage, at: state.playSeconds ?? 0, t: Date.now() }; // v10.48.4 : t = date réelle
 }
 
 function clearStage(state, world, balance) {
@@ -755,7 +760,9 @@ function killEnemy(state, world, enemy, rng, balance, stats, enc) {
     state.materials.shards += shards;
     // v9.0.6 : un boss déjà battu, réaffronté (boucle depuis le Codex ou étape inférieure au record), ne donne
     // plus de gemmes — seulement son butin, ses éclats et sa maîtrise (avant : 33 600 gemmes/h).
-    const replay = Boolean(state.farmBoss) || enc.world || (!enc.dungeon && !enc.tower && !enc.challenge && state.stage < state.maxStage);
+    // v10.48.4 : aussi sous le record de toujours (records.bestStage) : remonter après une Renaissance ne redonne plus les gemmes
+    // des boss déjà battus (× la prime de Renaissance, elles faisaient 300 invocations par mois à 10 min par jour en simulation).
+    const replay = Boolean(state.farmBoss) || enc.world || (!enc.dungeon && !enc.tower && !enc.challenge && state.stage < Math.max(state.maxStage, state.records?.bestStage ?? 0));
     const bonusGems = replay ? 0 : combatGems(state, boost.bossGems); // v10.48 (lot 4 B) // v9.1.3 : bonus de démarrage en gemmes (ancien ticket)
     state.gems += bonusGems;
     emit(world, 'bossLoot', { shards, gems: bonusGems });

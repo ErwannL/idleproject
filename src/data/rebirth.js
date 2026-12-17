@@ -15,6 +15,10 @@ export const REBIRTH = {
   // Avec la Chasse intelligente (v10.39), le héros passe les murs étape par étape : le compteur « sans record » repartait
   // sans cesse à zéro et la Renaissance rentable n'arrivait plus que 2 fois en 60 jours au lieu de 4 (compte test).
   plateauStages: 5,
+  // v10.48.4 (audit v10.47 n° 6) : bloqué aussi après `stuckDays` jours réels sans `plateauStages` étapes de record, si le joueur
+  // a joué au moins `stuckDaysMinPlay` secondes depuis : à 10 min par jour, « 4 h de jeu » faisait attendre 24 jours (simulation).
+  stuckDays: 3,
+  stuckDaysMinPlay: 1800,
   stuckSecondsNext: 14400, // v10.8.1 : les suivantes après 4 h de blocage (≈ une par semaine) // … et le joueur n'a plus battu son record depuis 8 h de jeu (gains hors ligne compris)
 };
 

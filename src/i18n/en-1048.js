@@ -26,6 +26,9 @@ export const EXACT_1048 = {
 };
 // v10.48 (lot 3, n° 8) : paliers des Améliorations en gain et en niveaux restants.
 export const patterns1048 = () => [
+  // v10.48.4 (n° 6) : élan de Renaissance (bonus du moment)
+  [/^((?:Or et XP|Or) )?×([^ ]+) · Élan$/, (m) => `${m[1] ? (m[1].startsWith('Or et') ? 'Gold and XP ' : 'Gold ') : ''}×${m[2]} · Momentum`],
+  [/^Élan de Renaissance : or et expérience ×([^ ]+) jusqu'à ton record \((.+)\)\.$/, (m) => `Rebirth momentum: gold and experience ×${m[1]} until you reach your record (${m[2]}).`],
   [/^Achat livré : (.+)$/, (m) => `Purchase delivered: ${m[1]}`],
   [/^✦ Bonus de début : \+(\d+) gemmes par minute de combat \(encore (\d+) j\)$/, (m) => `✦ Starter bonus: +${m[1]} gems per minute of combat (${m[2]} d left)`],
   [/^\+([\d\s ,.]+?) % \(palier\)$/, (m) => `+${m[1]}% (milestone)`],

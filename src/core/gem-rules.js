@@ -11,7 +11,10 @@ const DAY = 86400000;
 export function combatGemFactor(state, rules = GEM_RULES) {
   const c = rules.combat;
   if (!c?.ref) return 1;
-  return Math.min(1, Math.max(c.floor ?? 0, c.ref / Math.max(1, state.maxStage ?? 1)));
+  // v10.48.4 : record de toujours (records.bestStage) et pas seulement l'étape max depuis la Renaissance : remonter après une
+  // Renaissance redonnait les gemmes du combat à plein (simulation : 300 à 500 invocations par mois au lieu de 200 à 300).
+  const record = Math.max(1, state.maxStage ?? 1, state.records?.bestStage ?? 1);
+  return Math.min(1, Math.max(c.floor ?? 0, c.ref / record));
 }
 
 // Gemmes d'une source de combat, arrondies (au moins 1 quand la source en donnait).

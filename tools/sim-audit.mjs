@@ -51,6 +51,7 @@ if (process.env.GUARANTEE_MIN) { const { UPGRADE_GUARANTEE } = await import('../
 if (process.env.EARLY_START) BALANCE.enemyScaling.campaign.early = { until: Number(process.env.EARLY_UNTIL ?? 80), start: Number(process.env.EARLY_START), pow: Number(process.env.EARLY_POW ?? 1) };
 if (process.env.GATES) { const { WORLD_GATES } = await import('../src/core/seals.js'); for (const k of Object.keys(WORLD_GATES)) delete WORLD_GATES[k]; Object.assign(WORLD_GATES, JSON.parse(process.env.GATES)); }
 if (process.env.STUCK_MIN) { const { REBIRTH } = await import('../src/data/rebirth.js'); REBIRTH.stuckSeconds = REBIRTH.stuckSecondsNext = Number(process.env.STUCK_MIN) * 60; } // v10.45 : « rentable » après N min de jeu sans record (au lieu de 8 h puis 4 h)
+if (process.env.STUCK_DAYS !== undefined) { const { REBIRTH } = await import('../src/data/rebirth.js'); REBIRTH.stuckDays = Number(process.env.STUCK_DAYS); } // v10.48.4 (0 = sans la règle des jours réels)
 if (process.env.GATE_RULE === 'worth') { const { WORLD_GATE_RULE } = await import('../src/core/seals.js'); WORLD_GATE_RULE.onlyWhenWorth = true; } // v10.45 : porte fermée seulement si la Renaissance est rentable
 // v10.48 (audit v10.47, lot 4 étape A) : variantes d'économie à l'essai, sans toucher aux données du jeu (objets modifiés en mémoire) :
 //   EXP_GEMS_PER_HOUR=3 EXP_GEMS_POWER=0 EXP_GEMS_TICKET=0 EXP_GEMS_AFFINITY=0 : gemmes d'expédition fixes par heure ;
@@ -88,6 +89,8 @@ if (process.env.GATE_RULE === 'worth') { const { WORLD_GATE_RULE } = await impor
   const { BALANCE: B } = await import('../src/data/balance.js');
   const pace = B.enemyScaling.pace;
   if (process.env.PACE_SOFT) { const [from, to, rate] = process.env.PACE_SOFT.split(':').map(Number); pace.soft = { from, to, rate }; }
+  if (process.env.REBIRTH_RUSH) { if (Number(process.env.REBIRTH_RUSH) > 1) B.rebirthRush = { mult: Number(process.env.REBIRTH_RUSH) }; else delete B.rebirthRush; } // v10.48.4
+  if (process.env.HARD_HP) B.stages.tiers.hard.hpAfterCycle = Number(process.env.HARD_HP); // v10.48.4 : PV des boss de l'étape 15 dès le 2e cycle
   if (process.env.PACE_CYCLE) pace.cycleRate = Number(process.env.PACE_CYCLE);
   if (process.env.CAMPAIGN_KEEP === '1') B.enemyScaling.campaign.keepAfterCycle = true;
   // v10.48 : CURVE=1047 → courbe v10.47 pour toutes les parties (référence) ; CURVE=1048 → nouvelle courbe pour toutes.
@@ -359,6 +362,7 @@ for (let d = startDay; d < startDay + DAYS; d++) {
   if (!QUIET) console.log(`J${String(d + 1).padStart(3)} étape ${s.stage} (monde ${s.world}) run ${s.run} niv ${s.level} P ${s.power.toExponential(2)} Ren ${s.rebirths} · Bastion ${s.bastion} · quotidien ${sess.map((x) => `${x.daily.done}/${x.daily.of}`).join(' ')} · semaine ${sess.at(-1)?.weekly.done}/${sess.at(-1)?.weekly.of} · piste ${s.track} % · Sceau→Renaître ${sess.reduce((a, x) => a + x.sceau, 0)} min`);
 }
 
+if (process.env.DUMP_STATE) writeFileSync(process.env.DUMP_STATE, JSON.stringify(state)); // v10.48 : état final, pour sonder un mur (tools/audit-v1048)
 if (globalThis.__GEM) console.log('GEMSRC', JSON.stringify(Object.entries(__GEM).sort((a,b)=>b[1]-a[1]).slice(0,25), null, 0));
 console.log('ECO', JSON.stringify({ final: ecoSnap(), ECO, gemsByDay: days.map((d) => [d.label, d.eco.gems, d.eco.tl, d.eco.tp, d.eco.tpet, d.eco.summonTotal]) }));
 const out = { L, seed: SEED, hours: HOURS, days: DAYS, per: PER, session: SESSION, phase1, phase2: days, rebirths, log };

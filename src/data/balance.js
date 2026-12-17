@@ -242,7 +242,9 @@ export const BALANCE = {
     tiers: {
       mini: { stage: 5, hp: 0.45, damage: 0.85, gold: 0.4, gems: 10 },
       mid: { stage: 10, hp: 0.65, damage: 0.95, gold: 0.6, gems: 15 },
-      hard: { stage: 15, hp: 0.85, damage: 1.05, gold: 0.8, gems: 20 },
+      // v10.48.4 (n° 6) : hpAfterCycle, PV à partir du 2e cycle (core/combat.js spawnEnemy) : ces boss bloquaient 13 à 30 jours
+      // (étapes 305, 425, 555, 655) ; simulé à 0,5 : 9 jours au plus (régulier). Le 1er cycle ne change pas.
+      hard: { stage: 15, hp: 0.85, damage: 1.05, gold: 0.8, gems: 20, hpAfterCycle: 0.5 },
       mega: { stage: 20, hp: 1.15, damage: 1.15, gold: 1.2, gems: 35 },
       dungeon: { stage: null, hp: 1.15, damage: 1.15, gold: 1.2, gems: 35 }, // v9.0.4 : boss propres aux donjons
     },
@@ -421,6 +423,8 @@ export const BALANCE = {
     startingGems: 100, // v9.1.3 : ancien ticket de départ, versé en gemmes
   },
   // 5 premières heures : progression très rapide, beaucoup de butin et d'invocations, puis normal.
+  // v10.48.4 (audit v10.47 n° 6) : élan de Renaissance (core/boost.js rebirthRushMult) : or et XP × mult jusqu'au record.
+  rebirthRush: { mult: 3 },
   earlyBoost: {
     hours: 2, // v9.7.1 (lot 3) : bonus de départ fortement réduit (5 h → 2 h)
     goldMultiplier: 1.15, // étape 4 : ×3 → ×1,5 au début (le début allait trop vite), décroît jusqu'à ×1
