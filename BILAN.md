@@ -1,59 +1,61 @@
-# BILAN v10.48.1 : corrections de l'audit global v10.47 — lots 3 et 4 B (progression et économie)
+# BILAN v10.48.2 : corrections de l'audit global v10.47 — lot 2 (performance sur téléphone)
 
-Branche `v10.48-lot3-4b`, partie de `main` après le lot 4 A (`81d2231`, PR #23). Source : `PROMPT-CORRECTIONS-v10.48.md`.
-Bilan du lot 1 : `docs/bilans/BILAN-v10.48.0.md`. Simulations du lot 4 A (variantes V1 à V4) : `docs/mesures/v10.48/comparaison.md`.
+Branche `v10.48-lot2-perf`, partie de `main` après les lots 3 et 4 B (`210b93b`, PR #24). Source : `PROMPT-CORRECTIONS-v10.48.md`.
+Bilans précédents : `docs/bilans/BILAN-v10.48.0.md` (lot 1), `docs/bilans/BILAN-v10.48.1.md` (lots 3 et 4 B).
 
-Étiquettes : **[JEU]** vrai jeu dans Chrome sans écran (Playwright, émulation : ce n'est **pas** un vrai téléphone) ;
-**[TEST]** test du dépôt ; **[SIM]** `tools/sim-audit.mjs` ; **[CODE]** seulement lu dans le code.
-Aucun vrai téléphone, aucun exe Windows, aucun APK.
+Étiquettes : **[JEU]** vrai jeu dans Chrome sans écran (Playwright, téléphone 390×844 émulé, processeur ralenti × 4 par
+Chrome) ; **[TEST]** test du dépôt ; **[CODE]** seulement lu dans le code.
+**Aucun vrai téléphone n'a été utilisé. Une validation sur un vrai Android d'entrée de gamme reste à faire.**
+Le ralentissement × 4 de Chrome imite un processeur lent, pas un GPU lent ni la mémoire d'un vrai téléphone.
+
+Rien ne change au combat, aux récompenses ni à la sauvegarde.
 
 ## Ce qui change
 
-| N° | Défaut du rapport | Correction | Preuve |
-|---|---|---|---|
-| 1 (lot 4 B) | Gemmes trop généreuses (≈ 800 à 2 300 invocations de héros par mois, cible 150 à 500) | Économie **V4**, choisie par simulation au lot 4 A : expéditions 3 gemmes/h fixes ; doublons de héros au-delà de 6 exemplaires ÷ 2 (5 / 15 / 50 gemmes) ; tickets de héros de connexion, missions et boss × 0,3 ; gemmes des missions, bonus, piste du mois, calendrier et succès ÷ 4 ; gemmes du combat × 250 / record au-delà de l'étape 250 (jamais sous 25 %) ; **bonus de début** 13 gemmes par minute de combat pendant les 60 premiers jours, affiché dans Objectifs (FR, EN, KO). Réglages dans `src/data/economy.js` (`GEM_RULES`), calcul dans `src/core/gem-rules.js` | [SIM] tableaux ci-dessous ; [TEST] `v1048-lot4b` (règles, sauvegarde v10.47 chargée sans perte) |
-| 6 et 7 (lot 3) | Mur des mondes 8 à 10 (étapes 180 à 195) : 24 à 52 jours sans record ; au 2e cycle, ennemis ~18 fois moins robustes (20 à 40 étapes par jour) | Cause lue au moteur (`core/combat.js`) : au 2e cycle, le surcroît de PV de la campagne (× 30) retombait à × 1 et le rythme × 1,1 par niveau s'arrêtait. `balance.pace.soft` : plus de × 1,1 par niveau des niveaux 150 à 210 ; `campaign.keepAfterCycle` : le 2e cycle garde le surcroît atteint. **Seulement pour les parties neuves ou pas encore au 2e cycle** (`state.curve = 1048`) : une partie déjà au 2e cycle garde sa courbe, sans mur soudain | [SIM] tableau des périodes sans record ; [TEST] migration des sauvegardes |
-| 8 (lot 3) | Paliers des Améliorations illisibles (« ×1,35 niv. 4210 », « 5×10¹⁰² › 5×10¹⁰² ») | « +35 % dans 7 niv. » ; infobulle « Prochain palier dans 7 niveaux : +35 % » ; grands nombres : seul le gain en % reste, la valeur exacte passe dans l'infobulle. Palier visible sur toutes les lignes concernées (PC, lignes « peu utile ») | [JEU] `docs/screenshots/v10.48/ameliorations/` (390×844 et 1366×768, avant = v10.47.0) |
-
-Format de sauvegarde : deux champs ajoutés (`curve` et le compteur du bonus de début `startBonus`), posés à la lecture ; une sauvegarde
-v10.47 se charge sans perte [TEST] `v1048-lot4b` (bonus) et `v1048-lot3` (courbe : 1er cycle → v10.48, 2e cycle → garde la sienne). Rien de supprimé. Prix de la boutique inchangés.
-
-## Simulation de contrôle [SIM]
-
-`node tools/sim-audit.mjs --profiles occasionnel,regulier,tres-actif --seeds 1,2,3 --days 180 --fast --out docs/mesures/v10.48/v10.48-final`
-sur le jeu de la branche, sans aucune variable de réglage. Tableaux complets : `docs/mesures/v10.48/comparaison-final.md`.
-
-| Profil (cible d'invocations de héros par mois) | v10.47 : M1 · M2-3 · M4-6 | V4 simulée (lot 4 A) | **v10.48.1** | Record J180 v10.47 → v10.48.1 |
-|---|---|---|---|---|
-| Occasionnel 1 × 10 min/j (150 à 200) | 784 · 889 · 986 | 197 · 168 · 174 | **216 · 185 · 196** | 188 → 321 |
-| Régulier 2 × 20 min/j (300) | 868 · 1 041 · 1 184 | 312 · 290 · 294 | **342 · 291 · 295** | 447 → 562 |
-| Très actif 4 × 20 min/j (500) | 1 350 · 1 716 · 2 281 | 549 · 587 · 698 | **559 · 560 · 717** | 790 → 763 |
-
-Les cibles sont tenues à ± 15 % sauf le très actif des mois 4 à 6 (717, + 43 %) : son record dépasse l'étape 600 et le
-plancher de 25 % sur les gemmes du combat joue. Le premier mois de l'occasionnel (216) dépasse un peu 200 à cause du bonus de début.
-
-Plus longue période sans record avant J180 (cible : 14 jours au plus) :
-
-| Profil | v10.47 (3 graines) | v10.48.1 (3 graines) |
+| N° | Défaut du rapport | Correction |
 |---|---|---|
-| Occasionnel | 52 · 32 · 51 j (étapes 180 à 190) | 10 · 13 · **16** j (étapes 140 à 160) |
-| Régulier | 24 · 29 · 28 j (étape 195) | 13 · **17** · **21** j (étapes 500, 555, 305) |
-| Très actif | 19 · 14 · 16 j (étapes 190 à 655) | 14 · **18** · **19** j (étape 655) |
+| 10 (P1) | Combat à 12 images/s avec le processeur × 4 | Profilé à × 4 : 7 éléments réécrits à chaque image (même classe, même attribut, même texte) relançaient le calcul des styles de toute la page (règles `:has()` sur `body`), la traduction et les textes défilants. `src/ui/dom-calm.js` saute les écritures de classe et d'attribut qui ne changent rien ; les textes sont posés sans remplacer leur nœud ; la recharge des sorts n'est écrite que si elle change (1/90 de tour) ; le conseil du Sceau, le résumé du coffre de butin, la place du bandeau de la Chasse, la colonne sous le sol et la largeur du Sceau ne sont plus recalculés à chaque image ; en qualité baissée, une petite particule sur deux est dessinée |
+| 13 (P1) | Menu Améliorations lent (rafraîchi en entier) | Le menu n'est redessiné que si le nombre de niveaux achetables d'une ligne « Max » change, et seules les lignes changées sont touchées (`morph`) ; prix et boutons restent mis à jour à part. Statistiques « après achat » mémorisées : redessin ≈ 20 % plus court |
 
-Le mur des mondes 8 à 10 a disparu pour les 9 parties. **La cible de 14 jours n'est pas tenue partout** : 5 parties sur 9
-la dépassent, plus tard, dans les cycles suivants (étapes 305, 555 et 655). Le mur de l'étape 655 existait déjà en v10.47.
+## Mesures [JEU]
+
+Scripts de l'audit relancés sur la même machine, sans autre charge, avant (`main`, `210b93b`) puis après, deux séries
+chacun. Fichiers : `docs/mesures/v10.48/perf/`.
+
+`perf.mjs 390x844` (15 s de combat dès le ralentissement, puis 10 s par menu ouvert) :
+
+| Scène | × 1 avant | × 1 après | × 4 avant | × 4 après |
+|---|---|---|---|---|
+| Combat | 57 · 60 images/s, processeur 85 · 80 % | 60 · 60 images/s, processeur **64 · 67 %** | 12,4 · 13,6 | **24,2 · 25,8** |
+| Inventaire ouvert | 60 · 59 | 60 · 60 | 37,6 · 44,3 | **51 · 55,3** |
+| Améliorations ouvertes | 58,6 · 57,6 | 58,7 · 56,6 | 16,9 · 18,2 | **20 · 27,8** |
+| Compagnons ouverts | 60 · 60 | 60 · 60 | 42,3 · 43,4 | 47,8 · 42,8 |
+| Navigation entre menus | 58,3 · 57,8 | 58,5 · 58,6 | 30,4 · 28,6 | **34,1 · 39,1** |
+
+Combat à × 4 **après réglage de la qualité automatique** (`tools/audit-v1048/steady.mjs 4` : 20 s d'attente, puis 15 s
+mesurées ; trois essais chacun) : avant **16,9 · 17 · 14,8** images/s, après **33,2 · 37,4 · 34,1**. La cible de 30 images/s
+est tenue une fois la qualité baissée. La qualité automatique descend d'un cran après environ 2 s et de deux crans après
+environ 9 s (mesuré pendant le profilage) ; dans les 15 premières secondes, le combat tourne donc à environ 25 images/s.
+
+`idlemenu.mjs 390x844` (40 s par phase, menu fermé ou ouvert) : temps de jeu **1,000 s par seconde** dans toutes les phases,
+avant comme après, à × 1 et à × 4 (0,996 à 1,004 ; monstres par minute identiques).
+
+Ouverture des menus : trop variable d'une série à l'autre (par ex. Améliorations à × 4 : 377 et 324 ms avant, 635 et 307 ms
+après) pour en tirer une conclusion ; pas d'amélioration annoncée.
+
+## Captures [JEU]
+
+`docs/screenshots/v10.48/perf/` : combat et Améliorations en 360×640, 390×844 et 1366×768, avant (`main`) et après.
+Même écran, 0 erreur JS. Les chiffres de dégâts et le butin varient d'une capture à l'autre (moment du combat).
 
 ## Tests
 
-- [TEST] Suite complète (1 808 tests, Chrome sans écran, 4 cœurs, avec les lots 2 et 5 fusionnés en local) : 1 802 réussis,
-  4 échecs : `missions` × 2 et `v913-heros` (attendaient les anciennes gemmes : mis à jour aux valeurs du lot 4 B,
-  22/22 réussis seuls) ; `v1033-fin-boutique` 1920×1080 (instable sous charge, connu, réussi seul).
-- [TEST] Économie et invocations : 186/186 ; `v1048-lot4b` 4/4 ; `v1048-lot3` 4/4 (nouveau).
+- [TEST] Tests liés (interface, combat, Améliorations, Sceau, butin, traductions) : 693/693 après mise à jour de
+  `v1011` (le test lisait le code source et attend maintenant `statsAt(key, level + 1)`).
+- [TEST] Suite complète avec les lots 3, 4 B et 5 fusionnés en local : 1 802/1 808, échecs traités dans le bilan v10.48.1.
 
 ## Reste à faire
 
-- Périodes sans record de 16 à 21 jours aux étapes 305, 555 et 655 (cycles 2 à 4) : adoucir ces zones comme les mondes 8 à 10,
-  puis resimuler. Pas fait ici : chaque essai coûte environ 1 h 15 de simulation.
-- Très actif, mois 4 à 6 : 717 invocations par mois pour une cible de 500. Baisser le plancher du combat (essai V4b, 10 %)
-  a été abandonné faute de temps de simulation ; à reprendre si tu veux tenir la cible.
-- Lot 2 (performance téléphone) et lot 5 (serveur, paiements) : PR séparées, à suivre.
+- **Vérifier sur un vrai Android d'entrée de gamme** : images par seconde au combat, menu Améliorations ouvert, chauffe.
+- Les 15 premières secondes à × 4, avant que la qualité baisse : environ 25 images/s. Baisser la qualité plus tôt changerait
+  l'image sur les téléphones moyens ; pas fait.

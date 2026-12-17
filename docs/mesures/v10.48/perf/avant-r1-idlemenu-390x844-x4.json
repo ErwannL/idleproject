@@ -1,0 +1,98 @@
+[
+ {
+  "phase": "ferme",
+  "real": 40,
+  "simPerReal": 1.004,
+  "killsPerMin": 13,
+  "goldPerSec": 12812,
+  "stage": [
+   101,
+   111
+  ],
+  "panelOpen": null
+ },
+ {
+  "phase": "inventory",
+  "real": 40,
+  "simPerReal": 1,
+  "killsPerMin": 4,
+  "goldPerSec": 4030,
+  "stage": [
+   111,
+   111
+  ],
+  "panelOpen": "inventory"
+ },
+ {
+  "phase": "ferme",
+  "real": 40.1,
+  "simPerReal": 0.999,
+  "killsPerMin": 18,
+  "goldPerSec": 3686,
+  "stage": [
+   111,
+   101
+  ],
+  "panelOpen": null
+ },
+ {
+  "phase": "summon",
+  "real": 40,
+  "simPerReal": 1,
+  "killsPerMin": 21,
+  "goldPerSec": 4200,
+  "stage": [
+   101,
+   101
+  ],
+  "panelOpen": "summon"
+ },
+ {
+  "phase": "ferme",
+  "real": 40.1,
+  "simPerReal": 1.001,
+  "killsPerMin": 22,
+  "goldPerSec": 3884,
+  "stage": [
+   101,
+   101
+  ],
+  "panelOpen": null
+ },
+ {
+  "phase": "upgrades",
+  "real": 40.1,
+  "simPerReal": 0.996,
+  "killsPerMin": 22,
+  "goldPerSec": 3269,
+  "stage": [
+   101,
+   101
+  ],
+  "panelOpen": "upgrades"
+ },
+ {
+  "phase": "ferme",
+  "real": 40,
+  "simPerReal": 1.003,
+  "killsPerMin": 24,
+  "goldPerSec": 4394,
+  "stage": [
+   101,
+   101
+  ],
+  "panelOpen": null
+ },
+ {
+  "phase": "shop",
+  "real": 40,
+  "simPerReal": 1.001,
+  "killsPerMin": 21,
+  "goldPerSec": 5071,
+  "stage": [
+   101,
+   101
+  ],
+  "panelOpen": "shop"
+ }
+]
