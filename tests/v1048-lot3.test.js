@@ -37,3 +37,20 @@ test('courbe v10.48 gardée au rechargement, même après le 2e cycle', () => {
   const raw = oldSave(stagesPerCycle() + 20); raw.curve = 1048;
   assert.equal(sanitizeState(raw, undefined, NOW).curve, 1048);
 });
+
+// v10.48.4 (n° 6) : élan de Renaissance.
+test('élan de Renaissance : or et XP multipliés jusqu\'au record, seulement après une Renaissance', async () => {
+  const { rebirthRushMult, earlyBoost } = await import('../src/core/boost.js');
+  const { BALANCE } = await import('../src/data/balance.js');
+  const k = BALANCE.rebirthRush.mult;
+  const s = createNewState(NOW); s.playSeconds = 1e7;
+  s.maxStage = 100; s.records.bestStage = 300;
+  assert.equal(rebirthRushMult(s), 1, 'jamais reparti : pas d\'élan');
+  s.records.rebirths = 1;
+  assert.equal(rebirthRushMult(s), k);
+  const plain = { ...s, records: { ...s.records, rebirths: 0 } };
+  assert.ok(Math.abs(earlyBoost(s, BALANCE, NOW).gold / earlyBoost(plain, BALANCE, NOW).gold - k) < 1e-9);
+  assert.ok(Math.abs(earlyBoost(s, BALANCE, NOW).xp / earlyBoost(plain, BALANCE, NOW).xp - k) < 1e-9);
+  s.maxStage = 300;
+  assert.equal(rebirthRushMult(s), 1, 'record retrouvé : fin de l\'élan');
+});

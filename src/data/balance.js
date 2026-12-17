@@ -421,6 +421,8 @@ export const BALANCE = {
     startingGems: 100, // v9.1.3 : ancien ticket de départ, versé en gemmes
   },
   // 5 premières heures : progression très rapide, beaucoup de butin et d'invocations, puis normal.
+  // v10.48.4 (audit v10.47 n° 6) : élan de Renaissance (core/boost.js rebirthRushMult) : or et XP × mult jusqu'au record.
+  rebirthRush: { mult: 3 },
   earlyBoost: {
     hours: 2, // v9.7.1 (lot 3) : bonus de départ fortement réduit (5 h → 2 h)
     goldMultiplier: 1.15, // étape 4 : ×3 → ×1,5 au début (le début allait trop vite), décroît jusqu'à ×1

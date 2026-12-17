@@ -37,6 +37,14 @@ export function catchUpMult(state) {
   return (state.catchUpUntil ?? 0) > (state.playSeconds ?? 0) ? CATCH_UP.mult : 1;
 }
 
+// v10.48.4 (audit v10.47 n° 6) : élan de Renaissance. Tant que le héros n'a pas retrouvé son record (après une Renaissance),
+// or et XP × balance.rebirthRush.mult : le retour au record prenait 4 à 9 jours de jeu en fin de partie (simulation).
+export function rebirthRushMult(state, balance = BALANCE) {
+  const r = balance.rebirthRush;
+  if (!r || !((state.records?.rebirths ?? 0) > 0)) return 1;
+  return (state.maxStage ?? 1) < (state.records?.bestStage ?? 0) ? r.mult : 1;
+}
+
 export function earlyBoost(state, balance = BALANCE, now = Date.now()) {
   const r = boostRemaining(state, balance);
   const b = balance.earlyBoost;
@@ -44,14 +52,16 @@ export function earlyBoost(state, balance = BALANCE, now = Date.now()) {
   // Codes de triche : multiplicateurs cumulés (×100 puis ×100 = ×10 000).
   const cheat = cheatMultiplier(state, 'boost');
   const w = (weekend ? balance.weekendBoost.multiplier : 1) * cheat * catchUpMult(state, now);
+  const rush = rebirthRushMult(state, balance);
   return {
     remaining: r,
     secondsLeft: Math.max(0, b.hours * 3600 - (state.playSeconds ?? 0)),
     weekend,
     weekendSecondsLeft: weekendSecondsLeft(now),
     cheat,
-    gold: (1 + (b.goldMultiplier - 1) * r) * w * blessingMult(state, 'gold'), // v9.7.1 : bénédiction Fortune
-    xp: (1 + (b.xpMultiplier - 1) * r) * w,
+    gold: (1 + (b.goldMultiplier - 1) * r) * w * rush * blessingMult(state, 'gold'), // v9.7.1 : bénédiction Fortune
+    xp: (1 + (b.xpMultiplier - 1) * r) * w * rush,
+    rush,
     // Ajouté à la chance de butin (0..1) ; le week-end double la chance de base.
     dropChance: b.extraDropChance * r + (weekend ? balance.loot.dropChance : 0) + (cheat > 1 ? 0.5 : 0) + cheatLoot(state).drop,
     events: (1 + (b.eventMultiplier - 1) * r) * w,

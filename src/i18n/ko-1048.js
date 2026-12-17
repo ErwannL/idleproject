@@ -26,6 +26,10 @@ export const EXACT_1048 = {
 };
 // v10.48 (lot 3, n° 8) : paliers des Améliorations en gain et en niveaux restants.
 export const patterns1048 = () => [
+  // v10.48.4 (n° 6) : élan de Renaissance (bonus du moment)
+  [/^((?:Or et XP|Or) )?×([^ ]+) · Élan$/, (m) => `${m[1] ? (m[1].startsWith('Or et') ? '골드와 XP ' : '골드 ') : ''}×${m[2]} · 환생 가속`],
+  [/^(Or et XP|Or) ×(.+)$/, (m) => `${m[1] === 'Or' ? '골드' : '골드와 XP'} ×${m[2]}`],
+  [/^Élan de Renaissance : or et expérience ×([^ ]+) jusqu'à ton record \((.+)\)\.$/, (m) => `환생 가속: 기록(${m[2]})에 다시 도달할 때까지 골드와 경험치 ×${m[1]}.`],
   [/^Achat livré : (.+)$/, (m) => `구매품 도착: ${m[1]}`],
   [/^✦ Bonus de début : \+(\d+) gemmes par minute de combat \(encore (\d+) j\)$/, (m) => `✦ 시작 보너스: 전투 1분마다 보석 +${m[1]} (${m[2]}일 남음)`],
   [/^\+([\d\s ,.]+?) % \(palier\)$/, (m) => `+${m[1]}% (단계)`],

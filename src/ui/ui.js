@@ -300,6 +300,7 @@ function boostText(b, word = false) {
   const parts = [`${word ? (Math.abs(b.gold - b.xp) < 0.005 ? 'Or et XP ' : 'Or ') : ''}×${formatMult(b.gold)}`];
   if (b.secondsLeft > 0) parts.push(boostDuration(b.secondsLeft));
   else if (b.weekend) parts.push('Week-end');
+  else if (b.rush > 1) parts.push('Élan'); // v10.48.4 : élan de Renaissance
   return parts.join(' · ');
 }
 
@@ -2607,7 +2608,7 @@ export class UI {
     const bar = this.$('rush-bar');
     const full = pref('combat') === 'full';
     const boost = earlyBoost(state);
-    const boostOn = boost.secondsLeft > 0 || boost.weekend || boost.cheat > 1;
+    const boostOn = boost.secondsLeft > 0 || boost.weekend || boost.cheat > 1 || boost.rush > 1; // v10.48.4 : élan de Renaissance
     // v9.6.3 (5.2) : seulement les 3 compétences manuelles choisies (emplacements), en gros boutons.
     const slotIds = rushSlots(state);
     const open = slotIds.map((id, i) => [RUSHES.find((r) => r.id === id), i]).filter(([r]) => r);
@@ -3555,6 +3556,7 @@ export class UI {
       b.secondsLeft > 0 ? `<li>Démarrage rapide : il diminue avec le temps de jeu et s'arrête dans ${boostDuration(b.secondsLeft)}.</li>` : '',
       b.weekend ? `<li>Week-end : ×${BALANCE.weekendBoost.multiplier} en plus, encore ${boostDuration(b.weekendSecondsLeft)}.</li>` : '',
       b.cheat > 1 ? `<li>Code (version dev) : ${m(b.cheat)}.</li>` : '',
+      b.rush > 1 ? `<li>Élan de Renaissance : or et expérience ${m(b.rush)} jusqu'à ton record (${stageLabel(state.records.bestStage)}).</li>` : '', // v10.48.4
     ].join('');
     this.openModal(`<h2 id="modal-title">${img('icon_bolt', 'ico20')} Bonus du moment</h2>
       <p>Or <b class="gold-text">${m(b.gold)}</b> · Expérience <b>${m(b.xp)}</b> · Événements <b>${m(b.events)}</b></p>

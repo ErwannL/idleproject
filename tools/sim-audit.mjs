@@ -88,6 +88,7 @@ if (process.env.GATE_RULE === 'worth') { const { WORLD_GATE_RULE } = await impor
   const { BALANCE: B } = await import('../src/data/balance.js');
   const pace = B.enemyScaling.pace;
   if (process.env.PACE_SOFT) { const [from, to, rate] = process.env.PACE_SOFT.split(':').map(Number); pace.soft = { from, to, rate }; }
+  if (process.env.REBIRTH_RUSH) { if (Number(process.env.REBIRTH_RUSH) > 1) B.rebirthRush = { mult: Number(process.env.REBIRTH_RUSH) }; else delete B.rebirthRush; } // v10.48.4
   if (process.env.PACE_CYCLE) pace.cycleRate = Number(process.env.PACE_CYCLE);
   if (process.env.CAMPAIGN_KEEP === '1') B.enemyScaling.campaign.keepAfterCycle = true;
   // v10.48 : CURVE=1047 → courbe v10.47 pour toutes les parties (référence) ; CURVE=1048 → nouvelle courbe pour toutes.
@@ -359,6 +360,7 @@ for (let d = startDay; d < startDay + DAYS; d++) {
   if (!QUIET) console.log(`J${String(d + 1).padStart(3)} étape ${s.stage} (monde ${s.world}) run ${s.run} niv ${s.level} P ${s.power.toExponential(2)} Ren ${s.rebirths} · Bastion ${s.bastion} · quotidien ${sess.map((x) => `${x.daily.done}/${x.daily.of}`).join(' ')} · semaine ${sess.at(-1)?.weekly.done}/${sess.at(-1)?.weekly.of} · piste ${s.track} % · Sceau→Renaître ${sess.reduce((a, x) => a + x.sceau, 0)} min`);
 }
 
+if (process.env.DUMP_STATE) writeFileSync(process.env.DUMP_STATE, JSON.stringify(state)); // v10.48 : état final, pour sonder un mur (tools/audit-v1048)
 if (globalThis.__GEM) console.log('GEMSRC', JSON.stringify(Object.entries(__GEM).sort((a,b)=>b[1]-a[1]).slice(0,25), null, 0));
 console.log('ECO', JSON.stringify({ final: ecoSnap(), ECO, gemsByDay: days.map((d) => [d.label, d.eco.gems, d.eco.tl, d.eco.tp, d.eco.tpet, d.eco.summonTotal]) }));
 const out = { L, seed: SEED, hours: HOURS, days: DAYS, per: PER, session: SESSION, phase1, phase2: days, rebirths, log };
