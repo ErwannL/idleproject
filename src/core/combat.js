@@ -204,13 +204,24 @@ export function rebirthDamage(state, balance = BALANCE) {
 export const CAMPAIGN_CAP = 30;
 // v10.8 (partie 1) : rythme sur la durée — au-delà du monde 3, ×pace.rate de PV par niveau en plus (sans plafond, gardé
 // dans les Failles), pour les parties commencées en 10.8 (state.pace) : une partie existante garde sa courbe.
+// v10.48 (lot 3, n° 6 et n° 7) : options réglées par simulation (absentes = courbe v10.47) :
+//  soft { from, to, rate } : ×rate au lieu de ×p.rate pour les niveaux from..to (mur des mondes 9 et 10) ;
+//  cycleRate : au-delà du 1er cycle, le rythme continue à ×cycleRate par niveau (avant : figé, d'où un 2e cycle trop facile).
 export function paceHp(n, balance = BALANCE) {
   const p = balance.enemyScaling.pace;
-  return p ? p.rate ** Math.max(0, Math.min(n, levelsPerCycle(balance)) - p.from) : 1; // les Failles gardent le facteur atteint
+  if (!p) return 1;
+  const L = levelsPerCycle(balance), top = Math.min(n, L);
+  let f = p.rate ** Math.max(0, top - p.from); // les Failles gardent le facteur atteint
+  if (p.soft) { const k = Math.max(0, Math.min(top, p.soft.to) - Math.max(p.from, p.soft.from)); f *= (p.soft.rate / p.rate) ** k; }
+  if (p.cycleRate && n > L) f *= p.cycleRate ** (n - L);
+  return f;
 }
 export function campaignHp(n, balance = BALANCE) {
   const g = balance.enemyScaling, c = g.campaign;
-  if (!c || n >= levelsPerCycle(balance)) return 1;
+  if (!c) return 1;
+  // v10.48 (lot 3, n° 7) : keepAfterCycle : le 2e cycle garde le surcroît atteint en fin de 1er cycle (avant : il retombait à ×1,
+  // soit des ennemis ~18 fois moins robustes au passage du cycle).
+  if (n >= levelsPerCycle(balance)) return c.keepAfterCycle ? campaignHp(levelsPerCycle(balance) - 1, balance) : 1;
   const cg = { ...g, ...c };
   const e = c.early, ease = e && n < e.until ? e.start + (1 - e.start) * (n / e.until) : 1; // v10.37 : début plus rapide
   return Math.max(1, Math.min(CAMPAIGN_CAP, (hpBaseFactor(n, cg) * c.hpGrowth ** n * lateHp(n, cg)) / (hpBaseFactor(n, g) * g.hpGrowth ** n * lateHp(n, g))) * ease);

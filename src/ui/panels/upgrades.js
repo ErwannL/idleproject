@@ -159,7 +159,8 @@ export default {
       // v9.1.3 (A5) : palier visible à l'avance, selon la quantité choisie (Dégâts et PV) : multiplicateur atteint par
       // cet achat, sinon le prochain palier et son niveau (cumul ×1,35 × ×1,75 aux niveaux communs).
       const ms = max ? null : upgradeMilestones(key, level, level + count);
-      // v10.48 (lot 3, n° 8) : le palier en gain et en niveaux restants (« +35 % dans 7 niv. ») au lieu de « ×1,35 niv. 4210 ».
+      // v10.48 (lot 3, n° 8) : le palier en gain et en niveaux restants (« +35 % dans 7 niv. ») au lieu de « ×1,35 niv. 4210 », sur
+      // toutes les lignes concernées (PC compris, et lignes « peu utile » : c'est là que le palier fait le vrai gain).
       const pct = (x) => `+${formatNumber(Math.round((x - 1) * 100))} %`;
       const msIn = ms ? ms.nextLevel - level : 0;
       const msTag = !ms ? '' : ms.reached > 1 ? `${pct(ms.reached)} (palier)` : `${pct(ms.nextMult)} dans ${msIn} niv.`;
@@ -189,7 +190,7 @@ export default {
         !max && cost > state.gold ? `Il manque ${formatNumber(cost - state.gold)} or` : ''].filter(Boolean).join(' · ');
       const html = `<div class="card upg-card${compact ? ' compact' : ''}${weak ? ' weak' : ''}${key === bestKey && !weak ? ' advised' : ''}" data-key="${key}" title="${escapeHtml(tip)}">
         <div class="upg-icon">${img(ICONS[key])}</div>
-        <div class="upg-main"><div class="upg-name" title="${escapeHtml(tip)}">${escapeHtml(up.label)} <span class="upg-level">niv. ${level}${up.maxLevel ? `/${up.maxLevel}` : ''}</span>${pcFrame ? '' : milestone}${weak && !pcFrame ? '<span class="tag upg-weak-tag" title="Moins de 0,5 % de puissance : pas dans « Tout acheter »">peu utile</span>' : ''}${env?.counter === key && !pcFrame ? `<span class="tag env-counter" title="${escapeHtml(`Contré : ${Math.round(env.countered)} % (complet au niveau ${env.fullAt})`)}">contre ${escapeHtml(env.name)}</span>` : ''}</div>
+        <div class="upg-main"><div class="upg-name" title="${escapeHtml(tip)}">${escapeHtml(up.label)} <span class="upg-level">niv. ${level}${up.maxLevel ? `/${up.maxLevel}` : ''}</span>${milestone}${weak && !pcFrame ? '<span class="tag upg-weak-tag" title="Moins de 0,5 % de puissance : pas dans « Tout acheter »">peu utile</span>' : ''}${env?.counter === key && !pcFrame ? `<span class="tag env-counter" title="${escapeHtml(`Contré : ${Math.round(env.countered)} % (complet au niveau ${env.fullAt})`)}">contre ${escapeHtml(env.name)}</span>` : ''}</div>
         ${compact || !beginner ? '' : `<div class="muted upg-desc">${escapeHtml(up.description)}</div>`}
 <div class="upg-effect num">${max ? `<span class="to">${from}</span>` : bigFx ? fxBig('→') : `<span class="from">${from}</span> → <b class="to good">${to}</b>`}</div></div>
         <div class="upg-buy">${costButton({ action: 'buy', cost, have: state.gold, attrs: `data-key="${key}" data-amount="${amount}"`, max, label: count > 1 && !pcFrame ? `+${count} ` : '', cls: buyCls, missInside: pcFrame })}
@@ -197,7 +198,7 @@ export default {
       </div>`; // v9.9 (K3/K15) : avant → après, gain sous le prix, étoile sur la meilleure affaire
       if (phone) {
         const gainTxt = max ? '' : totalPct > 0.05 ? `+${count} niv. · ${powerGainText(totalPct).replace(' de puissance', ' puiss.')}` : p?.pct > 0.05 ? `+${formatDecimal(p.pct)} % DPS` : pg && pg.gain > 0 ? `${powerAbs(pg.gain)}` : '';
-        const tags = `${weak ? '<span class="m-tag weak" title="Moins de 0,5 % de puissance : pas dans « Tout acheter »">peu utile</span>' : ''}${env?.counter === key ? `<span class="m-tag env">contre ${escapeHtml(env.name)}</span>` : ''}${ms && !weak ? `<span class="m-tag ms" title="${escapeHtml(msTip)}">${msTag}</span>` : ''}`;
+        const tags = `${weak ? '<span class="m-tag weak" title="Moins de 0,5 % de puissance : pas dans « Tout acheter »">peu utile</span>' : ''}${env?.counter === key ? `<span class="m-tag env">contre ${escapeHtml(env.name)}</span>` : ''}`;
         const buy = max ? '<span class="m-buy max">Max</span>'
           : `<button type="button" class="m-buy${state.gold >= cost ? ' ok' : ' ko'}" data-action="buy" data-cost="${cost}" data-currency="gold" data-key="${key}" data-amount="${amount}" aria-label="${escapeHtml(`Acheter ${count > 1 ? `+${count} ` : ''}${up.label} : ${formatNumber(cost)} or`)}" ${state.gold >= cost ? '' : 'disabled'}>${count > 1 ? `<small>+${count}</small>` : ''}<span class="m-cost ${state.gold >= cost ? 'ok' : 'ko'}"><span class="m-cost-ico">${coin()}</span><span class="m-cost-n">${formatNumber(cost)}</span></span>${state.gold >= cost ? '' : `<small class="m-miss">il manque<br>${formatNumber(Math.ceil(cost - state.gold))}</small>`}</button>`;
         mrows[key] = { done: max, html: `<div class="m-card m-uprow${weak ? ' weak' : ''}${max ? ' done' : ''}${key === bestKey && !weak ? ' advised' : ''}" data-key="${key}">
@@ -205,7 +206,7 @@ export default {
           <div class="m-upmain"><div class="m-upname"><b title="${escapeHtml(up.description)}">${escapeHtml(up.label)}</b></div>
             <div class="m-uptags"><span class="m-uplv">niv. ${level}${up.maxLevel ? `/${up.maxLevel}` : ''}</span>${tags}</div>
             <div class="m-upfx num">${max ? `<span class="to">${from}</span>` : bigFx ? fxBig('›') : `${from} <i>›</i> <b class="to good">${to}</b>`}</div>
-            <div class="m-upgain">${gainTxt ? `<span class="m-gtx">${key === bestKey ? '<b class="upg-best" title="Meilleure affaire">▲</b> ' : ''}${gainTxt}</span>` : ''}</div></div>${buy}</div>` };
+            <div class="m-upgain">${gainTxt ? `<span class="m-gtx">${key === bestKey ? '<b class="upg-best" title="Meilleure affaire">▲</b> ' : ''}${gainTxt}</span>` : ''}</div>${ms ? `<div class="m-upms"><span class="m-tag ms">${msTag}</span></div>` : ''}</div>${buy}</div>` }; // v10.48 (n° 8) : palier sur sa ligne
       }
       if (max) { done.push(html); return ''; }
       return html;
