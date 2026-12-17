@@ -406,6 +406,11 @@ function spawnEnemy(state, world, rng, balance, enc, elite = false) {
   }
   // v10.19 (partie 4, 5 et 6) : mur de l'étape 15 du monde 1 adouci, monstres des étapes 16 à 20 un peu moins durs.
   { const k = survivalStageMult(state, enc, boss, balance); s.hp *= k.hp; s.damage *= k.damage; }
+  // v10.48.4 (audit v10.47 n° 6) : boss de l'étape 15 (rang « dur ») moins robustes à partir du 2e cycle de la campagne.
+  if (boss && !enc.dungeon && !enc.challenge && !enc.world && !enc.worldBoss && !state.tower && cycleForStage(state.stage, balance) >= 1) {
+    const t = balance.stages.tiers[bossTier(type)];
+    if (t?.hpAfterCycle) s.hp *= t.hpAfterCycle / t.hp;
+  }
   // v9.1.3 (doc4 lot 6) : paliers du boss du monde (×0,6 à ×1,3 des PV du boss de l'étape record).
   if (enc.world) s.hp *= enc.hpMult ?? 1;
   if (boss) {

@@ -90,6 +90,7 @@ if (process.env.GATE_RULE === 'worth') { const { WORLD_GATE_RULE } = await impor
   const pace = B.enemyScaling.pace;
   if (process.env.PACE_SOFT) { const [from, to, rate] = process.env.PACE_SOFT.split(':').map(Number); pace.soft = { from, to, rate }; }
   if (process.env.REBIRTH_RUSH) { if (Number(process.env.REBIRTH_RUSH) > 1) B.rebirthRush = { mult: Number(process.env.REBIRTH_RUSH) }; else delete B.rebirthRush; } // v10.48.4
+  if (process.env.HARD_HP) B.stages.tiers.hard.hpAfterCycle = Number(process.env.HARD_HP); // v10.48.4 : PV des boss de l'étape 15 dès le 2e cycle
   if (process.env.PACE_CYCLE) pace.cycleRate = Number(process.env.PACE_CYCLE);
   if (process.env.CAMPAIGN_KEEP === '1') B.enemyScaling.campaign.keepAfterCycle = true;
   // v10.48 : CURVE=1047 → courbe v10.47 pour toutes les parties (référence) ; CURVE=1048 → nouvelle courbe pour toutes.

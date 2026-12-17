@@ -54,3 +54,27 @@ test('élan de Renaissance : or et XP multipliés jusqu\'au record, seulement ap
   s.maxStage = 300;
   assert.equal(rebirthRushMult(s), 1, 'record retrouvé : fin de l\'élan');
 });
+
+// v10.48.4 (n° 6) : boss de l'étape 15 moins robustes à partir du 2e cycle seulement.
+test('boss de l\'étape 15 : PV × hpAfterCycle / hp à partir du 2e cycle, 1er cycle inchangé', async () => {
+  const { BALANCE } = await import('../src/data/balance.js');
+  const { createCombat, changeStage, step } = await import('../src/core/combat.js');
+  const { Rng } = await import('../src/core/rng.js');
+  const t = BALANCE.stages.tiers.hard;
+  const bossHp = (stage) => {
+    const s = createNewState(NOW); s.maxStage = stage; s.records.bestStage = stage; s.autoAdvance = false;
+    let w = createCombat(s); changeStage(s, w, stage); w = createCombat(s); s.kills = 1e6;
+    const rng = new Rng(3);
+    for (let i = 0; i < 400; i++) { step(s, w, 0.25, rng); const b = w.enemies.find((e) => e.boss); if (b) return b.maxHp; }
+    return null;
+  };
+  const spc = stagesPerCycle();
+  const keep = t.hpAfterCycle;
+  const on0 = bossHp(195), on1 = bossHp(spc + 195);
+  delete t.hpAfterCycle;
+  const off0 = bossHp(195), off1 = bossHp(spc + 195);
+  t.hpAfterCycle = keep;
+  assert.ok(on0 > 0 && on1 > 0, 'boss vu');
+  assert.equal(on0, off0, '1er cycle inchangé');
+  assert.ok(Math.abs(on1 / off1 - keep / t.hp) < 1e-6, `rapport ${on1 / off1}`);
+});
