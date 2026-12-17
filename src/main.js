@@ -1773,7 +1773,7 @@ async function refreshServerEconomy(force = false) {
   const provider = serverPaymentProvider({ cloud, platform, openUrl: (url) => (window.desktop?.openExternal ? window.desktop.openExternal(url) : window.open(url, '_blank', 'noopener')) });
   setPaymentProvider(provider);
   paymentKind = provider?.kind ?? null;
-  if (info?.authority) {
+  if (info?.authority || info?.payments?.stripe || info?.payments?.google) {
     const list = await cloud.storePurchases().catch(() => null);
     const got = list ? deliverServerPurchases(state, list.purchases, deliver) : [];
     if (got.length) { save(); ui.toast(`Achat livré : ${got.map((g) => offerName(g.productId)).join(', ')}`, '#7fe0a0'); ui.invalidate(); }
