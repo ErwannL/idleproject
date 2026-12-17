@@ -29,7 +29,7 @@ export function groupGemSources(raw) {
     let label;
     if (/payerGrant/.test(key)) label = 'Achats (boutique)';
     else if (/playBonusGrant/.test(key)) label = 'Bonus de temps de jeu (V4)';
-    else if (/startBonusTick/.test(key)) label = 'Bonus de début (jeu)'; // v10.48 (lot 4 B) : core/gem-rules.js // v10.48 : profils payants (PAYER)
+    else if (/startBonusTick/.test(key) || /gem-rules\.js/.test(first)) label = 'Bonus de début (jeu)'; // v10.48 (lot 4 B) : core/gem-rules.js // v10.48 : profils payants (PAYER)
     else if (/Object\.missionBonus/.test(key)) label = 'Bonus de missions';
     else if (/Object\.mission\b/.test(key)) label = 'Missions';
     else if (/Object\.track/.test(key)) label = 'Piste du mois';

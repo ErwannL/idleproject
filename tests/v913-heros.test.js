@@ -185,7 +185,7 @@ test('lot 1 : un doublon passe de 5 à 6 exemplaires (puis 20 gemmes) ; un skin 
   for (const u of COMPANIONS) s.companions.owned[u.id] = { stars: 5, level: 1 };
   s.gems = 1e6;
   const res = summon(s, new Rng(5), 10, 'gems', undefined, 'ally', NOW); // v10.24.3 : date fixe (la vedette du moment ne change pas le test)
-  const OVER = { rare: 10, epic: 30, legendary: 100 }; // v9.2.8 : conversion par rareté (data/economy.js)
+  const OVER = { rare: 5, epic: 15, legendary: 50 }; // v10.48 lot 4B : conversion par rareté (data/economy.js COPIES.overflow)
   for (const r of res) {
     if (r.refund) assert.equal(r.refund, OVER[r.rarity]);
   }
