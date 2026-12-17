@@ -1,0 +1,56 @@
+/* v10.48 : corrections de l'audit global v10.47 (lot 1, finitions de sortie). Aucune mécanique touchée.
+   Chargée juste après v1047-menus.css (index.html) ; préfixes forts pour passer devant le bloc final sans y toucher. */
+
+/* ---------- n° 12 : Festival des Aurores (téléphone 360/390) ---------- */
+/* Le fondu du bas (v1033-fin-combat) suppose 14 px de marge (grande fête) ; la page des Aurores n'en a que 10 sur téléphone :
+   le fondu dépassait de 4 px et la page défilait de côté. Il reprend la marge réelle, collé au bas du cadre. */
+#app#app#app.m-phone .fest-hub.fh-aurora .fh-main::after { margin: 0 -10px; bottom: -10px; }
+/* Titre de la Carte (« Festival des Aurores · Les Terres boréales ») : coupé net sur téléphone ; il passe sur 2 lignes. */
+#app#app#app.m-phone .fh-aurora .au-title { white-space: normal; text-overflow: clip; line-height: 1.12; font-size: clamp(15px, 4.4vw, 18px);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: normal; }
+
+/* ---------- n° 4 : téléphone tenu à l'horizontale (version web) ---------- */
+/* L'appli Android verrouille déjà le téléphone en vertical (MainActivity.java : petit côté < 600 dp ; une tablette peut tourner).
+   Dans le navigateur, un téléphone couché (844×390…) empilait le Chemin du héros sur « Tout récupérer » : on demande de le tourner.
+   Seulement au doigt (pointer: coarse) et en écran bas (≤ 500 px) : une petite fenêtre PC ou une tablette couchée ne sont pas visées. */
+#rotate-hint { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  #rotate-hint { display: flex; position: fixed; inset: 0; z-index: 10050; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    padding: 24px; text-align: center; background: radial-gradient(circle at 50% 40%, #1b2240, #0b1124 70%); color: #f2ecff; font-family: system-ui, sans-serif; }
+  #rotate-hint b { font-size: 22px; color: #ffd76a; text-shadow: 0 2px 0 #000; }
+  #rotate-hint small { font-size: 15px; color: #c9d1ee; max-width: 420px; }
+  #rotate-hint .rh-phone { width: 46px; height: 78px; border: 4px solid #ffd76a; border-radius: 10px; box-sizing: border-box; position: relative;
+    animation: rh-turn 2.4s ease-in-out infinite; }
+  #rotate-hint .rh-phone::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 10px; height: 3px; margin-left: -5px; border-radius: 2px; background: #ffd76a; }
+  #app { visibility: hidden; } /* rien d'autre à l'écran (ni clic à travers) tant que le téléphone est couché ; la partie continue */
+}
+@keyframes rh-turn { 0%, 30% { transform: rotate(-90deg); } 55%, 100% { transform: rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) { #rotate-hint .rh-phone { animation: none; } }
+
+/* ---------- n° 11 : fenêtre PC basse (< 700 px de haut, 1024×600) ---------- */
+/* ui.js pose alors la mise en page compacte (hud-narrow, comme une scène étroite). Le bandeau « Moment fort » (et sa 2e ligne pâle,
+   « Tu repars plus fort : tes compagnons, tes talents… ») se posait sur la rangée des événements ou au milieu de la scène : il passe
+   sous la rangée des événements, entre la carte de zone et « Avance auto », et tient sur 2 lignes au plus. */
+@media (max-height: 699px) {
+  #app#app#app:not(.m-phone).hud-narrow #stage-area .cinematic.banner { top: 110px !important; left: 290px !important; right: 124px !important; width: auto !important;
+    transform: none !important; padding: 4px 12px; max-height: 64px; overflow: hidden; }
+}
+
+/* ---------- n° 18 : petites finitions ---------- */
+/* Pastille « ✦ 139 » (points de compétence) de l'onglet Héros, téléphone : à cheval sur le bord de la barre du bas (top −16 px pour
+   18 px de haut). Elle passe entièrement au-dessus de la barre (le bouton commence 7 px sous son bord), 3 px avant ce bord ; la console garde 14 px au-dessus (v10.47). */
+#app#app#app#app#app#app#app.m-phone #tabs > button > .nav-pts:not(.hidden) { top: -28px !important; }
+#app#app#app#app#app#app#app.m-phone #tabs > button > .badge-count:has(~ .nav-pts:not(.hidden)) { top: -28px !important; }
+
+/* n° 12 (suite) : page Événement du Festival des Aurores sur téléphone : 4 portes (Carte, World Boss, Boutique, Calendrier) sur une
+   seule rangée au lieu de 3 + 1 ; la 4e passait sous « Entrer dans le Festival » et le panneau défilait de 50 px pour elle seule. */
+@media (min-width: 380px) { /* 360 : les 4 tiennent mal (noms sur 2 lignes) ; le panneau y défile assez pour qu'on le voie */
+  #app#app#app.m-phone .fest-page .fest-doors:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  #app#app#app.m-phone .fest-page .fest-doors:has(> :nth-child(4):last-child) > * { min-width: 0; padding-left: 3px; padding-right: 3px; }
+  #app#app#app.m-phone .fest-page .fest-doors:has(> :nth-child(4):last-child) :is(b, small) { overflow-wrap: normal; hyphens: none; }
+  #app#app#app.m-phone .fest-page .fest-doors:has(> :nth-child(4):last-child) small { font-size: 11px; line-height: 1.2; }
+}
+
+/* n° 18 (suite) : « Moment fort » pâle à moitié lisible sur le ciel (capture de l'audit, 360×640) : c'est le bandeau saisi pendant
+   son fondu de sortie (0,5 s, sans le fond sombre lisible). La sortie est raccourcie à 0,2 s et le bandeau devient invisible dès la fin. */
+#app .cinematic.banner.out { transition: opacity .2s, visibility 0s .2s; visibility: hidden; }

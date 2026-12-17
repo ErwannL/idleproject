@@ -1,0 +1,6005 @@
+{
+ "360x640": {
+  "combat": {
+   "ui": {
+    "buttons": 24,
+    "small": [
+     "☰9+ 25x44",
+     "⚡ Boosts 77x26"
+    ],
+    "smallN": 2,
+    "off": [],
+    "covered": [],
+    "coveredN": 0,
+    "clipped": [],
+    "clippedN": 0,
+    "tinyText": [],
+    "tinyN": 0
+   },
+   "ov": {
+    "count": 1,
+    "list": [
+     "#next-action «›Tout récupérer (20)2,1 K gemmes et 19 autres réco»"
+    ],
+    "overlaps": []
+   }
+  },
+  "tabs": {
+   "inventory": {
+    "open": true,
+    "ms": 1481,
+    "ui": {
+     "buttons": 38,
+     "small": [
+      "‹ 28x56",
+      "› 28x56"
+     ],
+     "smallN": 2,
+     "off": [],
+     "covered": [
+      "⬆ Équiper le meilleur (1) ⟵  «Héros0✦ 139▲\n      Équipe»",
+      "Sac 1/100 ⟵  «Héros0✦ 139▲\n      Équipe»",
+      "Réserve 0/300 ⟵  «Héros0✦ 139▲\n      Équipe»",
+      "Filtres, builds et réglages du sac ⟵  «Héros0✦ 139▲\n      Équipe»",
+      "Trier ⟵  «Héros0✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 5,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "upgrades": {
+    "open": true,
+    "ms": 1414,
+    "ui": {
+     "buttons": 30,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "8,5×10²²³il manque8,5×10²²³ ⟵  «Tout acheter»",
+      "+6132,5 Qa ⟵  «Boutique»"
+     ],
+     "coveredN": 2,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "skills": {
+    "open": true,
+    "ms": 1409,
+    "ui": {
+     "buttons": 29,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "1Frappe rapideNv 1 ⟵  «Améliorer · 1 pt»",
+      "TourbillonNv 0 ⟵  «Améliorer · 1 pt»",
+      "Cri de guerreNv 0 ⟵  «Améliorer · 1 pt»",
+      "Frappe sacréeNv 0 ⟵  «Héros0▲\n      Équipe\n    »",
+      "Charge du chevalierNv 0 ⟵  «Héros0▲\n      Équipe\n    »",
+      "Garde sacréeNv 0 ⟵  «Héros0▲\n      Équipe\n    »"
+     ],
+     "coveredN": 6,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "tree": {
+    "open": true,
+    "ms": 1451,
+    "ui": {
+     "buttons": 28,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Attaque : détails ⟵ active «Héros0✦ 139▲»"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "forge": {
+    "open": true,
+    "ms": 1403,
+    "ui": {
+     "buttons": 19,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "companions": {
+    "open": true,
+    "ms": 1586,
+    "ui": {
+     "buttons": 31,
+     "small": [
+      "Niv. d'équipe 20/20? 155x26"
+     ],
+     "smallN": 1,
+     "off": [],
+     "covered": [
+      "Niv. 20 Pyro­mancienne★★★★★🔥 ⟵  «Héros0✦ 139▲\n      Équipe»",
+      "Niv. 20 Prêtresse★★★★★☀ ⟵  «Héros0✦ 139▲\n      Équipe»",
+      "Niv. 20! Lancier★★★★★💧 ⟵  «Héros0✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "camp": {
+    "open": true,
+    "ms": 1545,
+    "ui": {
+     "buttons": 24,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "? ⟵  «»",
+      "0Observatoire ⟵ m-btn m-btn-gold primary-go «Voir mes compagnons ›»",
+      "sans ouvrier Runes ⟵ m-btn m-btn-gold primary-go «Voir mes compagnons ›»",
+      "sans ouvrier Ascension ⟵ m-btn m-btn-gold primary-go «Voir mes compagnons ›»"
+     ],
+     "coveredN": 4,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      ".bs-kick.bs-toast «Ton Bastion se met au travailNain guerrier, forger»"
+     ],
+     "overlaps": []
+    }
+   },
+   "expeditions": {
+    "open": true,
+    "ms": 1410,
+    "ui": {
+     "buttons": 23,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Chat du château 2★2,4 Qa81 ⟵ menu-center «Combat»",
+      "Envoyer ⟵  «Boutique»"
+     ],
+     "coveredN": 2,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "campaign": {
+    "open": true,
+    "ms": 1564,
+    "ui": {
+     "buttons": 55,
+     "small": [],
+     "smallN": 0,
+     "off": [
+      "7"
+     ],
+     "covered": [
+      "1 ⟵ m-btn m-btn-gold primary-go «Voir les donjons ›»",
+      "3 ⟵ menu-center active «Combat»",
+      "5 ⟵  «Voir les donjons ›»",
+      "6 ⟵  «Voir les donjons ›»",
+      "7 ⟵  «Voir les donjons ›»",
+      "◀ ⟵  «Héros0✦ 139▲\n      Équipe»",
+      "▶ ⟵  «Héros0✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 7,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "dungeons": {
+    "open": true,
+    "ms": 1577,
+    "ui": {
+     "buttons": 19,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "arena": {
+    "open": true,
+    "ms": 2329,
+    "ui": {
+     "buttons": 31,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Écuyer💧 Gardien ❤ 2,7 K⚔ 183 Écuyer Tai ⟵ btn btn-gold primary-action «⚔ Combattre · Étage 1»",
+      "Paladin d'azur💧 Gardien ❤ 3,4 K⚔ 227 Pa ⟵ btn btn-gold primary-action «⚔ Combattre · Étage 1»",
+      "Mercenaire🔥 Berserker ❤ 2,7 K⚔ 183 Merc ⟵ btn btn-gold primary-action «⚔ Combattre · Étage 1»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "tower": {
+    "open": true,
+    "ms": 1416,
+    "ui": {
+     "buttons": 20,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Étages et récompenses ⟵ m-btn-gold «Monter (3)»"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "event": {
+    "open": true,
+    "ms": 1528,
+    "ui": {
+     "buttons": 19,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Carte0/40 étapes ⟵ m-btn-gold «Entrer dans le Festival»",
+      "World BossBoss des Terres boréales ⟵ m-btn-gold «Entrer dans le Festival»",
+      "BoutiqueSemaines 1 et 2 ⟵ m-btn-gold «Entrer dans le Festival»",
+      "Calendrier14 → 27/12 ⟵  «Héros0✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 4,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "summon": {
+    "open": true,
+    "ms": 1469,
+    "ui": {
+     "buttons": 16,
+     "small": [
+      "Jalons : 0 / 10› 306x28"
+     ],
+     "smallN": 1,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "shop": {
+    "open": true,
+    "ms": 1511,
+    "ui": {
+     "buttons": 24,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "0,99 € ⟵  «Équipe»",
+      "4,99 € ⟵  «Héros0✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 2,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "daybook": {
+    "open": true,
+    "ms": 1540,
+    "ui": {
+     "buttons": 27,
+     "small": [],
+     "smallN": 0,
+     "off": [
+      "ClassementClassement"
+     ],
+     "covered": [
+      "▸Missions1 ⟵ m-btn-gold «Tout récupérer (19)»",
+      "▸Journalières2 ⟵ m-btn-gold «Tout récupérer (19)»",
+      "▸Semaine ⟵  «Invocation»",
+      "▸Mois ⟵  «Héros0✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 4,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "contracts": {
+    "open": false
+   },
+   "encyclopedia": {
+    "open": true,
+    "ms": 1436,
+    "ui": {
+     "buttons": 76,
+     "small": [
+      "Collections 89x23"
+     ],
+     "smallN": 1,
+     "off": [
+      "ClassementClassement"
+     ],
+     "covered": [
+      "Récupérer ⟵  «Combattre pour découvrir »"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "looks": {
+    "open": true,
+    "ms": 1538,
+    "ui": {
+     "buttons": 31,
+     "small": [],
+     "smallN": 0,
+     "off": [
+      "CollectionsCollections",
+      "GuildeGuilde"
+     ],
+     "covered": [
+      "Fée Lumibelle ⟵  «Héros0✦ 139▲\n      Équipe»",
+      "Valkyrie Sigrún ⟵  «Héros0✦ 139▲\n      Équipe»",
+      "Sorcière Morgaline ⟵  «Héros0✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "boss": {
+    "open": true,
+    "ms": 1496,
+    "ui": {
+     "buttons": 29,
+     "small": [],
+     "smallN": 0,
+     "off": [
+      "ObjectifsObjectifs",
+      "ClassementClassement"
+     ],
+     "covered": [
+      "Roi démoniaque ⟵  «Héros0✦ 139▲\n      Équipe»",
+      "Béhémoth des marais ⟵  «Héros0✦ 139▲\n      Équipe»",
+      "Titan céleste ⟵  «Héros0✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "ranking": {
+    "open": true,
+    "ms": 1540,
+    "ui": {
+     "buttons": 17,
+     "small": [],
+     "smallN": 0,
+     "off": [
+      "BossBoss",
+      "StatistiquesStats"
+     ],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "guild": {
+    "open": true,
+    "ms": 1485,
+    "ui": {
+     "buttons": 17,
+     "small": [],
+     "smallN": 0,
+     "off": [
+      "BossBoss"
+     ],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "stats": {
+    "open": true,
+    "ms": 1711,
+    "ui": {
+     "buttons": 31,
+     "small": [],
+     "smallN": 0,
+     "off": [
+      "BossBoss",
+      "2. Forêt sombre"
+     ],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "options": {
+    "open": true,
+    "ms": 1442,
+    "ui": {
+     "buttons": 28,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "hero": {
+    "open": true,
+    "ms": 1435,
+    "ui": {
+     "buttons": 17,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "▸Toutes les stats ⟵  «Héros0✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "world": {
+    "open": true,
+    "ms": 1302,
+    "ui": {
+     "buttons": 9,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "inbox": {
+    "open": false
+   }
+  },
+  "mem": 154,
+  "errors": [
+   "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+   "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+  ]
+ },
+ "390x844": {
+  "combat": {
+   "ui": {
+    "buttons": 24,
+    "small": [
+     "☰9+ 28x44",
+     "⚡ Boosts 77x30"
+    ],
+    "smallN": 2,
+    "off": [],
+    "covered": [],
+    "coveredN": 0,
+    "clipped": [],
+    "clippedN": 0,
+    "tinyText": [],
+    "tinyN": 0
+   },
+   "ov": {
+    "count": 1,
+    "list": [
+     "#next-action «›Tout récupérer (20)2,1 K gemmes et 19 autres réco»"
+    ],
+    "overlaps": []
+   }
+  },
+  "tabs": {
+   "inventory": {
+    "open": true,
+    "ms": 1506,
+    "ui": {
+     "buttons": 38,
+     "small": [
+      "‹ 28x56",
+      "› 28x56"
+     ],
+     "smallN": 2,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "upgrades": {
+    "open": true,
+    "ms": 1467,
+    "ui": {
+     "buttons": 30,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "+6132,5 Qa ⟵ m-btn-gold «Tout acheter»",
+      "+6132,5 Qa ⟵  «Héros0✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 2,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "skills": {
+    "open": true,
+    "ms": 1446,
+    "ui": {
+     "buttons": 29,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Frappe sacréeNv 0 ⟵ m-btn-gold «Améliorer · 1 pt»",
+      "Charge du chevalierNv 0 ⟵ m-btn-gold «Améliorer · 1 pt»",
+      "Garde sacréeNv 0 ⟵ m-btn-gold «Améliorer · 1 pt»",
+      "▶ ⟵  «Héros0▲\n      Équipe\n    »"
+     ],
+     "coveredN": 4,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "tree": {
+    "open": true,
+    "ms": 1439,
+    "ui": {
+     "buttons": 28,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Or et butin : détails ⟵  «Héros0✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "forge": {
+    "open": true,
+    "ms": 1494,
+    "ui": {
+     "buttons": 19,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "companions": {
+    "open": true,
+    "ms": 1635,
+    "ui": {
+     "buttons": 31,
+     "small": [
+      "Niv. d'équipe 20/20? 155x26"
+     ],
+     "smallN": 1,
+     "off": [],
+     "covered": [
+      "Niv. 20! Pyro­mancienne★★★★★🔥 ⟵ active «Équipe»",
+      "Niv. 20 Prêtresse★★★★★☀ ⟵ menu-center «Combat»",
+      "Niv. 20! Lancier★★★★★💧 ⟵  «Boutique»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "camp": {
+    "open": true,
+    "ms": 1536,
+    "ui": {
+     "buttons": 24,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "? ⟵ subtab «CompagnonsCompagnons»"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      ".bs-kick.bs-toast «Ton Bastion se met au travailNain guerrier, forger»"
+     ],
+     "overlaps": []
+    }
+   },
+   "expeditions": {
+    "open": true,
+    "ms": 1498,
+    "ui": {
+     "buttons": 23,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Hibou érudit 2★3,6 Qa121 ⟵ m-btn-gold «Tout envoyer»",
+      "Envoyer ⟵ m-btn-gold «Tout envoyer»"
+     ],
+     "coveredN": 2,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "campaign": {
+    "open": true,
+    "ms": 1796,
+    "ui": {
+     "buttons": 55,
+     "small": [],
+     "smallN": 0,
+     "off": [
+      "7",
+      "9"
+     ],
+     "covered": [
+      "×1 ⟵ m-btn m-btn-gold primary-go «Voir les donjons ›»",
+      "×2 ⟵ m-btn m-btn-gold primary-go «Voir les donjons ›»",
+      "×3 ⟵ m-btn m-btn-gold primary-go «Voir les donjons ›»",
+      "1 ⟵  «Équipe»",
+      "2 ⟵ menu-center active «Combat»",
+      "3 ⟵  «Invocation»",
+      "4 ⟵  «Invocation»",
+      "5 ⟵  «Boutique»"
+     ],
+     "coveredN": 8,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "dungeons": {
+    "open": true,
+    "ms": 1687,
+    "ui": {
+     "buttons": 19,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Entrer ⟵  «Héros1✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "arena": {
+    "open": true,
+    "ms": 2539,
+    "ui": {
+     "buttons": 31,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Dragonnet de braise🔥 ❤ 3,2 K⚔ 279 Drago ⟵ ct-go «⚔ Combattre · Étage 1»",
+      "Feu follet☀ ❤ 3,2 K⚔ 279 Feu follet Flam ⟵ ct-go «⚔ Combattre · Étage 1»",
+      "+ ⟵ ct-go «⚔ Combattre · Étage 1»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "tower": {
+    "open": true,
+    "ms": 1536,
+    "ui": {
+     "buttons": 20,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "event": {
+    "open": true,
+    "ms": 1508,
+    "ui": {
+     "buttons": 19,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Calendrier14 → 27/12 ⟵ m-btn-gold «Entrer dans le Festival»"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "summon": {
+    "open": true,
+    "ms": 1595,
+    "ui": {
+     "buttons": 16,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "shop": {
+    "open": true,
+    "ms": 1661,
+    "ui": {
+     "buttons": 24,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "daybook": {
+    "open": true,
+    "ms": 1521,
+    "ui": {
+     "buttons": 27,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "▸Mois ⟵ m-btn-gold «Tout récupérer (20)»",
+      "▸Hauts faits17 ⟵ m-btn-gold «Tout récupérer (20)»",
+      "▸Ça dort ⟵  «Invocation»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "contracts": {
+    "open": false
+   },
+   "encyclopedia": {
+    "open": true,
+    "ms": 1525,
+    "ui": {
+     "buttons": 75,
+     "small": [
+      "Collections 94x23"
+     ],
+     "smallN": 1,
+     "off": [],
+     "covered": [
+      "Gluant ⟵  «Équipe»",
+      "Gobelin ⟵  «Invocation»",
+      "Sanglier ⟵ active «Plus»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "looks": {
+    "open": true,
+    "ms": 1574,
+    "ui": {
+     "buttons": 31,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Fée Lumibelle ⟵ m-btn m-btn-gold primary-go «Voir la boutique ›»",
+      "Valkyrie Sigrún ⟵ m-btn m-btn-gold primary-go «Voir la boutique ›»",
+      "Sorcière Morgaline ⟵ m-btn m-btn-gold primary-go «Voir la boutique ›»",
+      "Comte Vladimir ⟵  «Héros1✦ 139▲\n      Équipe»",
+      "Kage le Ninja ⟵  «Héros1✦ 139▲\n      Équipe»",
+      "Lilith la Diablesse ⟵  «Héros1✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 6,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "boss": {
+    "open": true,
+    "ms": 1482,
+    "ui": {
+     "buttons": 29,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Roi démoniaque ⟵ m-btn m-btn-gold primary-go «Combattre un boss ›»",
+      "Béhémoth des marais ⟵ m-btn m-btn-gold primary-go «Combattre un boss ›»",
+      "Titan céleste ⟵ m-btn m-btn-gold primary-go «Combattre un boss ›»",
+      "Phénix ancestral ⟵  «Héros1✦ 139▲\n      Équipe»",
+      "Empereur du Néant ⟵  «Héros1✦ 139▲\n      Équipe»",
+      "Léviathan ⟵  «Héros1✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 6,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "ranking": {
+    "open": true,
+    "ms": 1459,
+    "ui": {
+     "buttons": 17,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "guild": {
+    "open": true,
+    "ms": 1445,
+    "ui": {
+     "buttons": 17,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "stats": {
+    "open": true,
+    "ms": 1515,
+    "ui": {
+     "buttons": 31,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "options": {
+    "open": true,
+    "ms": 1594,
+    "ui": {
+     "buttons": 28,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Exporter ⟵  «Sauvegarder»",
+      "Copier code ⟵  «Sauvegarder»",
+      "Importer ⟵  «Sauvegarder»",
+      "▸Comment ça marche ? ⟵  «Sauvegarder»"
+     ],
+     "coveredN": 4,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "hero": {
+    "open": true,
+    "ms": 1536,
+    "ui": {
+     "buttons": 17,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Changer › ⟵  «Boutique»"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "world": {
+    "open": true,
+    "ms": 1328,
+    "ui": {
+     "buttons": 9,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "inbox": {
+    "open": false
+   }
+  },
+  "mem": 131,
+  "errors": [
+   "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+   "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+  ]
+ },
+ "412x915": {
+  "combat": {
+   "ui": {
+    "buttons": 24,
+    "small": [
+     "☰9+ 28x44",
+     "⚡ Boosts 77x30"
+    ],
+    "smallN": 2,
+    "off": [],
+    "covered": [],
+    "coveredN": 0,
+    "clipped": [],
+    "clippedN": 0,
+    "tinyText": [],
+    "tinyN": 0
+   },
+   "ov": {
+    "count": 1,
+    "list": [
+     "#next-action «›Tout récupérer (20)2,1 K gemmes et 19 autres réco»"
+    ],
+    "overlaps": []
+   }
+  },
+  "tabs": {
+   "inventory": {
+    "open": true,
+    "ms": 1628,
+    "ui": {
+     "buttons": 38,
+     "small": [
+      "‹ 28x56",
+      "› 28x56"
+     ],
+     "smallN": 2,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "upgrades": {
+    "open": true,
+    "ms": 1566,
+    "ui": {
+     "buttons": 30,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "+6132,5 Qa ⟵  «Héros0✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "skills": {
+    "open": true,
+    "ms": 1549,
+    "ui": {
+     "buttons": 29,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "▶ ⟵ m-btn-gold «Améliorer · 1 pt»"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "tree": {
+    "open": true,
+    "ms": 1487,
+    "ui": {
+     "buttons": 28,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Or et butin : détails ⟵ active «Héros0✦ 139▲»",
+      "Apprendre ⟵  «Invocation»"
+     ],
+     "coveredN": 2,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "forge": {
+    "open": true,
+    "ms": 1594,
+    "ui": {
+     "buttons": 19,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "companions": {
+    "open": true,
+    "ms": 1748,
+    "ui": {
+     "buttons": 31,
+     "small": [
+      "Niv. d'équipe 20/20? 155x26"
+     ],
+     "smallN": 1,
+     "off": [],
+     "covered": [
+      "Niv. 20 Pyro­mancienne★★★★★🔥 ⟵ m-btn-gold «Choisir la meilleure équi»",
+      "Niv. 20 Prêtresse★★★★★☀ ⟵ m-btn-gold «Choisir la meilleure équi»",
+      "Niv. 20! Lancier★★★★★💧 ⟵ m-btn-gold «Choisir la meilleure équi»",
+      "Niv. 20 Ombre★★★★★☾ ⟵  «Héros0✦ 139▲\n      Équipe»",
+      "Niv. 20! Nain guerrier★★★★★🔥 ⟵  «Héros0✦ 139▲\n      Équipe»",
+      "Niv. 20! Paladin d'azur★★★★★💧 ⟵  «Héros0✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 6,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "camp": {
+    "open": true,
+    "ms": 1563,
+    "ui": {
+     "buttons": 24,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      ".bs-kick.bs-toast «Ton Bastion se met au travailNain guerrier, forger»"
+     ],
+     "overlaps": []
+    }
+   },
+   "expeditions": {
+    "open": true,
+    "ms": 1522,
+    "ui": {
+     "buttons": 23,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "campaign": {
+    "open": true,
+    "ms": 1584,
+    "ui": {
+     "buttons": 55,
+     "small": [],
+     "smallN": 0,
+     "off": [
+      "8"
+     ],
+     "covered": [
+      "1 ⟵ m-btn m-btn-gold primary-go «Voir les donjons ›»",
+      "2 ⟵ m-btn m-btn-gold primary-go «Voir les donjons ›»",
+      "3 ⟵ m-btn m-btn-gold primary-go «Voir les donjons ›»",
+      "4 ⟵ m-btn m-btn-gold primary-go «Voir les donjons ›»",
+      "5 ⟵ m-btn m-btn-gold primary-go «Voir les donjons ›»",
+      "6 ⟵  «Équipe»",
+      "7 ⟵ menu-center active «Combat»",
+      "8 ⟵  «Invocation»",
+      "9 ⟵  «Invocation»",
+      "10 ⟵  «Boutique»",
+      "11 ⟵  «Héros0✦ 139▲\n      Équipe»",
+      "12 ⟵  «Héros0✦ 139▲\n      Équipe»",
+      "13 ⟵  «Héros0✦ 139▲\n      Équipe»",
+      "14 ⟵  «Héros0✦ 139▲\n      Équipe»",
+      "15 ⟵  «Héros0✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 15,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "dungeons": {
+    "open": true,
+    "ms": 1780,
+    "ui": {
+     "buttons": 19,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "arena": {
+    "open": true,
+    "ms": 2229,
+    "ui": {
+     "buttons": 31,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "15 ★ ⟵  «Invocation»"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "tower": {
+    "open": true,
+    "ms": 1507,
+    "ui": {
+     "buttons": 20,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "event": {
+    "open": true,
+    "ms": 1588,
+    "ui": {
+     "buttons": 19,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "summon": {
+    "open": true,
+    "ms": 1534,
+    "ui": {
+     "buttons": 16,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "shop": {
+    "open": true,
+    "ms": 1677,
+    "ui": {
+     "buttons": 24,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "9,99 € ⟵  «Héros1✦ 139▲\n      Équipe»",
+      "19,99 € ⟵  «Héros1✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 2,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "daybook": {
+    "open": true,
+    "ms": 1469,
+    "ui": {
+     "buttons": 27,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "▸Ça dort ⟵ m-btn-gold «Tout récupérer (19)»"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "contracts": {
+    "open": false
+   },
+   "encyclopedia": {
+    "open": true,
+    "ms": 1546,
+    "ui": {
+     "buttons": 76,
+     "small": [
+      "Collections 98x25"
+     ],
+     "smallN": 1,
+     "off": [],
+     "covered": [
+      "Gluant ⟵ m-btn m-btn-gold primary-go «Combattre pour découvrir »",
+      "Gobelin ⟵ m-btn m-btn-gold primary-go «Combattre pour découvrir »",
+      "Sanglier ⟵ m-btn m-btn-gold primary-go «Combattre pour découvrir »",
+      "Mandragore ⟵  «Héros1✦ 139▲\n      Équipe»",
+      "??? ⟵  «Héros1✦ 139▲\n      Équipe»",
+      "??? ⟵  «Héros1✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 6,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "looks": {
+    "open": true,
+    "ms": 1573,
+    "ui": {
+     "buttons": 31,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Comte Vladimir ⟵ m-btn m-btn-gold primary-go «Voir la boutique ›»",
+      "Kage le Ninja ⟵ m-btn m-btn-gold primary-go «Voir la boutique ›»",
+      "Lilith la Diablesse ⟵ m-btn m-btn-gold primary-go «Voir la boutique ›»",
+      "Séraphin Auriel ⟵  «Héros1✦ 139▲\n      Équipe»",
+      "Roi Grombar ⟵  «Héros1✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 5,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "boss": {
+    "open": true,
+    "ms": 1663,
+    "ui": {
+     "buttons": 29,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Phénix ancestral ⟵  «Héros1✦ 139▲\n      Équipe»",
+      "Empereur du Néant ⟵  «Héros1✦ 139▲\n      Équipe»",
+      "Léviathan ⟵  «Héros1✦ 139▲\n      Équipe»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "ranking": {
+    "open": true,
+    "ms": 1628,
+    "ui": {
+     "buttons": 17,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "guild": {
+    "open": true,
+    "ms": 1731,
+    "ui": {
+     "buttons": 17,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "stats": {
+    "open": true,
+    "ms": 1701,
+    "ui": {
+     "buttons": 31,
+     "small": [],
+     "smallN": 0,
+     "off": [
+      "3. Grottes de cristal"
+     ],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "options": {
+    "open": true,
+    "ms": 1562,
+    "ui": {
+     "buttons": 28,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "hero": {
+    "open": true,
+    "ms": 1412,
+    "ui": {
+     "buttons": 17,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "world": {
+    "open": true,
+    "ms": 1405,
+    "ui": {
+     "buttons": 9,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "inbox": {
+    "open": false
+   }
+  },
+  "mem": 165,
+  "errors": [
+   "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+   "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+  ]
+ },
+ "844x390": {
+  "combat": {
+   "ui": {
+    "buttons": 26,
+    "small": [
+     "☰9+ 40x26",
+     "Niv. 140 151x24",
+     "131,1 Qa 89x24",
+     "3,3 K 68x23",
+     "Paramètres 28x26"
+    ],
+    "smallN": 5,
+    "off": [],
+    "covered": [
+     "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+     "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+     "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+     "0▲Butin ⟵ scene-btn «⚡ Boosts»"
+    ],
+    "coveredN": 4,
+    "clipped": [],
+    "clippedN": 0,
+    "tinyText": [],
+    "tinyN": 0
+   },
+   "ov": {
+    "count": 1,
+    "list": [
+     "#next-action «›Tout récupérer (20)2,1 K gemmes et 19 autres réco»"
+    ],
+    "overlaps": []
+   }
+  },
+  "tabs": {
+   "inventory": {
+    "open": true,
+    "ms": 1344,
+    "ui": {
+     "buttons": 71,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "136,6 Qa 89x23",
+      "3,3 K 68x23",
+      "✕ 29x36",
+      "ÉquipementÉquipement 98x22",
+      "AméliorationsAméliorations 110x22",
+      "CompétencesCompétences 105x22",
+      "TalentsTalents 74x22",
+      "ForgeForge 65x22"
+     ],
+     "smallN": 10,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»",
+      "ForgeForge ⟵  «»"
+     ],
+     "coveredN": 7,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "upgrades": {
+    "open": true,
+    "ms": 1373,
+    "ui": {
+     "buttons": 54,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "141,1 Qa 83x23",
+      "3,3 K 68x23",
+      "✕ 29x36",
+      "ÉquipementÉquipement 98x22",
+      "AméliorationsAméliorations 110x22",
+      "CompétencesCompétences 105x22",
+      "TalentsTalents 74x22",
+      "ForgeForge 65x22"
+     ],
+     "smallN": 10,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»",
+      "ForgeForge ⟵  «»"
+     ],
+     "coveredN": 7,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "skills": {
+    "open": true,
+    "ms": 1336,
+    "ui": {
+     "buttons": 51,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "152,1 Qa 87x23",
+      "3,3 K 68x23",
+      "✕ 29x36",
+      "ÉquipementÉquipement 98x22",
+      "AméliorationsAméliorations 110x22",
+      "CompétencesCompétences 105x22",
+      "TalentsTalents 74x22",
+      "ForgeForge 65x22"
+     ],
+     "smallN": 10,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»"
+     ],
+     "coveredN": 6,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "tree": {
+    "open": true,
+    "ms": 1325,
+    "ui": {
+     "buttons": 47,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "152,1 Qa 86x23",
+      "3,3 K 68x23",
+      "✕ 29x36",
+      "ÉquipementÉquipement 98x22",
+      "AméliorationsAméliorations 110x22",
+      "CompétencesCompétences 105x22",
+      "TalentsTalents 74x22",
+      "ForgeForge 65x22"
+     ],
+     "smallN": 10,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»",
+      "Gagner des fragments › ⟵ m-bar «»"
+     ],
+     "coveredN": 7,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "forge": {
+    "open": true,
+    "ms": 1319,
+    "ui": {
+     "buttons": 43,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "152,1 Qa 86x23",
+      "3,3 K 68x23",
+      "✕ 29x36",
+      "ÉquipementÉquipement 98x22",
+      "AméliorationsAméliorations 110x22",
+      "CompétencesCompétences 105x22",
+      "TalentsTalents 74x22",
+      "ForgeForge 65x22"
+     ],
+     "smallN": 10,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1Recycler → Les objets inutiles devienne ⟵ btn btn-gold primary-go «Voir mon équipement ›»",
+      "2Renforcer +→+1 Un objet et des éclats : ⟵ btn btn-gold primary-go «Voir mon équipement ›»",
+      "3Fusionner → 5 objets de la même place e ⟵ btn btn-gold primary-go «Voir mon équipement ›»",
+      "4Fabriquer +→✦ De l'or et des éclats : u ⟵ btn btn-gold primary-go «Voir mon équipement ›»"
+     ],
+     "coveredN": 10,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "companions": {
+    "open": true,
+    "ms": 1353,
+    "ui": {
+     "buttons": 60,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "162,1 Qa 88x24",
+      "3,3 K 68x23",
+      "✕ 29x36",
+      "CompagnonsCompagnons 103x22",
+      "BastionBastion 76x22",
+      "ExpéditionsExpéditions 98x22",
+      "Équiper la meilleure équipe (+234 %) 313x30",
+      "Filtrer 100x30",
+      "! 24x24",
+      "Mercenaire 24x24",
+      "Rôdeur 24x24"
+     ],
+     "smallN": 13,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»"
+     ],
+     "coveredN": 6,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [
+      "0px «+ Enregistrer»"
+     ],
+     "tinyN": 3
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "camp": {
+    "open": true,
+    "ms": 1353,
+    "ui": {
+     "buttons": 58,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "167,6 Qa 87x23",
+      "3,3 K 68x23",
+      "✕ 29x36",
+      "CompagnonsCompagnons 103x22",
+      "BastionBastion 76x22",
+      "ExpéditionsExpéditions 98x22"
+     ],
+     "smallN": 8,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»",
+      "Voir mes compagnons › ⟵ m-chip bs-workers full «👷 Ouvriers 5/5✓»"
+     ],
+     "coveredN": 7,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 2,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»",
+      ".bs-kick.bs-toast «Ton Bastion se met au travailNain guerrier, forger»"
+     ],
+     "overlaps": []
+    }
+   },
+   "expeditions": {
+    "open": true,
+    "ms": 1412,
+    "ui": {
+     "buttons": 41,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "167,6 Qa 87x23",
+      "3,3 K 68x23",
+      "›202,1 K gemmes et 19 autres récompenses 24x56",
+      "✕ 29x36",
+      "CompagnonsCompagnons 103x22",
+      "BastionBastion 76x22",
+      "ExpéditionsExpéditions 98x22"
+     ],
+     "smallN": 9,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "Ultime ×3 ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1 h ⟵ m-btn-gold «Tout envoyer»",
+      "4 h ⟵ m-btn-gold «Tout envoyer»",
+      "12 h ⟵ m-btn-gold «Tout envoyer»",
+      "Par place ⟵ m-btn-gold «Tout envoyer»"
+     ],
+     "coveredN": 11,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "campaign": {
+    "open": true,
+    "ms": 1407,
+    "ui": {
+     "buttons": 73,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "177,6 Qa 90x24",
+      "3,3 K 68x23",
+      "›202,1 K gemmes et 19 autres récompenses 24x56",
+      "✕ 29x36",
+      "CarteCarte 65x22",
+      "DonjonsDonjons 79x22",
+      "ArèneArène 68x22",
+      "TourTour 60x22",
+      "ÉvénementÉvénement 94x22"
+     ],
+     "smallN": 11,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "Ultime ×3 ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»",
+      "Voir les donjons › ⟵ map-dot locked «11»"
+     ],
+     "coveredN": 8,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "dungeons": {
+    "open": true,
+    "ms": 1352,
+    "ui": {
+     "buttons": 38,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "182 Qa 77x23",
+      "3,3 K 68x23",
+      "›202,1 K gemmes et 19 autres récompenses 24x56",
+      "✕ 29x36",
+      "CarteCarte 65x22",
+      "DonjonsDonjons 79x22",
+      "ArèneArène 68x22",
+      "TourTour 60x22",
+      "ÉvénementÉvénement 94x22"
+     ],
+     "smallN": 11,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "Ultime ×3 ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»"
+     ],
+     "coveredN": 7,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "arena": {
+    "open": true,
+    "ms": 1757,
+    "ui": {
+     "buttons": 50,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "182 Qa 77x23",
+      "3,3 K 68x23",
+      "›202,1 K gemmes et 19 autres récompenses 24x56",
+      "✕ 29x36",
+      "CarteCarte 65x22",
+      "DonjonsDonjons 79x22",
+      "ArèneArène 68x22",
+      "TourTour 60x22",
+      "ÉvénementÉvénement 94x22"
+     ],
+     "smallN": 11,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "Ultime ×3 ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»",
+      "15 ★ ⟵ ct-go «⚔ Combattre · Étage 1»",
+      "1★★★ ⟵ ct-go «⚔ Combattre · Étage 1»"
+     ],
+     "coveredN": 9,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "tower": {
+    "open": true,
+    "ms": 1361,
+    "ui": {
+     "buttons": 37,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "197,7 Qa 86x23",
+      "3,3 K 68x23",
+      "✕ 29x36",
+      "CarteCarte 65x22",
+      "DonjonsDonjons 79x22",
+      "ArèneArène 68x22",
+      "TourTour 60x22",
+      "ÉvénementÉvénement 94x22"
+     ],
+     "smallN": 10,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»"
+     ],
+     "coveredN": 6,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "event": {
+    "open": true,
+    "ms": 1349,
+    "ui": {
+     "buttons": 36,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "197,7 Qa 86x23",
+      "3,3 K 68x23",
+      "✕ 29x36",
+      "CarteCarte 65x22",
+      "DonjonsDonjons 79x22",
+      "ArèneArène 68x22",
+      "TourTour 60x22",
+      "ÉvénementÉvénement 94x22"
+     ],
+     "smallN": 10,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»"
+     ],
+     "coveredN": 6,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "summon": {
+    "open": true,
+    "ms": 1386,
+    "ui": {
+     "buttons": 33,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "197,7 Qa 86x23",
+      "3,3 K 68x23",
+      "✕ 29x36",
+      "Limitée 12x56",
+      "Permanente 12x56",
+      "Familiers 12x56",
+      "? 16x46"
+     ],
+     "smallN": 9,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»",
+      "? ⟵ ready «Chemin du héros · Ch. 1At»"
+     ],
+     "coveredN": 7,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "shop": {
+    "open": true,
+    "ms": 1318,
+    "ui": {
+     "buttons": 41,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "207,2 Qa 90x23",
+      "3,3 K 68x23",
+      "✕ 29x36"
+     ],
+     "smallN": 5,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»"
+     ],
+     "coveredN": 6,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "daybook": {
+    "open": true,
+    "ms": 1352,
+    "ui": {
+     "buttons": 53,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "212 Qa 77x23",
+      "3,3 K 68x23",
+      "✕ 29x36",
+      "ObjectifsObjectifs 83x22",
+      "CollectionsCollections 93x22",
+      "BossBoss 61x22",
+      "ApparencesApparences 98x22",
+      "ClassementClassement 96x22",
+      "GuildeGuilde 70x22",
+      "StatistiquesStats 99x22"
+     ],
+     "smallN": 12,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»",
+      "GuildeGuilde ⟵ hq-ev hot «12 j\n      2Fête»",
+      "StatistiquesStats ⟵ hq-ev «8 h 59\n      Faille»",
+      "Récupérer ⟵ mp-claimbar «Tout récupérer (19)Détail»"
+     ],
+     "coveredN": 9,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "contracts": {
+    "open": false
+   },
+   "encyclopedia": {
+    "open": true,
+    "ms": 1325,
+    "ui": {
+     "buttons": 93,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "216,7 Qa 94x24",
+      "3,3 K 68x23",
+      "✕ 29x36",
+      "ObjectifsObjectifs 83x22",
+      "CollectionsCollections 93x22",
+      "BossBoss 61x22",
+      "ApparencesApparences 98x22",
+      "ClassementClassement 96x22",
+      "GuildeGuilde 70x22",
+      "StatistiquesStats 99x22",
+      "Collections 88x22"
+     ],
+     "smallN": 13,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»",
+      "GuildeGuilde ⟵ hq-ev hot «12 j\n      2Fête»",
+      "StatistiquesStats ⟵ hq-ev «8 h 59\n      Faille»"
+     ],
+     "coveredN": 8,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "looks": {
+    "open": true,
+    "ms": 1323,
+    "ui": {
+     "buttons": 85,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "222,7 Qa 96x24",
+      "3,3 K 68x23",
+      "✕ 29x36",
+      "ObjectifsObjectifs 83x22",
+      "CollectionsCollections 93x22",
+      "BossBoss 61x22",
+      "ApparencesApparences 98x22",
+      "ClassementClassement 96x22",
+      "GuildeGuilde 70x22",
+      "StatistiquesStats 99x22"
+     ],
+     "smallN": 12,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»",
+      "ObjectifsObjectifs ⟵  «Équipe»",
+      "StatistiquesStats ⟵ hq-ev hot «12 j\n      2Fête»"
+     ],
+     "coveredN": 8,
+     "clipped": [
+      "Charge du chevalier",
+      "Pluie de météores",
+      "Lames tourbillonnantes"
+     ],
+     "clippedN": 3,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "boss": {
+    "open": true,
+    "ms": 1323,
+    "ui": {
+     "buttons": 53,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "228,6 Qa 95x24",
+      "3,3 K 68x23",
+      "✕ 29x36",
+      "ObjectifsObjectifs 83x22",
+      "CollectionsCollections 93x22",
+      "BossBoss 61x22",
+      "ApparencesApparences 98x22",
+      "ClassementClassement 96x22",
+      "GuildeGuilde 70x22",
+      "StatistiquesStats 99x22"
+     ],
+     "smallN": 12,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»",
+      "GuildeGuilde ⟵ hq-ev hot «12 j\n      2Fête»",
+      "StatistiquesStats ⟵ hq-ev «8 h 59\n      Faille»"
+     ],
+     "coveredN": 8,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "ranking": {
+    "open": true,
+    "ms": 1364,
+    "ui": {
+     "buttons": 34,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "234,5 Qa 92x23",
+      "3,3 K 68x23",
+      "✕ 29x36",
+      "CollectionsCollections 93x22",
+      "BossBoss 61x22",
+      "ApparencesApparences 98x22",
+      "ClassementClassement 96x22",
+      "GuildeGuilde 70x22",
+      "StatistiquesStats 99x22"
+     ],
+     "smallN": 11,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1",
+      "CollectionsCollections"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»",
+      "CollectionsCollections ⟵  «Équipe»"
+     ],
+     "coveredN": 7,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "guild": {
+    "open": true,
+    "ms": 1366,
+    "ui": {
+     "buttons": 34,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "244 Qa 83x24",
+      "3,3 K 68x23",
+      "✕ 29x36",
+      "CollectionsCollections 93x22",
+      "BossBoss 61x22",
+      "ApparencesApparences 98x22",
+      "ClassementClassement 96x22",
+      "GuildeGuilde 70x22",
+      "StatistiquesStats 99x22"
+     ],
+     "smallN": 11,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1",
+      "CollectionsCollections"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»",
+      "CollectionsCollections ⟵  «Équipe»"
+     ],
+     "coveredN": 7,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "stats": {
+    "open": true,
+    "ms": 1321,
+    "ui": {
+     "buttons": 48,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "244 Qa 81x23",
+      "3,3 K 68x23",
+      "✕ 29x36",
+      "CollectionsCollections 93x22",
+      "BossBoss 61x22",
+      "ApparencesApparences 98x22",
+      "ClassementClassement 96x22",
+      "GuildeGuilde 70x22",
+      "StatistiquesStats 99x22"
+     ],
+     "smallN": 11,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1",
+      "CollectionsCollections"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»",
+      "CollectionsCollections ⟵  «Équipe»",
+      "5. Montagnes gelées ⟵ btn btn-gold primary-go «Voir le classement ›»"
+     ],
+     "coveredN": 8,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "options": {
+    "open": true,
+    "ms": 1362,
+    "ui": {
+     "buttons": 45,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "250 Qa 80x23",
+      "3,3 K 68x23",
+      "✕ 29x36"
+     ],
+     "smallN": 5,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»",
+      "🇫🇷 Français ⟵ m-btn-gold «Sauvegarder»",
+      "🇬🇧 English ⟵ m-btn-gold «Sauvegarder»"
+     ],
+     "coveredN": 8,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "hero": {
+    "open": true,
+    "ms": 1313,
+    "ui": {
+     "buttons": 35,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "260,6 Qa 92x23",
+      "3,3 K 68x23",
+      "✕ 29x36",
+      "Fiche 123x30",
+      "Classe 131x30",
+      "Records 139x30"
+     ],
+     "smallN": 8,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»"
+     ],
+     "coveredN": 6,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "world": {
+    "open": true,
+    "ms": 1538,
+    "ui": {
+     "buttons": 27,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 151x24",
+      "260,6 Qa 92x23",
+      "3,3 K 68x23",
+      "✕ 29x36"
+     ],
+     "smallN": 5,
+     "off": [
+      "3,3 K",
+      "Chemin du héros · Ch. 1Atteins l'étape 1"
+     ],
+     "covered": [
+      "⚡ Boosts ⟵ ready «Chemin du héros · Ch. 1At»",
+      "1✓ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "+ ⟵ ready «Chemin du héros · Ch. 1At»",
+      "›202,1 K gemmes et 19 autres récompenses ⟵ ready «Chemin du héros · Ch. 1At»",
+      "0▲Butin ⟵ ready «Chemin du héros · Ch. 1At»"
+     ],
+     "coveredN": 6,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›202,1 K gemmes et 19 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "inbox": {
+    "open": false
+   }
+  },
+  "mem": 125,
+  "errors": [
+   "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+   "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+  ]
+ },
+ "800x600": {
+  "combat": {
+   "ui": {
+    "buttons": 26,
+    "small": [
+     "☰9+ 40x26",
+     "Niv. 140 185x24",
+     "128,9 Qa 96x25",
+     "3,3 K 68x23",
+     "Paramètres 28x26"
+    ],
+    "smallN": 5,
+    "off": [],
+    "covered": [],
+    "coveredN": 0,
+    "clipped": [],
+    "clippedN": 0,
+    "tinyText": [],
+    "tinyN": 0
+   },
+   "ov": {
+    "count": 1,
+    "list": [
+     "#next-action «›Tout récupérer (20)2,1 K gemmes et 19 autres réco»"
+    ],
+    "overlaps": []
+   }
+  },
+  "tabs": {
+   "inventory": {
+    "open": true,
+    "ms": 1349,
+    "ui": {
+     "buttons": 53,
+     "small": [
+      "Toutes les raretés 31x31",
+      "Commun 31x31",
+      "Rare 31x31",
+      "Épique 31x31",
+      "Légendaire 31x31",
+      "Mythique 31x31",
+      "Astral 31x31",
+      "Ascendant 31x31"
+     ],
+     "smallN": 8,
+     "off": [
+      "ForgeForge",
+      "Anneaux"
+     ],
+     "covered": [
+      "ForgeForge ⟵  «Équipement\n        \n     »",
+      "Rôdeur ⟵ m-chip on «Sac 1 / 100»",
+      "Équipement rapide (1) ⟵  «Invocation»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "upgrades": {
+    "open": true,
+    "ms": 1357,
+    "ui": {
+     "buttons": 36,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "ÉquipementÉquipement ⟵  «»",
+      "132,5 Qa ⟵  «Boutique»"
+     ],
+     "coveredN": 2,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "skills": {
+    "open": true,
+    "ms": 1309,
+    "ui": {
+     "buttons": 33,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "ÉquipementÉquipement ⟵  «»",
+      "Active 1Nv 1 Frappe rapide Coup unique×1 ⟵ dsk-slots «1+2+3»",
+      "Nv 0 Tourbillon Zone×2,5 · toutes les 12 ⟵ dsk-slot empty «+2»",
+      "Nv 0 Cri de guerre Soutien+20 % · 10 s ⟵ dsk-slots «1+2+3»",
+      "Nv 0 Frappe sacrée Soin×5 · toutes les 3 ⟵ m-tilewrap «Q · 8 s»",
+      "Nv 0 Charge du chevalier Coup unique×2,2 ⟵  «E · 8 s»",
+      "Nv 0 Garde sacrée Soin×3 · toutes les 24 ⟵ m-tilewrap «T · 6 s»",
+      "Améliorer · 1 pt ⟵ m-tile s56 r-epic «»",
+      "Retirer de la barre (place 1) ⟵ dsk-slot empty «+2»"
+     ],
+     "coveredN": 9,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "tree": {
+    "open": true,
+    "ms": 1320,
+    "ui": {
+     "buttons": 29,
+     "small": [
+      "Où en trouver › 106x17"
+     ],
+     "smallN": 1,
+     "off": [
+      "Renaissance"
+     ],
+     "covered": [
+      "ÉquipementÉquipement ⟵  «»",
+      "Où en trouver › ⟵ btn btn-gold primary-go «Gagner des fragments ›»"
+     ],
+     "coveredN": 2,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "forge": {
+    "open": true,
+    "ms": 1318,
+    "ui": {
+     "buttons": 25,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "ÉquipementÉquipement ⟵  «»",
+      "♻ Recycler les objets inutiles (0) ⟵ btn btn-gold primary-go «Voir mon équipement ›»"
+     ],
+     "coveredN": 2,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "companions": {
+    "open": true,
+    "ms": 1333,
+    "ui": {
+     "buttons": 42,
+     "small": [
+      "Équiper la meilleure équipe (+234 %) 313x30",
+      "Filtrer 100x30",
+      "! 24x24",
+      "! 24x24",
+      "Arrière 66x20",
+      "! 24x24",
+      "Arrière 66x20",
+      "Familier 53x17"
+     ],
+     "smallN": 8,
+     "off": [],
+     "covered": [
+      "Niv. 20 Prêtresse ★★★★★ ⟵ menu-center «Combat»",
+      "Niv. 20! Lancier ★★★★★ ⟵  «Invocation»",
+      "Niv. 20! Ombre ★★★★★ ⟵  «Boutique»",
+      "Niv. 20! Nain guerrier ★★★★★ ⟵  «Plus»"
+     ],
+     "coveredN": 4,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "camp": {
+    "open": true,
+    "ms": 1395,
+    "ui": {
+     "buttons": 40,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "+ + EnvoyerExpéditions ⟵ btn btn-gold primary-go «Voir mes compagnons ›»",
+      "0Enchantement ⟵ btn btn-gold primary-go «Voir mes compagnons ›»",
+      "0Ménagerie ⟵ btn btn-gold primary-go «Voir mes compagnons ›»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      ".bs-kick.bs-toast «Ton Bastion se met au travailNain guerrier, forger»"
+     ],
+     "overlaps": []
+    }
+   },
+   "expeditions": {
+    "open": true,
+    "ms": 1311,
+    "ui": {
+     "buttons": 23,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Chat du château 2★2,4 Qa81 ⟵ m-btn-gold «Tout envoyer»",
+      "Envoyer ⟵ m-btn-gold «Tout envoyer»",
+      "Hibou érudit 2★3,6 Qa121 ⟵  «Héros1 objet✦ 139▲\n      »",
+      "Envoyer ⟵  «Héros1 objet✦ 139▲\n      »"
+     ],
+     "coveredN": 4,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "campaign": {
+    "open": true,
+    "ms": 1323,
+    "ui": {
+     "buttons": 55,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "◀ ⟵ btn btn-gold primary-go «Voir les donjons ›»",
+      "▶ ⟵ btn btn-gold primary-go «Voir les donjons ›»",
+      "×1 ⟵  «Invocation»",
+      "×2 ⟵  «Invocation»",
+      "×3 ⟵  «Boutique»"
+     ],
+     "coveredN": 5,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "dungeons": {
+    "open": true,
+    "ms": 1345,
+    "ui": {
+     "buttons": 19,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "arena": {
+    "open": true,
+    "ms": 1940,
+    "ui": {
+     "buttons": 31,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "tower": {
+    "open": true,
+    "ms": 1613,
+    "ui": {
+     "buttons": 20,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Étages et récompenses ⟵  «Invocation»"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "event": {
+    "open": true,
+    "ms": 1433,
+    "ui": {
+     "buttons": 19,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Carte0/40 étapes ⟵ m-btn-gold «Entrer dans le Festival»",
+      "World BossBoss des Terres boréales ⟵ m-btn-gold «Entrer dans le Festival»",
+      "BoutiqueSemaines 1 et 2 ⟵ m-btn-gold «Entrer dans le Festival»",
+      "Calendrier14 → 27/12 ⟵  «Héros2 objets✦ 139▲\n     »"
+     ],
+     "coveredN": 4,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "summon": {
+    "open": true,
+    "ms": 1401,
+    "ui": {
+     "buttons": 31,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 185x24",
+      "214,4 Qa 90x23",
+      "3,3 K 68x23",
+      "Paramètres 28x26",
+      "⤡ 30x36",
+      "✕ 29x36",
+      "? 16x46"
+     ],
+     "smallN": 8,
+     "off": [],
+     "covered": [
+      "3,3 K ⟵  «Invocation\n        \n     »",
+      "Paramètres ⟵  «Invocation\n        \n     »",
+      "›Tout récupérer (21)2,2 K gemmes et 20 a ⟵ hq-ev «·\n      Coffre»",
+      "Invoquer ×11ticket ⟵ active «Invocation»",
+      "Invoquer ×101,3 K ⟵  «Boutique»"
+     ],
+     "coveredN": 5,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›Tout récupérer (21)2,2 K gemmes et 20 autres réco»"
+     ],
+     "overlaps": []
+    }
+   },
+   "shop": {
+    "open": true,
+    "ms": 1368,
+    "ui": {
+     "buttons": 24,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "daybook": {
+    "open": true,
+    "ms": 1342,
+    "ui": {
+     "buttons": 36,
+     "small": [],
+     "smallN": 0,
+     "off": [
+      "ClassementClassement"
+     ],
+     "covered": [
+      "ClassementClassement ⟵ btn small «✕»",
+      "Coffre ⟵  «Boutique»"
+     ],
+     "coveredN": 2,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "contracts": {
+    "open": false
+   },
+   "encyclopedia": {
+    "open": true,
+    "ms": 1334,
+    "ui": {
+     "buttons": 75,
+     "small": [
+      "Collections 103x26"
+     ],
+     "smallN": 1,
+     "off": [
+      "GuildeGuilde"
+     ],
+     "covered": [
+      "ObjectifsObjectifs ⟵  «»",
+      "GuildeGuilde ⟵  «Collections\n        \n    »",
+      "Gluant ⟵ m-btn-gold auto ready «Récupérer»",
+      "Gobelin ⟵ m-btn-gold auto ready «Récupérer»",
+      "Sanglier ⟵ m-btn-gold auto ready «Récupérer»",
+      "Mandragore ⟵  «Héros2 objets✦ 139▲\n     »",
+      "??? ⟵  «Héros2 objets✦ 139▲\n     »",
+      "??? ⟵  «Héros2 objets✦ 139▲\n     »"
+     ],
+     "coveredN": 8,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "looks": {
+    "open": true,
+    "ms": 1346,
+    "ui": {
+     "buttons": 68,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "ObjectifsObjectifs ⟵  «»",
+      "CollectionsCollections ⟵  «»",
+      "BossBoss ⟵  «»",
+      "⏸ Pause ⟵ active «Plus»"
+     ],
+     "coveredN": 4,
+     "clipped": [
+      "Lames tourbillonnantes"
+     ],
+     "clippedN": 1,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "boss": {
+    "open": true,
+    "ms": 1381,
+    "ui": {
+     "buttons": 36,
+     "small": [],
+     "smallN": 0,
+     "off": [
+      "StatistiquesStats"
+     ],
+     "covered": [
+      "ObjectifsObjectifs ⟵  «»",
+      "CollectionsCollections ⟵  «»",
+      "StatistiquesStats ⟵  «Boss\n        \n        Pou»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "ranking": {
+    "open": true,
+    "ms": 1331,
+    "ui": {
+     "buttons": 17,
+     "small": [],
+     "smallN": 0,
+     "off": [
+      "ObjectifsObjectifs"
+     ],
+     "covered": [
+      "ObjectifsObjectifs ⟵  «»",
+      "CollectionsCollections ⟵  «»",
+      "BossBoss ⟵  «»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "guild": {
+    "open": true,
+    "ms": 1324,
+    "ui": {
+     "buttons": 17,
+     "small": [],
+     "smallN": 0,
+     "off": [
+      "ObjectifsObjectifs"
+     ],
+     "covered": [
+      "ObjectifsObjectifs ⟵  «»",
+      "CollectionsCollections ⟵  «»",
+      "BossBoss ⟵  «»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "stats": {
+    "open": true,
+    "ms": 1343,
+    "ui": {
+     "buttons": 31,
+     "small": [],
+     "smallN": 0,
+     "off": [
+      "ObjectifsObjectifs"
+     ],
+     "covered": [
+      "ObjectifsObjectifs ⟵  «»",
+      "CollectionsCollections ⟵  «»",
+      "BossBoss ⟵  «»",
+      "12. Trône de l'Abysse ⟵ btn btn-gold primary-go «Voir le classement ›»"
+     ],
+     "coveredN": 4,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "options": {
+    "open": true,
+    "ms": 1378,
+    "ui": {
+     "buttons": 43,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 185x24",
+      "267,8 Qa 95x24",
+      "3,3 K 68x23",
+      "Paramètres 28x26",
+      "⤡ 30x36",
+      "✕ 29x36"
+     ],
+     "smallN": 7,
+     "off": [],
+     "covered": [
+      "3,3 K ⟵  «Paramètres\n        \n     »",
+      "Paramètres ⟵  «Paramètres\n        \n     »",
+      "›Tout récupérer (21)2,2 K gemmes et 20 a ⟵ hq-ev «·\n      Coffre»",
+      "Exporter ⟵  «Héros2 objets✦ 139▲\n     »",
+      "Copier code ⟵  «Héros2 objets✦ 139▲\n     »",
+      "Importer ⟵  «Héros2 objets✦ 139▲\n     »"
+     ],
+     "coveredN": 6,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›Tout récupérer (21)2,2 K gemmes et 20 autres réco»"
+     ],
+     "overlaps": []
+    }
+   },
+   "hero": {
+    "open": true,
+    "ms": 1339,
+    "ui": {
+     "buttons": 32,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 185x24",
+      "279,7 Qa 92x24",
+      "3,3 K 68x23",
+      "Paramètres 28x26",
+      "⤡ 30x36",
+      "✕ 29x36",
+      "Fiche 132x30",
+      "Classe 140x30",
+      "Records 148x30",
+      "▸Toutes les stats 390x30"
+     ],
+     "smallN": 11,
+     "off": [],
+     "covered": [
+      "3,3 K ⟵ px «»",
+      "Paramètres ⟵  «Fiche»",
+      "›Tout récupérer (21)2,2 K gemmes et 20 a ⟵ hq-ev «·\n      Coffre»",
+      "Changer › ⟵  «Héros2 objets✦ 139▲\n     »"
+     ],
+     "coveredN": 4,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›Tout récupérer (21)2,2 K gemmes et 20 autres réco»"
+     ],
+     "overlaps": []
+    }
+   },
+   "world": {
+    "open": true,
+    "ms": 1380,
+    "ui": {
+     "buttons": 25,
+     "small": [
+      "☰9+ 40x26",
+      "Niv. 140 185x24",
+      "279,7 Qa 90x23",
+      "3,3 K 68x23",
+      "Paramètres 28x26",
+      "⤡ 30x36",
+      "✕ 29x36"
+     ],
+     "smallN": 7,
+     "off": [],
+     "covered": [
+      "3,3 K ⟵ px «»",
+      "Paramètres ⟵  «Monde»",
+      "›Tout récupérer (21)2,2 K gemmes et 20 a ⟵ hq-ev «·\n      Coffre»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›Tout récupérer (21)2,2 K gemmes et 20 autres réco»"
+     ],
+     "overlaps": []
+    }
+   },
+   "inbox": {
+    "open": false
+   }
+  },
+  "mem": 152,
+  "errors": [
+   "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+   "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+  ]
+ },
+ "1024x600": {
+  "combat": {
+   "ui": {
+    "buttons": 28,
+    "small": [
+     "Niv. 140 185x24",
+     "128,5 Qa 93x24",
+     "3,3 K 68x23"
+    ],
+    "smallN": 3,
+    "off": [],
+    "covered": [],
+    "coveredN": 0,
+    "clipped": [],
+    "clippedN": 0,
+    "tinyText": [],
+    "tinyN": 0
+   },
+   "ov": {
+    "count": 1,
+    "list": [
+     "#next-action «›Tout récupérer (20)2,1 K gemmes et 19 autres réco»"
+    ],
+    "overlaps": []
+   }
+  },
+  "tabs": {
+   "inventory": {
+    "open": true,
+    "ms": 1358,
+    "ui": {
+     "buttons": 53,
+     "small": [
+      "Toutes les raretés 31x31",
+      "Commun 31x31",
+      "Rare 31x31",
+      "Épique 31x31",
+      "Légendaire 31x31",
+      "Mythique 31x31",
+      "Astral 31x31",
+      "Ascendant 31x31"
+     ],
+     "smallN": 8,
+     "off": [],
+     "covered": [
+      "Équipement rapide ✓ ⟵ menu-center «Combat»"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "upgrades": {
+    "open": true,
+    "ms": 1324,
+    "ui": {
+     "buttons": 36,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "132,5 Qa ⟵  «Héros0 objet✦ 139▲\n      »",
+      "132,5 Qa ⟵  «Invocation»",
+      "132,5 Qa ⟵  «Héros0 objet✦ 139▲\n      »",
+      "132,5 Qa ⟵  «Héros0 objet✦ 139▲\n      »"
+     ],
+     "coveredN": 4,
+     "clipped": [
+      "il manque 8,5×10²²³",
+      "il manque 2,5×10¹⁶⁰"
+     ],
+     "clippedN": 2,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "skills": {
+    "open": true,
+    "ms": 1381,
+    "ui": {
+     "buttons": 33,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Active 1Nv 1 Frappe rapide Coup unique×1 ⟵ dsk-slots «1+2+3»",
+      "Nv 0 Tourbillon Zone×2,5 · toutes les 12 ⟵ dsk-slot empty «+2»",
+      "Nv 0 Cri de guerre Soutien+20 % · 10 s ⟵ dsk-slots «1+2+3»",
+      "Nv 0 Frappe sacrée Soin×5 · toutes les 3 ⟵ m-tilewrap «Q · 8 s»",
+      "Nv 0 Charge du chevalier Coup unique×2,2 ⟵  «E · 8 s»",
+      "Nv 0 Garde sacrée Soin×3 · toutes les 24 ⟵ m-tilewrap «T · 6 s»",
+      "Améliorer · 1 pt ⟵ m-tile s56 r-epic «»",
+      "Retirer de la barre (place 1) ⟵ dsk-slot empty «+2»"
+     ],
+     "coveredN": 8,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "tree": {
+    "open": true,
+    "ms": 1333,
+    "ui": {
+     "buttons": 29,
+     "small": [
+      "Où en trouver › 106x17"
+     ],
+     "smallN": 1,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "forge": {
+    "open": true,
+    "ms": 1326,
+    "ui": {
+     "buttons": 25,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "companions": {
+    "open": true,
+    "ms": 1337,
+    "ui": {
+     "buttons": 42,
+     "small": [
+      "Équiper la meilleure équipe (+234 %) 313x30",
+      "Filtrer 100x30",
+      "Écuyer 24x24",
+      "! 24x24",
+      "Arrière 66x20",
+      "! 24x24",
+      "Arrière 66x20",
+      "Familier 53x17"
+     ],
+     "smallN": 8,
+     "off": [],
+     "covered": [
+      "Niv. 20 Nain guerrier ★★★★★ ⟵ menu-center «Combat»",
+      "Niv. 20 Paladin d'azur ★★★★★ ⟵ menu-center «Combat»",
+      "+ Enregistrer ⟵ menu-center «Combat»",
+      "+ Enregistrer ⟵  «Invocation»",
+      "+ Enregistrer ⟵  «Plus»"
+     ],
+     "coveredN": 5,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "camp": {
+    "open": true,
+    "ms": 1364,
+    "ui": {
+     "buttons": 40,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "0Observatoire ⟵ btn btn-gold primary-go «Voir mes compagnons ›»",
+      "sans ouvrier Runes ⟵ btn btn-gold primary-go «Voir mes compagnons ›»",
+      "sans ouvrier Ascension ⟵ btn btn-gold primary-go «Voir mes compagnons ›»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      ".bs-kick.bs-toast «Ton Bastion se met au travailNain guerrier, forger»"
+     ],
+     "overlaps": []
+    }
+   },
+   "expeditions": {
+    "open": true,
+    "ms": 1333,
+    "ui": {
+     "buttons": 23,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Chat du château 2★2,4 Qa81 ⟵ m-btn-gold «Tout envoyer»",
+      "Envoyer ⟵ m-btn-gold «Tout envoyer»",
+      "Hibou érudit 2★3,6 Qa121 ⟵  «Héros0 objet✦ 139▲\n      »",
+      "Envoyer ⟵  «Héros0 objet✦ 139▲\n      »"
+     ],
+     "coveredN": 4,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "campaign": {
+    "open": true,
+    "ms": 1380,
+    "ui": {
+     "buttons": 55,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "◀ ⟵ menu-center active «Combat»",
+      "▶ ⟵  «Plus»",
+      "×1 ⟵  «Héros0 objet✦ 139▲\n      »",
+      "×2 ⟵  «Héros0 objet✦ 139▲\n      »",
+      "×3 ⟵  «Héros0 objet✦ 139▲\n      »"
+     ],
+     "coveredN": 5,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "dungeons": {
+    "open": true,
+    "ms": 1483,
+    "ui": {
+     "buttons": 19,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "arena": {
+    "open": true,
+    "ms": 2184,
+    "ui": {
+     "buttons": 31,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "tower": {
+    "open": true,
+    "ms": 1503,
+    "ui": {
+     "buttons": 20,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Carapace : réduit les dégâts reçus ⟵ m-btn-gold «Monter (3)»",
+      "Une règle change tous les 10 étages ⟵ m-btn-gold «Monter (3)»",
+      "Étages et récompenses ⟵  «Invocation»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "event": {
+    "open": true,
+    "ms": 1407,
+    "ui": {
+     "buttons": 19,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "summon": {
+    "open": true,
+    "ms": 1348,
+    "ui": {
+     "buttons": 31,
+     "small": [
+      "Niv. 140 185x24",
+      "196,3 Qa 89x23",
+      "3,3 K 68x23",
+      "⤡ 30x36",
+      "✕ 29x36"
+     ],
+     "smallN": 5,
+     "off": [],
+     "covered": [
+      "Paramètres ⟵  «Invocation\n        \n     »",
+      "Invoquer ×11ticket ⟵ active «Invocation»",
+      "Invoquer ×101,3 K ⟵  «Boutique»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›Tout récupérer (20)2,1 K gemmes et 19 autres réco»"
+     ],
+     "overlaps": []
+    }
+   },
+   "shop": {
+    "open": true,
+    "ms": 1405,
+    "ui": {
+     "buttons": 24,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "daybook": {
+    "open": true,
+    "ms": 1335,
+    "ui": {
+     "buttons": 36,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "▾Aujourd'hui ⟵ mp-claimbar «Tout récupérer (19)Détail»",
+      "Coffre ⟵ active «Plus»"
+     ],
+     "coveredN": 2,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "contracts": {
+    "open": false
+   },
+   "encyclopedia": {
+    "open": true,
+    "ms": 1324,
+    "ui": {
+     "buttons": 76,
+     "small": [
+      "Collections 117x30"
+     ],
+     "smallN": 1,
+     "off": [],
+     "covered": [
+      "Gluant ⟵ menu-center «Combat»",
+      "Gobelin ⟵  «Invocation»",
+      "Sanglier ⟵ active «Plus»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "looks": {
+    "open": true,
+    "ms": 1381,
+    "ui": {
+     "buttons": 68,
+     "small": [
+      "Tout 50x24",
+      "🚶Marche 88x24",
+      "⚔Chevalier 95x24",
+      "⚔Archer 78x24",
+      "⚔Mage de feu 114x24"
+     ],
+     "smallN": 5,
+     "off": [],
+     "covered": [
+      "Comte Vladimir ⟵ menu-center «Combat»",
+      "Kage le Ninja ⟵ menu-center «Combat»",
+      "Lilith la Diablesse ⟵  «Invocation»",
+      "⏸ Pause ⟵ btn btn-gold primary-go «Voir la boutique ›»",
+      "Tout ⟵  «Invocation»",
+      "🚶Marche ⟵  «Boutique»",
+      "⚔Chevalier ⟵ active «Plus»",
+      "⚔Archer ⟵  «Héros0 objet✦ 139▲\n      »",
+      "⚔Mage de feu ⟵  «Héros0 objet✦ 139▲\n      »"
+     ],
+     "coveredN": 9,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "boss": {
+    "open": true,
+    "ms": 1420,
+    "ui": {
+     "buttons": 36,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "ranking": {
+    "open": true,
+    "ms": 1412,
+    "ui": {
+     "buttons": 17,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "guild": {
+    "open": true,
+    "ms": 1376,
+    "ui": {
+     "buttons": 17,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "stats": {
+    "open": true,
+    "ms": 1367,
+    "ui": {
+     "buttons": 31,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "options": {
+    "open": true,
+    "ms": 1456,
+    "ui": {
+     "buttons": 43,
+     "small": [
+      "Niv. 140 185x24",
+      "269,9 Qa 92x23",
+      "3,3 K 68x23",
+      "⤡ 30x36",
+      "✕ 29x36"
+     ],
+     "smallN": 5,
+     "off": [],
+     "covered": [
+      "Paramètres ⟵  «Paramètres\n        \n     »",
+      "›Tout récupérer (21)2,2 K gemmes et 20 a ⟵ mq «Ennemi muté — Géant : PV »",
+      "Exporter ⟵  «Héros1 objet✦ 139▲\n      »",
+      "Copier code ⟵  «Héros1 objet✦ 139▲\n      »",
+      "Importer ⟵  «Héros1 objet✦ 139▲\n      »"
+     ],
+     "coveredN": 5,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›Tout récupérer (21)2,2 K gemmes et 20 autres réco»"
+     ],
+     "overlaps": []
+    }
+   },
+   "hero": {
+    "open": true,
+    "ms": 1385,
+    "ui": {
+     "buttons": 33,
+     "small": [
+      "Niv. 140 185x24",
+      "269,9 Qa 92x23",
+      "3,3 K 68x23",
+      "⤡ 30x36",
+      "✕ 29x36",
+      "Fiche 172x30",
+      "Classe 180x30",
+      "Records 188x30",
+      "▸Toutes les stats 510x30"
+     ],
+     "smallN": 9,
+     "off": [],
+     "covered": [
+      "Paramètres ⟵  «Fiche\n        \n        Ni»",
+      "›Tout récupérer (21)2,2 K gemmes et 20 a ⟵ mq «Ennemi muté — Géant : PV »",
+      "Changer › ⟵  «Plus»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›Tout récupérer (21)2,2 K gemmes et 20 autres réco»"
+     ],
+     "overlaps": []
+    }
+   },
+   "world": {
+    "open": true,
+    "ms": 1539,
+    "ui": {
+     "buttons": 25,
+     "small": [
+      "Niv. 140 185x24",
+      "270,2 Qa 91x23",
+      "3,3 K 68x23",
+      "⤡ 30x36",
+      "✕ 29x36"
+     ],
+     "smallN": 5,
+     "off": [],
+     "covered": [
+      "Paramètres ⟵  «Monde\n        \n        \n »"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›Tout récupérer (21)2,2 K gemmes et 20 autres réco»"
+     ],
+     "overlaps": []
+    }
+   },
+   "inbox": {
+    "open": false
+   }
+  },
+  "mem": 137,
+  "errors": [
+   "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+   "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+  ]
+ },
+ "1366x768": {
+  "combat": {
+   "ui": {
+    "buttons": 29,
+    "small": [
+     "Niv. 140 185x24",
+     "135,9 Qa 95x24",
+     "3,3 K 68x23"
+    ],
+    "smallN": 3,
+    "off": [],
+    "covered": [],
+    "coveredN": 0,
+    "clipped": [],
+    "clippedN": 0,
+    "tinyText": [],
+    "tinyN": 0
+   },
+   "ov": {
+    "count": 1,
+    "list": [
+     "#next-action «›Tout récupérer (20)2,1 K gemmes et 19 autres réco»"
+    ],
+    "overlaps": []
+   }
+  },
+  "tabs": {
+   "inventory": {
+    "open": true,
+    "ms": 1480,
+    "ui": {
+     "buttons": 53,
+     "small": [
+      "Toutes les raretés 28x28",
+      "Commun 28x28",
+      "Rare 28x28",
+      "Épique 28x28",
+      "Légendaire 28x28",
+      "Mythique 28x28",
+      "Astral 28x28",
+      "Ascendant 28x28"
+     ],
+     "smallN": 8,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "upgrades": {
+    "open": true,
+    "ms": 1408,
+    "ui": {
+     "buttons": 36,
+     "small": [
+      "Renaissance 84x17",
+      "Renaître · +50 % 282x30"
+     ],
+     "smallN": 2,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "skills": {
+    "open": true,
+    "ms": 1375,
+    "ui": {
+     "buttons": 33,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Nv 0 Frappe sacrée Soin×5 · toutes les 3 ⟵  «Équipe»",
+      "Nv 0 Charge du chevalier Coup unique×2,2 ⟵ menu-center «Combat»",
+      "Nv 0 Garde sacrée Soin×3 · toutes les 24 ⟵  «Invocation»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "tree": {
+    "open": true,
+    "ms": 1425,
+    "ui": {
+     "buttons": 29,
+     "small": [
+      "Où en trouver › 106x17"
+     ],
+     "smallN": 1,
+     "off": [],
+     "covered": [
+      "Apprendre ⟵ btn btn-gold primary-go «Gagner des fragments ›»",
+      "Apprendre ⟵ btn btn-gold primary-go «Gagner des fragments ›»",
+      "Apprendre ⟵ btn btn-gold primary-go «Gagner des fragments ›»"
+     ],
+     "coveredN": 3,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "forge": {
+    "open": true,
+    "ms": 1398,
+    "ui": {
+     "buttons": 25,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "companions": {
+    "open": true,
+    "ms": 1474,
+    "ui": {
+     "buttons": 42,
+     "small": [
+      "Équiper la meilleure équipe (+234 %) 223x30",
+      "Filtrer 82x30",
+      "! 24x24",
+      "Mercenaire 24x24",
+      "Arrière 66x20",
+      "Rôdeur 24x24",
+      "Arrière 66x20",
+      "Familier 53x17",
+      "Éveil 27x16"
+     ],
+     "smallN": 9,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "camp": {
+    "open": true,
+    "ms": 1473,
+    "ui": {
+     "buttons": 40,
+     "small": [
+      "? 24x24"
+     ],
+     "smallN": 1,
+     "off": [],
+     "covered": [
+      "OmbreMineurNiv. 1+7 % ⟵  «Plus»"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      ".bs-kick.bs-toast «Ton Bastion se met au travailNain guerrier, forger»"
+     ],
+     "overlaps": []
+    }
+   },
+   "expeditions": {
+    "open": true,
+    "ms": 1360,
+    "ui": {
+     "buttons": 23,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "campaign": {
+    "open": true,
+    "ms": 1664,
+    "ui": {
+     "buttons": 55,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "◀ ⟵ btn btn-gold primary-go «Voir les donjons ›»",
+      "▶ ⟵ btn btn-gold primary-go «Voir les donjons ›»",
+      "×1 ⟵  «Héros0 objet✦ 139▲\n      »",
+      "×2 ⟵  «Héros0 objet✦ 139▲\n      »",
+      "×3 ⟵  «Héros0 objet✦ 139▲\n      »"
+     ],
+     "coveredN": 5,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "dungeons": {
+    "open": true,
+    "ms": 1624,
+    "ui": {
+     "buttons": 19,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Entrer ⟵  «Héros0 objet✦ 139▲\n      »"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "arena": {
+    "open": true,
+    "ms": 2587,
+    "ui": {
+     "buttons": 31,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Placement auto ⟵ btn btn-gold primary-action «⚔ Combattre · Étage 1»",
+      "Écuyer💧 Gardien ❤ 2,7 K⚔ 183 Écuyer Tai ⟵  «Héros0 objet✦ 139▲\n      »",
+      "Paladin d'azur💧 Gardien ❤ 3,4 K⚔ 227 Pa ⟵  «Héros0 objet✦ 139▲\n      »",
+      "Mercenaire🔥 Berserker ❤ 2,7 K⚔ 183 Merc ⟵  «Héros0 objet✦ 139▲\n      »"
+     ],
+     "coveredN": 4,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "tower": {
+    "open": true,
+    "ms": 1455,
+    "ui": {
+     "buttons": 20,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "event": {
+    "open": true,
+    "ms": 1484,
+    "ui": {
+     "buttons": 19,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "summon": {
+    "open": true,
+    "ms": 1734,
+    "ui": {
+     "buttons": 31,
+     "small": [
+      "Niv. 140 185x24",
+      "214,8 Qa 91x23",
+      "3,3 K 68x23",
+      "⤡ 30x36",
+      "✕ 29x36"
+     ],
+     "smallN": 5,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›Tout récupérer (20)2,1 K gemmes et 19 autres réco»"
+     ],
+     "overlaps": []
+    }
+   },
+   "shop": {
+    "open": true,
+    "ms": 1455,
+    "ui": {
+     "buttons": 24,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "daybook": {
+    "open": true,
+    "ms": 1430,
+    "ui": {
+     "buttons": 36,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Chasser ⟵ m-btn auto «Détail»",
+      "Tourner ⟵  «Héros0 objet✦ 139▲\n      »"
+     ],
+     "coveredN": 2,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "contracts": {
+    "open": false
+   },
+   "encyclopedia": {
+    "open": true,
+    "ms": 1425,
+    "ui": {
+     "buttons": 76,
+     "small": [
+      "Collections 117x30"
+     ],
+     "smallN": 1,
+     "off": [],
+     "covered": [
+      "Mandragore ⟵ btn btn-gold primary-go «Combattre pour découvrir »",
+      "??? ⟵ btn btn-gold primary-go «Combattre pour découvrir »",
+      "??? ⟵ btn btn-gold primary-go «Combattre pour découvrir »",
+      "??? ⟵  «Héros0 objet✦ 139▲\n      »",
+      "??? ⟵  «Héros0 objet✦ 139▲\n      »",
+      "??? ⟵  «Héros0 objet✦ 139▲\n      »"
+     ],
+     "coveredN": 6,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "looks": {
+    "open": true,
+    "ms": 1452,
+    "ui": {
+     "buttons": 68,
+     "small": [
+      "Tout 50x24",
+      "🚶Marche 88x24",
+      "⚔Chevalier 95x24",
+      "⚔Archer 78x24",
+      "⚔Mage de feu 114x24",
+      "⚔Berserker 97x24",
+      "⚔Lancier 82x24",
+      "⚔Paladin 82x24",
+      "⚔Assassin 93x24",
+      "⚔Arbalétrier 104x24",
+      "⚔Mage de foudre 135x24",
+      "⚔Nécromancien 127x24",
+      "✦Frappe rapide 122x24",
+      "✦Tourbillon 98x24",
+      "✦Cri de guerre 117x24",
+      "✦Frappe sacrée 125x24",
+      "✦Charge du chevalier 161x24",
+      "✦Garde sacrée 119x24",
+      "✦Tir perçant 104x24",
+      "✦Volée céleste 119x24",
+      "✦Brasier 80x24",
+      "✦Pluie de météores 147x24",
+      "✦Fureur sanglante 141x24",
+      "✦Massacre 96x24",
+      "✦Coup de lance 125x24",
+      "✦Moisson 89x24",
+      "✦Rayon divin 108x24",
+      "✦Bénédiction 110x24",
+      "✦Lame cachée 119x24"
+     ],
+     "smallN": 29,
+     "off": [],
+     "covered": [
+      "⚔Berserker ⟵ sc-name «Marche»",
+      "⚔Lancier ⟵ sc-info «Marche\n    Déplacement en»",
+      "⚔Paladin ⟵ sc-info «Marche\n    Déplacement en»",
+      "⚔Assassin ⟵ sc-info «Marche\n    Déplacement en»",
+      "✦Frappe rapide ⟵ btn btn-gold primary-go «Voir la boutique ›»",
+      "✦Tourbillon ⟵ btn btn-gold primary-go «Voir la boutique ›»",
+      "✦Cri de guerre ⟵ btn btn-gold primary-go «Voir la boutique ›»",
+      "✦Frappe sacrée ⟵ btn btn-gold primary-go «Voir la boutique ›»",
+      "✦Charge du chevalier ⟵ btn btn-gold primary-go «Voir la boutique ›»",
+      "✦Garde sacrée ⟵ btn btn-gold primary-go «Voir la boutique ›»",
+      "✦Fureur sanglante ⟵  «Boutique»",
+      "✦Massacre ⟵  «Boutique»",
+      "✦Coup de lance ⟵ active «Plus»",
+      "✦Moisson ⟵  «Héros0 objet✦ 139▲\n      »",
+      "✦Rayon divin ⟵  «Boutique»",
+      "✦Bénédiction ⟵  «Boutique»",
+      "✦Lame cachée ⟵ active «Plus»"
+     ],
+     "coveredN": 17,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "boss": {
+    "open": true,
+    "ms": 1505,
+    "ui": {
+     "buttons": 36,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "ranking": {
+    "open": true,
+    "ms": 1531,
+    "ui": {
+     "buttons": 17,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "guild": {
+    "open": true,
+    "ms": 1395,
+    "ui": {
+     "buttons": 17,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "stats": {
+    "open": true,
+    "ms": 1565,
+    "ui": {
+     "buttons": 31,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "options": {
+    "open": true,
+    "ms": 2033,
+    "ui": {
+     "buttons": 44,
+     "small": [
+      "Niv. 140 185x24",
+      "277,6 Qa 94x24",
+      "3,3 K 68x23",
+      "⤡ 30x36",
+      "✕ 29x36"
+     ],
+     "smallN": 5,
+     "off": [],
+     "covered": [
+      "▸Comment ça marche ? ⟵ m-btn-gold «Sauvegarder»"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›Tout récupérer (20)2,1 K gemmes et 19 autres réco»"
+     ],
+     "overlaps": []
+    }
+   },
+   "hero": {
+    "open": true,
+    "ms": 1983,
+    "ui": {
+     "buttons": 32,
+     "small": [
+      "Niv. 140 185x24",
+      "296,7 Qa 91x23",
+      "3,3 K 68x23",
+      "⤡ 30x36",
+      "✕ 29x36",
+      "Fiche 172x30",
+      "Classe 180x30",
+      "Records 188x30",
+      "▸Toutes les stats 510x30"
+     ],
+     "smallN": 9,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›Tout récupérer (21)2,2 K gemmes et 20 autres réco»"
+     ],
+     "overlaps": []
+    }
+   },
+   "world": {
+    "open": true,
+    "ms": 1468,
+    "ui": {
+     "buttons": 24,
+     "small": [
+      "Niv. 140 185x24",
+      "322,2 Qa 98x24",
+      "3,3 K 68x23",
+      "⤡ 30x36",
+      "✕ 29x36"
+     ],
+     "smallN": 5,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 2,
+     "list": [
+      "#next-action «›Tout récupérer (21)2,2 K gemmes et 20 autres réco»",
+      ".lb-bubble «Butin ! Touche le coffre pour trier»"
+     ],
+     "overlaps": []
+    }
+   },
+   "inbox": {
+    "open": false
+   }
+  },
+  "mem": 141,
+  "errors": [
+   "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+   "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+  ]
+ },
+ "1920x1080": {
+  "combat": {
+   "ui": {
+    "buttons": 29,
+    "small": [
+     "Niv. 140 230x30",
+     "142,3 Qa 120x30",
+     "3,3 K 84x28"
+    ],
+    "smallN": 3,
+    "off": [],
+    "covered": [],
+    "coveredN": 0,
+    "clipped": [],
+    "clippedN": 0,
+    "tinyText": [],
+    "tinyN": 0
+   },
+   "ov": {
+    "count": 1,
+    "list": [
+     "#next-action «›Tout récupérer (20)2,1 K gemmes et 19 autres réco»"
+    ],
+    "overlaps": []
+   }
+  },
+  "tabs": {
+   "inventory": {
+    "open": true,
+    "ms": 1587,
+    "ui": {
+     "buttons": 54,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "upgrades": {
+    "open": true,
+    "ms": 1497,
+    "ui": {
+     "buttons": 36,
+     "small": [
+      "Renaissance 105x21"
+     ],
+     "smallN": 1,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "skills": {
+    "open": true,
+    "ms": 1611,
+    "ui": {
+     "buttons": 33,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "tree": {
+    "open": true,
+    "ms": 1619,
+    "ui": {
+     "buttons": 29,
+     "small": [
+      "Où en trouver › 133x21"
+     ],
+     "smallN": 1,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "forge": {
+    "open": true,
+    "ms": 1586,
+    "ui": {
+     "buttons": 25,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "companions": {
+    "open": true,
+    "ms": 1692,
+    "ui": {
+     "buttons": 43,
+     "small": [
+      "Arrière 83x25",
+      "Arrière 83x25",
+      "Familier 66x21",
+      "Éveil 34x20"
+     ],
+     "smallN": 4,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "camp": {
+    "open": true,
+    "ms": 1776,
+    "ui": {
+     "buttons": 41,
+     "small": [
+      "? 30x30"
+     ],
+     "smallN": 1,
+     "off": [],
+     "covered": [
+      "Prêtresse✓ SavantNiv. 1+27 %Ici ⟵  «Héros0 objet✦ 139▲\n      »",
+      "OmbreMineurNiv. 1+7 % ⟵  «Héros0 objet✦ 139▲\n      »"
+     ],
+     "coveredN": 2,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      ".bs-kick.bs-toast «Ton Bastion se met au travailNain guerrier, forger»"
+     ],
+     "overlaps": []
+    }
+   },
+   "expeditions": {
+    "open": true,
+    "ms": 1535,
+    "ui": {
+     "buttons": 23,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "campaign": {
+    "open": true,
+    "ms": 2105,
+    "ui": {
+     "buttons": 55,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "◀ ⟵ btn btn-gold primary-go «Voir les donjons ›»",
+      "▶ ⟵ btn btn-gold primary-go «Voir les donjons ›»",
+      "×1 ⟵  «Héros0 objet✦ 139▲\n      »",
+      "×2 ⟵  «Héros0 objet✦ 139▲\n      »",
+      "×3 ⟵  «Héros0 objet✦ 139▲\n      »"
+     ],
+     "coveredN": 5,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "dungeons": {
+    "open": true,
+    "ms": 1858,
+    "ui": {
+     "buttons": 19,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Entrer ⟵  «Héros0 objet✦ 139▲\n      »"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "arena": {
+    "open": true,
+    "ms": 3374,
+    "ui": {
+     "buttons": 31,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Placement auto ⟵ btn btn-gold primary-action «⚔ Combattre · Étage 1»",
+      "Écuyer💧 Gardien ❤ 2,7 K⚔ 183 Écuyer Tai ⟵  «Héros0 objet✦ 139▲\n      »",
+      "Paladin d'azur💧 Gardien ❤ 3,4 K⚔ 227 Pa ⟵  «Héros0 objet✦ 139▲\n      »",
+      "Mercenaire🔥 Berserker ❤ 2,7 K⚔ 183 Merc ⟵  «Héros0 objet✦ 139▲\n      »"
+     ],
+     "coveredN": 4,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "tower": {
+    "open": true,
+    "ms": 1491,
+    "ui": {
+     "buttons": 20,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "event": {
+    "open": true,
+    "ms": 1505,
+    "ui": {
+     "buttons": 19,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "summon": {
+    "open": true,
+    "ms": 1725,
+    "ui": {
+     "buttons": 39,
+     "small": [
+      "Niv. 140 230x30",
+      "226,3 Qa 117x29",
+      "3,3 K 84x28"
+     ],
+     "smallN": 3,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›Tout récupérer (21)2,2 K gemmes et 20 autres réco»"
+     ],
+     "overlaps": []
+    }
+   },
+   "shop": {
+    "open": true,
+    "ms": 1605,
+    "ui": {
+     "buttons": 24,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "49,99 € ⟵  «Héros0 objet✦ 139▲\n      »",
+      "99,99 € ⟵  «Héros0 objet✦ 139▲\n      »"
+     ],
+     "coveredN": 2,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "daybook": {
+    "open": true,
+    "ms": 1708,
+    "ui": {
+     "buttons": 36,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Tourner ⟵ m-btn auto «Détail»",
+      "Y aller ⟵  «Héros0 objet✦ 139▲\n      »"
+     ],
+     "coveredN": 2,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "contracts": {
+    "open": false
+   },
+   "encyclopedia": {
+    "open": true,
+    "ms": 1540,
+    "ui": {
+     "buttons": 75,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "??? ⟵ m-btn-gold auto ready «Récupérer»",
+      "??? ⟵ m-btn-gold auto ready «Récupérer»",
+      "??? ⟵ m-btn-gold auto ready «Récupérer»",
+      "??? ⟵  «Héros0 objet✦ 139▲\n      »",
+      "??? ⟵  «Héros0 objet✦ 139▲\n      »",
+      "??? ⟵  «Héros0 objet✦ 139▲\n      »"
+     ],
+     "coveredN": 6,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "looks": {
+    "open": true,
+    "ms": 1582,
+    "ui": {
+     "buttons": 68,
+     "small": [
+      "Tout 62x30",
+      "🚶Marche 109x30",
+      "⚔Chevalier 119x30",
+      "⚔Archer 98x30",
+      "⚔Mage de feu 142x30",
+      "⚔Berserker 121x30",
+      "⚔Lancier 102x30",
+      "⚔Paladin 102x30",
+      "⚔Assassin 115x30",
+      "⚔Arbalétrier 129x30",
+      "⚔Mage de foudre 168x30",
+      "⚔Nécromancien 159x30",
+      "✦Frappe rapide 152x30",
+      "✦Tourbillon 122x30",
+      "✦Cri de guerre 146x30",
+      "✦Frappe sacrée 155x30",
+      "✦Charge du chevalier 201x30",
+      "✦Garde sacrée 148x30",
+      "✦Tir perçant 129x30",
+      "✦Volée céleste 149x30",
+      "✦Brasier 99x30",
+      "✦Pluie de météores 184x30",
+      "✦Fureur sanglante 176x30",
+      "✦Massacre 120x30",
+      "✦Coup de lance 156x30",
+      "✦Moisson 110x30",
+      "✦Rayon divin 134x30",
+      "✦Bénédiction 137x30",
+      "✦Lame cachée 148x30",
+      "✦Lames tourbillonnantes 227x30",
+      "✦Carreau lourd 151x30",
+      "✦Salve 86x30",
+      "✦Éclair 87x30",
+      "✦Tempête 112x30",
+      "✦Drain de vie 136x30",
+      "✦Nuée d'os 123x30"
+     ],
+     "smallN": 36,
+     "off": [],
+     "covered": [
+      "⚔Nécromancien ⟵ sc-info «Marche\n    Déplacement en»",
+      "✦Frappe rapide ⟵ sc-info «Marche\n    Déplacement en»",
+      "✦Tourbillon ⟵ sc-info «Marche\n    Déplacement en»",
+      "✦Cri de guerre ⟵ sc-info «Marche\n    Déplacement en»",
+      "✦Frappe sacrée ⟵ sc-desc muted «Déplacement entre deux co»",
+      "✦Charge du chevalier ⟵ sc-desc muted «Déplacement entre deux co»",
+      "✦Garde sacrée ⟵ sc-desc muted «Déplacement entre deux co»",
+      "✦Tir perçant ⟵ sc-desc muted «Déplacement entre deux co»",
+      "✦Massacre ⟵ btn btn-gold primary-go «Voir la boutique ›»",
+      "✦Coup de lance ⟵ btn btn-gold primary-go «Voir la boutique ›»",
+      "✦Moisson ⟵ btn btn-gold primary-go «Voir la boutique ›»",
+      "✦Rayon divin ⟵ btn btn-gold primary-go «Voir la boutique ›»",
+      "✦Bénédiction ⟵ btn btn-gold primary-go «Voir la boutique ›»",
+      "✦Lame cachée ⟵ btn btn-gold primary-go «Voir la boutique ›»",
+      "✦Lames tourbillonnantes ⟵ btn btn-gold primary-go «Voir la boutique ›»",
+      "✦Carreau lourd ⟵ btn btn-gold primary-go «Voir la boutique ›»",
+      "✦Salve ⟵ btn btn-gold primary-go «Voir la boutique ›»",
+      "✦Éclair ⟵  «Héros0 objet✦ 139▲\n      »",
+      "✦Tempête ⟵  «Héros0 objet✦ 139▲\n      »",
+      "✦Drain de vie ⟵  «Héros0 objet✦ 139▲\n      »",
+      "✦Nuée d'os ⟵  «Héros0 objet✦ 139▲\n      »"
+     ],
+     "coveredN": 21,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "boss": {
+    "open": true,
+    "ms": 1591,
+    "ui": {
+     "buttons": 36,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [
+      "Changer le pouvoir (0/3) ⟵  «Héros0 objet✦ 139▲»"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "ranking": {
+    "open": true,
+    "ms": 1725,
+    "ui": {
+     "buttons": 17,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "guild": {
+    "open": true,
+    "ms": 1454,
+    "ui": {
+     "buttons": 17,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "stats": {
+    "open": true,
+    "ms": 1639,
+    "ui": {
+     "buttons": 31,
+     "small": [],
+     "smallN": 0,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 0,
+     "list": [],
+     "overlaps": []
+    }
+   },
+   "options": {
+    "open": true,
+    "ms": 1692,
+    "ui": {
+     "buttons": 51,
+     "small": [
+      "Niv. 140 230x30",
+      "290,2 Qa 114x28",
+      "3,3 K 84x28"
+     ],
+     "smallN": 3,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›Tout récupérer (21)2,2 K gemmes et 20 autres réco»"
+     ],
+     "overlaps": []
+    }
+   },
+   "hero": {
+    "open": true,
+    "ms": 1549,
+    "ui": {
+     "buttons": 40,
+     "small": [
+      "Niv. 140 230x30",
+      "295,3 Qa 113x28",
+      "3,3 K 84x28"
+     ],
+     "smallN": 3,
+     "off": [],
+     "covered": [
+      "▸Ensembles d'équipement ⟵  «Plus»"
+     ],
+     "coveredN": 1,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›Tout récupérer (21)2,2 K gemmes et 20 autres réco»"
+     ],
+     "overlaps": []
+    }
+   },
+   "world": {
+    "open": true,
+    "ms": 1533,
+    "ui": {
+     "buttons": 33,
+     "small": [
+      "Niv. 140 230x30",
+      "300,4 Qa 115x28",
+      "3,3 K 84x28"
+     ],
+     "smallN": 3,
+     "off": [],
+     "covered": [],
+     "coveredN": 0,
+     "clipped": [],
+     "clippedN": 0,
+     "tinyText": [],
+     "tinyN": 0
+    },
+    "ov": {
+     "count": 1,
+     "list": [
+      "#next-action «›212,2 K gemmes et 20 autres récompenses👇»"
+     ],
+     "overlaps": []
+    }
+   },
+   "inbox": {
+    "open": false
+   }
+  },
+  "mem": 141,
+  "errors": [
+   "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+   "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+  ]
+ }
+}

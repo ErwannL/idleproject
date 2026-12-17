@@ -48,7 +48,9 @@ test('téléphone 360 / 390 et PC 1366 : toute rangée qui défile a un fondu ; 
         const row = '#panel-body .mp-chips.mp-scroll';
         const m0 = await page.evaluate((s) => getComputedStyle(document.querySelector(s)).maskImage, row);
         assert.match(m0, /^linear-gradient\(90deg, rgb\(0, 0, 0\) 0px.*rgba\(0, 0, 0, 0\)/, `${w} : fondu à droite au départ`);
-        await page.evaluate((s) => document.querySelector(`${s} > :nth-child(10)`).click(), row); await page.waitForTimeout(900);
+        // v10.48 : vrai clic (pointeur) comme un joueur. Un .click() en JS ne passe pas par pointerdown/pointerup : le panneau
+        // n'était alors redessiné qu'au bout du délai normal (1 s, RENDER_THROTTLE_MS), parfois après la mesure à 900 ms.
+        await page.locator(`${row} > :nth-child(10)`).click(); await page.waitForTimeout(900);
         const r = await page.evaluate((s) => { const e = document.querySelector(s); const on = e.querySelector('.on').getBoundingClientRect(); const b = e.getBoundingClientRect(); return { on: on.left >= b.left && on.right <= b.right, txt: e.querySelector('.on').textContent, mask: getComputedStyle(e).maskImage }; }, row);
         assert.ok(r.on, `${w} : le monde choisi « ${r.txt} » est en vue`);
         assert.match(r.mask, /^linear-gradient\(90deg, rgba\(0, 0, 0, 0\) 0px.*rgba\(0, 0, 0, 0\) 100%\)$/, `${w} : fondu des deux côtés au milieu`);

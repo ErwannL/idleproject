@@ -2271,3 +2271,7 @@ PATTERNS.unshift(...patterns1046());
 import { EXACT_1047, patterns1047 } from './en-1047.js';
 for (const [k, v] of Object.entries(EXACT_1047)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
 PATTERNS.unshift(...patterns1047());
+// v10.48 (audit v10.47) : affiche du Festival des Aurores, Tourne ton téléphone, sauvegarde illisible, paliers… (./en-1048.js).
+import { EXACT_1048, patterns1048 } from './en-1048.js';
+for (const [k, v] of Object.entries(EXACT_1048)) if (!Object.hasOwn(EXACT, k)) EXACT[k] = v;
+PATTERNS.unshift(...patterns1048());

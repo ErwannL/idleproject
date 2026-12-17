@@ -699,6 +699,18 @@ export class UI {
         <button class="btn" data-action="close-modal">Fermer</button></div>`);
   }
 
+  // v10.48 (audit v10.47, n° 15) : sauvegarde illisible (principale et secours) : une phrase simple, sans nom technique, et un
+  // bouton pour importer une sauvegarde exportée. La copie illisible reste gardée à part (save.js, BROKEN_KEY).
+  showBrokenSave() {
+    // Le prologue d'une partie neuve passe devant tout : la fenêtre attend qu'il soit fini.
+    if (typeof document !== 'undefined' && document.querySelector('.prologue2:not(.out)')) { setTimeout(() => this.showBrokenSave(), 1000); return; }
+    this.openModal(`<h2>Sauvegarde illisible</h2>
+      <p>Ta sauvegarde n'a pas pu être lue. Une copie est gardée.</p>
+      <p class="muted">Une nouvelle partie commence en attendant. Si tu as exporté ta partie (fichier ou code), importe-la ici.</p>
+      <div class="detail-actions"><button class="btn btn-gold" data-action="broken-import">Importer une sauvegarde</button>
+        <button class="btn" data-action="close-modal">Continuer</button></div>`);
+  }
+
   // Import depuis l'onglet Général : fichier choisi, sinon le texte collé.
   importFromPanel() {
     const file = this.$('import-file')?.files?.[0];
@@ -714,6 +726,8 @@ export class UI {
   // v10.12 : classe `m-phone` sur #app (kit mobile, src/ui/mobile-kit.css) : fenêtre de 600 px ou moins, ou téléphone tactile.
   // Pose aussi les bornes verticales des fiches plein écran (sous la bande de scène, au-dessus de la barre du bas).
   syncMPhone() {
+    // v10.48 (n° 16) : essai du panneau Équipement bleu nuit, désactivé par défaut (v1048-equipement-nuit.css).
+    if (this.equipNight === undefined) { try { this.equipNight = localStorage.getItem('idle-rpg.equip-nuit') === '1'; } catch { this.equipNight = false; } this.root.classList.toggle('equip-nuit', this.equipNight); }
     const on = (this.rootBox().w || window.innerWidth) <= 600 || isPhone();
     if (on !== this.root.classList.contains('m-phone')) this.root.classList.toggle('m-phone', on);
     if (!on) return;
@@ -1807,6 +1821,7 @@ export class UI {
       case 'export-save': a.exportSave(value); break;
       case 'import-open': local(() => { v.importOpen = !v.importOpen; }); break;
       case 'import-save': this.importFromPanel(); break;
+      case 'broken-import': this.closeModal(); v.optTab = 'general'; v.importOpen = true; this.openTab('options'); this.invalidate(); break; // v10.48 (n° 15)
       case 'close-modal': this.closeModal(); break;
       case 'm-help': this.$('panel-help').click(); break; // v10.12 : « ? » du cartouche du kit mobile = l'aide du panneau
       case 'm-set': if (/^(m[A-Z]\w*|upgradeSort)$/.test(key ?? '')) local(() => { v[key] = value === undefined || value === '' ? null : value; }); break; // v10.12 (hero) : état de vue d'un mode / d'une fiche (data-key = nom commençant par « m », ou upgradeSort)
@@ -3099,7 +3114,9 @@ export class UI {
     const cc = this.console;
     if (cc?.isConnected) {
       // Scène étroite sur PC (panneau ouvert à côté, moins de 820 px) : même mise en page compacte que le téléphone (classe hud-narrow).
-      const narrow = !this.root.classList.contains('m-phone') && area.clientWidth < 820;
+      // v10.48 (audit v10.47, n° 11) : fenêtre PC basse (moins de 700 px de haut, 1024×600…) : même logique compacte (cartes du haut
+      // réduites, console plus basse) ; la scène gardait à peine 60 px entre les cartes et la console. 1366×768 et plus : rien ne change.
+      const narrow = !this.root.classList.contains('m-phone') && (area.clientWidth < 820 || window.innerHeight < 700);
       if (narrow !== this.root.classList.contains('hud-narrow')) { this.root.classList.toggle('hud-narrow', narrow); this.hudQuests?.update(this.state, true); }
       const phoneMode = (area.clientWidth < 560 && area.clientHeight > area.clientWidth) || narrow;
       play.classList.toggle('phone-band', phoneMode); play.classList.toggle('band109', !phoneMode);

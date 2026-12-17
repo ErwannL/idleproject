@@ -1,6 +1,22 @@
 <!-- Convention : la dernière version reste dépliée, toutes les autres sont dans <details> (repliées). -->
 
-## Ascendrya v10.47.0 — Un écran de combat et des menus plus clairs
+## Ascendrya v10.48.0 — Finitions avant la sortie
+
+- **Festival des Aurores en anglais et en coréen** : l'accroche (« Ysolde danse sous les aurores… ») et « Vedette · Ysolde · héros gratuit : Nouki » sont traduites. Sur téléphone, les pages du Festival ne défilent plus de côté, le titre de la Carte tient sur 2 lignes et les 4 portes (Carte, World Boss, Boutique, Calendrier) tiennent sur une rangée.
+- **Téléphone tenu à l'horizontale (navigateur)** : au lieu d'un écran où les cartes se chevauchaient, le jeu te demande de tourner ton téléphone. L'appli Android reste en vertical.
+- **Petite fenêtre PC (1024×600)** : l'écran de combat passe en mise en page compacte ; la scène garde environ 200 px de haut et le bandeau « Moment fort » ne se pose plus sur le combat. Rien ne change en 1366×768 et au-delà.
+- **Chiffres de dégâts** : tous s'écrivent de la même façon (« 5e102 »), y compris les coups du héros, des alliés et le total de garde, et ils se chevauchent moins.
+- **Sauvegarde illisible** : une phrase simple (« Ta sauvegarde n'a pas pu être lue. Une copie est gardée. ») et un bouton « Importer une sauvegarde ». La copie de secours est toujours essayée d'abord.
+- **Boutique** : les icônes de gemmes suivent la taille du lot, d'un cristal (Mini) à l'écrin doré (Premium).
+- **Finitions** : la pastille des points de compétence ne chevauche plus la barre du bas sur téléphone.
+- **Rien ne change dans le jeu** : combat, récompenses et prix sont les mêmes.
+
+**English** — Final touches before release. The Aurora Festival poster is now translated, and on phones its pages no longer scroll sideways and its 4 doors fit on one row. Holding a phone sideways in the browser now asks you to turn it (the Android app stays upright). Small PC windows (1024×600) use the compact combat layout. All damage numbers read the same way ("5e102") and overlap less. An unreadable save shows a plain message and an "Import a save" button; the backup copy is still tried first. Gem icons in the shop now grow with the pack, from one crystal to a golden case. Combat, rewards and prices are unchanged.
+
+**한국어** — 출시 전 마무리. 오로라 축제 포스터가 번역됐고, 휴대폰에서 축제 페이지가 옆으로 스크롤되지 않으며 문 4개가 한 줄에 들어가요. 브라우저에서 휴대폰을 가로로 들면 세로로 돌려 달라고 안내해요(안드로이드 앱은 세로 고정). 작은 PC 창(1024×600)은 간단한 전투 배치를 써요. 모든 피해 숫자가 같은 방식("5e102")으로 보이고 덜 겹쳐요. 읽을 수 없는 세이브는 쉬운 안내와 "세이브 가져오기" 버튼을 보여주고, 백업 사본을 먼저 시도해요. 상점의 보석 아이콘이 꾸러미 크기에 맞게 커져요(보석 하나부터 금빛 상자까지). 전투, 보상, 가격은 그대로예요.
+
+<details>
+<summary>Ascendrya v10.47.0 — Un écran de combat et des menus plus clairs</summary>
 
 - **Combat sur téléphone** : la console du bas tient sur 2 rangées : tes 3 emplacements de sorts (une place libre montre un cadenas avec le niveau requis, ou « + » pour choisir), « Tout récupérer » et le coffre côte à côte, puis la vague et les Boosts. « Avancer » et le malus du monde n'ajoutent une rangée que s'ils sont là.
 - **Coffre entier** : ses pastilles ne sont plus rognées, sur téléphone comme sur PC.
@@ -12,6 +28,8 @@
 **English** — Clearer combat screen on phones: the bottom console fits on 2 rows (your 3 skill slots, where a free slot shows a lock with the required level or "+", "Claim all" and the chest side by side, then the wave and Boosts). The chest is shown whole, the fight ground goes down to the console and enemies are no longer cut on tall phones. Cleaner menus: no more thick black outlines, thin borders and dark text on gold buttons; the Hero menu tabs all have the same size and the ✕ stays inside the frame. Combat, rewards and prices are unchanged.
 
 **한국어** — 휴대폰 전투 화면이 더 깔끔해졌어요: 아래 콘솔이 2줄에 들어가요(스킬 칸 3개, 빈 칸에는 필요한 레벨과 자물쇠 또는 "+", "모두 받기"와 상자가 나란히, 그 아래 웨이브와 부스트). 상자가 잘리지 않고, 전투 바닥이 콘솔까지 내려오며, 긴 휴대폰에서 적이 잘리지 않아요. 메뉴도 깔끔해졌어요: 두꺼운 검은 테두리 대신 얇은 테두리, 금색 버튼에는 어두운 글씨. 영웅 메뉴 탭은 모두 같은 크기이고 ✕는 틀 안에 있어요. 전투, 보상, 가격은 그대로예요.
+
+</details>
 
 <details>
 <summary>Ascendrya v10.46.0 — Le premier mur, enfin expliqué</summary>

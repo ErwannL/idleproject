@@ -47,7 +47,10 @@ test('v10.41 : badges et noms hors de la case du dessin, nom avec 4 px de marge 
       const g = await openGame(app, 'endgame', w, h);
       await openTab(g.page, 'companions');
       for (const [tab, attendu] of [['ally', 9], ['pet', 11]]) {
-        await g.page.evaluate((t) => document.querySelector(`[data-action="comp-tab"][data-value="${t}"]`)?.click(), tab);
+        // v10.48 : appui complet (pointerdown / pointerup puis click), comme un joueur : un .click() seul laissait le panneau
+        // se redessiner après le délai normal (1 s), après l'attente de 600 ms (« 9 cartes vues, 11 attendues » sur la CI).
+        await g.page.evaluate((t) => { const b = document.querySelector(`[data-action="comp-tab"][data-value="${t}"]`); if (!b) return;
+          for (const type of ['pointerdown', 'pointerup']) b.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, isPrimary: true })); b.click(); }, tab);
         await closeAll(g.page);
         await g.page.waitForTimeout(600);
         const r = await g.page.evaluate(dansLaPage, mesure(w < 600, w === 1366 ? 48 : 0));

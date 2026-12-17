@@ -1,0 +1,12 @@
+/* v10.48 (audit v10.47, n° 16) : ESSAI, désactivé par défaut. Panneau Héros › Équipement du téléphone en bleu nuit (comme les menus
+   v10.47) au lieu du crème v10.38. Actif seulement avec la classe `equip-nuit` sur #app, posée par ui.js quand
+   localStorage « idle-rpg.equip-nuit » vaut « 1 ». Les jetons crème de v1038-cadres.css sont redéfinis sur le panneau : ses enfants
+   les héritent, aucune règle existante n'est réécrite. À activer pour tout le monde (ou à retirer) après validation. */
+#app.equip-nuit.m-phone #panel #panel-body > .m-frame.em, #app.equip-nuit.m-phone #eq-sheet {
+  --c-creme: #161d38; --c-creme-filet: #3b4670; --c-carte: #1f2747; --c-carte-filet: #3b4670; --c-creux: #11162c;
+  --c-onglet-off: #26305a; --c-onglet-off-filet: #4a5688; --c-texte-brun: #aeb7d8; --c-texte-fonce: #eef1ff;
+  --cream: #161d38;
+}
+/* Emplacements vides : dégradé crème écrit en dur (v1038) → creux bleu nuit pointillé, comme les emplacements libres des sorts (v10.47). */
+#app#app#app#app#app#app#app.equip-nuit.m-phone #panel #panel-body > .m-frame.em .m-tile.empty {
+  background: #0b1124b3 !important; border: 2px dashed #6c76a0 !important; box-shadow: none !important; }
