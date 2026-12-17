@@ -500,7 +500,7 @@ export function resumeAdvance(state, world, balance = BALANCE) {
 // petit à petit) ; un record d'une seule étape (Chasse intelligente) ne remet plus le compteur « bloqué » à zéro.
 export function notePlateau(state, stage) {
   const p = state.plateau;
-  if (!p || !(p.stage <= stage) || stage >= p.stage + REBIRTH.plateauStages) state.plateau = { stage, at: state.playSeconds ?? 0 };
+  if (!p || !(p.stage <= stage) || stage >= p.stage + REBIRTH.plateauStages) state.plateau = { stage, at: state.playSeconds ?? 0, t: Date.now() }; // v10.48.4 : t = date réelle
 }
 
 function clearStage(state, world, balance) {

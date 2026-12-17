@@ -51,6 +51,7 @@ if (process.env.GUARANTEE_MIN) { const { UPGRADE_GUARANTEE } = await import('../
 if (process.env.EARLY_START) BALANCE.enemyScaling.campaign.early = { until: Number(process.env.EARLY_UNTIL ?? 80), start: Number(process.env.EARLY_START), pow: Number(process.env.EARLY_POW ?? 1) };
 if (process.env.GATES) { const { WORLD_GATES } = await import('../src/core/seals.js'); for (const k of Object.keys(WORLD_GATES)) delete WORLD_GATES[k]; Object.assign(WORLD_GATES, JSON.parse(process.env.GATES)); }
 if (process.env.STUCK_MIN) { const { REBIRTH } = await import('../src/data/rebirth.js'); REBIRTH.stuckSeconds = REBIRTH.stuckSecondsNext = Number(process.env.STUCK_MIN) * 60; } // v10.45 : « rentable » après N min de jeu sans record (au lieu de 8 h puis 4 h)
+if (process.env.STUCK_DAYS !== undefined) { const { REBIRTH } = await import('../src/data/rebirth.js'); REBIRTH.stuckDays = Number(process.env.STUCK_DAYS); } // v10.48.4 (0 = sans la règle des jours réels)
 if (process.env.GATE_RULE === 'worth') { const { WORLD_GATE_RULE } = await import('../src/core/seals.js'); WORLD_GATE_RULE.onlyWhenWorth = true; } // v10.45 : porte fermée seulement si la Renaissance est rentable
 // v10.48 (audit v10.47, lot 4 étape A) : variantes d'économie à l'essai, sans toucher aux données du jeu (objets modifiés en mémoire) :
 //   EXP_GEMS_PER_HOUR=3 EXP_GEMS_POWER=0 EXP_GEMS_TICKET=0 EXP_GEMS_AFFINITY=0 : gemmes d'expédition fixes par heure ;

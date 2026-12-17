@@ -408,7 +408,7 @@ function cleanActivities(state, raw) {
   if (raw.curve === 1048 || cycleForStage(Math.max(1, Number(raw.records?.bestStage) || 0, Number(raw.maxStage) || 0, Number(raw.stage) || 0), BALANCE) === 0) state.curve = 1048;
   else delete state.curve;
   if (raw.startBonus && Number.isFinite(raw.startBonus.acc) && Number.isFinite(raw.startBonus.given)) state.startBonus = { acc: Math.max(0, Math.min(60, raw.startBonus.acc)), given: Math.max(0, raw.startBonus.given) }; // v10.48 (lot 4 B)
-  if (raw.plateau && Number.isFinite(raw.plateau.stage) && Number.isFinite(raw.plateau.at) && raw.plateau.at >= 0) state.plateau = { stage: Math.max(1, Math.floor(raw.plateau.stage)), at: Math.min(raw.plateau.at, state.playSeconds) }; // v10.40
+  if (raw.plateau && Number.isFinite(raw.plateau.stage) && Number.isFinite(raw.plateau.at) && raw.plateau.at >= 0) state.plateau = { stage: Math.max(1, Math.floor(raw.plateau.stage)), at: Math.min(raw.plateau.at, state.playSeconds), ...(Number.isFinite(raw.plateau.t) ? { t: raw.plateau.t } : {}) }; // v10.40 ; v10.48.4 : t
   state.times = sanitizeTimes(raw.times);
   // v9.1.7 : partie d'avant les statistiques de temps — les mondes déjà atteints le sont à une date inconnue (-1),
   // pour ne pas compter le temps total d'aujourd'hui comme temps pour les atteindre.

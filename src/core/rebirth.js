@@ -265,11 +265,19 @@ export function plateauSince(state) {
 export function atWorldGate(state) {
   return Boolean(worldGateRaw(state, (state.maxStage ?? 1) + 1));
 }
-export function rebirthWorth(state) {
+// v10.48.4 (n° 6) : jours réels passés sur le palier (date posée par notePlateau), avec un minimum de jeu depuis.
+export function stuckForDays(state, played = (state.playSeconds ?? 0) - plateauSince(state), now = Date.now()) {
+  const t = state.plateau?.t;
+  if (!REBIRTH.stuckDays || !Number.isFinite(t) || !(state.plateau.stage <= (state.maxStage ?? 0))) return false;
+  return now - t >= REBIRTH.stuckDays * 86400e3 && played >= (REBIRTH.stuckDaysMinPlay ?? 0);
+}
+export function rebirthWorth(state, now = Date.now()) {
   const r = rebirthReward(state);
   if (r <= 0) return false;
   if (atWorldGate(state) && rebirthMult(state) >= REBIRTH.worthMult) return true;
-  const stuck = (state.playSeconds ?? 0) - plateauSince(state) >= (state.records?.rebirths ? REBIRTH.stuckSecondsNext : REBIRTH.stuckSeconds); // v10.8.1 : 8 h la première fois, 4 h ensuite
+  const played = (state.playSeconds ?? 0) - plateauSince(state);
+  const stuck = played >= (state.records?.rebirths ? REBIRTH.stuckSecondsNext : REBIRTH.stuckSeconds) // v10.8.1 : 8 h la première fois, 4 h ensuite
+    || stuckForDays(state, played, now); // v10.48.4 : ou plusieurs jours réels sans record
   return rebirthMult(state) >= REBIRTH.worthMult && (stuck || r >= Math.max(60, 0.5 * ((state.fragments ?? 0) + fragmentsSpent(state))));
 }
 
