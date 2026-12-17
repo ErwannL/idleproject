@@ -97,6 +97,8 @@ export function deliver(state, offerId, receipt, now = Date.now()) {
   p.count += 1;
   p.monthCount += 1;
   eco.store.spentCents += offer.price;
+  // v10.48 (lot 5) : numéro d'achat du serveur gardé : la liste des achats du serveur ne le relivrera pas.
+  if (typeof receipt.transactionId === 'string' && receipt.transactionId) eco.store.delivered = [...(eco.store.delivered ?? []).filter((t) => t !== receipt.transactionId), receipt.transactionId].slice(-200);
   return { ok: true, given };
 }
 

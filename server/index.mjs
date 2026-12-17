@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createApp } from './app.mjs';
 import { openDatabase } from './db.mjs';
 import { createMailer } from './mailer.mjs';
+import { createGoogleVerifier, createStripeVerifier } from './payments.mjs'; // v10.48 (lot 5)
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -23,6 +24,9 @@ export function startServer({
   // Compte unique du studio : identité déléguée à Kalyos (les deux variables, sinon comptes locaux comme avant).
   kalyosIdentityUrl = process.env.KALYOS_IDENTITY_URL || '',
   kalyosIdentitySecret = process.env.KALYOS_IDENTITY_SECRET || '',
+  // v10.48 (lot 5) : économie serveur et paiements. Toutes ces valeurs restent hors du dépôt (/etc/idle-rpg.env).
+  economyAuthority = process.env.ECONOMY_AUTHORITY === '1',
+  summonSecret = process.env.SUMMON_SECRET || '',
 } = {}) {
   const db = openDatabase(dbFile);
   const log = (line) => console.log(`${new Date().toISOString()} ${line}`);
@@ -32,7 +36,11 @@ export function startServer({
   if (kalyosIdentityUrl && kalyosIdentitySecret) log(`compte unique : identité déléguée à Kalyos (${kalyosIdentityUrl})`);
   else if (kalyosIdentityUrl || kalyosIdentitySecret) log('compte unique : KALYOS_IDENTITY_URL et KALYOS_IDENTITY_SECRET vont ensemble ; comptes locaux seulement');
   if (kalyosIdentitySecret && kalyosIdentitySecret.length < 32) log('compte unique : KALYOS_IDENTITY_SECRET fait moins de 32 caractères');
-  const server = createServer(createApp({ db, siteDir, webDir, uploadsDir, trustProxy, adminPasswordHash, gameWeb, videoMaxBytes, siteStatsRetentionDays, log, mailer, kalyosIdentityUrl, kalyosIdentitySecret }));
+  const google = createGoogleVerifier({ packageName: process.env.GOOGLE_PLAY_PACKAGE || '', serviceAccountFile: process.env.GOOGLE_PLAY_SERVICE_ACCOUNT_FILE || '' });
+  const stripe = createStripeVerifier({ secretKey: process.env.STRIPE_SECRET_KEY || '', webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '' });
+  log(`économie serveur : ${economyAuthority ? 'active' : 'désactivée (ECONOMY_AUTHORITY=1 pour l\'activer)'} ; paiements : Google Play ${google.configured ? 'prêt' : 'non configuré'}, Stripe ${stripe.configured ? 'prêt' : 'non configuré'}`);
+  const server = createServer(createApp({ db, siteDir, webDir, uploadsDir, trustProxy, adminPasswordHash, gameWeb, videoMaxBytes, siteStatsRetentionDays, log, mailer, kalyosIdentityUrl, kalyosIdentitySecret,
+    economyAuthority, summonSecret, google, stripe, googleNotifyToken: process.env.GOOGLE_PLAY_RTDN_TOKEN || '', publicBaseUrl: process.env.PUBLIC_BASE_URL || 'https://ascendrya.com' }));
   server.listen(port, host, () => log(`écoute sur ${host}:${port}`));
   const close = () => {
     server.close(() => {
