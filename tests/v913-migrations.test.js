@@ -122,7 +122,8 @@ test('lot F : piste du mois — totaux par mois proches des anciennes hebdomadai
   // v9.3.8 : 7 400 + la Semaine (600 × 52/12 ≈ 2 600) = 10 000 par mois, comme avant.
   const weekly = MISSION_PERIODS.find((p) => p.id === 'weekly');
   const perWeek = weekly.missions.reduce((a, m) => a + (m.reward.gems ?? 0), 0) + weekly.bonus.gems;
-  assert.ok(Math.abs(sum('gems') + perWeek * 52 / 12 - 10000) < 100, `${sum('gems')} + ${perWeek} × 52/12`);
+  // v10.48 (lot 4 B, n° 1) : gemmes de la piste et des missions ÷ 4 (10 000 → 2 500 par mois).
+  assert.ok(Math.abs(sum('gems') + perWeek * 52 / 12 - 2500) < 50, `${sum('gems')} + ${perWeek} × 52/12`);
   assert.equal(sum('keys'), 18); // 3 × 52/12 + 5 = 18
   assert.equal(sum('shards'), 500); // 110 × 52/12 = 477
 });

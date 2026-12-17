@@ -403,6 +403,7 @@ function cleanActivities(state, raw) {
   if (typeof raw.heroName === 'string') state.heroName = raw.heroName.replace(/[<>]/g, '').slice(0, 16);
   if (Number.isFinite(raw.catchUpUntil)) state.catchUpUntil = raw.catchUpUntil; // v9.6.5 (10.10)
   if (Number.isFinite(raw.recordAt) && raw.recordAt >= 0) state.recordAt = Math.min(raw.recordAt, state.playSeconds); // v9.3.8
+  if (raw.startBonus && Number.isFinite(raw.startBonus.acc) && Number.isFinite(raw.startBonus.given)) state.startBonus = { acc: Math.max(0, Math.min(60, raw.startBonus.acc)), given: Math.max(0, raw.startBonus.given) }; // v10.48 (lot 4 B)
   if (raw.plateau && Number.isFinite(raw.plateau.stage) && Number.isFinite(raw.plateau.at) && raw.plateau.at >= 0) state.plateau = { stage: Math.max(1, Math.floor(raw.plateau.stage)), at: Math.min(raw.plateau.at, state.playSeconds) }; // v10.40
   state.times = sanitizeTimes(raw.times);
   // v9.1.7 : partie d'avant les statistiques de temps — les mondes déjà atteints le sont à une date inconnue (-1),

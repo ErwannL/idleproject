@@ -196,7 +196,7 @@ test('revenus : pas de double comptage, sommes mensuelles = cibles', () => {
   assert.equal(s.economy.wallet.ticketLimited, caps.ticketLimited);
   assert.equal(s.economy.wallet.ticketPermanent, caps.ticketPermanent);
   assert.equal(s.economy.wallet.ticketPet, caps.ticketPet);
-  assert.ok(INCOME.loginDaily.cap.ticketLimited === 60);
+  assert.ok(INCOME.loginDaily.cap.ticketLimited === 18); // v10.48 (lot 4 B) : 60 × 0,3
 });
 
 test('boutique : aucun paiement sans fournisseur, rien donné ; cosmétiques non rachetables ; limites ; bonus de 1re acquisition', async () => {

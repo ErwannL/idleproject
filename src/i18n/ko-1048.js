@@ -16,6 +16,7 @@ export const EXACT_1048 = {
 };
 // v10.48 (lot 3, n° 8) : paliers des Améliorations en gain et en niveaux restants.
 export const patterns1048 = () => [
+  [/^✦ Bonus de début : \+(\d+) gemmes par minute de combat \(encore (\d+) j\)$/, (m) => `✦ 시작 보너스: 전투 1분마다 보석 +${m[1]} (${m[2]}일 남음)`],
   [/^\+([\d\s ,.]+?) % \(palier\)$/, (m) => `+${m[1]}% (단계)`],
   [/^\+([\d\s ,.]+?) % dans (\d+) niv\.$/, (m) => `${m[2]}레벨 후 +${m[1]}%`],
   [/^Palier atteint : \+([\d\s ,.]+?) %$/, (m) => `단계 달성: +${m[1]}%`],

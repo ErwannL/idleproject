@@ -2,6 +2,8 @@
 // « Accompli » sur chaque carte finie, grand tampon « Journée accomplie » et coffre de fin de journée qui tremble quand
 // il est prêt. Il regroupe Missions du jour et objectifs de session (plus d'écran en plus). Rien ne bouge avec
 // « Réduire les animations » (on garde l'image finale).
+import { startBonusDaysLeft } from '../../core/gem-rules.js'; // v10.48 (lot 4 B)
+import { GEM_RULES } from '../../data/economy.js';
 import { DAYBOOK_CHEST, dormantResources, daybookComplete, daybookOf, daybookTasks } from '../../core/daybook.js';
 import { escapeHtml, fold, img, rewardIcons } from '../common.js';
 import { FIRST_WEEK_MILES, FIRST_WEEK_PRIZE, firstWeekActive, firstWeekDay, firstWeekDaysLeft, firstWeekDaysOpen, firstWeekPoints, prizeReady } from '../../core/first-week.js';
@@ -145,7 +147,10 @@ function objectivesFold(ui, state, day, parts, claim, focus, desk = false) {
   const q = heroPathQuest(state);
   const pill = (n) => (n ? `<i class="mp-pill obj-pill" aria-label="${n} à récupérer">${n}</i>` : '');
   const sec = (id, title, n, body) => (body ? `<section class="obj-sec obj-fold" data-obj="${id}">${fold(ui, `obj-${id}`, esc(title), body, { open: id === 'now' || (desk && id === 'today'), cls: 'm-card mp-fold', extra: pill(n) })}</section>` : '');
-  return mpFrame('icon_trophy', 'Objectifs', `${claim}<div class="obj-folds">
+  // v10.48 (lot 4 B, n° 1) : bonus de début (core/gem-rules.js) visible tant qu'il dure.
+  const sbDays = startBonusDaysLeft(state);
+  const sb = sbDays ? `<p class="obj-start-bonus muted">✦ Bonus de début : +${GEM_RULES.startBonus.perMinute} gemmes par minute de combat (encore ${sbDays} j)</p>` : '';
+  return mpFrame('icon_trophy', 'Objectifs', `${claim}${sb}<div class="obj-folds">
     ${sec('now', 'Maintenant', q?.ready ? 1 : 0, nowCard(ui, state))}
     ${sec('today', 'Aujourd\'hui', p.chestReady, `${p.head}${p.bastion}${p.tasks}`)}
     ${sec('book', 'Carnet', p.fwReady, p.fw)}

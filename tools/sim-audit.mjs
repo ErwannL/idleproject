@@ -86,6 +86,10 @@ const PAYER_BUYS = PAYER === 'petit' ? [['sub_pass', 1], ['sub_blessing', 1]]
 export const PAYER_EUROS = PAYER_BUYS.reduce((a, [id, n]) => a + (SHOP_PRODUCTS.find((p) => p.id === id)?.price ?? 0) * n, 0) / 100;
 const { grantReward: payerGrantReward } = await import('../src/core/rewards.js');
 let payerSubDays = 0, payerDay0 = null;
+// v10.48 (V4) : PLAY_BONUS=13 PLAY_BONUS_DAYS=60 → 13 gemmes par minute de session jouée, les 60 premiers jours (bonus de début
+// lié au temps de jeu : écarte le régulier et le très actif de l'occasionnel au départ). Simulation seulement.
+const PLAY_BONUS = Number(process.env.PLAY_BONUS ?? 0), PLAY_BONUS_DAYS = Number(process.env.PLAY_BONUS_DAYS ?? 60);
+function playBonusGrant(state, day, minutes) { if (PLAY_BONUS > 0 && day <= PLAY_BONUS_DAYS) state.gems += Math.round(PLAY_BONUS * minutes); }
 function payerGrant(state, day) { // nom gardé : GEMTRACE range ces gemmes dans « Achats (boutique) »
   if (!PAYER_BUYS.length) return;
   payerDay0 ??= day;
@@ -147,9 +151,12 @@ if (process.env.GEMTRACE) {
   // connexion, succès : missions.js, achievements.js) ; GEM_PLAY=0.6 → gemmes « au temps de jeu » × 0,6 (combat, boss, donjons,
   // hors ligne…). Jamais les expéditions ni les doublons (EXP_GEMS_*, DUP_REFUND), ni les achats (PAYER).
   const GEM_FLAT = Number(process.env.GEM_FLAT ?? 1), GEM_PLAY = Number(process.env.GEM_PLAY ?? 1);
+  const COMBAT_REF = Number(process.env.COMBAT_GEM_REF ?? 0), COMBAT_FLOOR = Number(process.env.COMBAT_GEM_FLOOR ?? 0.25);
   Object.defineProperty(state, 'gems', { enumerable: true, configurable: true, get() { return g; }, set(v) { let d = v - g;
     if (d > 0 && (GEM_FLAT !== 1 || GEM_PLAY !== 1)) { const stk = new Error().stack;
-      if (!/payerGrant|expeditions\.js|gacha\.js/.test(stk)) { d = Math.round(d * (/missions\.js|achievements\.js/.test(stk) ? GEM_FLAT : GEM_PLAY)); v = g + d; } }
+      if (!/payerGrant|playBonusGrant|expeditions\.js|gacha\.js/.test(stk)) { d = Math.round(d * (/missions\.js|achievements\.js/.test(stk) ? GEM_FLAT : GEM_PLAY)); v = g + d; } }
+    // v10.48 (V4) : COMBAT_GEM_REF=250 COMBAT_GEM_FLOOR=0.25 → gemmes du combat (combat.js, powers.js) × clamp(250 / record, 0,25, 1).
+    if (d > 0 && COMBAT_REF > 0 && /\/(combat|powers)\.js/.test(new Error().stack.split('\n')[2] ?? '')) { d = Math.round(d * Math.min(1, Math.max(COMBAT_FLOOR, COMBAT_REF / Math.max(1, state.maxStage ?? 1)))); v = g + d; }
     if (d > 0) { const st = new Error().stack.split('\n').slice(2, 5).map((l) => l.trim().replace(/^at /, '').replace(/\(?.*\/src\//, '').replace(/\)$/, '')).join(' < '); __GEM[st] = (__GEM[st] ?? 0) + d; } g = v; } });
 }
 
@@ -322,6 +329,7 @@ for (let d = startDay; d < startDay + DAYS; d++) {
     for (const k of Object.keys(evCount)) delete evCount[k];
     const t0s = playSec, kills0 = state.records.kills, gold0 = state.records.goldEarned ?? 0;
     play(SESSION * 60, now);
+    playBonusGrant(state, d + 1, SESSION); // v10.48 (V4)
     L.sessions.push({ d: d + 1, h, t0: playSec - SESSION * 60, t1: playSec, t0s, kills: state.records.kills - kills0, gold: (state.records.goldEarned ?? 0) - gold0, stage: state.stage, record: state.maxStage, hunt: state.smartHunt?.phase ?? null });
     if (process.env.SIM_EVENTS) console.log('  events', d + 1, h, state.stage, JSON.stringify(evCount), 'enemies', world.enemies.map((e) => `${e.boss ? 'B' : 'e'}${Math.round(e.hp)}`).join(','), 'heroDead', world.hero?.dead, world.hero?.hp);
     last = now + SESSION * 60000;

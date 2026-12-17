@@ -40,7 +40,9 @@ export function expeditionPower(state, companionId) {
 
 // v10.48 (audit v10.47, lot 4 étape A) : réglage des gemmes d'expédition, pour les simulations seulement (tools/sim-audit.mjs,
 // variables EXP_GEMS_*). Valeurs par défaut = règle du jeu inchangée : 3 gemmes par heure × puissance, ticket bonus, affinité.
-export const EXPEDITION_GEMS = { perHour: 3, power: true, ticket: true, affinity: true };
+// v10.48 (lot 4 B, n° 1) : gemmes fixes par heure, sans la puissance, le ticket bonus ni l'affinité (avant : true, true, true ;
+// 44 à 53 % des gemmes de tous les profils). Simulation : docs/mesures/v10.48/.
+export const EXPEDITION_GEMS = { perHour: 3, power: false, ticket: false, affinity: false };
 
 // Récompense prévue (fixée au départ) : elle grandit avec la durée, la puissance et l'étape max.
 export function expeditionReward(state, companionId, typeId, balance = BALANCE) {

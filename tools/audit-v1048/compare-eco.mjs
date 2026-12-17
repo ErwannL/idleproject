@@ -9,7 +9,7 @@ const pi = args.indexOf('--payers');
 const payers = pi >= 0 ? args[pi + 1].split(',').map((x) => x.split(':')) : [];
 const names = args.slice(1, pi >= 0 ? pi : undefined);
 const PROFILES = [['occasionnel', 'F2P occasionnel (1 × 10 min/j)', '150 à 200'], ['regulier', 'F2P régulier (2 × 20 min/j)', '300'], ['tres-actif', 'F2P très actif (4 × 20 min/j)', '500']];
-const LABEL = { reference: 'Référence v10.47', v1: 'V1', v2: 'V2', v3: 'V3', 'payant-petit': 'Petit dépensier (15 €/mois, régulier)', 'payant-gros': 'Gros dépensier (≈ 470 €/mois, très actif)' };
+const LABEL = { reference: 'Référence v10.47', v1: 'V1', v2: 'V2', v3: 'V3', v4: 'V4', v4b: 'V4b',  'payant-petit': 'Petit dépensier (15 €/mois, régulier)', 'payant-gros': 'Gros dépensier (≈ 470 €/mois, très actif)' };
 
 const load = (n) => (existsSync(join(dir, `${n}.json`)) ? JSON.parse(readFileSync(join(dir, `${n}.json`), 'utf8')).summary : null);
 const fmt = (x) => (Math.abs(x) >= 100 ? Math.round(x).toLocaleString('fr-FR').replace(/[  ]/g, ' ') : String(Math.round(x * 10) / 10).replace('.', ','));

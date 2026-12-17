@@ -36,7 +36,7 @@ test('A8 : hauts faits par métrique, palier prêt le plus bas, claimed par id, 
   assert.equal(g.readyCount, 2);
   const gems = s.gems;
   claimAchievement(s, g.tier.id);
-  assert.equal(s.gems, gems + 20);
+  assert.equal(s.gems, gems + 5); // v10.48 (lot 4 B) : gemmes des succès ÷ 4 (20 → 5)
   assert.equal(s.achievements.claimed.kills1, true);
   const g2 = achievementGroups(s).find((x) => x.metric === 'kills');
   assert.equal(g2.tier.id, 'kills2');

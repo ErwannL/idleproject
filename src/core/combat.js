@@ -1,6 +1,7 @@
 // Simulation du combat automatique, à pas fixe et sans dépendance au rendu.
 // `state` = données sauvegardées ; `world` = état transitoire du combat (positions, PV, minuteries).
 // La simulation émet des événements (world.events) que le rendu et l'interface consomment.
+import { combatGems, startBonusTick } from './gem-rules.js'; // v10.48 (lot 4 B)
 import { noteDeath } from './world-stars.js'; // v9.7.1 (lot 4)
 import { BASIC_INTERVAL, BASIC_SHARE, basicKind } from '../data/ally-style.js'; // v9.7.1 (lot A)
 import { BALANCE, ESSENCE_SHARDS } from '../data/balance.js';
@@ -493,7 +494,7 @@ function clearStage(state, world, balance) {
     if (next > (state.records.bestStage ?? 0)) state.records.bestStage = next; // v9.1.0 : jamais remis à zéro
     // Nouvelle étape (et nouveau monde) : quelques gemmes.
     const newWorld = stageInZone(next, balance) === 1;
-    const gems = balance.gems.newStage + (newWorld ? balance.gems.newWorld : 0);
+    const gems = combatGems(state, balance.gems.newStage + (newWorld ? balance.gems.newWorld : 0)); // v10.48 (lot 4 B) : dégressives
     state.gems += gems;
     emit(world, 'unlock', { stage: next, gems });
   }
@@ -633,12 +634,13 @@ function killEnemy(state, world, enemy, rng, balance, stats, enc) {
   world.counters.xp += xp;
   const levels = addXp(state, xp * comboBonus(world), balance); // v9.7.1 (lot 2) : enchaînement
   if (levels > 0) {
-    state.gems += levels * balance.gems.levelUp;
-    emit(world, 'levelUp', { level: state.level, gems: levels * balance.gems.levelUp });
+    const lvGems = combatGems(state, levels * balance.gems.levelUp); // v10.48 (lot 4 B)
+    state.gems += lvGems;
+    emit(world, 'levelUp', { level: state.level, gems: lvGems });
   }
   if (!enemy.boss && rng.next() < balance.gems.killChance) {
     const [lo, hi] = balance.gems.killAmount;
-    const gems = lo + Math.floor(rng.next() * (hi - lo + 1));
+    const gems = combatGems(state, lo + Math.floor(rng.next() * (hi - lo + 1))); // v10.48 (lot 4 B)
     state.gems += gems;
     emit(world, 'gems', { gems, x: enemy.x });
   }
@@ -706,8 +708,9 @@ function killEnemy(state, world, enemy, rng, balance, stats, enc) {
   }
 
   if (enemy.elite) {
-    state.gems += balance.events.eliteGems;
-    emit(world, 'eliteDefeated', { gems: balance.events.eliteGems });
+    const eliteGems = combatGems(state, balance.events.eliteGems); // v10.48 (lot 4 B)
+    state.gems += eliteGems;
+    emit(world, 'eliteDefeated', { gems: eliteGems });
   } else if (!enemy.boss && !enc.dungeon && !enc.tower && !enc.challenge && !enc.world) {
     const event = rollEvent(state, world, rng, balance, boost.events);
     if (event) emit(world, 'worldEvent', { eventType: event.type });
@@ -715,7 +718,7 @@ function killEnemy(state, world, enemy, rng, balance, stats, enc) {
 
   if (enemy.summoned) {
     // Boss invoqué (monde 11) : gemmes, sans terminer l'étape.
-    const gems = Math.round(balance.stages.tiers[bossTier(enemy.type)].gems * rebirthHeat(state, balance).reward);
+    const gems = combatGems(state, Math.round(balance.stages.tiers[bossTier(enemy.type)].gems * rebirthHeat(state, balance).reward)); // v10.48 (lot 4 B)
     state.gems += gems;
     emit(world, 'gems', { gems, x: enemy.x });
     emit(world, 'bossDefeated', { kind: enemy.type, stage: enc.level, summoned: true });
@@ -734,7 +737,7 @@ function killEnemy(state, world, enemy, rng, balance, stats, enc) {
     // v9.0.6 : un boss déjà battu, réaffronté (boucle depuis le Codex ou étape inférieure au record), ne donne
     // plus de gemmes — seulement son butin, ses éclats et sa maîtrise (avant : 33 600 gemmes/h).
     const replay = Boolean(state.farmBoss) || enc.world || (!enc.dungeon && !enc.tower && !enc.challenge && state.stage < state.maxStage);
-    const bonusGems = replay ? 0 : boost.bossGems; // v9.1.3 : bonus de démarrage en gemmes (ancien ticket)
+    const bonusGems = replay ? 0 : combatGems(state, boost.bossGems); // v10.48 (lot 4 B) // v9.1.3 : bonus de démarrage en gemmes (ancien ticket)
     state.gems += bonusGems;
     emit(world, 'bossLoot', { shards, gems: bonusGems });
     state.records.bossesDefeated += 1;
@@ -743,7 +746,7 @@ function killEnemy(state, world, enemy, rng, balance, stats, enc) {
     // Gemmes (cristaux) à chaque boss : de quoi invoquer souvent.
     const tier = bossTier(enemy.type);
     // Tour : pas de gemmes par boss (seulement les récompenses de record), pas de pouvoir ancestral.
-    const gems = enc.tower || enc.challenge || replay ? 0 : Math.round(balance.stages.tiers[tier].gems * rebirthHeat(state, balance).reward);
+    const gems = enc.tower || enc.challenge || replay ? 0 : combatGems(state, Math.round(balance.stages.tiers[tier].gems * rebirthHeat(state, balance).reward)); // v10.48 (lot 4 B)
     state.gems += gems;
     if (gems) emit(world, 'gems', { gems, x: enemy.x });
     // Méga boss (et boss de donjon) — première victoire : pouvoir ancestral ; ensuite : charge de relance.
@@ -1019,6 +1022,7 @@ export function step(state, world, dt, rng, balance = BALANCE) {
   world.time += dt;
   state.playSeconds = (state.playSeconds ?? 0) + dt;
   tickTimes(state, dt, balance);
+  if (world.recordEvents !== false) { const sb = startBonusTick(state, dt); if (sb) emit(world, 'startBonus', { gems: sb }); } // v10.48 (lot 4 B) : bonus de début
   smartHuntTick(state, world, balance); // v10.39 (A) : sans effet dans les combats de mesure (recordEvents coupé)
   // v10.39 (D) : garantie d'amélioration armée en campagne : une élite arrive avec la prochaine vague, pour que
   // l'objet garanti tombe vite même quand le héros chasse loin des boss.
