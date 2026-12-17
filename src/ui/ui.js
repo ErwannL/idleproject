@@ -1349,15 +1349,17 @@ export class UI {
       case 'friend-accept': this.actions.friendAction('accept', value); break;
       case 'friend-remove': this.actions.friendAction('remove', value); break;
       case 'summon': {
-        const res = a.summon(Number(value), currency, el.dataset.pool);
-        if (res) {
+        // v10.48 (lot 5) : tirage en ligne (économie serveur) : la réponse arrive plus tard.
+        const show = (res) => { if (res) {
           v.lastSummon = res; v.summonPool = normalizePool(el.dataset.pool); playSummonReveal(res);
           // v10.1 (P1 §2.8) : nouveau compagnon → grande carte (illustration 300 px, rôle, « Placer dans l'équipe »).
           const fresh = res.filter((r) => r.isNew && companionById(r.id)).sort((x, y) => RAR10.indexOf(y.rarity) - RAR10.indexOf(x.rarity))[0];
           if (fresh && (!navigator.webdriver || location.search.includes('reveal'))) setTimeout(() => { if (this.$('modal').classList.contains('hidden')) this.summonCard(fresh.id); }, 1600);
           queueSkinReveals(res, () => this.state, (id) => { a.setHero(id); this.invalidate(); }); // v9.1.9
         }
-        this.invalidate();
+        this.invalidate(); };
+        const out = a.summon(Number(value), currency, el.dataset.pool);
+        if (out && typeof out.then === 'function') out.then(show); else show(out);
         break;
       }
       case 'summon-pool': local(() => { v.summonPool = value; v.lastSummon = null; }); break;

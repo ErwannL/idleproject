@@ -149,6 +149,12 @@ export function createCloudClient({ baseUrl = '', storage, fetchImpl = globalThi
     guildCreate: (data) => request('POST', '/api/guilds', { body: data }),
     guildAction: (action, body = {}) => request('POST', `/api/guild/${action}`, { body }),
     // Amis (v9.1.6).
+    // v10.48 (lot 5) : économie serveur (invocations, achats vérifiés).
+    economy: () => request('GET', '/api/economy'),
+    summon: (body) => request('POST', '/api/summon', { body }),
+    storeVerify: (body) => request('POST', '/api/store/verify', { body }),
+    storeCheckout: (productId) => request('POST', '/api/store/checkout', { body: { productId } }),
+    storePurchases: () => request('GET', '/api/store/purchases'),
     friends: () => request('GET', '/api/friends'),
     addFriend: (pseudo) => request('POST', '/api/friends', { body: { pseudo } }),
     acceptFriend: (pseudo) => request('POST', '/api/friends/accept', { body: { pseudo } }),
@@ -201,6 +207,15 @@ export function stripCheats(json) {
 // nouvel appareil (plus récentes) écraseraient des semaines de progression.
 // maxSaveVersion : format le plus récent que ce jeu sait lire. Une partie du serveur plus récente (enregistrée par
 // un appareil mis à jour) n'est ni chargée ni écrasée : action 'newer', et le jeu doit bloquer ses écritures.
+// Gemmes, tickets et pitié d'une sauvegarde (texte JSON).
+export function walletOfSave(text) {
+  try {
+    const o = JSON.parse(text);
+    const w = o?.economy?.wallet ?? {};
+    return { gems: Number(o?.gems) || 0, ticketLimited: Number(w.ticketLimited) || 0, ticketPermanent: Number(w.ticketPermanent) || 0, ticketPet: Number(w.ticketPet) || 0 };
+  } catch { return null; }
+}
+
 export async function syncOnce({ client, storage, version = 0, preferRemote = false, maxSaveVersion = Infinity }) {
   const remote = await client.pull();
   if (remote.data) {
@@ -220,6 +235,9 @@ export async function syncOnce({ client, storage, version = 0, preferRemote = fa
   }
   if (action === 'push') {
     const pushed = await client.push(remote.version, local);
+    // v10.48 (lot 5) : économie serveur : le serveur renvoie son portefeuille et dit s'il a corrigé la sauvegarde
+    // (gemmes, tickets, pitié). `sent` = valeurs envoyées, pour n'appliquer que l'écart (les gains depuis l'envoi restent).
+    if (pushed.wallet) return { action, version: pushed.version, wallet: pushed.wallet, corrected: Boolean(pushed.corrected), sent: walletOfSave(local) };
     return { action, version: pushed.version };
   }
   return { action, version: remote.version || version };
