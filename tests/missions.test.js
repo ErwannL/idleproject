@@ -48,7 +48,7 @@ test('missions : récompenses en gemmes, coffre bonus quand tout est récupéré
   for (const id of ['kills', 'bosses', 'recycle', 'summons']) assert.ok(claimMission(state, 'daily', id));
   assert.ok(claimMissionBonus(state, 'daily'));
   assert.equal(claimMissionBonus(state, 'daily'), null);
-  assert.ok(state.gems > gems + 150);
+  assert.ok(state.gems > gems + 37); // v10.48 (lot 4 B) : gemmes des missions ÷ 4 (avant : + 150)
   // Sauvegarde : l'état des missions survit au rechargement.
   const back = sanitizeState(JSON.parse(JSON.stringify(state)), BALANCE, 0);
   assert.deepEqual(back.missions, state.missions);
@@ -68,8 +68,8 @@ test('connexion (v9.1.3) : jour compté à l\'ouverture, sans remise à zéro, c
   assert.equal(state.missions.track.progress.logins, 3);
   const gems = state.gems;
   const given = claimLogin(state); // jours 2 et 3 d'un coup (v9.1.3 : l'ancien ticket du jour 2 vaut 100 gemmes)
-  assert.deepEqual(given, { gems: 150 });
-  assert.equal(state.gems, gems + 150);
+  assert.deepEqual(given, { gems: 38 }); // v10.48 (lot 4 B) : calendrier de connexion ÷ 4 (avant : 150)
+  assert.equal(state.gems, gems + 38);
   assert.equal(loginDay(state), 3);
   // Au plus un cycle en attente.
   for (let d = 6; d < 20; d++) refreshMissions(state, day(2026, 10, d));
