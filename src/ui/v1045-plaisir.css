@@ -1,0 +1,17 @@
+/* v10.45 (audit v10.43, plaisir de jeu) */
+/* P1 n° 9 : au-delà de 10¹², le gain en % est le gros chiffre ; le nombre exact passe en petit dessous (fiche d'objet). */
+#app#app#app#app#app#app#app #eq-sheet .em-ba.em-ba-big .em-d { font-size: 16px; }
+#app#app#app#app#app#app#app #eq-sheet .em-ba.em-ba-big .em-ba-v { font-size: 11px; opacity: .72; }
+#app#app#app#app#app#app#app #eq-sheet .em-ba.em-ba-big .em-ba-v b { font-weight: 700; }
+.eq-row.eq-row-big { flex-wrap: wrap; }
+.eq-row.eq-row-big > b { margin-left: auto; font-size: 1.1em; }
+.eq-row.eq-row-big .eq-row-exact { flex-basis: 100%; font-size: 11px; }
+/* Améliorations : le % d'abord, le nombre exact en petit. */
+.upg-exact { display: block; font-size: 11px; opacity: .72; font-weight: 600; }
+/* P1 n° 5 : le bouton du conseil de boss, sous le texte. */
+.retry-tip .btn, .m-card.retry-tip .btn { margin-top: 6px; }
+/* World Boss : la part du record en gros, le nombre exact en petit. */
+.wb-end-dmg .wb-rel { display: block; font-size: .8em; }
+.wb-end-dmg small.wb-exact { display: block; font-size: 11px; opacity: .75; }
+/* P1 n° 7 : porte de monde annoncée 10 étapes avant (Carte). */
+.gate-ahead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: rgba(176, 120, 255, .14); border: 1px solid rgba(176, 120, 255, .45); font-size: 13px; }

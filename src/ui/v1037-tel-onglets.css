@@ -1,0 +1,5 @@
+/* v10.37.1 : téléphone étroit (≈ 340 à 380 px de large) : les onglets du haut (Équipement, Améliorations, Compétences, Talents, Forge)
+   débordaient : « Équipement » coupé sur les bords, « Améliorations » plus large que sa case, Forge collée à ✕.
+   Le texte suit la largeur de l'écran (10 px à 347 px, 12 px au plus) et chaque onglet prend la place de son nom. Le PC ne change pas. */
+#app#app#app#app#app.m-phone #panel #panel-subtabs .subtab .sub-long, #app#app#app#app#app.m-phone #panel #panel-subtabs .subtab .sub-short, #app#app#app#app#app.m-phone #panel #panel-subtabs .subtab.use-short .sub-short { font-size: clamp(9.5px, 2.9vw, 12px) !important; letter-spacing: -0.03em !important; }
+#app#app#app#app#app.m-phone #panel #panel-subtabs:not(.m-many) .subtab { flex: 1 1 auto !important; min-width: 0 !important; padding-left: 2px !important; padding-right: 2px !important; }

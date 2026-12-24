@@ -1,0 +1,46 @@
+/* v10.32.0 (D) : PC › Améliorations, encadrés propres. Toutes les rangées font 56 px, le bouton de prix fait 150 px de large et est centré
+   verticalement, la pastille verte ▲ est DANS le bouton (à gauche du prix), « il manque X » a la même taille que le bouton (gris, prix en haut,
+   manque dessous). La colonne « Frapper fort » répartit ses rangées pour finir à la même hauteur que les deux autres groupes. PC seulement. */
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 .upg-card {
+  display: grid !important; grid-template-columns: 40px minmax(0, 1fr) 150px; grid-template-areas: "i m b" !important; grid-template-rows: minmax(0, 1fr) !important; align-items: center; column-gap: 10px;
+  height: var(--upg-r) !important; min-height: var(--upg-r) !important; max-height: var(--upg-r) !important; flex: 0 0 var(--upg-r) !important; box-sizing: border-box; padding: 3px 8px !important; margin: 0; overflow: hidden; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 .upg-card > .upg-icon { grid-area: i; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 .upg-card > .upg-main { grid-area: m; align-self: center; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 .upg-card > .upg-buy { grid-area: b; align-self: center; justify-self: stretch; display: flex; align-items: center; justify-content: center; margin: 0; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 .upg-card .upg-buy .upg-gain, #app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 .upg-card .upg-buy .cost-missing { display: none !important; }
+/* bouton : 150 x 46, centré ; pastille ▲ dans le bouton, avant le prix */
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 .upg-card .upg-buy .btn {
+  width: 150px !important; min-width: 150px !important; max-width: 150px !important; height: calc(var(--upg-r) - 6px) !important; min-height: calc(var(--upg-r) - 6px) !important; max-height: calc(var(--upg-r) - 6px) !important; margin: 0 !important;
+  padding: 0 8px !important; box-sizing: border-box; display: flex !important; flex-direction: row; align-items: center; justify-content: center; gap: 6px; position: relative; white-space: nowrap; font-size: 15px; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 .upg-card .upg-buy .btn:not(:disabled)::after {
+  content: "▲"; position: static; order: -1; flex: 0 0 auto; width: 20px; height: 20px; top: auto; left: auto; border-radius: 50%; display: grid; place-items: center; font-size: 11px; line-height: 1; box-sizing: border-box; }
+/* « il manque » : même cadre que le bouton, gris, prix en haut, manque en petit dessous */
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 .upg-card .upg-buy .btn:disabled:has(.cb-miss) {
+  flex-direction: column !important; gap: 0; height: calc(var(--upg-r) - 6px) !important; min-height: calc(var(--upg-r) - 6px) !important; padding: 0 6px !important; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 .upg-card .upg-buy .btn .cb-top { display: inline-flex; align-items: center; gap: 5px; line-height: 1.05; font-size: 14px; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 .upg-card .upg-buy .btn .cb-miss { display: block; max-width: 100%; font-size: 12px; font-weight: 800; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+/* hauteur commune des rangées : tient dans le cadre sans défilement (43 px, 42 px en fenêtre basse) */
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 { --upg-r: 43px; }
+@media (max-height: 820px) { #app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 { --upg-r: 42px; } }
+/* listes : même écart partout ; « Frapper fort » répartit ses 7 rangées sur la hauteur du groupe d'à côté */
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-strike > .upg-list { justify-content: space-between; gap: 3px !important; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > :is(.g-endure, .g-earn) .upg-list { gap: 3px !important; align-content: start; }
+/* « Gagner plus » : une rangée par amélioration (même largeur de bouton que les autres), Renaissance en bande dessous ; le cadre défile si la fenêtre est basse */
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn > .upg-list { grid-template-columns: minmax(0, 1fr) !important; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn > .upg-list > .upg-card { grid-column: 1 !important; grid-row: auto !important; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn > .upg-list > .upg-rebirth {
+  grid-column: 1 !important; grid-row: auto !important; flex-direction: row !important; align-items: center; justify-content: space-between; gap: 10px; min-height: var(--upg-r); height: var(--upg-r); padding: 3px 10px !important; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth > .btn { width: 150px !important; min-width: 150px; flex: none; min-height: 0; height: calc(var(--upg-r) - 6px); }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth .upg-rb-head { flex: 1 1 auto; min-width: 0; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 { flex: 0 0 auto !important; grid-template-rows: auto auto !important; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-strike { contain: none !important; overflow: visible !important; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > section { min-height: 0; }
+/* Renaissance : titre et phrase sur le même fil (2 lignes au plus), la bande a la hauteur des autres rangées */
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth .upg-rb-head { align-items: center !important; gap: 8px; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth .upg-rb-head > div { display: block; font-size: 12px; line-height: 1.15; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth .upg-rb-head > div > div { display: inline; font-size: 12px !important; line-height: 1.15; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-page107 > .upg-cols3 > .g-earn .upg-rebirth .upg-rb-head .upg-name { font-size: 13px !important; margin-right: 5px; }
+/* « Meilleur achat » : la pastille verte ▲ est DANS le bouton, à gauche du prix (plus en coin, plus de débordement) */
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-bestbuy .cost-wrap .btn { padding: 0 14px 0 8px !important; }
+#app#app#app#app:not(.m-phone) #panel .d-upg .upg-bestbuy .cost-wrap .btn:not(:disabled)::after {
+  position: static; order: -1; flex: 0 0 auto; top: auto; left: auto; width: 20px; height: 20px; box-sizing: border-box; margin-right: 2px; }

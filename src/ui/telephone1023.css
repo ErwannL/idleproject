@@ -1,0 +1,5 @@
+/* v10.23 (A4) : téléphone seulement — toute règle est sous #app.m-phone (tests/pc-guard.test.js).
+   Le libellé « Invocation » de la barre du bas était coupé (« nvocation ») : police et espacement réduits pour ce bouton seulement. */
+#app#app.m-phone > #tabs > button[data-menu="summon"] > span {
+  font-size: 10px !important; letter-spacing: -.3px; max-width: calc(100% + 4px); margin: 0 -2px; text-overflow: clip;
+}

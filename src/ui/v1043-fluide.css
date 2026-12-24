@@ -1,0 +1,9 @@
+/* v10.43 : menus fluides. Sous une page plein écran (#app.page-ui), le combat n'est visible que dans la vignette (PC) ou la
+   bande (téléphone), qui recopient la toile de la scène. La simulation ne change pas (main.js) : seul l'affichage est allégé. */
+
+/* PC : la grande scène sous le voile n'est plus composée à l'écran (le voile la cachait à 84-93 %). La toile reste dessinée
+   pour la vignette. Mesuré en 1920 × 1080 (Chrome sans GPU) : Inventaire 31 → 57 images/s. */
+#app#app.page-ui:not(.page-narrow) #main-col { visibility: hidden !important; }
+
+/* Essayé puis retiré : mettre en pause les animations du HUD caché (sélecteur « #stage-area * ») ne gagnait aucune image par
+   seconde et ralentissait l'ouverture d'un menu de 100 ms sur un téléphone lent (recalcul de tous les styles du HUD). */

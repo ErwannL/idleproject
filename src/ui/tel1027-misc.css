@@ -1,0 +1,16 @@
+/* v10.27.0 : tel1027-misc (téléphone seulement : tout sous #app.m-phone). Voir prompts/PROMPT-v10.27.0.md, parties F et H. */
+
+/* H. Classement et Guilde : « Créer mon compte » reste en bas, mais sur un fond plein (dégradé au-dessus) : le texte des
+   récompenses ne passe plus visiblement dessous, et la dernière carte garde de l'espace pour être lue en entier. */
+#app.m-phone #panel .mp-frame:has(> .rp-card) > .gold-dock {
+  background: var(--m-bg1, #121a33); border-top: 1px solid var(--m-card-line, #2c3a66); box-shadow: 0 -10px 12px -4px rgba(8, 12, 28, .9);
+  padding-top: 10px !important; margin-top: 4px; z-index: 3; }
+#app.m-phone #panel .mp-frame:has(> .rp-card) > .ag-card { margin-bottom: 14px; }
+
+/* F. Fiche d'un compagnon : niveau d'équipe expliqué et ce qui reste à faire. */
+#app.m-phone .mt-unit-lv { cursor: help; }
+#app.m-phone .mt-max.mt-prog { display: grid; gap: 2px; text-align: center; font-size: 13px; line-height: 1.25; }
+#app.m-phone .mt-max.mt-prog b { color: var(--m-ok, #5be37d); }
+#app.m-phone .mt-max.mt-prog small { color: var(--m-soft, #9fb0d8); font-size: 12px; font-weight: 600; }
+#app.m-phone .mt-tlv { margin: 4px 0 8px; padding: 6px 10px; border-radius: 10px; background: rgba(120, 200, 120, .1); border: 1px solid rgba(140, 230, 150, .35);
+  color: #cfeecf; font-size: 12px; font-weight: 700; line-height: 1.3; text-align: center; }

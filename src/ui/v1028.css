@@ -1,0 +1,137 @@
+/* v10.28.0 : finitions (carte « héros gratuit au max », sous-onglets de Plus sur téléphone…). PC et téléphone séparés. */
+
+#app:not(.m-phone) .ev1023.ev-page .ev-summon .ev-gold { white-space: nowrap; }
+#app:not(.m-phone) .ev1023.ev-page .ev-summon .ev-gold span { white-space: nowrap; }
+#app:not(.m-phone) .ev1023.ev-page .ev-summon .ev-rw-btn { padding-inline: 10px; min-width: max-content; }
+#app:not(.m-phone) .ev1023.ev-page .ev-summon .ev-gold { padding-inline: 12px; }
+
+/* E : podiums d'exemple du Classement et de la Guilde : portrait HD cadré sur le buste (PC et téléphone) */
+#app .rp-sil.rp-drawn { border-style: solid; border-color: rgba(255, 215, 106, .45); overflow: hidden; background: radial-gradient(circle at 50% 30%, #2c3560, #0d1226); }
+#app .rp-sil.rp-drawn .rp-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; image-rendering: pixelated; }
+
+/* E : téléphone, Bastion : « Ton Bastion se met au travail » ne couvre plus le haut de la liste. Le message passe en bas,
+   au-dessus de la barre d'onglets, en version compacte (lignes en pastilles) ; il s'efface toujours seul au bout de 6 s. */
+#app#app#app.m-phone .bs-kick.bs-toast { top: auto !important; bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; left: 8px !important; right: 8px !important;
+  max-width: none !important; width: auto !important; padding: 8px 10px !important; display: flex !important; flex-wrap: wrap; gap: 4px 6px !important; align-items: center; }
+#app#app#app.m-phone .bs-kick.bs-toast > b { flex: 1 0 100%; font-size: 14px !important; }
+#app#app#app.m-phone .bs-kick.bs-toast > span { display: inline-flex !important; gap: 4px; font-size: 12px !important; padding: 2px 6px; border-radius: 8px; background: rgba(255,255,255,.07); }
+#app#app#app.m-phone .bs-kick.bs-toast > span img { width: 16px !important; height: 16px !important; }
+
+/* E : téléphone, sous-onglets de Plus (et des autres menus à plus de 5 onglets) : flèches ‹ › tant qu'il reste des onglets
+   cachés, et fondu du seul côté qui en cache. PC : rien ne change (les flèches n'existent que sur téléphone). */
+#app .sub-arrow { display: none; }
+#app.m-phone #panel > .sub-arrow:not([hidden]) { display: grid; place-items: center; position: absolute; z-index: 4; width: 26px; height: 40px; transform: translateY(-50%); padding: 0; border: 1px solid rgba(255, 215, 106, .55); border-radius: 8px;
+  background: rgba(13, 20, 39, .92); color: #ffd76a; font-size: 22px; font-weight: 900; line-height: 1; box-shadow: 0 0 10px rgba(0, 0, 0, .6); pointer-events: none; font-style: normal; }
+#app#app#app.m-phone #panel #panel-subtabs.m-many { animation: none; -webkit-mask-image: none; mask-image: none; }
+#app#app#app.m-phone #panel #panel-subtabs.m-many.sub-more-r:not(.sub-more-l) { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+#app#app#app.m-phone #panel #panel-subtabs.m-many.sub-more-l:not(.sub-more-r) { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px); mask-image: linear-gradient(90deg, transparent, #000 40px); }
+#app#app#app.m-phone #panel #panel-subtabs.m-many.sub-more-l.sub-more-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+
+/* B2 : Expédition en course continue (src/ui/exp-run.js). Même cadre que le combat de la 10.27 (fb-*), plus la barre des
+   30 étapes en 3 segments, les bannières « Étape N » / « Monde 2 · … », le fondu entre deux mondes et le récapitulatif. */
+#app .xr-barwrap { flex: 0 0 auto; padding: 6px 12px; background: #0f1730; border-bottom: 1px solid #2c3a66; }
+#app .xr-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#app .xr-seg { display: flex; align-items: center; gap: 6px; min-width: 0; opacity: .7; }
+#app .xr-seg.on { opacity: 1; }
+#app .xr-seg > small { flex: 0 0 auto; font-weight: 800; font-size: 12px; color: #c9d4f2; min-width: 30px; }
+#app .xr-seg.on > small { color: #ffd76a; }
+#app .xr-ticks { flex: 1 1 auto; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; min-width: 0; }
+#app .xr-tick { display: block; height: 8px; border-radius: 3px; background: rgba(255,255,255,.12); }
+#app .xr-tick.boss { height: 12px; margin-top: -2px; }
+#app .xr-tick.done { background: #4fa3ff; }
+#app .xr-tick.max { background: #ffd76a; }
+#app .xr-tick.cur { background: #fff; box-shadow: 0 0 6px #fff; }
+#app .xr-banner { position: absolute; left: 50%; top: 14%; z-index: 6; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 200px; max-width: 92%; padding: 10px 22px;
+  border: 2px solid #c9a14a; border-radius: 14px; background: rgba(9, 13, 30, .9); text-align: center; pointer-events: none; opacity: 0; }
+#app .xr-banner.hidden { display: none; }
+#app .xr-banner.show { animation: xr-pop .35s ease-out forwards; }
+#app .xr-banner small { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #c9d4f2; }
+#app .xr-banner b { font-size: 26px; color: #ffd76a; text-shadow: 0 2px 0 #000; }
+#app .xr-banner.world b { font-size: 24px; color: #bfe8ff; }
+#app .xr-banner.boss { border-color: #ff8a5a; }
+#app .xr-b-stars { font-size: 22px; color: #ffd76a; letter-spacing: 2px; } #app .xr-b-stars i { font-style: normal; color: rgba(255,255,255,.25); }
+#app .xr-b-gift { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; } #app .xr-b-gift img { width: 20px; height: 20px; }
+@keyframes xr-pop { from { opacity: 0; transform: translate(-50%, 10px) scale(.92); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+#app .xr-fade { position: absolute; inset: 0; z-index: 5; background: #050814; opacity: 0; pointer-events: none; }
+#app .xr-overlay.xr-fading .xr-fade { animation: xr-fade 2.2s ease-in-out forwards; }
+@keyframes xr-fade { 0% { opacity: 0; } 25% { opacity: 1; } 55% { opacity: 1; } 100% { opacity: 0; } }
+#app .xr-overlay.xr-fast .fb-hp { opacity: .35; }
+#app .xr-recap .xr-rcs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+#app .xr-rc { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; border-radius: 10px; background: rgba(255,255,255,.06); }
+#app .xr-rc small { font-size: 12px; color: #c9d4f2; } #app .xr-rc b { font-size: 20px; } #app .xr-rc img { width: 22px; height: 22px; }
+#app .xr-log { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; max-height: 96px; overflow: auto; justify-content: center; }
+#app .xr-log li { display: inline-flex; gap: 4px; padding: 2px 8px; border-radius: 8px; background: rgba(255,255,255,.06); font-size: 12px; }
+#app .xr-log li.win span { color: #ffd76a; } #app .xr-log li.lose span { color: #ff8a8a; }
+#app .fh-run span { white-space: nowrap; }
+#app .fh-stage.fh-world { image-rendering: pixelated; }
+@media (prefers-reduced-motion: reduce) { #app .xr-banner.show { animation: none; opacity: 1; } #app .xr-overlay.xr-fading .xr-fade { animation: none; } }
+#app.m-phone .xr-barwrap { padding: 5px 8px; }
+#app.m-phone .xr-bar { gap: 5px; }
+#app.m-phone .xr-seg { gap: 3px; }
+#app.m-phone .xr-seg > small { font-size: 11px; min-width: 26px; }
+#app.m-phone .xr-banner b { font-size: 20px; }
+#app.m-phone .xr-banner { padding: 8px 14px; min-width: 160px; top: 8%; }
+#app.m-phone .xr-recap .xr-rc b { font-size: 17px; }
+
+/* v10.32.0 C : page du grand événement. Les blocs « Obtenir Bram (gratuit) » et « Bram au max » n'existent plus ici (ils restent dans
+   Missions et dans la fiche de Bram) ; l'étiquette « Héros gratuit : Bram » de la bannière ouvre sa fiche. Les 6 vignettes
+   prennent la place libérée. Téléphone et PC séparés. */
+#app .ev1023 .ev-free-tag { font: 700 12px/1.25 inherit; cursor: pointer; box-sizing: border-box; }
+#app .ev1023 .ev-free-tag:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* Téléphone : 6 vignettes en 2 colonnes, au moins 140 px de haut, illustration pleine vignette, titre posé dessus */
+#app.m-phone .ev1023 .ev-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#app.m-phone .ev1023 .ev-tile.drawn { aspect-ratio: auto; height: 152px; min-height: 140px; }
+/* v10.32.0 C essai 4 : dessin 2:1 ENTIER (calque net « contain »), prolongé par son propre flou ; le titre est posé sur le bas du dessin (pastille) */
+#app .ev1023 .ev-tile.drawn .ev-tile-art { background-size: 0 0; overflow: hidden; background-color: #0b1226; }
+#app .ev1023 .ev-tile.drawn .ev-tile-art::before, #app .ev1023 .ev-tile.drawn .ev-tile-art::after { content: ""; position: absolute; background-image: inherit; background-repeat: no-repeat; image-rendering: pixelated; }
+#app .ev1023 .ev-tile.drawn .ev-tile-art::before { inset: -14px; background-size: cover; background-position: center; filter: blur(8px) brightness(.8); image-rendering: auto; }
+#app .ev1023 .ev-tile.drawn .ev-tile-art::after { inset: 0; background-size: contain; background-position: 50% 0; }
+#app.m-phone .ev1023 .ev-tile.drawn .ev-tile-art::after { inset: 30px 0 0 0; background-position: 50% 0; }
+#app .ev1023 .ev-tile.drawn .ev-tile-txt { width: auto; max-width: calc(100% - 10px); padding: 3px 10px 4px; margin-bottom: 6px; border-radius: 10px; background: rgba(8,12,28,.8); border: 1px solid rgba(201,161,74,.55); }
+#app .ev1023 .ev-tile.drawn b { text-shadow: 0 1px 2px #000; }
+#app.m-phone .ev1023 .ev-tile.drawn b { font-size: 17px; }
+#app.m-phone .ev1023 .ev-tile.drawn small { font-size: 12px; text-shadow: 0 1px 2px #000; }
+/* Téléphone : bloc Hivria + Invoquer plus petit */
+#app.m-phone .ev1023 .ev-foot { gap: 8px; }
+#app.m-phone .ev1023 .ev-summon { padding: 8px 10px; gap: 4px 8px; }
+#app.m-phone .ev1023 .ev-summon .ev-rw-btn, #app.m-phone .ev1023 .ev-summon .ev-gold { min-height: 44px; }
+#app.m-phone .ev1023 .ev-summon .ev-gold { flex: 1 1 0; }
+/* PC : le pied de page est une seule bande (Hivria à gauche, boutons à droite), les vignettes se partagent tout le reste */
+#app:not(.m-phone) .ev1023.ev-page .ev-foot { grid-template-columns: 1fr; }
+#app:not(.m-phone) .ev1023.ev-page .ev-summon { flex-wrap: nowrap; padding: 8px 14px; gap: 4px 14px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-summon .ev-h2, #app:not(.m-phone) .ev1023.ev-page .ev-summon > small { flex: 0 1 auto; }
+#app:not(.m-phone) .ev1023.ev-page .ev-summon > small { margin-right: auto; }
+#app:not(.m-phone) .ev1023.ev-page .ev-summon .ev-rw-btn, #app:not(.m-phone) .ev1023.ev-page .ev-summon .ev-gold { flex: 0 0 auto; width: auto; min-height: 44px; min-width: 170px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-tile.drawn { min-height: 72px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-summon .ev-gold { height: 52px; min-height: 0; padding-block: 0; }
+#app:not(.m-phone) .ev1023.ev-page .ev-summon .ev-rw-btn { height: 52px; min-height: 0; padding-block: 0; }
+#app.m-phone .ev1023 .ev-summon .ev-rw-btn, #app.m-phone .ev1023 .ev-summon .ev-gold { width: auto; height: 46px; min-height: 0; padding-block: 0; }
+#app.m-phone .ev1023 .ev-summon .ev-rw-btn { flex: 0 0 auto; padding-inline: 12px; }
+
+/* v10.32.0 C essai 4 : les blocs « Obtenir Bram (gratuit) » et « Bram au max » vivent dans Missions > Histoire */
+#app .fh-card.ev-max { display: flex; flex-direction: column; gap: 6px; }
+#app .fh-card.ev-free { display: flex; flex-direction: column; gap: 6px; }
+#app .fh-card.ev-free .fh-h.green, #app .fh-card.ev-max .fh-h.green { color: #8ff0a4; }
+#app .fh-card .ev-mx { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+#app .fh-card .ev-mx-r { display: grid; grid-template-columns: 22px auto 1fr auto; align-items: center; gap: 6px; min-width: 0; }
+#app .fh-card .ev-mx-r img { width: 22px; height: 22px; }
+#app .fh-card .ev-mx-r small, #app .fh-card.ev-max > small, #app .fh-card.ev-free > small { font-size: 12px; color: #dfe6f7; }
+#app .fh-card .ev-mx-r b { font-size: 13px; white-space: nowrap; }
+#app .fh-card .ev-mx-r.ok b { color: #8ff0a4; }
+#app .fh-card .ev-mx-r.cp { grid-template-columns: 22px auto 1fr; }
+#app .fh-card .ev-mx-r.cp b { justify-self: end; }
+#app .fh-card .ev-mx-bar { display: block; height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; min-width: 30px; }
+#app .fh-card .ev-mx-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #4fc3ff, #8ff0a4); }
+#app .fh-card .ev-mx-go { align-self: flex-start; min-height: 40px; padding: 6px 14px; }
+#app.m-phone .fh-card .ev-mx { grid-template-columns: 1fr; }
+#app.m-phone .fh-card .ev-mx-go { align-self: stretch; }
+#app .fh-card .ev-fb { position: relative; height: 6px; margin: 30px 34px 36px; border-radius: 3px; background: #2a365e; }
+#app .fh-card .ev-fb-fill { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: #4cc46a; }
+#app .fh-card .ev-fb-step { position: absolute; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; white-space: nowrap; }
+#app .fh-card .ev-fb-step i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #9aa6c8; background: #141c38; }
+#app .fh-card .ev-fb-step.on i { background: #4cc46a; border-color: #8ff0a4; }
+#app .fh-card .ev-fb-step small { font-size: 12px; color: #dfe6f7; position: absolute; }
+#app .fh-card .ev-fb-step small:first-child { bottom: 20px; }
+#app .fh-card .ev-fb-step small:last-child { top: 20px; }
+#app .fh-card .ev-fb { align-self: stretch; width: auto; min-width: 200px; }
+#app .fh-card.ev-free, #app .fh-card.ev-max { align-items: stretch; }

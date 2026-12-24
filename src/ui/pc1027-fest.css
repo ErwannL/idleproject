@@ -1,0 +1,158 @@
+/* v10.27.0 : pc1027-fest — PC seulement (voir prompts/PROMPT-v10.27.0.md, parties B et D).
+   B1 combat de l'Expédition et des Défis à l'écran (ui/fest-battle.js), B2 Carte en retrait et marche du héros,
+   B3 Combat rapide, B4 les 3 régions en entier (fiche de combat à droite, sous le héros du mois), D page des Défis. */
+
+/* ---- B2 : la Carte se met en retrait pendant le combat ---- */
+#app:not(.m-phone) .fest-hub { transition: transform .35s ease, filter .35s ease; }
+#app:not(.m-phone) .fest-hub.fh-recede { transform: scale(.965); filter: brightness(.38) saturate(.7) blur(1.5px); pointer-events: none; }
+
+/* ---- B1 : scène du combat ---- */
+#app:not(.m-phone) .fb-overlay { position: absolute; inset: 0; z-index: 40; background: radial-gradient(ellipse at 50% 45%, rgba(8,12,26,.35), rgba(5,7,15,.8)); color: #eef2ff; animation: fb-in .3s ease-out both; }
+@keyframes fb-in { from { opacity: 0; transform: scale(1.03); } }
+#app:not(.m-phone) .fb-frame { position: absolute; inset: 28px 32px; margin: auto; max-width: 1500px; max-height: 880px; display: flex; flex-direction: column; border: 2px solid #c9a14a; border-radius: 16px; overflow: hidden; background: #0b1124; box-shadow: 0 18px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(255,220,140,.15) inset; }
+#app:not(.m-phone) .fb-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1fr); align-items: center; gap: 20px; padding: 12px 20px; background: linear-gradient(180deg, #18223f, #111a33); border-bottom: 1.5px solid #2c3a66; }
+#app:not(.m-phone) .fb-where { display: flex; flex-direction: column; min-width: 0; }
+#app:not(.m-phone) .fb-where b { font-size: 22px; color: #f3d27a; }
+#app:not(.m-phone) .fb-where small { font-size: 14px; color: #b9c6e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app:not(.m-phone) .fb-foe { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+#app:not(.m-phone) .fb-foe-name { display: flex; align-items: baseline; justify-content: center; gap: 10px; }
+#app:not(.m-phone) .fb-foe-name small { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #ff9d8a; font-weight: 800; }
+#app:not(.m-phone) .fb-foe-name b { font-size: 20px; }
+#app:not(.m-phone) .fb-hp { position: relative; height: 24px; border-radius: 12px; border: 2px solid #5a2a32; background: #1c0d12; overflow: hidden; }
+#app:not(.m-phone) .fb-hp > i { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: 10px; }
+#app:not(.m-phone) .fb-hp-lag { background: #ffd0a0; opacity: .75; }
+#app:not(.m-phone) .fb-hp-fill { background: linear-gradient(180deg, #ff7a6a, #d8283a 60%, #a81a2c); }
+#app:not(.m-phone) .fb-hp-txt { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
+#app:not(.m-phone) .fb-time { justify-self: end; display: flex; align-items: baseline; gap: 4px; padding: 6px 16px; border: 1.5px solid #3b4a7a; border-radius: 12px; background: #0a0f22; font-size: 18px; }
+#app:not(.m-phone) .fb-time b { font-size: 30px; min-width: 2ch; text-align: right; }
+#app:not(.m-phone) .fb-time small { font-size: 14px; color: #9fb0d8; }
+#app:not(.m-phone) .fb-time.low { border-color: #ff6b6b; color: #ffb0b0; }
+#app:not(.m-phone) .fb-stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; background: #0b1124; }
+#app:not(.m-phone) .fb-canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+#app:not(.m-phone) .fb-foot { display: flex; align-items: center; gap: 18px; padding: 10px 20px; background: #111a33; border-top: 1.5px solid #2c3a66; }
+#app:not(.m-phone) .fb-track { position: relative; flex: 0 0 340px; height: 12px; border-radius: 6px; background: #0a0f22; border: 1px solid #3b4a7a; }
+#app:not(.m-phone) .fb-track-fill { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: linear-gradient(90deg, #6fb8ff, #c9a14a); }
+#app:not(.m-phone) .fb-cut { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #f3d27a; }
+#app:not(.m-phone) .fb-cut b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: 12px; color: #f3d27a; white-space: nowrap; line-height: 1; }
+#app:not(.m-phone) .fb-rule { flex: 1 1 auto; min-width: 0; font-size: 14px; color: #c9d3ee; }
+#app#app:not(.m-phone) .fb-skip { flex: 0 0 auto; width: auto; padding: 0 18px; }
+#app:not(.m-phone) .fb-skip small { font-size: 12px; color: #9fb0d8; }
+#app:not(.m-phone) .fb-end { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(5,8,18,.5); animation: fb-in .3s ease-out both; }
+#app:not(.m-phone) .fb-end.hidden, #app:not(.m-phone) .fb-skip.hidden { display: none; }
+#app:not(.m-phone) .fb-end-card { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 420px; max-width: 560px; padding: 22px 30px 24px; border: 2px solid #c9a14a; border-radius: 16px; background: linear-gradient(180deg, #1d2a4d, #111a33); text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.6); }
+#app:not(.m-phone) .fb-end-card.lose { border-color: #ff6b6b; }
+#app:not(.m-phone) .fb-end-title { font-size: 36px; color: #f3d27a; text-shadow: 0 2px 0 #4a3510; }
+#app:not(.m-phone) .fb-end-card.lose .fb-end-title { color: #ff9d8a; text-shadow: 0 2px 0 #3a1010; }
+#app:not(.m-phone) .fb-end-msg { margin: 0; font-size: 16px; color: #dfe6fb; }
+#app:not(.m-phone) .fb-end-sub { font-size: 14px; color: #b9c6e8; }
+#app:not(.m-phone) .fb-stars { display: flex; gap: 8px; }
+#app:not(.m-phone) .fb-star { font-style: normal; font-size: 30px; color: #3b4566; text-shadow: 0 2px 0 #0a0f22; }
+#app:not(.m-phone) .fb-stars.big .fb-star { font-size: 52px; }
+#app:not(.m-phone) .fb-star.on { color: #ffd23f; text-shadow: 0 0 14px rgba(255,210,63,.7), 0 2px 0 #7a5a10; animation: fb-star .45s cubic-bezier(.3,1.6,.5,1) both; animation-delay: calc(.15s + var(--i) * .22s); }
+@keyframes fb-star { from { transform: scale(0) rotate(-40deg); opacity: 0; } }
+#app:not(.m-phone) .fb-gifts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; }
+#app:not(.m-phone) .fb-gift { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 10px; background: rgba(11,17,36,.7); border: 1px solid #2c3a66; font-size: 16px; }
+#app:not(.m-phone) .fb-gift img { width: 24px; height: 24px; }
+#app:not(.m-phone) .fb-gift small { font-size: 14px; color: #c9d3ee; }
+#app:not(.m-phone) .fb-end-btns { display: flex; gap: 12px; margin-top: 6px; }
+#app#app:not(.m-phone) .fb-end-btns .m-btn, #app#app:not(.m-phone) .fb-end-btns .m-btn-gold { width: auto; min-width: 180px; padding: 0 22px; }
+
+/* ---- B4 : les 3 régions en entier ; la fiche de combat passe à droite, sous le héros du mois ---- */
+#app:not(.m-phone) .fest-hub .fh-tab-adventure .fh-main, #app:not(.m-phone) .fest-hub.fh-tab-adventure .fh-main { scrollbar-gutter: stable; }
+/* hauteur prise dans la zone de la fête (l'écran peut être mis à l'échelle : pas de vh) */
+#app#app:not(.m-phone) .fest-hub.fh-tab-adventure .fh-adv { height: 100%; min-height: 560px; grid-template-rows: minmax(560px, 100%); align-items: stretch; }
+#app#app:not(.m-phone) .fest-hub.fh-tab-adventure .fh-mapcol { display: flex; flex-direction: column; min-height: 0; }
+#app#app:not(.m-phone) .fest-hub .fh-map { gap: 6px; flex: 1 1 auto; min-height: 0; }
+#app#app:not(.m-phone) .fest-hub .fh-map .fh-region { flex: 1 1 0; min-height: 0; }
+#app#app:not(.m-phone) .fest-hub .fh-stage { flex: 1 1 auto; height: auto; min-height: 120px; max-height: 300px; }
+#app#app:not(.m-phone) .fest-hub.fh-tab-adventure .fh-herocol { align-self: start; }
+#app#app:not(.m-phone) .fest-hub .fh-herocol { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+#app#app:not(.m-phone) .fest-hub .fh-hero-card { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 16px; row-gap: 4px; align-items: center; justify-items: start; text-align: left; padding: 12px 16px; }
+#app#app:not(.m-phone) .fest-hub .fh-hero-card .fest-unit-art.big { grid-row: 1 / 4; max-height: 150px; justify-self: center; }
+#app#app:not(.m-phone) .fest-hub .fh-herocol .fh-fight { position: relative; bottom: auto; margin: 0; flex-direction: column; align-items: stretch; gap: 10px; padding: 14px 16px; box-shadow: none; border: 1.5px solid var(--fh-accent, #c9a14a); }
+#app:not(.m-phone) .fest-hub .fh-fight-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+#app:not(.m-phone) .fest-hub .fh-foe-pic { flex: 0 0 auto; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 12px; border: 1.5px solid #3b4a7a; background: radial-gradient(circle at 50% 70%, #2a3c6a, #0a0f22); }
+#app:not(.m-phone) .fest-hub .fh-foe-img { max-width: 48px; max-height: 48px; transform: scaleX(-1); }
+#app:not(.m-phone) .fest-hub .fh-fight-name { display: flex; flex-direction: column; gap: 1px; flex: 1 1 auto; min-width: 0; }
+#app:not(.m-phone) .fest-hub .fh-fight-name b { font-size: 18px; }
+#app#app:not(.m-phone) .fest-hub .fh-fight-name small { font-size: 13px; color: #b9c6e8; }
+#app:not(.m-phone) .fest-hub .fh-sel-stars { display: flex; gap: 2px; font-size: 16px; line-height: 1; }
+#app:not(.m-phone) .fest-hub .fh-sel-stars i { font-style: normal; color: #3b4566; }
+#app:not(.m-phone) .fest-hub .fh-sel-stars i.on { color: #ffd23f; }
+#app:not(.m-phone) .fest-hub .fh-sel-back { flex: 0 0 auto; padding: 4px 10px; border: 1px solid #3b4a7a; border-radius: 8px; background: #0a0f22; color: #f3d27a; font: 700 13px/1.3 inherit; cursor: pointer; }
+#app:not(.m-phone) .fest-hub .fh-fight-btns { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+#app#app:not(.m-phone) .fest-hub .fh-fight-btns .m-btn, #app#app:not(.m-phone) .fest-hub .fh-fight-btns .m-btn-gold { flex: 0 0 auto; width: auto; padding: 0 20px; }
+#app#app:not(.m-phone) .fest-hub .fh-herocol .fh-gauge { max-width: none; }
+#app#app:not(.m-phone) .fest-hub .fh-herocol .ex-bar { margin: 0; padding: 6px 12px; border: 1.5px solid #2c3a66; border-radius: 12px; background: rgba(24,34,63,.9); }
+#app#app:not(.m-phone) .fest-hub .fh-herocol .ex-track { margin-top: 16px; margin-bottom: 14px; }
+#app#app:not(.m-phone) .fest-hub .fh-herocol .ex-side { flex: 1 1 100%; flex-wrap: nowrap; gap: 8px; }
+#app#app:not(.m-phone) .fest-hub .fh-herocol .ex-side-btn { flex: 1 1 0; width: auto; min-width: 0; min-height: 38px; padding: 0 8px; justify-content: center; font-size: 14px; }
+/* nœuds franchis : on peut les choisir (rejouer, Combat rapide) */
+#app:not(.m-phone) .fest-hub .fh-node[data-action] { cursor: pointer; }
+#app:not(.m-phone) .fest-hub .fh-node[data-action]:hover, #app:not(.m-phone) .fest-hub .fh-node[data-action]:focus-visible { outline: 2px solid #f3d27a; outline-offset: 2px; }
+#app:not(.m-phone) .fest-hub .fh-node.sel { outline: 3px solid #f3d27a; outline-offset: 2px; }
+/* B2 : marche du héros, puis le nœud se coche */
+#app:not(.m-phone) .fest-hub .fh-walker { position: absolute; z-index: 2; width: 0; height: 0; left: var(--x1); top: var(--y1); animation: fh-walk 1.3s linear both; }
+#app:not(.m-phone) .fest-hub .fh-walker .fh-hero { bottom: 18px; animation: fh-step .26s ease-in-out infinite; }
+#app:not(.m-phone) .fest-hub .fh-walker .fh-sprite { width: 56px; height: 56px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.6)); }
+@keyframes fh-walk { from { left: var(--x0); top: var(--y0); } to { left: var(--x1); top: var(--y1); } }
+@keyframes fh-step { 50% { transform: translate(-50%, -5px); } }
+#app:not(.m-phone) .fest-hub .fh-node.just::after { animation: fh-check .5s cubic-bezier(.3,1.7,.5,1) both; }
+#app:not(.m-phone) .fest-hub .fh-node.just { animation: fh-glow .7s ease-out both; }
+@keyframes fh-check { from { transform: scale(0); } }
+@keyframes fh-glow { 0% { box-shadow: 0 0 0 0 rgba(91,227,125,.9); } 100% { box-shadow: 0 0 0 14px rgba(91,227,125,0); } }
+
+/* ---- D : page des Défis ---- */
+#app:not(.m-phone) .fest-hub .fd-page { display: flex; flex-direction: column; gap: 12px; }
+#app:not(.m-phone) .fest-hub .fd-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+#app#app:not(.m-phone) .fest-hub .fd-back { flex: 0 0 auto; width: auto; padding: 0 16px; }
+#app:not(.m-phone) .fest-hub .fd-head .fh-h { margin: 0; font-size: 20px; }
+#app:not(.m-phone) .fest-hub .fd-next { font-size: 14px; color: #b9c6e8; }
+#app:not(.m-phone) .fest-hub .fd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 14px; }
+#app:not(.m-phone) .fest-hub .fd-card { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 0; border: 1.5px solid #3b4a7a; border-radius: 14px; overflow: hidden; background: rgba(24,34,63,.95); }
+#app:not(.m-phone) .fest-hub .fd-card.done { border-color: #5be37d; }
+#app:not(.m-phone) .fest-hub .fd-card.off { filter: grayscale(.85) brightness(.7); }
+#app:not(.m-phone) .fest-hub .fd-pic { position: relative; display: grid; place-items: center; min-height: 150px; background: #0a0f22 center / cover no-repeat; image-rendering: pixelated; border-right: 1.5px solid #2c3a66; }
+#app:not(.m-phone) .fest-hub .fd-foe { width: 96px; height: 96px; object-fit: contain; transform: scaleX(-1); filter: drop-shadow(0 4px 4px rgba(0,0,0,.7)); }
+#app:not(.m-phone) .fest-hub .fd-lock { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: rgba(5,8,18,.8); border: 2px solid #8a93a8; }
+#app:not(.m-phone) .fest-hub .fd-lock img { width: 34px; height: 34px; }
+#app:not(.m-phone) .fest-hub .fd-body { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px 14px; min-width: 0; }
+#app:not(.m-phone) .fest-hub .fd-name { font-size: 22px; line-height: 1.15; color: #fff; }
+#app:not(.m-phone) .fest-hub .fd-rule { font-size: 16px; font-weight: 700; color: #f3d27a; }
+#app:not(.m-phone) .fest-hub .fd-sub { font-size: 13px; color: #b9c6e8; }
+#app:not(.m-phone) .fest-hub .fd-mods { display: flex; flex-wrap: wrap; gap: 6px; }
+#app:not(.m-phone) .fest-hub .fd-mod { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px 0 6px; border: 1.5px solid #7a3a3a; border-radius: 999px; background: #2a1520; color: #ffd0c8; font: 700 13px/1 inherit; cursor: help; }
+#app:not(.m-phone) .fest-hub .fd-mod.good { border-color: #3a7a50; background: #142a1e; color: #b8f0c8; }
+#app:not(.m-phone) .fest-hub .fd-mod img { width: 20px; height: 20px; }
+#app:not(.m-phone) .fest-hub .fd-mod.no img { filter: grayscale(1); }
+#app:not(.m-phone) .fest-hub .fd-mod.no::before { content: ''; position: absolute; left: 8px; top: 50%; width: 18px; height: 2px; background: #ff5a5a; transform: rotate(-40deg); }
+#app:not(.m-phone) .fest-hub .fd-tip { position: absolute; z-index: 5; left: 0; bottom: calc(100% + 8px); display: none; width: max-content; max-width: 260px; padding: 8px 10px; border: 1px solid #c9a14a; border-radius: 10px; background: #0a0f22; color: #eef2ff; font-size: 13px; font-weight: 400; line-height: 1.35; text-align: left; white-space: normal; box-shadow: 0 6px 18px rgba(0,0,0,.6); pointer-events: none; }
+#app:not(.m-phone) .fest-hub .fd-tip b { display: block; color: #f3d27a; font-size: 13px; }
+#app:not(.m-phone) .fest-hub .fd-mod:hover .fd-tip, #app:not(.m-phone) .fest-hub .fd-mod:focus-visible .fd-tip, #app:not(.m-phone) .fest-hub .fd-mod:focus .fd-tip { display: block; }
+#app:not(.m-phone) .fest-hub .fd-gline { font-size: 14px; color: #dfe6fb; }
+#app:not(.m-phone) .fest-hub .fd-gline b { color: #fff; }
+#app#app:not(.m-phone) .fest-hub .fd-gauge { max-width: none; margin-top: 2px; }
+#app:not(.m-phone) .fest-hub .fd-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+#app:not(.m-phone) .fest-hub .fd-gift { display: flex; flex-direction: column; gap: 2px; }
+#app:not(.m-phone) .fest-hub .fd-gift > small { font-size: 12px; color: #9fb0d8; text-transform: uppercase; letter-spacing: .06em; }
+#app:not(.m-phone) .fest-hub .fd-gift-row { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+#app:not(.m-phone) .fest-hub .fd-gift-row img { width: 22px; height: 22px; }
+#app:not(.m-phone) .fest-hub .fd-act { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+#app#app:not(.m-phone) .fest-hub .fd-act .m-btn, #app#app:not(.m-phone) .fest-hub .fd-act .m-btn-gold { width: auto; padding: 0 18px; flex: 0 0 auto; }
+#app:not(.m-phone) .fest-hub .fd-bad { font-size: 13px; font-weight: 700; color: #ff8a8a; }
+#app:not(.m-phone) .fest-hub .fd-done { font-size: 14px; font-weight: 800; color: #7be08a; }
+#app:not(.m-phone) .fest-hub .fd-soon { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; border: 1.5px solid #5a6380; background: #141a2c; color: #d0d6e6; font-size: 15px; font-weight: 800; }
+#app:not(.m-phone) .fest-hub .fd-soon img { width: 20px; height: 20px; }
+
+
+/* ---- B5 : tuile « Expédition » de la page de l'événement : les 3 régions et le chemin ---- */
+#app:not(.m-phone) .ev1023 .ev-exp-prev { display: flex; flex-direction: column; bottom: 46px; background: #0b1124; }
+#app:not(.m-phone) .ev1023 .ev-exp-prev > i { flex: 1 1 0; background-size: cover; background-position: center; image-rendering: pixelated; border-bottom: 1px solid rgba(201,161,74,.55); }
+#app:not(.m-phone) .ev1023 .ev-exp-prev svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#app:not(.m-phone) .ev1023 .ev-exp-road { fill: none; stroke: #f3d27a; stroke-width: 2.5px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; opacity: .9; }
+#app:not(.m-phone) .ev1023 .ev-exp-done { fill: none; stroke: #5be37d; stroke-width: 3.5px; vector-effect: non-scaling-stroke; }
+#app:not(.m-phone) .ev1023 .ev-exp-me { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #ffd23f; border: 2px solid #3a2f12; box-shadow: 0 0 0 3px rgba(255,210,63,.35), 0 0 10px #ffd23f; }
+/* v10.31.0 (L) : illustration propre à chaque défi (nette, sans flou) ; le cadenas d'un défi fermé devient une petite pastille. */
+#app:not(.m-phone) .fest-hub .fd-pic.fd-art { background-size: cover; background-position: center; place-items: end start; image-rendering: pixelated; }
+#app:not(.m-phone) .fest-hub .fd-pic.fd-art .fd-lock { width: 34px; height: 34px; margin: 6px; }
+#app:not(.m-phone) .fest-hub .fd-pic.fd-art .fd-lock img { width: 18px; height: 18px; }

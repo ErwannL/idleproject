@@ -1,0 +1,5 @@
+/* v10.46 (audit v10.45, lot 3 « Petites finitions ») */
+/* Compagnons (téléphone) : noms en bas des cartes lisibles même sous le fondu de la liste, étoiles vides visibles. */
+#app#app.m-phone .mt-comp .mt-ucard .mt-name { text-shadow: 0 1px 0 #0b0716, 0 0 3px #0b0716, 0 0 6px rgba(11, 7, 22, .9); }
+#app#app.m-phone .mt-comp .mt-ucard .mt-stars { text-shadow: 0 1px 0 #0b0716, 0 0 3px #0b0716; }
+#app#app.m-phone .mt-comp .mt-ucard .mt-stars i { color: rgba(255, 255, 255, .45); }

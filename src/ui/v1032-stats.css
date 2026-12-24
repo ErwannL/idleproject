@@ -1,0 +1,6 @@
+/* v10.32.0 (G) : Statistiques — la dernière rangée n'est jamais cachée par le pied doré : marge en bas de la liste = hauteur du pied. */
+/* PC : le pied doré est épinglé dans le cadre (sticky) ; sa marge haute (hauteur du pied : 18 px de dégradé + bouton + 6 px) laisse la liste entière au-dessus. */
+#app:not(.m-phone) #panel .mp-frame:has(> .mp-stats) > .gold-dock { margin-top: 84px; }
+@media (min-width: 1700px) { #app:not(.m-phone) #panel .mp-frame:has(> .mp-stats) > .gold-dock { margin-top: 105px; } }
+/* Téléphone : le pied est dans #panel-foot (barre à part, 48 px + marges) ; la liste garde une marge de la même hauteur. */
+#app#app#app.m-phone #panel .mp-frame:has(> .mp-stats) { padding-bottom: 66px !important; box-sizing: border-box; }

@@ -1,0 +1,8 @@
+/* v10.34.0 : retours du joueur (téléphone et PC).
+   Améliorations : une ligne « peu utile » n'est plus grisée. Le gris veut dire « on ne peut pas acheter » :
+   seul le bouton dont l'or manque (désactivé) est gris ; l'étiquette « peu utile » reste comme simple info. */
+#app#app#app.m-phone .m-uprow.weak { opacity: 1; filter: none; }
+#app#app#app .upg-card.weak, #app#app#app:not(.m-phone) .d-upg .upg-card.weak { opacity: 1; filter: none; }
+/* v10.34.0 : téléphone › Équipement, sac vide : un bouton épée « aller combattre » dans la ligne du haut du sac (plus sous les statistiques). */
+#app#app#app.m-phone .em-bag-empty-head .eq-go-fight { flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; margin-left: auto; min-height: 44px; padding: 0 8px; gap: 2px; font-size: 18px; font-weight: 900; white-space: nowrap; }
+#app#app#app.m-phone .em-bag-empty-head .eq-go-fight img { width: 28px; height: 28px; }

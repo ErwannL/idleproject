@@ -1,0 +1,201 @@
+/* v10.23 lot E : écran Événements (ui/events-screen.js) et page du grand événement (ui/event-page.js).
+   Téléphone d'abord (#app.m-phone : une colonne qui défile), puis PC (#app:not(.m-phone) : page plein écran sans barre de
+   défilement, comme le Festival). Aucune règle sans l'un des deux préfixes. */
+
+/* ---------- Commun, écrit deux fois (téléphone / PC) ---------- */
+#app.m-phone .ev1023, #app:not(.m-phone) .ev1023 { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; color: #eef2ff; background: radial-gradient(ellipse at 50% 0, #1b2650, #0b1124 70%); overflow: hidden; }
+#app.m-phone .ev1023 .ev-top, #app:not(.m-phone) .ev1023 .ev-top { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 2px solid var(--ev-accent, #c9a14a); background: rgba(13,19,38,.95); }
+#app.m-phone .ev1023 .ev-head, #app:not(.m-phone) .ev1023 .ev-head { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; align-items: flex-start; }
+#app.m-phone .ev1023 .ev-h1, #app:not(.m-phone) .ev1023 .ev-h1 { flex: 1; min-width: 0; font-size: 22px; line-height: 1.15; color: #fff3c8; text-shadow: 0 2px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app.m-phone .ev1023.ev-list .ev-h1, #app:not(.m-phone) .ev1023.ev-list .ev-h1 { text-align: center; }
+#app.m-phone .ev1023 .ev-close, #app:not(.m-phone) .ev1023 .ev-close { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 10px; border: 1.5px solid #ff6e6e; background: #3a1420; color: #fff; font-size: 20px; cursor: pointer; }
+#app.m-phone .ev1023 .ev-wallet, #app:not(.m-phone) .ev1023 .ev-wallet { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1.5px solid var(--ev-accent, #c9a14a); background: rgba(0,0,0,.35); white-space: nowrap; }
+#app.m-phone .ev1023 .ev-wallet img, #app:not(.m-phone) .ev1023 .ev-wallet img { width: 22px; height: 22px; }
+#app.m-phone .ev1023 .ev-tabs, #app:not(.m-phone) .ev1023 .ev-tabs { display: flex; gap: 8px; padding: 10px 12px 0; }
+#app.m-phone .ev1023 .ev-tab, #app:not(.m-phone) .ev1023 .ev-tab { position: relative; flex: 1; min-height: 44px; border-radius: 10px; border: 1.5px solid #3b4a7a; background: #18223f; color: #dfe6ff; font: 700 15px/1.2 inherit; cursor: pointer; }
+#app.m-phone .ev1023 .ev-tab.on, #app:not(.m-phone) .ev1023 .ev-tab.on { border-color: #f0be3c; background: #3a2f12; color: #fff3c8; }
+#app.m-phone .ev1023 .ev-dot, #app:not(.m-phone) .ev1023 .ev-dot { position: absolute; top: -5px; right: -3px; width: 14px; height: 14px; border-radius: 50%; background: #e23b3b; border: 2px solid #fff; }
+#app.m-phone .ev1023 .ev-main, #app:not(.m-phone) .ev1023 .ev-main { flex: 1; min-height: 0; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+#app.m-phone .ev1023 .ev-card, #app:not(.m-phone) .ev1023 .ev-card { position: relative; display: block; width: 100%; padding: 12px; border-radius: 14px; border: 2px solid #3b4a7a; background: #141c38; color: inherit; text-align: left; font: inherit; overflow: hidden; }
+#app.m-phone .ev1023 button.ev-card, #app:not(.m-phone) .ev1023 button.ev-card { cursor: pointer; }
+#app.m-phone .ev1023 button.ev-card:disabled, #app:not(.m-phone) .ev1023 button.ev-card:disabled { cursor: default; }
+#app.m-phone .ev1023 .ev-card-bg, #app:not(.m-phone) .ev1023 .ev-card-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
+#app.m-phone .ev1023 .ev-card-txt, #app:not(.m-phone) .ev1023 .ev-card-txt { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+#app.m-phone .ev1023 .ev-card-txt small, #app:not(.m-phone) .ev1023 .ev-card-txt small, #app.m-phone .ev1023 .ev-card > small, #app:not(.m-phone) .ev1023 .ev-card > small { color: #b9c4e0; font-size: 13px; }
+#app.m-phone .ev1023 .ev-chip, #app:not(.m-phone) .ev1023 .ev-chip { display: inline-block; padding: 3px 10px; border-radius: 8px; font: 700 13px/1.3 inherit; font-style: normal; color: #fff; background: #7a2a2a; border: 1px solid #c24b4b; }
+#app.m-phone .ev1023 .ev-chip.violet, #app:not(.m-phone) .ev1023 .ev-chip.violet { background: #3c2a6e; border-color: #8a6ae0; }
+#app.m-phone .ev1023 .ev-title, #app:not(.m-phone) .ev1023 .ev-title { font-size: 22px; line-height: 1.15; color: #fff; text-shadow: 0 2px 0 #000; }
+#app.m-phone .ev1023 .ev-timer, #app:not(.m-phone) .ev1023 .ev-timer { display: inline-block; padding: 4px 10px; border-radius: 8px; background: rgba(5,8,18,.8); font-weight: 700; font-size: 14px; white-space: nowrap; }
+#app.m-phone .ev1023 .ev-grand.on, #app:not(.m-phone) .ev1023 .ev-grand.on { border-color: #f0be3c; }
+#app.m-phone .ev1023 .ev-light, #app:not(.m-phone) .ev1023 .ev-light { border-color: #8a6ae0; background: linear-gradient(135deg, #2a1d55, #171236); }
+#app.m-phone .ev1023 .ev-card.off, #app:not(.m-phone) .ev1023 .ev-card.off { opacity: .85; }
+#app.m-phone .ev1023 .ev-boss-box, #app:not(.m-phone) .ev1023 .ev-boss-box { position: absolute; right: 10px; top: 10px; bottom: 10px; width: 34%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 10px; background: rgba(5,8,18,.75); text-align: center; }
+#app.m-phone .ev1023 .ev-boss-box small, #app:not(.m-phone) .ev1023 .ev-boss-box small { font-size: 13px; color: #dfe6ff; }
+#app.m-phone .ev1023 .ev-boss-box em, #app:not(.m-phone) .ev1023 .ev-boss-box em, #app.m-phone .ev1023 .ev-hero-art em, #app:not(.m-phone) .ev1023 .ev-hero-art em,
+#app.m-phone .ev1023 .ev-pc em, #app:not(.m-phone) .ev1023 .ev-pc em, #app.m-phone .ev1023 .ev-boss-big em, #app:not(.m-phone) .ev1023 .ev-boss-big em { font-size: 11px; font-style: normal; color: #9aa6c8; }
+#app.m-phone .ev1023 .fh-boss-art, #app:not(.m-phone) .ev1023 .fh-boss-art { display: block; aspect-ratio: 1; background-repeat: no-repeat; background-size: 900% 100%; image-rendering: pixelated; animation: fh-idle 1.15s steps(8) infinite; }
+#app.m-phone .ev1023 .fh-boss-art.ev-sil, #app:not(.m-phone) .ev1023 .fh-boss-art.ev-sil { width: min(100%, 96px); }
+#app.m-phone .ev1023 .ev-badge, #app:not(.m-phone) .ev1023 .ev-badge { position: absolute; top: 4px; right: 4px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: #e23b3b; border: 2px solid #fff; color: #fff; font: 700 12px/18px sans-serif; font-style: normal; text-align: center; z-index: 2; }
+#app.m-phone .ev1023 .ev-h2, #app:not(.m-phone) .ev1023 .ev-h2 { display: block; font-size: 16px; color: #f3d27a; margin-bottom: 6px; }
+#app.m-phone .ev1023 .ev-h2.green, #app:not(.m-phone) .ev1023 .ev-h2.green { color: #7be08a; }
+#app.m-phone .ev1023 .ev-hero-row, #app:not(.m-phone) .ev1023 .ev-hero-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#app.m-phone .ev1023 .ev-hero, #app:not(.m-phone) .ev1023 .ev-hero { display: flex; gap: 8px; align-items: center; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#app.m-phone .ev1023 .ev-hero-art, #app:not(.m-phone) .ev1023 .ev-hero-art { flex: 0 0 72px; height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 10px; border: 1.5px solid #3b4a7a; background: #0a0f22; overflow: hidden; text-align: center; }
+#app.m-phone .ev1023 .ev-hero-img, #app:not(.m-phone) .ev1023 .ev-hero-img { max-width: 64px; max-height: 56px; object-fit: contain; image-rendering: pixelated; }
+#app.m-phone .ev1023 .ev-hero-txt, #app:not(.m-phone) .ev1023 .ev-hero-txt { display: flex; flex-direction: column; min-width: 0; }
+#app.m-phone .ev1023 .ev-hero-txt b, #app:not(.m-phone) .ev1023 .ev-hero-txt b { font-size: 17px; }
+#app.m-phone .ev1023 .ev-hero.free small, #app:not(.m-phone) .ev1023 .ev-hero.free small { color: #7be08a; font-size: 13px; }
+#app.m-phone .ev1023 .ev-hero.banner small, #app:not(.m-phone) .ev1023 .ev-hero.banner small { color: #f3a14a; font-size: 13px; }
+#app.m-phone .ev1023 .ev-more, #app:not(.m-phone) .ev1023 .ev-more { color: #8fc3ff; font-size: 13px; font-weight: 700; }
+#app.m-phone .ev1023 .ev-cal-row, #app:not(.m-phone) .ev1023 .ev-cal-row { display: grid; grid-template-columns: 74px 1fr auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid #2a365e; }
+#app.m-phone .ev1023 .ev-cal-row span, #app:not(.m-phone) .ev1023 .ev-cal-row span { display: flex; flex-direction: column; min-width: 0; }
+#app.m-phone .ev1023 .ev-cal-row small, #app:not(.m-phone) .ev1023 .ev-cal-row small { color: #9aa6c8; font-size: 12px; }
+#app.m-phone .ev1023 .ev-cal-row i, #app:not(.m-phone) .ev1023 .ev-cal-row i { font-style: normal; font-size: 13px; color: #b9c4e0; }
+#app.m-phone .ev1023 .ev-cal-row.on i, #app:not(.m-phone) .ev1023 .ev-cal-row.on i { color: #7be08a; font-weight: 700; }
+#app.m-phone .ev1023 .ev-cal-row.done, #app:not(.m-phone) .ev1023 .ev-cal-row.done { opacity: .6; }
+
+/* Page du grand événement */
+#app.m-phone .ev1023 .ev-hero-band, #app:not(.m-phone) .ev1023 .ev-hero-band { position: relative; display: grid; grid-template-columns: 1fr 1.5fr 1fr; grid-template-rows: auto 1fr; gap: 8px; padding: 10px; border-radius: 14px; border: 2px solid var(--ev-accent, #c9a14a); background-size: cover; background-position: center; }
+#app.m-phone .ev1023 .ev-hero-band > .ev-timer, #app:not(.m-phone) .ev1023 .ev-hero-band > .ev-timer { grid-column: 1 / -1; justify-self: start; }
+#app.m-phone .ev1023 .ev-pc, #app:not(.m-phone) .ev1023 .ev-pc { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; padding: 6px 4px; border-radius: 10px; background: rgba(5,8,18,.78); text-align: center; overflow: hidden; }
+#app.m-phone .ev1023 .ev-pc-img, #app:not(.m-phone) .ev1023 .ev-pc-img { max-width: 100%; max-height: 120px; object-fit: contain; image-rendering: pixelated; flex: 1 1 auto; min-height: 0; }
+#app.m-phone .ev1023 .ev-tag, #app:not(.m-phone) .ev1023 .ev-tag { display: block; width: 100%; padding: 3px 4px; border-radius: 6px; font: 700 12px/1.25 inherit; font-style: normal; color: #fff; }
+#app.m-phone .ev1023 .ev-tag.green, #app:not(.m-phone) .ev1023 .ev-tag.green { background: #1d5a30; border: 1px solid #4cc46a; }
+#app.m-phone .ev1023 .ev-tag.red, #app:not(.m-phone) .ev1023 .ev-tag.red { background: #6a1f2a; border: 1px solid #e05a6a; }
+#app.m-phone .ev1023 .ev-boss-big, #app:not(.m-phone) .ev1023 .ev-boss-big { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 6px; border-radius: 10px; background: rgba(5,8,18,.6); text-align: center; }
+#app.m-phone .ev1023 .ev-boss-big b, #app:not(.m-phone) .ev1023 .ev-boss-big b { font-size: 16px; color: #dfe6ff; }
+#app.m-phone .ev1023 .ev-tiles, #app:not(.m-phone) .ev1023 .ev-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#app.m-phone .ev1023 .ev-tile, #app:not(.m-phone) .ev1023 .ev-tile, #app.m-phone .ev1023 .ev-btn, #app:not(.m-phone) .ev1023 .ev-btn { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; padding: 8px 4px; border-radius: 12px; border: 2px solid #c9a14a; background: #1a2347; color: #fff; font: inherit; text-align: center; cursor: pointer; }
+#app.m-phone .ev1023 .ev-btn, #app:not(.m-phone) .ev1023 .ev-btn { border-color: #3b4a7a; }
+#app.m-phone .ev1023 .ev-tile:disabled, #app:not(.m-phone) .ev1023 .ev-tile:disabled { opacity: .6; cursor: default; }
+#app.m-phone .ev1023 .ev-tile img, #app:not(.m-phone) .ev1023 .ev-tile img, #app.m-phone .ev1023 .ev-btn img, #app:not(.m-phone) .ev1023 .ev-btn img { width: 36px; height: 36px; object-fit: contain; }
+#app.m-phone .ev1023 .ev-tile b, #app:not(.m-phone) .ev1023 .ev-tile b, #app.m-phone .ev1023 .ev-btn b, #app:not(.m-phone) .ev1023 .ev-btn b { font-size: 14px; }
+#app.m-phone .ev1023 .ev-tile small, #app:not(.m-phone) .ev1023 .ev-tile small { font-size: 11px; color: #b9c4e0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+#app.m-phone .ev1023 .ev-btns, #app:not(.m-phone) .ev1023 .ev-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#app.m-phone .ev1023 .ev-box, #app:not(.m-phone) .ev1023 .ev-box { padding: 10px 12px; border-radius: 12px; border: 2px solid #c9a14a; background: #141c38; }
+#app.m-phone .ev1023 .ev-box > small, #app:not(.m-phone) .ev1023 .ev-box > small { display: block; color: #b9c4e0; font-size: 13px; }
+#app.m-phone .ev1023 .ev-free, #app:not(.m-phone) .ev1023 .ev-free { border-color: #4cc46a; }
+#app.m-phone .ev1023 .ev-fb, #app:not(.m-phone) .ev1023 .ev-fb { position: relative; height: 6px; margin: 30px 24px 28px; border-radius: 3px; background: #2a365e; }
+#app.m-phone .ev1023 .ev-fb-fill, #app:not(.m-phone) .ev1023 .ev-fb-fill { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: #4cc46a; }
+#app.m-phone .ev1023 .ev-fb-step, #app:not(.m-phone) .ev1023 .ev-fb-step { position: absolute; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; }
+#app.m-phone .ev1023 .ev-fb-step i, #app:not(.m-phone) .ev1023 .ev-fb-step i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #9aa6c8; background: #141c38; }
+#app.m-phone .ev1023 .ev-fb-step.on i, #app:not(.m-phone) .ev1023 .ev-fb-step.on i { border-color: #fff; background: #4cc46a; }
+#app.m-phone .ev1023 .ev-fb-step small, #app:not(.m-phone) .ev1023 .ev-fb-step small { position: absolute; font-size: 11px; color: #dfe6ff; white-space: nowrap; }
+#app.m-phone .ev1023 .ev-fb-step small:first-child, #app:not(.m-phone) .ev1023 .ev-fb-step small:first-child { bottom: 22px; }
+#app.m-phone .ev1023 .ev-fb-step small:last-child, #app:not(.m-phone) .ev1023 .ev-fb-step small:last-child { top: 22px; }
+#app.m-phone .ev1023 .ev-summon, #app:not(.m-phone) .ev1023 .ev-summon { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+#app.m-phone .ev1023 .ev-summon .ev-h2, #app:not(.m-phone) .ev1023 .ev-summon .ev-h2, #app.m-phone .ev1023 .ev-summon > small, #app:not(.m-phone) .ev1023 .ev-summon > small { flex: 1 1 100%; margin: 0; }
+#app.m-phone .ev1023 .ev-gold, #app:not(.m-phone) .ev1023 .ev-gold { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 22px; }
+#app.m-phone .ev1023 .ev-gold img, #app:not(.m-phone) .ev1023 .ev-gold img { width: 24px; height: 24px; }
+#app.m-phone .ev-rewards .ev-rw, #app:not(.m-phone) .ev-rewards .ev-rw { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid #2a365e; }
+#app.m-phone .ev-rewards .ev-rw-give img, #app:not(.m-phone) .ev-rewards .ev-rw-give img { width: 22px; height: 22px; }
+
+/* ---------- Téléphone : une colonne qui défile ---------- */
+#app.m-phone .ev1023 .ev-main { overflow-y: auto; overscroll-behavior: contain; padding-bottom: 24px; }
+#app.m-phone .ev1023 .ev-grand { min-height: 168px; }
+#app.m-phone .ev1023 .ev-grand .ev-card-txt { max-width: 62%; }
+#app.m-phone .ev1023 .ev-h1 { font-size: 20px; }
+#app.m-phone .ev1023.ev-page .ev-wallet small { display: none; }
+#app.m-phone .ev1023 .ev-hero-band { min-height: 230px; }
+#app.m-phone .ev1023 .ev-boss-big .fh-boss-art { width: min(100%, 120px); }
+#app.m-phone .ev1023 .ev-tile small { display: none; }
+#app.m-phone .ev1023 .ev-summon .ev-gold { flex: 1 1 auto; }
+
+/* ---------- PC : plein écran, rien ne défile ---------- */
+#app:not(.m-phone) .ev1023 .ev-top { padding: 10px 24px; min-height: 64px; }
+#app:not(.m-phone) .ev1023 .ev-tabs { width: min(1100px, 100%); margin: 0 auto; padding: 14px 24px 0; }
+#app:not(.m-phone) .ev1023.ev-list .ev-main { width: min(1100px, 100%); margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: min-content; align-content: start; overflow: hidden; padding: 14px 24px; }
+#app:not(.m-phone) .ev1023.ev-list .ev-grand, #app:not(.m-phone) .ev1023.ev-list .ev-empty, #app:not(.m-phone) .ev1023.ev-list .ev-xchg { grid-column: 1 / -1; min-height: 200px; }
+#app:not(.m-phone) .ev1023.ev-list .ev-grand .ev-title { font-size: 30px; }
+#app:not(.m-phone) .ev1023.ev-list .ev-grand .ev-card-txt { max-width: 60%; }
+#app:not(.m-phone) .ev1023.ev-list .ev-boss-box { width: 28%; }
+#app:not(.m-phone) .ev1023.ev-list .ev-boss-box .fh-boss-art.ev-sil { width: min(100%, 140px); }
+#app:not(.m-phone) .ev1023.ev-list .ev-cal { grid-column: span 1; }
+/* ---------- v10.24 lot 4 : écrans illustrés (bannière key/banner, 6 tuiles, portraits) ---------- */
+#app.m-phone .ev1023 .ev-card.drawn > :not(.ev-card-bg):not(.ev-badge), #app:not(.m-phone) .ev1023 .ev-card.drawn > :not(.ev-card-bg):not(.ev-badge) { position: relative; }
+#app.m-phone .ev1023 .ev-next.drawn, #app:not(.m-phone) .ev1023 .ev-next.drawn { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 120px; }
+#app.m-phone .ev1023 .ev-card-bg, #app:not(.m-phone) .ev1023 .ev-card-bg { image-rendering: pixelated; }
+#app.m-phone .ev1023 .ev-grand.drawn .ev-card-txt, #app:not(.m-phone) .ev1023 .ev-grand.drawn .ev-card-txt { max-width: 70%; }
+#app.m-phone .ev1023 .ev-hero-img.fest-portrait, #app:not(.m-phone) .ev1023 .ev-hero-img.fest-portrait { max-width: 100%; max-height: 100%; }
+#app.m-phone .ev1023 .ev-hero-band.drawn, #app:not(.m-phone) .ev1023 .ev-hero-band.drawn { grid-template-columns: auto 1fr auto; grid-template-rows: auto 1fr; align-items: end; background-size: cover; background-position: center; image-rendering: pixelated; }
+#app.m-phone .ev1023 .ev-band-txt, #app:not(.m-phone) .ev1023 .ev-band-txt { grid-column: 1 / -1; align-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+#app.m-phone .ev1023 .ev-band-title, #app:not(.m-phone) .ev1023 .ev-band-title { font-size: 26px; line-height: 1.1; color: #fff; text-shadow: 0 2px 0 #000, 0 0 8px #000; }
+#app.m-phone .ev1023 .ev-hero-band.drawn .ev-pc, #app:not(.m-phone) .ev1023 .ev-hero-band.drawn .ev-pc { width: 120px; background: rgba(5,8,18,.55); }
+#app.m-phone .ev1023 .ev-tiles, #app:not(.m-phone) .ev1023 .ev-tiles { grid-template-columns: repeat(3, 1fr); }
+#app.m-phone .ev1023 .ev-tile.drawn, #app:not(.m-phone) .ev1023 .ev-tile.drawn { justify-content: flex-end; padding: 0; overflow: hidden; aspect-ratio: 2 / 1; background: #0b1124; }
+#app.m-phone .ev1023 .ev-tile-art, #app:not(.m-phone) .ev1023 .ev-tile-art { position: absolute; inset: 0; background-size: cover; background-position: center; image-rendering: pixelated; }
+#app.m-phone .ev1023 .ev-tile-txt, #app:not(.m-phone) .ev1023 .ev-tile-txt { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; min-width: 0; }
+#app.m-phone .ev1023 .ev-tile.drawn .ev-tile-txt, #app:not(.m-phone) .ev1023 .ev-tile.drawn .ev-tile-txt { padding: 3px 4px 4px; background: linear-gradient(180deg, rgba(8,12,28,.55), rgba(8,12,28,.92)); }
+#app.m-phone .ev1023 .ev-foot, #app:not(.m-phone) .ev1023 .ev-foot { display: grid; gap: 10px; }
+#app.m-phone .ev1023 .ev-rw-btn, #app:not(.m-phone) .ev1023 .ev-rw-btn { position: relative; flex-direction: row; gap: 6px; min-height: 44px; padding: 6px 14px; }
+#app.m-phone .ev1023 .ev-rw-btn img, #app:not(.m-phone) .ev1023 .ev-rw-btn img { width: 24px; height: 24px; }
+#app.m-phone .ev1023 .ev-rw-btn .ev-badge, #app:not(.m-phone) .ev1023 .ev-rw-btn .ev-badge { top: -8px; right: -8px; }
+
+/* Téléphone : bannière recadrée, personnages en bas de la bannière, tuiles 3 × 2 */
+#app.m-phone .ev1023 .ev-hero-band.drawn { min-height: 210px; padding: 8px; }
+#app.m-phone .ev1023 .ev-hero-band.drawn .ev-pc { width: 112px; padding: 4px 3px; }
+#app.m-phone .ev1023 .ev-hero-band.drawn .ev-pc-img { max-height: 64px; }
+#app.m-phone .ev1023 .ev-hero-band.drawn .ev-tag { font-size: 11px; line-height: 1.25; }
+#app.m-phone .ev1023 .ev-band-title { font-size: 22px; }
+#app.m-phone .ev1023 .ev-tile.drawn b { font-size: 13px; }
+/* v10.24.4 : l'état de chaque mode (essais, record, étape requise) reste lisible sur téléphone */
+#app.m-phone .ev1023 .ev-tile.drawn small { display: block; font-size: 11px; line-height: 1.2; color: #dfe6f7; }
+#app.m-phone .ev1023 .ev-tile.drawn .ev-tile-txt { padding: 3px 4px 5px; background: linear-gradient(180deg, rgba(8,12,28,.7), rgba(8,12,28,.95)); }
+#app.m-phone .ev1023 .ev-summon .ev-rw-btn { flex: 0 0 auto; }
+
+/* PC : une page, rien ne défile à 1920×1080 ; à 1366×768 seule la zone principale défile */
+#app:not(.m-phone) .ev1023.ev-page .ev-main { width: min(1240px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 12px; padding: 14px 24px; overflow-x: hidden; overflow-y: auto; }
+#app:not(.m-phone) .ev1023.ev-page .ev-hero-band { flex: 0 0 auto; min-height: 220px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-hero-band.drawn { aspect-ratio: 1100 / 300; min-height: 0; max-height: min(290px, 30vh); }
+#app:not(.m-phone) .ev1023.ev-page .ev-hero-band.drawn .ev-pc { width: 140px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-hero-band.drawn .ev-pc-img { max-height: 110px; height: auto; }
+/* v10.24 lot 6 : à 1366×768 (bannière plafonnée à 30vh), le portrait de 110 px recouvrait le minuteur. */
+@media (max-height: 900px) { #app:not(.m-phone) .ev1023.ev-page .ev-hero-band.drawn .ev-pc-img { max-height: 64px; } #app:not(.m-phone) .ev1023.ev-page .ev-hero-band.drawn .ev-pc { padding: 4px; } }
+#app:not(.m-phone) .ev1023.ev-page .ev-band-title { font-size: 34px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-tiles { flex: 0 0 auto; gap: 12px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-tile.drawn { aspect-ratio: auto; height: clamp(104px, 14vh, 150px); }
+#app:not(.m-phone) .ev1023.ev-page .ev-tile b { font-size: 17px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-tile small { font-size: 12px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-foot { flex: 0 0 auto; grid-template-columns: 1.4fr 1fr; align-items: stretch; }
+#app:not(.m-phone) .ev1023.ev-page .ev-timer { font-size: 16px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-tag { font-size: 13px; }
+#app:not(.m-phone) .ev1023.ev-page .ev-boss-big .fh-boss-art { width: min(100%, 160px); }
+#app:not(.m-phone) .ev1023.ev-page .ev-summon { align-content: center; }
+#app:not(.m-phone) .ev1023.ev-page .ev-summon .ev-rw-btn, #app:not(.m-phone) .ev1023.ev-page .ev-summon .ev-gold { flex: 1 1 0; }
+
+#app:not(.m-phone) .ev1023.ev-list .ev-grand.drawn { aspect-ratio: 4 / 1; min-height: 0; }
+#app.m-phone .ev1023 .ev-grand.drawn { min-height: 150px; }
+/* Par-dessus l'écran Événements : pas de flèche dorée du guide, ni d'effets d'interface, ni de bandeau « Moment fort ». */
+body:has(#app.m-phone .ev1023) .gold-arrow, body:has(#app.m-phone .ev1023) #ui-vfx, body:has(#app.m-phone .ev1023) .cinematic.banner { display: none; }
+body:has(#app:not(.m-phone) .ev1023) .gold-arrow, body:has(#app:not(.m-phone) .ev1023) #ui-vfx, body:has(#app:not(.m-phone) .ev1023) .cinematic.banner { display: none; }
+
+/* v10.24 lot 4bis : écran Récompenses en une page (états à gagner / prêt / récupéré) et onglet Histoire des Missions.
+   PC et téléphone : mêmes règles ; sur téléphone les rangées défilent à l'horizontale. */
+#app.m-phone .ev-rw-page, #app:not(.m-phone) .ev-rw-page { display: grid; gap: 10px; max-width: 920px; }
+#app.m-phone .ev-rw-sec, #app:not(.m-phone) .ev-rw-sec { display: grid; gap: 4px; padding: 8px 10px; border: 1.5px solid #2c3a66; border-radius: 12px; background: rgba(24,34,63,.92); }
+#app.m-phone .ev-rw-sec > small, #app:not(.m-phone) .ev-rw-sec > small { color: #9fb0d8; }
+#app.m-phone .ev-rw-row, #app:not(.m-phone) .ev-rw-row { display: flex; flex-wrap: wrap; gap: 8px; }
+#app.m-phone .ev-rw-row { flex-wrap: nowrap; overflow-x: auto; }
+#app.m-phone .ev-rc, #app:not(.m-phone) .ev-rc { position: relative; flex: 0 0 auto; min-width: 76px; display: grid; justify-items: center; gap: 2px; padding: 6px; border: 2px solid #3a4775; border-radius: 10px; background: #141c36; color: #e8eeff; font: inherit; }
+#app.m-phone .ev-rc.ready, #app:not(.m-phone) .ev-rc.ready { border-color: #6fe08a; cursor: pointer; }
+#app.m-phone .ev-rc.got, #app:not(.m-phone) .ev-rc.got { opacity: .6; }
+#app.m-phone .ev-rc img, #app:not(.m-phone) .ev-rc img { max-width: 32px; max-height: 32px; image-rendering: pixelated; }
+#app.m-phone .ev-rc .ev-badge.dot, #app:not(.m-phone) .ev-rc .ev-badge.dot { position: absolute; top: -5px; right: -5px; width: 14px; height: 14px; border-radius: 50%; background: #e23b3b; border: 2px solid #fff; }
+#app.m-phone .ev-rc-ok, #app:not(.m-phone) .ev-rc-ok { position: absolute; top: -6px; right: -4px; color: #6fe08a; font: 700 16px/1 sans-serif; font-style: normal; }
+#app.m-phone .ev-rk, #app:not(.m-phone) .ev-rk { display: grid; gap: 2px; min-width: 96px; padding: 6px 8px; border-radius: 10px; background: #141c36; }
+#app.m-phone .fest-hub .fh-quest.locked, #app:not(.m-phone) .fest-hub .fh-quest.locked { opacity: .55; }
+#app.m-phone .fest-hub .fh-mission-art small, #app:not(.m-phone) .fest-hub .fh-mission-art small { display: block; color: #ffd86a; font-weight: 700; }
+#app.m-phone .fest-hub .fh-mission-body > small, #app:not(.m-phone) .fest-hub .fh-mission-body > small { display: block; color: #b8c4e6; }
+#app.m-phone .fest-hub .fh-lockd, #app:not(.m-phone) .fest-hub .fh-lockd { display: inline-flex; align-items: center; gap: 4px; color: #9fb0d8; white-space: nowrap; }
+#app.m-phone .fest-hub .fh-lockd img, #app:not(.m-phone) .fest-hub .fh-lockd img { width: 18px; height: 18px; }
+#app.m-phone .fest-hub .fh-story-day, #app:not(.m-phone) .fest-hub .fh-story-day { display: grid; gap: 6px; padding: 8px 10px; margin-bottom: 8px; }
+#app.m-phone .fest-hub .fh-talk, #app:not(.m-phone) .fest-hub .fh-talk { display: flex; align-items: flex-start; gap: 8px; }
+#app.m-phone .fest-hub .fh-talk.r, #app:not(.m-phone) .fest-hub .fh-talk.r { flex-direction: row-reverse; text-align: right; }
+#app.m-phone .fest-hub .fh-talk p, #app:not(.m-phone) .fest-hub .fh-talk p { margin: 0; padding: 6px 10px; border-radius: 12px; background: #eef3ff; color: #1a2240; max-width: 78%; }
+#app.m-phone .fest-hub .fh-talk p b, #app:not(.m-phone) .fest-hub .fh-talk p b { display: block; font-size: 12px; color: #3a5bb8; }
+#app.m-phone .fh-face, #app:not(.m-phone) .fh-face { flex: 0 0 auto; display: inline-grid; place-items: center; width: 48px; height: 48px; overflow: hidden; border-radius: 10px; background: #0d1430; }
+#app.m-phone .fh-face img, #app:not(.m-phone) .fh-face img, #app.m-phone img.fh-face, #app:not(.m-phone) img.fh-face { max-width: 100%; max-height: 100%; image-rendering: pixelated; object-fit: contain; }
+#app.m-phone .fh-face.mini, #app:not(.m-phone) .fh-face.mini, #app.m-phone img.fh-face.mini, #app:not(.m-phone) img.fh-face.mini { width: 28px; height: 28px; }
+#app.m-phone .fest-hub .fh-copy, #app:not(.m-phone) .fest-hub .fh-copy { display: inline-flex; align-items: center; gap: 4px; }
+#app.m-phone .fest-hub .fh-talk p { max-width: 70%; font-size: 13px; }
+/* fin v10.24 lot 4bis */
