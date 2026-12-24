@@ -5,6 +5,7 @@
   "private": true,
   "description": "RPG idle 2D en pixel art pour PC (fenêtre compacte).",
   "author": "ErwannL",
+  "license": "UNLICENSED",
   "type": "module",
   "main": "desktop/main.cjs",
   "engines": {
@@ -34,7 +35,7 @@
     "@capacitor/android": "^7.6.10",
     "@capacitor/cli": "^7.6.10",
     "@capacitor/core": "^7.6.10",
-    "electron": "44.7.0",
+    "electron": "44.13.3",
     "electron-builder": "26.17.0"
   },
   "build": {

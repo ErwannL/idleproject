@@ -171,11 +171,13 @@ Points clés :
 
 ## Assets
 
-Tous les graphismes sont **générés pour le projet** par des scripts Python (`tools/art/`, aucun asset
-externe ou commercial) dans une direction « RPG fantasy 16 bits » : formes ombrées, contour sélectif
-sombre, rampes de couleurs à décalage de teinte, lumière venant d'en haut à gauche.
+Tous les graphismes sont **faits pour le projet**, sans pack acheté ni repris ailleurs : scripts Python
+(`tools/art/`), images générées avec PixelLab (IA) et retravaillées par ces scripts, et cinq portraits
+réalistes générés avec Canva (IA). Le détail par dossier et les conditions d'usage sont dans
+[CREDITS.md](CREDITS.md). Direction « RPG fantasy 16 bits » : formes ombrées, contour sélectif sombre,
+rampes de couleurs à décalage de teinte, lumière venant d'en haut à gauche.
 
-- `npm run art` (`python3 tools/art/build.py`, Pillow requis) régénère tout :
+- `npm run art` (`python3 tools/art/build.py`, Pillow requis) régénère la partie dessinée par script :
   - `src/render/art.js` : grilles des sprites (chevalier, ennemis, boss, compagnons, icônes) ;
   - `assets/bg/<zone>_<calque>.png` : décors de parallaxe raccordables (lointain, intermédiaire, sol,
     nuages ou plafond) pour les 6 zones ;
@@ -342,3 +344,8 @@ Sans cette variable, les routes d'administration répondent 404.
 ### Compte et synchronisation dans le jeu
 
 Menu Options → « Compte et sauvegarde cloud ». Une fois connecté, la partie se synchronise à l'ouverture, toutes les minutes et à la sortie de l'onglet. Une nouvelle partie jamais jouée ne remplace jamais une sauvegarde cloud.
+
+## Licence
+
+Tous droits réservés : le code et les images sont visibles, pas réutilisables sans accord écrit. Voir [LICENSE](LICENSE) et
+[CREDITS.md](CREDITS.md).
