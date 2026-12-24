@@ -3,6 +3,14 @@
 D'où vient chaque groupe de fichiers du dépôt, et ce que ses conditions permettent. Conditions relues le 24 décembre 2026.
 Le code et le reste du dépôt : tous droits réservés, voir [LICENSE](LICENSE).
 
+## Contributeurs
+
+- **ErwannL** : auteur du jeu et propriétaire du dépôt.
+- **Fufusamaoff** : paliers de préinscription, vidéo d'accueil, passes téléphone, Fêtes du mois, refonte de l'écran de
+  combat (PR 6, 8, 9, 10, 13 et 14, version 10.47).
+
+Une grande partie du code et des images scriptées est écrite avec l'assistant IA Claude, à leur demande.
+
 ## Images
 
 | Fichiers | Provenance |
