@@ -20,9 +20,12 @@ test('Renaissance : un record d\'une seule étape ne remet plus le compteur « b
   const s = createNewState(T0, 1);
   s.maxStage = 120; s.playSeconds = 1000;
   notePlateau(s, 120);
-  assert.deepEqual(s.plateau, { stage: 120, at: 1000 });
+  const { t: debut, ...palier } = s.plateau;
+  assert.deepEqual(palier, { stage: 120, at: 1000 });
+  assert.ok(Math.abs(Date.now() - debut) < 60_000, 'v10.48.4 : date réelle du début du palier');
   for (let k = 1; k < REBIRTH.plateauStages; k++) { s.playSeconds += 3600; s.maxStage = 120 + k; notePlateau(s, 120 + k); }
   assert.equal(s.plateau.at, 1000, '4 étapes gagnées une à une : même palier');
+  assert.equal(s.plateau.t, debut, 'et même date de début');
   assert.equal(plateauSince(s), 1000);
   s.playSeconds += 60; s.maxStage = 120 + REBIRTH.plateauStages; notePlateau(s, s.maxStage);
   assert.equal(s.plateau.stage, 125, '5 étapes : nouveau palier');
