@@ -3,7 +3,9 @@
 // Configuration (variables d'environnement du serveur, jamais dans le dépôt) : BREVO_API_KEY, MAIL_FROM, PUBLIC_BASE_URL.
 // Sans BREVO_API_KEY (tests, développement) : rien n'est envoyé, on journalise seulement.
 
-export const MAIL_LIMITS = { perDay: 250, perHour: 60, perAddressMs: 3600_000 }; // offre gratuite Brevo : 300 par jour
+// Offre gratuite Brevo : 300 par jour. perAddressMs : attente avant de renvoyer la confirmation à une même adresse, après
+// le 1er, le 2e, puis chaque email suivant.
+export const MAIL_LIMITS = { perDay: 250, perHour: 60, perAddressMs: [3600_000, 24 * 3600_000, 7 * 24 * 3600_000] };
 export const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
 
 // « Ascendrya <contact@ascendrya.com> » → { name, email }.

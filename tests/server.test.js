@@ -170,13 +170,18 @@ test('préinscription : consentement obligatoire, email normalisé, réponse ide
   assert.equal(s.db.prepare('SELECT COUNT(*) AS n FROM preregistrations').get().n, 1);
 });
 
-test('retrait de la liste de préinscription', async (t) => {
+test('préinscription : connaître une adresse ne suffit pas pour la retirer (seul le lien de l\'email le permet)', async (t) => {
   const s = await setup();
   t.after(() => s.close());
   const base = s.url();
+  const count = () => s.db.prepare('SELECT COUNT(*) AS n FROM preregistrations').get().n;
   await call(base, 'POST', '/api/preregister', { email: 'ami@exemple.fr', consent: true });
-  assert.equal((await call(base, 'POST', '/api/preregister/remove', { email: 'AMI@exemple.fr' })).status, 202);
-  assert.equal(s.db.prepare('SELECT COUNT(*) AS n FROM preregistrations').get().n, 0);
+  assert.equal((await call(base, 'POST', '/api/preregister/remove', { email: 'ami@exemple.fr' })).status, 404);
+  assert.equal((await call(base, 'POST', '/api/preregister/unsubscribe', { email: 'ami@exemple.fr' })).body.ok, false);
+  assert.equal(count(), 1);
+  const { confirm_token: token } = s.db.prepare('SELECT confirm_token FROM preregistrations').get();
+  assert.equal((await call(base, 'POST', '/api/preregister/unsubscribe', { token })).body.ok, true);
+  assert.equal(count(), 0);
 });
 
 test('fichiers statiques : site, /play, pas de traversée de dossier', async (t) => {

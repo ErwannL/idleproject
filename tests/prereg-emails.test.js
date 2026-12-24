@@ -60,10 +60,22 @@ test('emails : même adresse deux fois dans l\'heure → un seul email ; adresse
   s.advance(HOUR);
   await s.call('POST', '/api/preregister', { email: 'a@exemple.fr', consent: true });
   assert.equal(s.sent.length, 2, 'renvoyé après une heure');
-  await s.call('GET', `/api/preregister/confirm?token=${tokenOf(s, 'a@exemple.fr')}`);
+  // Puis de plus en plus espacé : un jour, une semaine.
   s.advance(2 * HOUR);
   await s.call('POST', '/api/preregister', { email: 'a@exemple.fr', consent: true });
-  assert.equal(s.sent.length, 2, 'adresse confirmée : rien de plus');
+  assert.equal(s.sent.length, 2, 'rien avant un jour');
+  s.advance(24 * HOUR);
+  await s.call('POST', '/api/preregister', { email: 'a@exemple.fr', consent: true });
+  assert.equal(s.sent.length, 3);
+  for (let day = 0; day < 6; day++) { s.advance(24 * HOUR); await s.call('POST', '/api/preregister', { email: 'a@exemple.fr', consent: true }); }
+  assert.equal(s.sent.length, 3, 'rien avant une semaine');
+  s.advance(24 * HOUR + 1);
+  await s.call('POST', '/api/preregister', { email: 'a@exemple.fr', consent: true });
+  assert.equal(s.sent.length, 4);
+  await s.call('GET', `/api/preregister/confirm?token=${tokenOf(s, 'a@exemple.fr')}`);
+  s.advance(8 * 24 * HOUR);
+  await s.call('POST', '/api/preregister', { email: 'a@exemple.fr', consent: true });
+  assert.equal(s.sent.length, 4, 'adresse confirmée : rien de plus');
 });
 
 test('emails : envoi en échec → l\'inscription réussit quand même (202 + code), erreur journalisée sans l\'adresse', async (t) => {

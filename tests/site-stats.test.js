@@ -432,7 +432,8 @@ test('préinscription rattachée à sa source ; entonnoir ; parrainage attribué
   assert.equal(onlyX.kpis.preregs, 1);
   assert.deepEqual(onlyX.funnel.map((f) => f.count), [1, 0, 1, 1, 1, 1, 0]);
   // Supprimer la préinscription (RGPD) supprime son attribution.
-  await s.call('POST', '/api/preregister/remove', { email: 'premier@example.test' });
+  const { confirm_token: bye } = s.db.prepare("SELECT confirm_token FROM preregistrations WHERE email = 'premier@example.test'").get();
+  assert.equal((await s.call('POST', '/api/preregister/unsubscribe', { token: bye })).body.ok, true);
   assert.equal(stats.report({ from: '2026-11-20', to: '2026-11-20' }).kpis.preregs, 3);
 });
 

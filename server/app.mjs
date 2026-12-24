@@ -4,6 +4,8 @@
 import { randomBytes, createHash, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
 import { createReadStream, createWriteStream, closeSync, mkdirSync, openSync, readSync, readdirSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { once } from 'node:events';
+import { isIP } from 'node:net';
+import { pipeline } from 'node:stream';
 import { stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { promisify } from 'node:util';
@@ -29,6 +31,7 @@ export const LIMITS = {
   sessionMs: 30 * 24 * 3600 * 1000,
   adminSessionMs: 12 * 3600 * 1000,
   authAttempts: { max: 10, windowMs: 15 * 60 * 1000 },
+  adminAccountAttempts: { max: 30, windowMs: 15 * 60 * 1000 }, // échecs sur un même compte admin, toutes adresses confondues
   preregAttempts: { max: 20, windowMs: 60 * 60 * 1000 },
   guestAttempts: { max: 30, windowMs: 60 * 60 * 1000 },
 };
@@ -273,11 +276,23 @@ export async function verifyPassword(password, stored) {
   return key.length === expected.length && timingSafeEqual(key, expected);
 }
 
+// Oublie les clés périmées d'un limiteur (au plus un passage par fenêtre) : la mémoire ne grossit pas sans fin.
+function createSweeper(map, windowMs) {
+  let last = 0;
+  return (t) => {
+    if (t - last <= windowMs) return;
+    last = t;
+    for (const [key, entry] of map) if (t - entry.start > windowMs) map.delete(key);
+  };
+}
+
 // Limiteur simple en mémoire par clé (IP + route). Suffisant pour une seule instance.
 export function createRateLimiter({ max, windowMs }, now = () => Date.now()) {
   const hits = new Map();
+  const sweep = createSweeper(hits, windowMs);
   return (key) => {
     const t = now();
+    sweep(t);
     const entry = hits.get(key);
     if (!entry || t - entry.start > windowMs) {
       hits.set(key, { start: t, count: 1 });
@@ -291,6 +306,7 @@ export function createRateLimiter({ max, windowMs }, now = () => Date.now()) {
 // Compte uniquement les ÉCHECS : une connexion réussie ne consomme pas de tentative.
 export function createFailureLimiter({ max, windowMs }, now = () => Date.now()) {
   const fails = new Map();
+  const sweep = createSweeper(fails, windowMs);
   const current = (key) => {
     const entry = fails.get(key);
     if (!entry || now() - entry.start > windowMs) return null;
@@ -299,6 +315,7 @@ export function createFailureLimiter({ max, windowMs }, now = () => Date.now()) 
   return {
     blocked: (key) => (current(key)?.count ?? 0) >= max,
     fail: (key) => {
+      sweep(now());
       const entry = current(key);
       if (entry) entry.count += 1;
       else fails.set(key, { start: now(), count: 1 });
@@ -391,12 +408,29 @@ async function readJson(req, limit = LIMITS.jsonBody) {
   }
 }
 
-function clientIp(req, trustProxy) {
-  if (trustProxy) {
-    const forwarded = req.headers['x-forwarded-for'];
-    if (typeof forwarded === 'string' && forwarded) return forwarded.split(',')[0].trim();
-  }
-  return req.socket.remoteAddress ?? 'unknown';
+// Adresse sans décoration : IPv4 écrite en IPv6 (::ffff:1.2.3.4) ramenée en IPv4, zone (%eth0) retirée.
+const plainIp = (ip) => String(ip ?? '').trim().replace(/%.*$/, '').replace(/^::ffff:(?=\d+\.)/i, '');
+const isLoopback = (ip) => ip === '::1' || ip.startsWith('127.');
+
+// Adresse du visiteur. Derrière un proxy (TRUST_PROXY=1), chaque proxy ajoute À LA FIN de X-Forwarded-For l'adresse
+// qu'il a vue ; tout ce qui précède vient du visiteur et peut être inventé. On lit donc depuis la fin, en sautant les
+// relais de la machine (127.0.0.1).
+export function clientIp(req, trustProxy) {
+  const direct = plainIp(req.socket.remoteAddress) || 'unknown';
+  if (!trustProxy) return direct;
+  const hops = String(req.headers['x-forwarded-for'] ?? '').split(',').map(plainIp);
+  for (let i = hops.length - 1; i >= 0 && isIP(hops[i]); i--) if (!isLoopback(hops[i])) return hops[i];
+  return direct;
+}
+
+// Clé des limiteurs : en IPv6, un abonné dispose de tout un réseau /64 ; le compter adresse par adresse ne limite rien.
+export function networkOf(ip) {
+  if (isIP(ip) !== 6) return ip;
+  const [head, tail] = ip.split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const groups = tail === undefined ? left : [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right];
+  return `${groups.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(':')}::/64`;
 }
 
 function bearer(req) {
@@ -436,6 +470,9 @@ export function createApp({
 }) {
   const authLimit = createRateLimiter(LIMITS.authAttempts, now);
   const failures = createFailureLimiter(LIMITS.authAttempts, now);
+  const adminFailures = createFailureLimiter(LIMITS.adminAccountAttempts, now);
+  const adminNetworks = new Set(); // « compte|réseau » déjà connectés : jamais bloqués par les échecs venus d'ailleurs
+  const netOf = (req) => networkOf(clientIp(req, trustProxy));
   const preregLimit = createRateLimiter(LIMITS.preregAttempts, now);
   const guestLimit = createRateLimiter(LIMITS.guestAttempts, now);
   // Sessions admin (en mémoire : perdues au redémarrage) : hash du jeton -> { username, mustChange, expires }.
@@ -489,10 +526,10 @@ export function createApp({
     upsertPrereg: db.prepare('INSERT INTO preregistrations (email, consent_version, consent_at) VALUES (?, ?, ?) ON CONFLICT(email) DO NOTHING'),
     deletePrereg: db.prepare('DELETE FROM preregistrations WHERE email = ?'),
     countPrereg: db.prepare('SELECT COUNT(*) AS n FROM preregistrations'),
-    findPrereg: db.prepare('SELECT email, ref, referrer, ip_hash, consent_at, confirmed_at, confirm_token, mailed_at, lang FROM preregistrations WHERE email = ?'),
+    findPrereg: db.prepare('SELECT email, ref, referrer, ip_hash, consent_at, confirmed_at, confirm_token, mailed_at, mail_count, lang FROM preregistrations WHERE email = ?'),
     findPreregByToken: db.prepare('SELECT email, ref, referrer, lang FROM preregistrations WHERE confirm_token = ?'),
     findSponsorMail: db.prepare('SELECT email, ref, lang, friend_mailed_at FROM preregistrations WHERE ref = ?'),
-    setMailed: db.prepare('UPDATE preregistrations SET mailed_at = ? WHERE email = ?'),
+    setMailed: db.prepare('UPDATE preregistrations SET mailed_at = ?, mail_count = mail_count + 1 WHERE email = ?'),
     setFriendMailed: db.prepare('UPDATE preregistrations SET friend_mailed_at = ? WHERE email = ?'),
     setPreregLang: db.prepare('UPDATE preregistrations SET lang = ? WHERE email = ? AND lang IS NULL'),
     deletePreregByToken: db.prepare('DELETE FROM preregistrations WHERE confirm_token = ?'),
@@ -771,7 +808,7 @@ export function createApp({
 
   const routes = [
     { method: 'POST', path: /^\/api\/register$/, handler: async ({ req }) => {
-      rateLimit(authLimit, `register:${clientIp(req, trustProxy)}`);
+      rateLimit(authLimit, `register:${netOf(req)}`);
       const { pseudo, password } = await readJson(req);
       const bad = pseudoError(pseudo) ?? passwordError(password);
       if (bad) throw new HttpError(400, bad);
@@ -794,7 +831,7 @@ export function createApp({
     // ailleurs). La progression est sauvegardée sur le serveur dès le début ; le joueur le transforme ensuite
     // en compte joueur (nom + mot de passe) pour la retrouver sur un autre appareil ou changer de nom.
     { method: 'POST', path: /^\/api\/guest$/, handler: async ({ req }) => {
-      rateLimit(guestLimit, `guest:${clientIp(req, trustProxy)}`);
+      rateLimit(guestLimit, `guest:${netOf(req)}`);
       const body = await readJson(req);
       const info = clientInfo(req, body);
       const pseudo = freeGuestName();
@@ -808,7 +845,7 @@ export function createApp({
 
     // Compte invité -> compte joueur : choisit son nom d'utilisateur et un mot de passe. La progression suit.
     { method: 'POST', path: /^\/api\/account\/claim$/, handler: async ({ req }) => {
-      rateLimit(authLimit, `claim:${clientIp(req, trustProxy)}`);
+      rateLimit(authLimit, `claim:${netOf(req)}`);
       const account = authenticate(req);
       if (account.guest !== 1) throw new HttpError(409, 'Ce compte a déjà un nom et un mot de passe');
       const { pseudo, password } = await readJson(req);
@@ -839,7 +876,7 @@ export function createApp({
 
     // Changer de nom (compte joueur seulement) : mot de passe demandé.
     { method: 'PUT', path: /^\/api\/account\/pseudo$/, handler: async ({ req }) => {
-      rateLimit(authLimit, `rename:${clientIp(req, trustProxy)}`);
+      rateLimit(authLimit, `rename:${netOf(req)}`);
       const account = authenticate(req);
       if (account.guest === 1) throw new HttpError(403, "Créez d'abord votre compte joueur (nom d'utilisateur et mot de passe)");
       const { pseudo, password } = await readJson(req);
@@ -873,7 +910,7 @@ export function createApp({
     } },
 
     { method: 'POST', path: /^\/api\/login$/, handler: async ({ req }) => {
-      const key = `login:${clientIp(req, trustProxy)}`;
+      const key = `login:${netOf(req)}`;
       if (failures.blocked(key)) throw new HttpError(429, 'Trop de tentatives, réessayez plus tard');
       const { pseudo, password } = await readJson(req);
       // Avec Kalyos, « pseudo » accepte aussi l'e-mail du compte Kalyos.
@@ -1028,7 +1065,7 @@ export function createApp({
     } },
 
     { method: 'POST', path: /^\/api\/preregister$/, handler: async ({ req }) => {
-      rateLimit(preregLimit, `prereg:${clientIp(req, trustProxy)}`);
+      rateLimit(preregLimit, `prereg:${netOf(req)}`);
       const { email, consent, ref, utm, sid, lang: lang0 } = await readJson(req);
       const lang = lang0 === 'en' ? 'en' : 'fr';
       if (typeof email !== 'string' || email.length > 254 || !EMAIL_RE.test(email.trim())) {
@@ -1038,7 +1075,7 @@ export function createApp({
       if (consent !== true) throw new HttpError(400, 'Le consentement est requis');
       // v10.8 (site) : code de parrainage court, lien de confirmation, parrain (jamais soi-même : même email ou même IP dans l'heure).
       const mail = email.trim().toLowerCase();
-      const ipHash = hashToken(`prereg:${clientIp(req, trustProxy)}`);
+      const ipHash = hashToken(`prereg:${netOf(req)}`);
       const sponsor = typeof ref === 'string' && REF_RE.test(ref.toUpperCase()) ? q.findPreregByRef.get(ref.toUpperCase()) : undefined;
       const referrer = sponsor && sponsor.email !== mail && !(sponsor.ip_hash === ipHash && now() - sponsor.consent_at < 3600_000) ? sponsor.ref : null;
       const source = typeof utm === 'string' && /^[\w.-]{1,40}$/.test(utm) ? utm : null;
@@ -1056,9 +1093,11 @@ export function createApp({
       siteStats.markPrereg(at.sid, { duplicate: !!existing });
       q.setPreregLang.run(lang, mail);
       const row = q.findPrereg.get(mail);
-      // Email de confirmation (avec le lien de parrainage) : pas si l'adresse est déjà confirmée, et au plus un par heure.
+      // Email de confirmation (avec le lien de parrainage) : pas si l'adresse est déjà confirmée, et de plus en plus espacé
+      // (une heure, un jour, puis une semaine) : personne ne peut s'en servir pour harceler une adresse.
       // Un envoi raté ne fait jamais échouer l'inscription.
-      if (mailer && !row.confirmed_at && row.confirm_token && !(row.mailed_at && now() - row.mailed_at < MAIL_LIMITS.perAddressMs)) {
+      const wait = MAIL_LIMITS.perAddressMs[Math.min(Math.max(row.mail_count - 1, 0), MAIL_LIMITS.perAddressMs.length - 1)];
+      if (mailer && !row.confirmed_at && row.confirm_token && !(row.mailed_at && now() - row.mailed_at < wait)) {
         q.setMailed.run(now(), mail);
         const m = confirmationEmail({ lang: row.lang ?? lang, baseUrl: mailer.baseUrl, token: row.confirm_token, ref: row.ref, count: q.countReferrals.get(row.ref).n });
         await mailer.send({ to: mail, ...m });
@@ -1076,16 +1115,10 @@ export function createApp({
       return { status: 204 };
     } },
 
-    { method: 'POST', path: /^\/api\/preregister\/remove$/, handler: async ({ req }) => {
-      rateLimit(preregLimit, `prereg:${clientIp(req, trustProxy)}`);
-      const { email } = await readJson(req);
-      if (typeof email === 'string') q.deletePrereg.run(email.trim().toLowerCase());
-      return { status: 202, body: { ok: true } };
-    } },
-
-    // Désinscription par le lien de l'email (jeton de confirmation) : l'adresse et ses données sont supprimées.
+    // Désinscription par le lien de l'email (jeton de confirmation) : l'adresse et ses données sont supprimées. Seul moyen
+    // public : l'adresse seule ne prouve rien (n'importe qui pourrait désinscrire quelqu'un d'autre).
     { method: 'POST', path: /^\/api\/preregister\/unsubscribe$/, handler: async ({ req }) => {
-      rateLimit(preregLimit, `prereg:${clientIp(req, trustProxy)}`);
+      rateLimit(preregLimit, `prereg:${netOf(req)}`);
       const { token } = await readJson(req);
       const done = typeof token === 'string' && token.length >= 16 && q.deletePreregByToken.run(token).changes > 0;
       return { status: 202, body: { ok: done } };
@@ -1311,15 +1344,20 @@ export function createApp({
     // ---- Administration ----
     // Connexion d'un membre de l'équipe : pseudo + mot de passe. mustChange = mot de passe temporaire.
     { method: 'POST', path: /^\/api\/admin\/login$/, handler: async ({ req }) => {
-      const key = `admin:${clientIp(req, trustProxy)}`;
+      const key = `admin:${netOf(req)}`;
       if (failures.blocked(key)) throw new HttpError(429, 'Trop de tentatives, réessayez plus tard');
       const { username, password } = await readJson(req);
+      const account = `admin:${String(username ?? '').toLowerCase().slice(0, 40)}`;
+      const known = `${account}|${netOf(req)}`;
+      if (adminFailures.blocked(account) && !adminNetworks.has(known)) throw new HttpError(429, 'Trop de tentatives, réessayez plus tard');
       const admin = typeof username === 'string' ? q.findAdmin.get(username) : undefined;
       if (typeof password !== 'string' || !admin || !(await verifyPassword(password, admin.password_hash))) {
         failures.fail(key);
+        adminFailures.fail(account);
         throw new HttpError(401, 'Identifiant ou mot de passe incorrect');
       }
       failures.clear(key);
+      adminNetworks.add(known);
       q.touchAdmin.run(now(), admin.id);
       const token = issueAdminToken(admin);
       return { body: { token, username: admin.username, mustChange: admin.must_change === 1 } };
@@ -1889,7 +1927,9 @@ export function createApp({
     const rel = isUpload ? pathname.slice('/assets/uploads'.length) : isGame ? pathname.slice('/play'.length) || '/' : pathname;
     if (!dir) return send(res, 404, { error: 'Introuvable' });
     const root = resolve(dir);
-    let target = normalize(join(root, decodeURIComponent(rel)));
+    let decoded;
+    try { decoded = decodeURIComponent(rel); } catch { throw new HttpError(400, 'Adresse invalide'); }
+    let target = normalize(join(root, decoded));
     if (target !== root && !target.startsWith(root + sep)) return send(res, 403, { error: 'Interdit' });
     let info = await stat(target).catch(() => null);
     if (info?.isDirectory()) {
@@ -1899,6 +1939,7 @@ export function createApp({
     if (!info?.isFile()) return send(res, 404, { error: 'Introuvable' });
     const type = TYPES[extname(target)];
     if (!type) return send(res, 403, { error: 'Interdit' });
+    if (dir === siteDir && extname(target) === '.html') res.setHeader('Content-Security-Policy', await pagePolicy(target, info, pathname.startsWith('/admin')));
     // Lecture partielle (Range) : indispensable aux vidéos (lecture en continu, boucle, avance), surtout dans Safari et
     // pour un MP4 dont l'index est à la fin du fichier.
     const range = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range ?? ''));
@@ -1912,8 +1953,7 @@ export function createApp({
       }
       res.writeHead(206, { 'Content-Type': type, 'Cache-Control': 'public, max-age=300', 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${start}-${end}/${info.size}`, 'Content-Length': end - start + 1 });
       if (req.method === 'HEAD') return res.end();
-      createReadStream(target, { start, end }).pipe(res);
-      return undefined;
+      return sendFile(res, target, { start, end });
     }
     // Validation (ETag) : une visite suivante reçoit « 304 Non modifié » au lieu du fichier entier.
     const etag = `W/"${info.size.toString(36)}-${Math.floor(info.mtimeMs).toString(36)}"`;
@@ -1930,11 +1970,44 @@ export function createApp({
     }
     res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'public, max-age=300', 'Accept-Ranges': 'bytes', 'Content-Length': info.size, ETag: etag });
     if (req.method === 'HEAD') return res.end();
-    createReadStream(target).pipe(res);
-    return undefined;
+    return sendFile(res, target);
   }
+  // `pipeline` et non `pipe` : le fichier est refermé si le visiteur coupe, et une erreur de lecture coupe la réponse.
+  function sendFile(res, file, range) {
+    pipeline(createReadStream(file, range), res, () => {});
+  }
+  // Politique de sécurité (CSP) d'une page du site : seuls s'exécutent nos fichiers et les scripts écrits dans la page
+  // elle-même, reconnus par leur empreinte (calculée ici : rien à tenir à jour). L'admin n'accepte rien d'extérieur et ne
+  // s'affiche dans le cadre d'aucun autre site.
+  const policies = new Map();
+  async function pagePolicy(file, info, isAdmin) {
+    const stamp = `${info.size}-${info.mtimeMs}`;
+    const cached = policies.get(file);
+    if (cached?.stamp === stamp) return cached.value;
+    const html = await readFile(file, 'utf8');
+    const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => `'sha256-${createHash('sha256').update(m[1].replace(/\r\n?/g, '\n')).digest('base64')}'`);
+    const pixels = isAdmin ? '' : ' https://connect.facebook.net https://*.facebook.com https://*.tiktok.com'; // site/config.js (pixels)
+    const value = [
+      "default-src 'self'",
+      `script-src 'self' ${inline.join(' ')}${pixels}`,
+      `connect-src 'self'${pixels}`,
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com",
+      "img-src 'self' data: blob: https:",
+      "media-src 'self' blob:",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      ...(isAdmin ? ["frame-ancestors 'none'"] : []),
+    ].join('; ');
+    policies.set(file, { stamp, value });
+    return value;
+  }
+
   const GZIP_TYPES = /^(text\/|application\/(javascript|json|manifest\+json|xml)|image\/svg)/;
   const gzCache = new Map();
+
+  let proxyWarned = false;
 
   return async function handle(req, res) {
     const started = now();
@@ -1943,13 +2016,21 @@ export function createApp({
     res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-Game-Version, X-Platform, If-None-Match');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
     res.setHeader('Access-Control-Expose-Headers', 'ETag, X-Server-Time'); // v9.3.0 : live-ops
-    const url = new URL(req.url, 'http://localhost');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    let url = null;
     // Journal : méthode, chemin (sans requête), code, durée. Jamais de corps ni d'email.
     const finish = (code) => {
-      log(`${req.method} ${url.pathname} ${code} ${now() - started}ms`);
+      log(`${req.method} ${url?.pathname ?? '(adresse invalide)'} ${code} ${now() - started}ms`);
       return code;
     };
     try {
+      // Dans le `try` : une adresse illisible (« // ») doit donner une erreur 400, jamais arrêter le serveur.
+      try { url = new URL(req.url.startsWith('/') ? `http://localhost${req.url}` : req.url, 'http://localhost'); } catch { throw new HttpError(400, 'Adresse invalide'); }
+      if (!trustProxy && !proxyWarned && req.headers['x-forwarded-for'] && isLoopback(plainIp(req.socket.remoteAddress))) {
+        proxyWarned = true;
+        log('TRUST_PROXY=0 derrière un proxy : tous les visiteurs partagent la même limite de tentatives (mettre TRUST_PROXY=1)');
+      }
       if (req.method === 'OPTIONS') {
         res.writeHead(204).end();
         return finish(204);
@@ -1985,11 +2066,16 @@ export function createApp({
     } catch (error) {
       if (error instanceof LiveError) error = new HttpError(error.status, error.message); // v9.3.0
       if (error instanceof GuildError) error = new HttpError(error.status, error.message); // v9.3.2
+      // Réponse déjà commencée : impossible d'envoyer une erreur, on coupe (écrire à nouveau lèverait une exception).
+      if (res.headersSent) {
+        res.destroy();
+        return finish(res.statusCode);
+      }
       if (error instanceof HttpError) {
         send(res, error.status, { error: error.message, ...error.extra });
         return finish(error.status);
       }
-      log(`${req.method} ${url.pathname} erreur interne`);
+      log(`${req.method} ${url?.pathname} erreur interne`);
       send(res, 500, { error: 'Erreur interne' });
       return finish(500);
     }
