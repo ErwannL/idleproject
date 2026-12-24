@@ -308,7 +308,7 @@ Voir [`.env.example`](.env.example). Aucun secret n'est nécessaire pour le mome
 | `HOST` | adresse d'écoute | `127.0.0.1` |
 | `DB_FILE` | fichier SQLite | `data/games.sqlite` |
 | `SITE_DIR` / `WEB_DIR` | dossiers statiques (site, jeu compilé) | `site/` / `dist/web/` |
-| `TRUST_PROXY` | `1` derrière un tunnel de confiance (limitation par IP réelle) | `0` |
+| `TRUST_PROXY` | `1` derrière un proxy de confiance (Caddy) : la limitation se fait par IP réelle, lue à la fin de `X-Forwarded-For` | `0` |
 | `KALYOS_IDENTITY_URL` / `KALYOS_IDENTITY_SECRET` | compte Kalyos (voir [tools/deploy/README.md](tools/deploy/README.md#compte-kalyos)) ; sans elles, comptes locaux | vides |
 
 ### API
@@ -322,7 +322,7 @@ Voir [`.env.example`](.env.example). Aucun secret n'est nécessaire pour le mome
 | `PUT /api/save` | oui | `{version, data}` ; 409 si la version serveur a changé |
 | `DELETE /api/account` | oui | supprime le compte et ses données (`{password}` requis) |
 | `POST /api/preregister` | non | `{email, consent: true}` ; réponse identique que l'email existe ou non |
-| `POST /api/preregister/remove` | non | retire un email de la liste |
+| `POST /api/preregister/unsubscribe` | jeton de l'email | `{token}` : retire l'adresse de la liste (lien « Se désinscrire » de chaque email) |
 | `POST /api/internal/kalyos/player-deleted` | secret Kalyos | `{playerId}` : efface le(s) compte(s) lié(s) à ce joueur Kalyos ; bloquée par Caddy côté Internet |
 
 Les journaux ne contiennent ni email, ni mot de passe, ni contenu de sauvegarde.

@@ -7,6 +7,10 @@ import { SITE } from './config.js';
 import { DEFAULT_LANG, LANGS, loadLang } from './i18n/index.js';
 import { DEFAULT_GOALS } from './live.js';
 
+// Police d'affichage : chargée sans bloquer la page, activée une fois arrivée (la politique de sécurité du site refuse
+// les attributs `onload` écrits dans le HTML).
+for (const l of document.querySelectorAll('link[data-late]')) { if (l.sheet) l.media = 'all'; else l.addEventListener('load', () => { l.media = 'all'; }, { once: true }); }
+
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
